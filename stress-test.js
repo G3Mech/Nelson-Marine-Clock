@@ -22,6 +22,9 @@
  * USAGE:
  *   node stress-test.js --boat=<boatId> --employee="Test Bot"
  *
+ *   Needs the crew passcode once it's turned on in Code.gs: pass
+ *   --key=<passcode> or set the CREW_KEY environment variable.
+ *
  *   If you don't know the test boat's ID, run with --list-boats first.
  *   ALWAYS point this at the standing test boat (b999, "TEST BOAT — DO
  *   NOT USE FOR REAL WORK") -- never a real boat. This creates and
@@ -53,11 +56,14 @@ function record(name, pass, detail) {
   console.log(`  [${tag}] ${name}${detail ? ' — ' + detail : ''}`);
 }
 
+const CREW_KEY = (typeof args.key === 'string' ? args.key : '') || process.env.CREW_KEY || '';
+
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 async function apiGet(params) {
   const url = new URL(BASE_URL);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  if (CREW_KEY) url.searchParams.set('key', CREW_KEY);
   const res = await fetch(url.toString());
   const text = await res.text();
   try { return JSON.parse(text); }
@@ -68,7 +74,7 @@ async function apiPost(body) {
   const res = await fetch(BASE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Apps Script quirk: avoid CORS preflight
-    body: JSON.stringify(body)
+    body: JSON.stringify(Object.assign({}, body, CREW_KEY ? { key: CREW_KEY } : {}))
   });
   const text = await res.text();
   try { return JSON.parse(text); }

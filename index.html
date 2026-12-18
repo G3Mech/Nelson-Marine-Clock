@@ -469,6 +469,80 @@
 
 // ======================= CONFIG =======================
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyPOyqiEvgv_qH8ivtO-MU44PO-txgXUDK_gip24RwoJiFt-IIPXc5jrOHyT0bttHRFEw/exec';
+
+// ======================= HTML escaping =======================
+// Every value that came from the Sheet (task names, notes, part names,
+// customer names, anything a person typed) goes through esc() before it
+// is put into the page as HTML, and through jsArg() when it is passed to
+// an onclick="..." handler. Without this, a part named
+// <img src=x onerror=...> would run as code on every phone that shows it.
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
+
+// ======================= crew passcode =======================
+// Code.gs refuses every read and write that doesn't carry the crew
+// passcode (Script Properties CREW_KEY, made with generateCrewKey()).
+// It's typed once per phone/tablet and kept in localStorage, the same
+// way admin.html keeps the office passcode. If the passcode is wrong or
+// gets changed, the server answers authRequired and this screen comes
+// back. Anything still waiting in the offline queue stays queued and is
+// sent once the right passcode is in.
+const CREW_KEY_STORAGE = 'nmb_crew_key';
+function getCrewKey(){ try{ return localStorage.getItem(CREW_KEY_STORAGE) || ''; } catch(e){ return ''; } }
+function saveCrewKey_(k){ try{ if (k) localStorage.setItem(CREW_KEY_STORAGE, k); else localStorage.removeItem(CREW_KEY_STORAGE); } catch(e){} }
+function crewUrl_(action){ return WEBAPP_URL + '?action=' + encodeURIComponent(action) + '&key=' + encodeURIComponent(getCrewKey()); }
+function crewKeyRejected_(){
+  const hadKey = !!getCrewKey();
+  saveCrewKey_('');
+  showCrewLogin_(hadKey);
+}
+function showCrewLogin_(wasRejected){
+  let ov = document.getElementById('crewLoginOverlay');
+  if (!ov){
+    ov = document.createElement('div');
+    ov.id = 'crewLoginOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,25,40,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit;';
+    ov.innerHTML =
+      '<form id="crewLoginForm" style="background:#fff;color:#1a2b3c;border-radius:14px;padding:24px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4);">' +
+        '<div style="font-size:20px;font-weight:700;margin-bottom:6px;">Crew passcode</div>' +
+        '<div style="font-size:14px;color:#556;margin-bottom:14px;">Ask the office for the passcode. This device will remember it.</div>' +
+        '<input id="crewLoginInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="word-word-word-1234" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:2px solid #c5d0dc;border-radius:10px;">' +
+        '<div id="crewLoginMsg" style="min-height:20px;font-size:14px;color:#c0392b;margin:8px 0;"></div>' +
+        '<button type="submit" style="width:100%;font-size:18px;font-weight:700;padding:12px;border:0;border-radius:10px;background:#1565c0;color:#fff;">Unlock</button>' +
+      '</form>';
+    document.body.appendChild(ov);
+    document.getElementById('crewLoginForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const input = document.getElementById('crewLoginInput');
+      const msg = document.getElementById('crewLoginMsg');
+      const typed = input.value.trim().toLowerCase();
+      if (!typed){ msg.textContent = 'Type the passcode first.'; return; }
+      msg.style.color = '#556'; msg.textContent = 'Checking…';
+      try{
+        const res = await fetch(WEBAPP_URL + '?action=checkCrewKey&key=' + encodeURIComponent(typed));
+        const json = await res.json();
+        if (json && json.ok){
+          saveCrewKey_(typed);
+          location.reload();
+          return;
+        }
+        msg.style.color = '#c0392b';
+        msg.textContent = 'Wrong passcode.';
+      } catch(err){
+        msg.style.color = '#c0392b';
+        msg.textContent = 'No connection. Try again when you have signal.';
+      }
+    });
+  }
+  const msg = document.getElementById('crewLoginMsg');
+  msg.style.color = '#c0392b';
+  msg.textContent = wasRejected ? 'The passcode was changed or is wrong. Enter the new one.' : '';
+  ov.style.display = 'flex';
+  setTimeout(() => { const i = document.getElementById('crewLoginInput'); if (i) i.focus(); }, 50);
+}
+if (!getCrewKey()) showCrewLogin_(false);
 // BUILD_VERSION is stamped by hand each time this file is shipped -- must
 // match version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists: a phone "pinned to home screen" on Android
@@ -481,7 +555,7 @@ const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyPOyqiEvgv_qH8ivtO-
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '2026-10-11T05:09:09Z';
+const BUILD_VERSION = '2026-12-18T12:12:52Z';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -617,7 +691,7 @@ async function postToSheet(action, body){
     res = await fetch(WEBAPP_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action }, body))
+      body: JSON.stringify(Object.assign({ action }, body, { key: getCrewKey() }))
     });
   } catch(networkErr){
     const e = new Error(networkErr.message || 'Network error'); e.isNetworkError = true; throw e;
@@ -625,6 +699,9 @@ async function postToSheet(action, body){
   const json = await res.json();
   if (json && json.error){
     const e = new Error(json.error);
+    // Wrong/missing crew passcode: nothing ran. Flagged separately so
+    // flushQueue keeps the action queued instead of dropping it.
+    if (json.authRequired){ e.isAuthError = true; crewKeyRejected_(); throw e; }
     // transient:true (see withActiveTasksLock_ in Code.gs) means the
     // request never actually ran at all -- pure lock contention, most
     // likely several devices' actions landing within the same moment --
@@ -693,6 +770,7 @@ async function flushQueue(){
         }
         const remaining = loadQueue(); remaining.shift(); saveQueue(remaining);
       } catch(err){
+        if (err.isAuthError) break;
         if (err.isNetworkError){ isOnline = false; updateConnBadge(); break; }
         if (err.isTransientError){
           // Never attempted server-side -- leave it at the front of the
@@ -872,8 +950,9 @@ function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14)
 
 // ======================= fetching =======================
 async function fetchAllData(){
-  const res = await fetch(WEBAPP_URL + '?action=getAll');
+  const res = await fetch(crewUrl_('getAll'));
   const json = await res.json();
+  if (json.authRequired) crewKeyRejected_();
   if (json.error) throw new Error(json.error);
   return json;
 }
@@ -966,7 +1045,7 @@ function fmtElapsed(ms){
 let pendingAfterSignIn = null;
 function openSetup(){
   nameButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
-    '<button class="name-btn" data-name="'+n+'">'+n+'</button>').join('');
+    '<button class="name-btn" data-name="'+esc(n)+'">'+esc(n)+'</button>').join('');
   nameButtons.querySelectorAll('.name-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       saveCurrentUser(btn.dataset.name);
@@ -1009,12 +1088,12 @@ let currentProfileBoatId = null;
 function renderSuggestionRows(boatsList, sectionLabel, subLineFn){
   const box = document.getElementById('searchSuggestions');
   const rows = boatsList.map(b =>
-    '<div class="suggestion-item" data-boat="'+b.boatId+'">' +
-      '<div class="s-main">' + (b.model || '') + (b.boatName ? ' "'+b.boatName+'"' : '') + '</div>' +
-      '<div class="s-sub">' + subLineFn(b) + '</div>' +
+    '<div class="suggestion-item" data-boat="'+esc(b.boatId)+'">' +
+      '<div class="s-main">' + (esc(b.model) || '') + (esc(b.boatName) ? ' "'+esc(b.boatName)+'"' : '') + '</div>' +
+      '<div class="s-sub">' + esc(subLineFn(b)) + '</div>' +
     '</div>'
   ).join('');
-  box.innerHTML = (sectionLabel ? '<div class="suggestion-section-label">'+sectionLabel+'</div>' : '') + rows;
+  box.innerHTML = (esc(sectionLabel) ? '<div class="suggestion-section-label">'+esc(sectionLabel)+'</div>' : '') + rows;
   box.classList.add('show');
   box.querySelectorAll('.suggestion-item[data-boat]').forEach(el=>{
     el.addEventListener('click', ()=> openBoatProfile(el.dataset.boat));
@@ -1064,7 +1143,7 @@ function renderSearchSuggestions(){
   }).slice(0, 12);
 
   if (matches.length === 0){
-    box.innerHTML = '<div class="suggestion-item"><div class="s-main">No boats match "'+term+'"</div></div>';
+    box.innerHTML = '<div class="suggestion-item"><div class="s-main">No boats match "'+esc(term)+'"</div></div>';
     box.classList.add('show');
     return;
   }
@@ -1254,8 +1333,8 @@ function renderPhotoGalleryList(){
   const photos = (DATA.photos || []).filter(p => p.boatId === photoGalleryBoatRef && !p.taskId && p.photoId !== thumbId);
   wrap.innerHTML = photos.length === 0 ? '<div class="empty-note">No photos yet.</div>' :
     '<div class="notes-photo-grid">' + photos.map(p =>
-      '<div class="notes-photo-thumb"><img src="'+p.url+'" alt="Boat photo" onclick="openPhotoView(\''+p.photoId+'\')">' +
-        '<button class="thumb-del" onclick="deleteGalleryPhoto(\''+p.photoId+'\')" title="Delete">&times;</button></div>'
+      '<div class="notes-photo-thumb"><img src="'+esc(p.url)+'" alt="Boat photo" onclick="openPhotoView('+jsArg(p.photoId)+')">' +
+        '<button class="thumb-del" onclick="deleteGalleryPhoto('+jsArg(p.photoId)+')" title="Delete">&times;</button></div>'
     ).join('') + '</div>';
 }
 let currentViewedPhoto = null;
@@ -1429,9 +1508,9 @@ function renderPartsMenuList(){
   wrap.innerHTML = parts.length === 0
     ? '<div class="parts-empty">No parts logged yet.</div>'
     : '<div class="parts-list">' + parts.map(p =>
-        '<div class="parts-row"><div class="parts-row-main"><b>'+p.partName+(p.quantity ? ' &times; '+p.quantity : '')+'</b>' +
-        '<span>'+[p.partNumber, p.supplier, (p.listPrice ? '$'+Number(p.listPrice).toFixed(2) : '')].filter(Boolean).join(' · ')+'</span></div>' +
-        '<button class="parts-del" onclick="deletePartHandler(\''+p.partId+'\')" title="Delete">&times;</button></div>'
+        '<div class="parts-row"><div class="parts-row-main"><b>'+esc(p.partName)+(esc(p.quantity) ? ' &times; '+esc(p.quantity) : '')+'</b>' +
+        '<span>'+[esc(p.partNumber), esc(p.supplier), (p.listPrice ? '$'+Number(p.listPrice).toFixed(2) : '')].filter(Boolean).join(' · ')+'</span></div>' +
+        '<button class="parts-del" onclick="deletePartHandler('+jsArg(p.partId)+')" title="Delete">&times;</button></div>'
       ).join('') + '</div>';
 }
 document.getElementById('partsMenuCloseBtn').addEventListener('click', ()=> document.getElementById('partsMenuOverlay').style.display = 'none');
@@ -1451,9 +1530,9 @@ function openAddPartPopup(boatId){
   const names = [...new Set((DATA.parts||[]).map(p=>p.partName).filter(Boolean))].sort();
   const numbers = [...new Set((DATA.parts||[]).map(p=>p.partNumber).filter(Boolean))].sort();
   const suppliers = [...new Set((DATA.parts||[]).map(p=>p.supplier).filter(Boolean))].sort();
-  document.getElementById('partNameSuggestions').innerHTML = names.map(n=>'<option value="'+n+'">').join('');
-  document.getElementById('partNumberSuggestions').innerHTML = numbers.map(n=>'<option value="'+n+'">').join('');
-  document.getElementById('partSupplierSuggestions').innerHTML = suppliers.map(n=>'<option value="'+n+'">').join('');
+  document.getElementById('partNameSuggestions').innerHTML = names.map(n=>'<option value="'+esc(n)+'">').join('');
+  document.getElementById('partNumberSuggestions').innerHTML = numbers.map(n=>'<option value="'+esc(n)+'">').join('');
+  document.getElementById('partSupplierSuggestions').innerHTML = suppliers.map(n=>'<option value="'+esc(n)+'">').join('');
   document.getElementById('addPartOverlay').style.display = 'flex';
 }
 // Cancelling or submitting both return to the Parts Menu popup (refreshed)
@@ -1519,24 +1598,24 @@ function taskRowHtml(t){
   // Notes, and Parts boxes on the profile) -- nothing per-task needed
   // anymore, so the only icon left here is the flag.
   const isTimed = String(t.billMode || '').trim().toLowerCase() !== 'complete';
-  const flagBtn = '<button class="icon-btn" onclick="openFlagConfirm(findTaskById(\''+t.taskId+'\'))" title="Flag as incompletable">&#9888;&#65039;</button>';
+  const flagBtn = '<button class="icon-btn" onclick="openFlagConfirm(findTaskById('+jsArg(t.taskId)+'))" title="Flag as incompletable">&#9888;&#65039;</button>';
 
   let mainRight; let badge = '';
   if (t.status === 'flagged'){
         badge = '<span class="status-pill flagged">Flagged</span>';
-        mainRight = '<button class="pill-btn unflag" onclick="setFlag(findTaskById(\''+t.taskId+'\'), false)">Unflag</button>';
+        mainRight = '<button class="pill-btn unflag" onclick="setFlag(findTaskById('+jsArg(t.taskId)+'), false)">Unflag</button>';
   } else if (!isTimed){
-    mainRight = '<button class="pill-btn start" onclick="completeSimpleTask(findTaskById(\''+t.taskId+'\'))">Mark Done</button>';
+    mainRight = '<button class="pill-btn start" onclick="completeSimpleTask(findTaskById('+jsArg(t.taskId)+'))">Mark Done</button>';
   } else if (t.status === 'active'){
-        badge = '<span class="row-timer" data-task="'+t.taskId+'">'+fmtElapsed(liveMs(t))+'</span>';
-        mainRight = '<button class="pill-btn pause" onclick="pauseTask(findTaskById(\''+t.taskId+'\'))">Pause</button>' +
-                '<button class="pill-btn complete" onclick="openCompleteConfirm(findTaskById(\''+t.taskId+'\'))">Done</button>';
+        badge = '<span class="row-timer" data-task="'+esc(t.taskId)+'">'+fmtElapsed(liveMs(t))+'</span>';
+        mainRight = '<button class="pill-btn pause" onclick="pauseTask(findTaskById('+jsArg(t.taskId)+'))">Pause</button>' +
+                '<button class="pill-btn complete" onclick="openCompleteConfirm(findTaskById('+jsArg(t.taskId)+'))">Done</button>';
   } else if (t.status === 'paused'){
     const mins = Math.round(liveMs(t) / 60000);
         badge = '<span class="status-pill paused">'+mins+' min</span>';
-        mainRight = '<button class="pill-btn resume" onclick="startTask(findTaskById(\''+t.taskId+'\'))">Resume</button>';
+        mainRight = '<button class="pill-btn resume" onclick="startTask(findTaskById('+jsArg(t.taskId)+'))">Resume</button>';
   } else {
-    mainRight = '<button class="pill-btn start" onclick="startTask(findTaskById(\''+t.taskId+'\'))">Start</button>';
+    mainRight = '<button class="pill-btn start" onclick="startTask(findTaskById('+jsArg(t.taskId)+'))">Start</button>';
   }
   const showFlagIcon = t.status !== 'flagged' && t.status !== 'active';
   // Only a task that was added FROM a phone in the first place can be
@@ -1544,13 +1623,13 @@ function taskRowHtml(t){
   // enforced server-side too (deleteTaskFromMobile_ in Code.gs), not
   // just by this button being hidden.
   const deleteBtn = t.source === 'mobile'
-    ? '<button class="icon-btn delete-task-btn" onclick="deleteTaskHandler(\''+t.taskId+'\')" title="Delete this task">&#128465;&#65039;</button>'
+    ? '<button class="icon-btn delete-task-btn" onclick="deleteTaskHandler('+jsArg(t.taskId)+')" title="Delete this task">&#128465;&#65039;</button>'
     : '';
 
-  return '<div class="task-row" data-rowid="'+t.taskId+'">' +
+  return '<div class="task-row" data-rowid="'+esc(t.taskId)+'">' +
     '<div class="task-row-main">' +
-      '<div class="task-main-content"><div class="task-name">'+t.name+'</div>' +
-      (t.status === 'active' && t.activeEmployee ? '<div class="active-by-label">Active — '+t.activeEmployee+'</div>' : '') +
+      '<div class="task-main-content"><div class="task-name">'+esc(t.name)+'</div>' +
+      (t.status === 'active' && esc(t.activeEmployee) ? '<div class="active-by-label">Active — '+esc(t.activeEmployee)+'</div>' : '') +
       '</div>' +
             mainRight +
     '</div>' +
@@ -1589,8 +1668,8 @@ function renderBoatProfile(){
   const allGeneralPhotos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
   const thumbnailPhoto = boat.thumbnailPhotoId ? allGeneralPhotos.find(p => p.photoId === boat.thumbnailPhotoId) : null;
   const photoHtml = thumbnailPhoto
-    ? '<div class="boat-card-photo has-photo" onclick="openPhotoView(\''+thumbnailPhoto.photoId+'\')"><img src="'+thumbnailPhoto.url+'" alt="Boat photo"></div>'
-    : '<div class="boat-card-photo" onclick="openBoatThumbnailSlot(\''+boat.boatId+'\')"><div class="boat-card-photo-placeholder"><span class="plus">+</span><span>Add photo of boat</span></div></div>';
+    ? '<div class="boat-card-photo has-photo" onclick="openPhotoView('+jsArg(thumbnailPhoto.photoId)+')"><img src="'+esc(thumbnailPhoto.url)+'" alt="Boat photo"></div>'
+    : '<div class="boat-card-photo" onclick="openBoatThumbnailSlot('+jsArg(boat.boatId)+')"><div class="boat-card-photo-placeholder"><span class="plus">+</span><span>Add photo of boat</span></div></div>';
 
   // The boat's given name is the more prominent, distinctive part of its
   // identity when it has one ("Salt Life" is more recognizable at a
@@ -1609,16 +1688,16 @@ function renderBoatProfile(){
       photoHtml +
       '<div class="boat-card-loc-row">' +
         '<span class="profile-location-big '+locType+'">'+locLabel+'</span>' +
-        '<button class="profile-edit-btn" onclick="openLocationPicker(\''+boat.boatId+'\')" title="Change location">&#9998;</button>' +
+        '<button class="profile-edit-btn" onclick="openLocationPicker('+jsArg(boat.boatId)+')" title="Change location">&#9998;</button>' +
       '</div>' +
       '<div class="profile-cust-row">' +
-        '<div class="profile-boat-name">'+boatPrimary+'</div>' +
-        '<button class="profile-edit-btn" onclick="openEditBoatProfile(\''+boat.boatId+'\')" title="Edit boat details">&#9998;</button>' +
+        '<div class="profile-boat-name">'+esc(boatPrimary)+'</div>' +
+        '<button class="profile-edit-btn" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')" title="Edit boat details">&#9998;</button>' +
       '</div>' +
-      (boatSecondary ? '<div class="profile-boat-sub">'+boatSecondary+'</div>' : '') +
-      '<div class="boat-card-cust">' + (cust ? cust.name : '—') + '</div>' +
+      (esc(boatSecondary) ? '<div class="profile-boat-sub">'+esc(boatSecondary)+'</div>' : '') +
+      '<div class="boat-card-cust">' + (cust ? esc(cust.name) : '—') + '</div>' +
       '<div class="profile-badges">' +
-        (activeTasks.length > 0 && boat.currentWorkOrder ? '<span class="wo-num">WO '+boat.currentWorkOrder+'</span>' : '<span class="status-pill paused">No active work order</span>') +
+        (activeTasks.length > 0 && esc(boat.currentWorkOrder) ? '<span class="wo-num">WO '+esc(boat.currentWorkOrder)+'</span>' : '<span class="status-pill paused">No active work order</span>') +
       '</div>' +
     '</div>' +
     '<div class="side-cluster-row">' +
@@ -1626,10 +1705,10 @@ function renderBoatProfile(){
         '<div class="notepad-header">' +
           '<span class="notepad-header-spacer" id="boatNoteHeaderSpacer" style="display:none;"></span>' +
           '<span class="notepad-header-label">Notes</span>' +
-          '<button class="notepad-save-btn" id="boatNoteSaveBtn" style="display:none;" onmousedown="event.preventDefault();" onclick="addBoatNoteHandler(\''+boat.boatId+'\')">Save</button>' +
+          '<button class="notepad-save-btn" id="boatNoteSaveBtn" style="display:none;" onmousedown="event.preventDefault();" onclick="addBoatNoteHandler('+jsArg(boat.boatId)+')">Save</button>' +
         '</div>' +
         '<div class="notepad-yellow-area">' +
-          '<textarea id="boatNoteInput" class="notepad-textarea" rows="1" oninput="handleNoteInput(this)" onblur="addBoatNoteHandler(\''+boat.boatId+'\')"></textarea>' +
+          '<textarea id="boatNoteInput" class="notepad-textarea" rows="1" oninput="handleNoteInput(this)" onblur="addBoatNoteHandler('+jsArg(boat.boatId)+')"></textarea>' +
           '<div class="notepad-expand-row" id="boatNoteExpandRow" style="display:none;">' +
             '<button class="notepad-expand-btn" onmousedown="event.preventDefault();" onclick="toggleNoteExpand()">&#9660;</button>' +
           '</div>' +
@@ -1638,41 +1717,41 @@ function renderBoatProfile(){
             : '<div class="notepad-list">' + boatNotes.map(n => {
                 const isLong = n.text.length > 180;
                 return '<div class="notepad-row">' +
-                  '<div class="notepad-text'+(isLong ? ' notepad-text-collapsed' : '')+'" id="note-text-'+n.noteId+'">'+n.text+'</div>' +
-                  (isLong ? '<button class="notepad-toggle-link" onmousedown="event.preventDefault();" onclick="toggleNoteText(\''+n.noteId+'\')">Show more &#9660;</button>' : '') +
-                  '<div class="notepad-meta"><span>'+[n.employee, (n.loggedAt ? new Date(n.loggedAt).toLocaleString() : '')].filter(Boolean).join(' · ')+'</span>' +
-                  '<button class="notepad-del" onclick="deleteBoatNoteHandler(\''+n.noteId+'\')" title="Delete">&times;</button></div></div>';
+                  '<div class="notepad-text'+(isLong ? ' notepad-text-collapsed' : '')+'" id="note-text-'+esc(n.noteId)+'">'+esc(n.text)+'</div>' +
+                  (isLong ? '<button class="notepad-toggle-link" onmousedown="event.preventDefault();" onclick="toggleNoteText('+jsArg(n.noteId)+')">Show more &#9660;</button>' : '') +
+                  '<div class="notepad-meta"><span>'+[esc(n.employee), (n.loggedAt ? new Date(n.loggedAt).toLocaleString() : '')].filter(Boolean).join(' · ')+'</span>' +
+                  '<button class="notepad-del" onclick="deleteBoatNoteHandler('+jsArg(n.noteId)+')" title="Delete">&times;</button></div></div>';
             }).join('') + '</div>') +
       '</div>' +
       '</div>' +
       '<div class="quick-access-col">' +
-        '<button class="quick-circle-btn" onclick="openPhotoGallery(\''+boat.boatId+'\')" title="Photos"><span class="quick-circle-emoji">&#128247;</span><span class="quick-circle-label">Photos</span></button>' +
-        '<button class="quick-circle-btn" onclick="openPartsMenu(\''+boat.boatId+'\')" title="Parts"><span class="quick-circle-emoji">&#9881;&#65039;</span><span class="quick-circle-label">Parts</span></button>' +
+        '<button class="quick-circle-btn" onclick="openPhotoGallery('+jsArg(boat.boatId)+')" title="Photos"><span class="quick-circle-emoji">&#128247;</span><span class="quick-circle-label">Photos</span></button>' +
+        '<button class="quick-circle-btn" onclick="openPartsMenu('+jsArg(boat.boatId)+')" title="Parts"><span class="quick-circle-emoji">&#9881;&#65039;</span><span class="quick-circle-label">Parts</span></button>' +
       '</div>' +
     '</div>' +
     (runningTask ? '<div class="focus-panel">' +
       '<div class="focus-label">Now timing</div>' +
-      '<div class="focus-task">'+runningTask.name+'</div>' +
-      (runningTask.activeEmployee ? '<div class="focus-context">Active — '+runningTask.activeEmployee+'</div>' : '') +
-      '<div class="focus-timer" data-task="'+runningTask.taskId+'">'+fmtElapsed(liveMs(runningTask))+'</div>' +
-      '<button class="big-btn big-pause" onclick="pauseTask(findTaskById(\''+runningTask.taskId+'\'))">Pause</button>' +
-      '<button class="big-btn big-complete" onclick="openCompleteConfirm(findTaskById(\''+runningTask.taskId+'\'))">Job Finished</button>' +
+      '<div class="focus-task">'+esc(runningTask.name)+'</div>' +
+      (esc(runningTask.activeEmployee) ? '<div class="focus-context">Active — '+esc(runningTask.activeEmployee)+'</div>' : '') +
+      '<div class="focus-timer" data-task="'+esc(runningTask.taskId)+'">'+fmtElapsed(liveMs(runningTask))+'</div>' +
+      '<button class="big-btn big-pause" onclick="pauseTask(findTaskById('+jsArg(runningTask.taskId)+'))">Pause</button>' +
+      '<button class="big-btn big-complete" onclick="openCompleteConfirm(findTaskById('+jsArg(runningTask.taskId)+'))">Job Finished</button>' +
     '</div>' : '') +
     '<div class="section-title">Active Tasks <span class="count">'+activeTasks.length+'</span></div>' +
     '<div class="active-tasks-box">' +
       (activeTasks.length === 0
         ? '<div class="empty-note">Nothing open right now.</div>'
         : '<div class="checklist">' + activeTasks.map(taskRowHtml).join('') + '</div>') +
-      '<button class="new-task-btn" onclick="openAddTask(\''+boat.boatId+'\', \''+custLabel.replace(/'/g,"\\'")+'\')">+ New Task</button>' +
+      '<button class="new-task-btn" onclick="openAddTask('+jsArg(boat.boatId)+', '+jsArg(custLabel)+')">+ New Task</button>' +
     '</div>' +
     '<div class="section-title">Completed <span class="count">'+completed.length+'</span></div>' +
     (completed.length === 0
       ? '<div class="empty-note">No completed tasks yet.</div>'
       : '<div class="history-list">' + completed.map(t =>
-          '<div class="history-row"><span>'+t.name+'</span>' +
+          '<div class="history-row"><span>'+esc(t.name)+'</span>' +
           '<span class="history-meta">'+(t.completedAt ? new Date(t.completedAt).toLocaleDateString() : '')+'</span></div>'
         ).join('') + '</div>') +
-    '<button class="add-task-btn" id="copyProfileUrlBtn" onclick="copyBoatProfileUrl(\''+boat.boatId+'\', this)">Copy Boat Profile URL</button>';
+    '<button class="add-task-btn" id="copyProfileUrlBtn" onclick="copyBoatProfileUrl('+jsArg(boat.boatId)+', this)">Copy Boat Profile URL</button>';
 }
 // Replaces the retired Tag URL Tool page: this generates the exact same
 // kind of link a physical NFC tag encodes (this page's own URL, plus
@@ -1766,7 +1845,7 @@ function openLocationPicker(boatId){
   }
   html += emptySlips.map(l => {
     const n = (l.slipId.match(/\d+/) || ['?'])[0];
-    return '<button class="name-btn" onclick="setBoatLocation(\''+l.slipId+'\')">Slip '+n+'</button>';
+    return '<button class="name-btn" onclick="setBoatLocation('+jsArg(l.slipId)+')">Slip '+esc(n)+'</button>';
   }).join('');
   document.getElementById('locationPickerList').innerHTML = html || '<p style="color:var(--slate);font-size:13px;">No empty slips available right now.</p>';
   document.getElementById('locationPickerOverlay').style.display = 'flex';
