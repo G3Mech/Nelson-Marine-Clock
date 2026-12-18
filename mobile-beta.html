@@ -307,6 +307,7 @@
 (function(){
   if (!/[?&]demo=1/.test(location.search) && !window.NMB_FORCE_DEMO) return;
   window.NMB_DEMO = true;
+  document.documentElement.classList.add('demo');
   const DEMO = {
   employees: ['Nick','Cory','Gordon'],
   customers: [{customerId:'c1', name:'Jude & Heather Lazzari'}],
