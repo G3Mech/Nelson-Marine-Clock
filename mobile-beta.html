@@ -100,9 +100,15 @@
   .task-sub.flag{ color:var(--stop); font-weight:600; }
   .row-btn{ height:44px; min-width:72px; padding:0 16px; border-radius:12px; border:0; background:var(--blue-tint); color:var(--blue); font-size:15px; font-weight:600; flex-shrink:0; }
   .row-btn.brass{ background:var(--brass); color:var(--brass-ink); }
-.worker{ display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0; transform:translateY(10px); }
+.row-right{ display:flex; } .worker{ margin-right:4px; display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0; transform:translateY(10px); }
   .worker-dot{ width:32px; height:32px; border-radius:50%; background:var(--blue); color:var(--white); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; }
   .worker-time{ font-size:13px; font-weight:600; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .task-note{ display:inline-flex; align-items:center; gap:4px; max-width:100%; margin-top:8px; padding:4px 8px; border-radius:8px; background:var(--note); border:1px solid var(--note-edge); font-size:13px; color:var(--text); }
+  .task-note span:first-of-type{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .task-note .by{ color:var(--muted); flex-shrink:0; }
+  .pin-btn{ height:32px; display:inline-flex; align-items:center; gap:4px; padding:0 8px; border:0; border-radius:999px; background:none; color:var(--faint); font-size:13px; font-weight:600; }
+  .pin-btn.on{ color:var(--brass-dark); }
+  .pad-task{ display:flex; align-items:center; gap:4px; height:32px; font-size:13px; font-weight:600; color:var(--brass-dark); }
   .timing-tag{ font-size:13px; font-weight:600; letter-spacing:.08em; color:var(--blue); flex-shrink:0; font-variant-numeric:tabular-nums; }
   .add-row{ width:100%; height:48px; margin-top:8px; border-radius:12px; border:2px dashed var(--line); background:none; color:var(--muted); font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
 
@@ -335,6 +341,7 @@
   ],
   boatNotes: [{noteId:'n1', boatId:'b1', text:'Bilge pump failing\nFloat switch sticks', employee:'Nick', loggedAt:'2026-12-04T19:33:00Z'}]
 };
+  DEMO.timeSegments = [{ taskId: 't1', employee: 'Nick', startedAt: new Date(Date.now() - 600000).toISOString(), endedAt: '' }, { taskId: 't2', employee: 'Cory', startedAt: '2026-12-18T20:40:00Z', endedAt: '' }];
   DEMO.tasks[0].status = 'active'; DEMO.tasks[0].activeEmployee = 'Nick'; DEMO.tasks[0].activeSince = new Date(Date.now() - 600000).toISOString();
   let n = 0;
   try{ localStorage.setItem('nmb_crew_key', 'demo'); localStorage.setItem('nelsonMarineClockState_v2', JSON.stringify({ currentUser: 'Nick' })); localStorage.setItem('nelsonMarineSearchProfileBoatId_v1', 'b1'); localStorage.removeItem('nelsonMarineClockQueue_v1'); localStorage.removeItem('nelsonMarineClockDataCache_v1'); }catch(e){}
@@ -342,7 +349,7 @@
   window.fetch = function(url, opts){
     if (String(url).indexOf('script.google.com') === -1) return realFetch(url, opts);
     const ok = (o) => Promise.resolve(new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } }));
-    if (!opts || opts.method !== 'POST') return ok(JSON.parse(JSON.stringify(DEMO)));
+    if (!opts || opts.method !== 'POST') return ok(JSON.parse(JSON.stringify(window.DATA_FOR_DEMO_ || DEMO)));
     const b = JSON.parse(opts.body); n++;
     if (b.action === 'uploadPhoto') return ok({ ok: true, photoId: 'demoph' + n, url: 'data:image/jpeg;base64,' + b.imageData });
     return ok({ ok: true, id: 'demot' + n, noteId: 'demon' + n, partId: 'demop' + n });
@@ -468,7 +475,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '2026-12-18T14:58:35Z';
+const BUILD_VERSION = '202612182156';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1309,7 +1316,77 @@ function toast_(html){
 // per person: starting another task pauses this one first.
 function myRunningTask_(){
   if (!DATA || !currentUser) return null;
-  return (DATA.tasks || []).find(t => t.status === 'active' && t.activeEmployee === currentUser) || null;
+  return (DATA.tasks || []).find(isMine_) || null;
+}
+// ----- per-person clocks -----
+// Code.gs (Dec 2026) sends timeSegments with getAll. Until that version is
+// deployed the beta falls back to the single shared clock.
+function clocksOn_(){ return !!(DATA && Array.isArray(DATA.timeSegments)); }
+function namesOn_(t){ return String(t.activeEmployee || '').split(',').map(x => x.trim()).filter(Boolean); }
+function isMine_(t){ return t.status === 'active' && !!currentUser && namesOn_(t).indexOf(currentUser) !== -1; }
+function openSegs_(taskId){ return clocksOn_() ? DATA.timeSegments.filter(s => s.taskId === taskId && !s.endedAt) : []; }
+// One person's time on a task: their closed segments plus any open one.
+function personMs_(taskId, who){
+  if (!clocksOn_()) return 0;
+  return DATA.timeSegments.filter(s => s.taskId === taskId && s.employee === who).reduce((sum, s) =>
+    sum + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
+}
+// Task total: closed time plus every open clock.
+const liveMsClassic_ = liveMs;
+liveMs = function(task){
+  const open = openSegs_(task.taskId);
+  if (!open.length) return liveMsClassic_(task);
+  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, Date.now() - new Date(s.startedAt).getTime()), 0);
+};
+function syncTaskFromSegs_(t){
+  const open = openSegs_(t.taskId);
+  if (open.length){
+    t.status = 'active';
+    t.activeSince = new Date(Math.min.apply(null, open.map(s => new Date(s.startedAt).getTime()))).toISOString();
+    t.activeEmployee = open.map(s => s.employee).join(', ');
+  } else if (t.status === 'active'){
+    t.status = 'paused'; t.activeSince = ''; t.activeEmployee = '';
+  }
+  setPendingOverride_(t.taskId, { status: t.status, activeSince: t.activeSince || '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: t.activeEmployee || '' });
+}
+function closeMySeg_(t, atIso){
+  let added = 0;
+  DATA.timeSegments.forEach(s => {
+    if (s.taskId === t.taskId && s.employee === currentUser && !s.endedAt){
+      s.endedAt = atIso; s.ms = Math.max(0, new Date(atIso).getTime() - new Date(s.startedAt).getTime()); added += s.ms;
+    }
+  });
+  // A task that was running before per-person clocks existed has no
+  // segment here yet; count its time the classic way.
+  if (!added && isMine_(t) && t.activeSince && !openSegs_(t.taskId).length) added = Math.max(0, new Date(atIso).getTime() - new Date(t.activeSince).getTime());
+  t.accumulatedMs = (Number(t.accumulatedMs) || 0) + added;
+  if (!openSegs_(t.taskId).length && isMine_(t)){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
+}
+function clockInLocal_(t){
+  const at = new Date().toISOString();
+  (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && isMine_(o)){ closeMySeg_(o, at); syncTaskFromSegs_(o); } });
+  // A legacy single-clock run by someone else: give it a segment locally
+  // too, matching what the server does.
+  if (t.status === 'active' && t.activeSince && !openSegs_(t.taskId).length){
+    namesOn_(t).forEach(n => DATA.timeSegments.push({ taskId: t.taskId, employee: n, startedAt: t.activeSince, endedAt: '' }));
+  }
+  if (!openSegs_(t.taskId).some(s => s.employee === currentUser)) DATA.timeSegments.push({ taskId: t.taskId, employee: currentUser, startedAt: at, endedAt: '' });
+  syncTaskFromSegs_(t);
+  enqueue('clockIn', { taskId: t.taskId, employee: currentUser, at });
+  playStartSound();
+}
+function clockOutLocal_(t, done){
+  const at = new Date().toISOString();
+  closeMySeg_(t, at);
+  const othersOpen = openSegs_(t.taskId).length;
+  if (done) t.doneRequested = 'yes';
+  if (!othersOpen && (done || t.doneRequested)){
+    t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
+    setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
+  } else syncTaskFromSegs_(t);
+  enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done });
+  if (done) playDoneSound(); else playPauseSound();
+  return othersOpen;
 }
 // The task new photos/parts should link to on the open boat: your own
 // running task if it's on this boat.
@@ -1319,18 +1396,24 @@ function linkTaskForBoat_(boatId){
 }
 
 // ======================= task actions (beta wrappers) =======================
-// Until each tech has their own clock (needs Code.gs), a task has one
-// clock, so starting someone else's running task takes it over.
+// With per-person clocks, Start on someone else's job adds your clock
+// alongside theirs. On the older server there's one clock per task, so
+// it asks before taking it over.
 function joinTask_(taskId){
   const t = findTaskById(taskId);
   if (!t) return;
-  if (!confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
+  if (!clocksOn_() && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
   startTaskBeta(taskId);
 }
 function startTaskBeta(taskId){
   requireUser(() => {
     const task = findTaskById(taskId);
     if (!task) return;
+    if (clocksOn_()){
+      clockInLocal_(task);
+      closeSheet_(); renderBoatProfile();
+      return;
+    }
     (DATA.tasks || []).forEach(t => {
       if (t.taskId !== taskId && t.status === 'active' && t.activeEmployee === currentUser) pauseTask(t);
     });
@@ -1340,12 +1423,21 @@ function startTaskBeta(taskId){
 }
 function pauseTaskBeta(taskId){
   const task = findTaskById(taskId);
-  if (task) pauseTask(task);
+  if (!task) return;
+  if (clocksOn_() && isMine_(task)){ clockOutLocal_(task, false); closeSheet_(); renderBoatProfile(); return; }
+  pauseTask(task);
   closeSheet_();
 }
 function finishTaskBeta(taskId){
   const task = findTaskById(taskId);
   if (!task) return;
+  if (clocksOn_() && isTimed_(task) && isMine_(task)){
+    const mine = personMs_(task.taskId, currentUser);
+    const others = clockOutLocal_(task, true);
+    closeSheet_(); renderBoatProfile();
+    toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(task.name) + ' · ' + fmtShortTime(mine) + (others ? ' · others still working' : '') + '</span>');
+    return;
+  }
   const ms = liveMs(task);
   if (isTimed_(task)) completeTimedTask(task); else completeSimpleTask(task);
   closeSheet_();
@@ -1426,7 +1518,8 @@ function renderBoatProfile(){
   const woPill = (openTasks.length > 0 && boat.currentWorkOrder) ? 'WO ' + boat.currentWorkOrder : 'No active work order';
 
   const taskRows = openTasks.map(taskRowBeta_).join('');
-  const latestNote = notes[0];
+  const pinned = notes.filter(n => isPinned_(n));
+  const latestNote = clocksOn_() ? null : notes[0];
   const shownDone = completed.slice(0, showAllCompleted_ ? completed.length : 5);
 
   wrap.innerHTML =
@@ -1444,9 +1537,11 @@ function renderBoatProfile(){
     '<section class="section"><div class="section-head"><span class="label">To do · '+openTasks.length+'</span></div>' +
       (openTasks.length ? '<div>'+taskRows+'</div>' : '<div class="empty">Nothing open on this boat.</div>') +
     '</section>' +
-    '<section class="section"><div class="section-head"><span class="label">'+ic_(I_.notes, 14, 2.25)+'Notes</span>' +
+    '<section class="section"><div class="section-head"><span class="label">'+ic_(clocksOn_() ? I_.pin : I_.notes, 14, 2.25)+(clocksOn_() ? 'Pinned notes' : 'Notes')+'</span>' +
       '<button class="link-btn" onclick="openNotes()">All notes · '+notes.length+'</button></div>' +
-      (latestNote
+      (clocksOn_() ? (pinned.length ? pinned.map(n => '<div class="note-card" onclick="openNotes()"><ul>'+noteLines_(n.text).slice(0,3).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
+          '<div class="note-meta">'+[esc(n.employee), esc(fmtStamp(n.loggedAt))].filter(Boolean).join(' · ')+'</div></div>').join('') : '<div class="empty">Nothing pinned.</div>') : '') +
+      (clocksOn_() ? '' : latestNote
         ? '<div class="note-card" onclick="openNotes()"><ul>'+noteLines_(latestNote.text).slice(0,3).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
           '<div class="note-meta">'+[esc(latestNote.employee), esc(fmtStamp(latestNote.loggedAt))].filter(Boolean).join(' · ')+'</div></div>'
         : '<div class="empty">No notes yet.</div>') +
@@ -1471,16 +1566,24 @@ function taskRowBeta_(t){
   if (t.status === 'flagged'){
     dot = 'flagged';
     subParts.push('<span class="task-sub flag">Flagged · can\'t finish</span>');
-  } else if (t.status === 'active' && t.activeEmployee && t.activeEmployee !== currentUser){
-    dot = 'running';
-    const who = t.activeEmployee;
-    right = '<span class="worker" title="'+esc(who)+' is working on this"><span class="worker-dot">'+esc(who.charAt(0).toUpperCase())+'</span>' +
-      '<span class="worker-time" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span></span>' +
-      '<button class="row-btn" onclick="joinTask_('+id+')">Start</button>';
   } else if (t.status === 'active'){
     dot = 'running';
-    subParts.push('<span class="task-sub">Timing · you</span>');
-    right = '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
+    const others = namesOn_(t).filter(n => n !== currentUser);
+    const badges = others.slice(0, 2).map(who => {
+      const timeHtml = clocksOn_()
+        ? '<span class="worker-time" data-task="'+esc(t.taskId)+'" data-person="'+esc(who)+'" data-short="1">'+fmtShortTime(personMs_(t.taskId, who))+'</span>'
+        : '<span class="worker-time" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
+      return '<span class="worker" title="'+esc(who)+' is working on this"><span class="worker-dot">'+esc(who.charAt(0).toUpperCase())+'</span>'+timeHtml+'</span>';
+    }).join('');
+    if (isMine_(t)){
+      subParts.push('<span class="task-sub">Timing · you</span>');
+      const mineHtml = clocksOn_()
+        ? '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-person="'+esc(currentUser)+'" data-short="1">'+fmtShortTime(personMs_(t.taskId, currentUser))+'</span>'
+        : '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
+      right = badges + mineHtml;
+    } else {
+      right = badges + '<button class="row-btn" onclick="joinTask_('+id+')">Start</button>';
+    }
   } else if (!isTimed_(t)){
     right = '<button class="row-btn brass" onclick="finishTaskBeta('+id+')">Done</button>';
     subParts.push('<span class="task-sub">Check off when finished</span>');
@@ -1492,8 +1595,11 @@ function taskRowBeta_(t){
     if (ms > 0) subParts.push('<span class="task-sub">'+fmtShortTime(ms)+' so far</span>');
     right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Start</button>';
   }
+  if (Number(t.estimateMin) > 0 && subParts.length < 2) subParts.push('<span class="task-sub">est ' + esc(fmtEstimate_(t.estimateMin)) + '</span>');
+  const tn = latestTaskNote_(t.taskId);
+  const noteTag = tn ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
   return '<div class="task-row"><span class="task-dot '+dot+'"></span>' +
-    '<button class="task-main" onclick="openTaskActions('+id+')"><div class="task-name">'+esc(t.name)+'</div>'+subParts.join('')+'</button>' +
+    '<button class="task-main" onclick="openTaskActions('+id+')"><div class="task-name">'+esc(t.name)+'</div>'+subParts.join('')+noteTag+'</button>' +
     right + '</div>';
 }
 
@@ -1509,7 +1615,9 @@ function renderDock_(boat){
       '<div class="clock-top"><div style="min-width:0">' +
         '<div class="clock-label">Now timing' + (elsewhere || !boat ? ' · ' + esc(boatLabel) : '') + '</div>' +
         '<div class="clock-task">'+esc(mine.name)+'</div></div>' +
-        '<div class="clock-time" data-task="'+esc(mine.taskId)+'">'+fmtElapsed(liveMs(mine))+'</div></div>' +
+        (clocksOn_()
+          ? '<div class="clock-time" data-task="'+esc(mine.taskId)+'" data-person="'+esc(currentUser)+'">'+fmtElapsed(personMs_(mine.taskId, currentUser))+'</div></div>'
+          : '<div class="clock-time" data-task="'+esc(mine.taskId)+'">'+fmtElapsed(liveMs(mine))+'</div></div>') +
       '<div class="clock-btns">' +
         '<button class="big pause" onclick="pauseTaskBeta('+jsArg(mine.taskId)+')">Pause</button>' +
         '<button class="big done" onclick="openConfirmDone('+jsArg(mine.taskId)+')">Done</button>' +
@@ -1538,7 +1646,8 @@ function tickTimers(){
   document.querySelectorAll('[data-task]').forEach(el => {
     const task = findTaskById(el.dataset.task);
     if (!task) return;
-    el.textContent = el.dataset.short ? fmtShortTime(liveMs(task)) : fmtElapsed(liveMs(task));
+    const ms = el.dataset.person ? personMs_(task.taskId, el.dataset.person) : liveMs(task);
+    el.textContent = el.dataset.short ? fmtShortTime(ms) : fmtElapsed(ms);
   });
 }
 
@@ -1550,7 +1659,10 @@ function openNewTask(){
 function newTaskSheetHtml_(){
   return sheetHead_('New task') +
     '<div class="field"><span class="label">What\'s the job</span>' +
-      '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" data-autofocus autocomplete="off" enterkeyhint="done"></div>' +
+      '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" data-autofocus autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
+    (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row">' +
+      [30, 60, 120, 240].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
+    '</div></div>' : '') +
     '<div class="btn-grid"><button class="btn secondary" onclick="addTaskBeta(false)">Add</button>' +
       '<button class="btn primary" onclick="addTaskBeta(true)">Add &amp; start</button></div>';
 }
@@ -1562,8 +1674,9 @@ function addTaskBeta(andStart){
   const tempId = 'temp_' + Date.now();
   const boat = boatById(boatId);
   const existing = DATA.tasks.filter(t => t.boatId === boatId);
-  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0 });
-  enqueueWithTemp_('addTask', { boatId, name, billMode: 'timed' }, tempId);
+  const estimateMin = (currentSheet_ && currentSheet_.est) || 0;
+  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
+  enqueueWithTemp_('addTask', Object.assign({ boatId, name, billMode: 'timed' }, estimateMin ? { estimateMin } : {}), tempId);
   closeSheet_();
   if (andStart) startTaskBeta(tempId); else renderBoatProfile();
 }
@@ -1620,18 +1733,18 @@ function completedSheetHtml_(){
     (photos.length ? '<div class="field"><span class="label">Photos · '+photos.length+'</span><div class="photo-grid">'+photos.map(photoTile_).join('')+'</div></div>' : '') +
     '<button class="btn navy" onclick="reopenTask_('+jsArg(t.taskId)+')">Reopen task</button>';
 }
-// No server route reopens a finished task yet, so Reopen puts a new task
-// with the same name back on the to-do list. The finished one keeps its
-// recorded time.
+// Moves the finished task back to the to-do list with its time so far
+// (Code.gs's updateTask_ -> moveTaskBackToActive_, the same "undo" the
+// office uses). Completing it again replaces its Recorded Times entry
+// with the new total.
 function reopenTask_(taskId){
   const t = (DATA.completedTasks || []).find(x => x.taskId === taskId);
   if (!t) return;
-  const boatId = t.boatId;
-  const tempId = 'temp_' + Date.now();
-  const boat = boatById(boatId);
-  const existing = DATA.tasks.filter(x => x.boatId === boatId);
-  DATA.tasks.push({ taskId: tempId, boatId, name: t.name, status: 'pending', note: '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0 });
-  enqueueWithTemp_('addTask', { boatId, name: t.name, billMode: t.billMode || 'timed' }, tempId);
+  if (!confirm('Reopen "' + t.name + '"? It goes back on the to-do list with its time so far.')) return;
+  const existing = DATA.tasks.filter(x => x.boatId === t.boatId);
+  DATA.completedTasks = DATA.completedTasks.filter(x => x.taskId !== taskId);
+  DATA.tasks.push({ taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '' });
+  enqueue('updateTask', { taskId, status: 'pending' });
   closeSheet_();
   renderBoatProfile();
   toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(t.name) + ' is back on the list</span>');
@@ -1769,6 +1882,28 @@ async function deleteViewedPhoto_(){
 }
 
 // ======================= notes =======================
+function isPinned_(n){ return String(n.pinned || '').toLowerCase() === 'yes' || n.pinned === true; }
+function latestTaskNote_(taskId){
+  if (!clocksOn_()) return null;
+  return (DATA.boatNotes || []).filter(n => n.taskId === taskId).sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''))[0] || null;
+}
+function fmtEstimate_(min){ min = Number(min) || 0; return min < 60 ? min + ' min' : (min % 60 ? (min / 60).toFixed(1) : (min / 60)) + ' hr'; }
+function noteOptionsHtml_(){
+  const linkTask = linkTaskForBoat_(currentProfileBoatId);
+  const linked = linkTask && currentSheet_.linkTask !== false;
+  return '<div class="chip-row">' +
+    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.clock, 16, 2.25)+esc(linkTask.name)+(linked ? ' '+ic_(I_.x, 12, 2.5) : '')+'</button>' : '') +
+    '<button class="chip'+(currentSheet_.pin ? ' on' : '')+'" aria-pressed="'+!!currentSheet_.pin+'" onclick="currentSheet_.pin=!currentSheet_.pin;renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to boat</button></div>';
+}
+async function togglePin_(noteId){
+  const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  if (!n || String(noteId).indexOf('temp_') === 0) return;
+  const now = !isPinned_(n);
+  n.pinned = now ? 'yes' : '';
+  renderSheet_(); renderBoatProfile();
+  try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
+  catch(err){ n.pinned = now ? '' : 'yes'; renderSheet_(); renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+}
 function openNotes(){ showSheet_('notes', {}); }
 function notesSheetHtml_(){
   const boatId = currentProfileBoatId;
@@ -1777,15 +1912,19 @@ function notesSheetHtml_(){
   const draft = currentSheet_.draft || '';
   const pad = notes.length ? notes.map(n => {
       const who = n.employee || '?';
+      const task = n.taskId ? (findTaskById(n.taskId) || (DATA.completedTasks || []).find(x => x.taskId === n.taskId)) : null;
       return '<div class="pad-note"><div class="pad-meta"><span class="initial">'+esc(who.charAt(0).toUpperCase())+'</span>' +
         '<span class="who">'+esc(who)+'</span><span class="when">'+esc(fmtStamp(n.loggedAt))+'</span>' +
+        (clocksOn_() ? '<button class="pin-btn'+(isPinned_(n) ? ' on' : '')+'" aria-pressed="'+isPinned_(n)+'" aria-label="Pin to boat" onclick="togglePin_('+jsArg(n.noteId)+')">'+ic_(I_.pin, 14, 2.25)+(isPinned_(n) ? 'Pinned' : '')+'</button>' : '') +
         '<button class="x-btn" aria-label="Delete note" onclick="deleteNoteBeta_('+jsArg(n.noteId)+')">'+ic_(I_.x, 14, 2.25)+'</button></div>' +
-        '<ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul></div>';
+        '<ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
+        (task ? '<div class="pad-task">'+ic_(I_.clock, 12, 2.25)+esc(task.name)+'</div>' : '') + '</div>';
     }).join('') : '<div class="pad-empty">No notes yet.</div>';
   return sheetHead_('Notes · ' + notes.length) +
     '<div class="pad"><div class="pad-top"></div><div class="pad-body">'+pad+'</div></div>' +
     '<div class="field"><span class="label">New note</span>' +
-      '<textarea class="composer" id="noteInput" placeholder="• Write a note…" oninput="currentSheet_.draft=this.value">'+esc(draft)+'</textarea></div>' +
+      '<textarea class="composer" id="noteInput" placeholder="• Write a note…" oninput="currentSheet_.draft=this.value">'+esc(draft)+'</textarea>' +
+      (clocksOn_() ? noteOptionsHtml_() : '') + '</div>' +
     '<button class="btn navy" id="noteSaveBtn" onclick="addNoteBeta_()">Add note</button>';
 }
 let noteSaving_ = false;
@@ -1799,11 +1938,14 @@ async function addNoteBeta_(){
     const boatId = currentProfileBoatId;
     const tempId = 'temp_' + Date.now();
     DATA.boatNotes = DATA.boatNotes || [];
-    DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentUser || '', loggedAt: new Date().toISOString() });
-    if (currentSheet_) currentSheet_.draft = '';
+    const linkTask = linkTaskForBoat_(boatId);
+    const taskId = (clocksOn_() && linkTask && currentSheet_ && currentSheet_.linkTask !== false && String(linkTask.taskId).indexOf('temp_') !== 0) ? linkTask.taskId : '';
+    const pinned = !!(clocksOn_() && currentSheet_ && currentSheet_.pin);
+    DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentUser || '', loggedAt: new Date().toISOString(), taskId, pinned: pinned ? 'yes' : '' });
+    if (currentSheet_){ currentSheet_.draft = ''; currentSheet_.pin = false; currentSheet_.linkTask = true; }
     renderSheet_(); renderBoatProfile();
     try{
-      const res = await postToSheet('addBoatNote', { boatId, text, employee: currentUser || '' });
+      const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentUser || '' }, taskId ? { taskId } : {}, pinned ? { pinned: true } : {}));
       const note = DATA.boatNotes.find(n => n.noteId === tempId);
       if (note && res && res.noteId) note.noteId = res.noteId;
     } catch(err){
@@ -2291,6 +2433,7 @@ async function deleteTaskHandler(taskId){
 
 // ======================= boot =======================
 function boot(){
+  if (window.NMB_DEMO) setInterval(() => { window.DATA_FOR_DEMO_ = DATA; }, 1000);
   if (window.NMB_DEMO) document.getElementById('betaTag').textContent = 'DEMO · not saved';
   loadSharedState();
   renderBoatProfile();
