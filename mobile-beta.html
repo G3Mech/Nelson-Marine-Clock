@@ -243,7 +243,7 @@
 <div class="app">
   <div class="statusbar">
     <span class="dot connecting" id="dot"></span><span id="netlabel">Connecting…</span><span id="whoLabel"></span>
-    <span class="grow"></span><span class="beta-tag">BETA</span>
+    <span class="grow"></span><span class="beta-tag" id="betaTag">BETA</span>
   </div>
   <div class="stale-strip" id="staleStrip">
     <span id="staleStripText">A change hasn't been confirmed by the server yet.</span>
@@ -302,6 +302,46 @@
 <input type="file" accept="image/*" capture="environment" id="cameraInput" style="display:none">
 <input type="file" accept="image/*" multiple id="galleryInput" style="display:none">
 <input type="file" accept="image/*" capture="environment" id="scanInput" style="display:none">
+<script>
+// DEMO MODE (?demo=1): sample data, nothing is sent to the Sheet.
+(function(){
+  if (!/[?&]demo=1/.test(location.search) && !window.NMB_FORCE_DEMO) return;
+  window.NMB_DEMO = true;
+  const DEMO = {
+  employees: ['Nick','Cory','Gordon'],
+  customers: [{customerId:'c1', name:'Jude & Heather Lazzari'}],
+  boats: [{boatId:'b1', customerId:'c1', model:'Pearson 39', boatName:'Willing Spirit II', loa:"42'", currentWorkOrder:'12', thumbnailPhotoId:''},
+          {boatId:'b2', customerId:'c1', model:'Grady White', boatName:'', loa:"25'", currentWorkOrder:''}],
+  locations: [{slipId:'s14', boatId:''},{slipId:'s15', boatId:''}],
+  tasks: [
+    {taskId:'t1', boatId:'b1', name:'Fuel gauge install', status:'paused', accumulatedMs: 3600000, billMode:'timed', priority:2, order:1, source:'office'},
+    {taskId:'t2', boatId:'b1', name:'Replace bilge pump', status:'pending', accumulatedMs: 0, billMode:'timed', priority:2, order:2, source:'mobile'},
+    {taskId:'t3', boatId:'b1', name:'Wash down', status:'pending', billMode:'complete', priority:2, order:3, source:'office'}
+  ],
+  completedTasks: [{taskId:'t0', boatId:'b1', name:'Oil, oil filter, fuel filter and antifreeze', status:'done', billMode:'timed', completedAt:'2026-12-04T19:00:00Z', '':'5700000', employee:'Nick', note:''}],
+  photos: [{photoId:'p1', boatId:'b1', taskId:'t0', url:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="%2399a"/></svg>'}],
+  parts: [
+    {partId:'pa1', taskId:'t0', boatId:'b1', partName:'Oil', partNumber:'15w40', supplier:'Mesco', quantity:'3', employee:'Nick', loggedAt:'2026-12-04T18:00:00Z', listPrice:'8.92'},
+    {partId:'pa2', taskId:'t0', boatId:'b1', partName:'Fuel filter', partNumber:'Racor 2000', supplier:'Mesco', quantity:'1', employee:'Nick', loggedAt:'2026-12-04T18:01:00Z'},
+    {partId:'pa3', taskId:'', boatId:'b2', partName:'Fuel filter', partNumber:'Racor 2000', supplier:'Mesco', quantity:'1', employee:'Nick', loggedAt:'2026-11-11T18:01:00Z'},
+    {partId:'pa4', taskId:'', boatId:'b2', partName:'Antifreeze', partNumber:'SBC31400R', supplier:'Mesco', quantity:'2 gal', employee:'Nick', loggedAt:'2026-11-11T18:02:00Z'}
+  ],
+  boatNotes: [{noteId:'n1', boatId:'b1', text:'Bilge pump failing\nFloat switch sticks', employee:'Nick', loggedAt:'2026-12-04T19:33:00Z'}]
+};
+  DEMO.tasks[0].status = 'active'; DEMO.tasks[0].activeEmployee = 'Nick'; DEMO.tasks[0].activeSince = new Date(Date.now() - 600000).toISOString();
+  let n = 0;
+  try{ localStorage.setItem('nmb_crew_key', 'demo'); localStorage.setItem('nelsonMarineClockState_v2', JSON.stringify({ currentUser: 'Nick' })); localStorage.setItem('nelsonMarineSearchProfileBoatId_v1', 'b1'); localStorage.removeItem('nelsonMarineClockQueue_v1'); localStorage.removeItem('nelsonMarineClockDataCache_v1'); }catch(e){}
+  const realFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts){
+    if (String(url).indexOf('script.google.com') === -1) return realFetch(url, opts);
+    const ok = (o) => Promise.resolve(new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } }));
+    if (!opts || opts.method !== 'POST') return ok(JSON.parse(JSON.stringify(DEMO)));
+    const b = JSON.parse(opts.body); n++;
+    if (b.action === 'uploadPhoto') return ok({ ok: true, photoId: 'demoph' + n, url: 'data:image/jpeg;base64,' + b.imageData });
+    return ok({ ok: true, id: 'demot' + n, noteId: 'demon' + n, partId: 'demop' + n });
+  };
+})();
+</script>
 <script>
 /* ==========================================================================
  * NELSON MARINE DATABASIN — MOBILE (BETA)  (this file: mobile-beta.html)
@@ -2215,6 +2255,7 @@ async function deleteTaskHandler(taskId){
 
 // ======================= boot =======================
 function boot(){
+  if (window.NMB_DEMO) document.getElementById('betaTag').textContent = 'DEMO · not saved';
   loadSharedState();
   renderBoatProfile();
   const cached = loadCachedData();
