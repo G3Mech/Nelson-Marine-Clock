@@ -475,9 +475,20 @@ let DATA = { locations: [], tasks: [], employees: [], entries: [], customers: []
 
 // ======================= CONFIG =======================
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyPOyqiEvgv_qH8ivtO-MU44PO-txgXUDK_gip24RwoJiFt-IIPXc5jrOHyT0bttHRFEw/exec';
+
+// ======================= HTML escaping =======================
+// Every value that came from the Sheet (task names, notes, part names,
+// customer names, anything a person typed) goes through esc() before it
+// is put into the page as HTML, and through jsArg() when it is passed to
+// an onclick="..." handler. Without this, a part named
+// <img src=x onerror=...> would run as code on every phone that shows it.
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '2026-10-11T05:09:09Z';
+const BUILD_VERSION = '2026-12-18T12:12:52Z';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -703,9 +714,9 @@ function populateFilters(){
   // otherwise snap the Today's Log filters back to their defaults.
   const prevEmp = empFilter.value, prevLoc = locFilter.value;
   empFilter.innerHTML = '<option value="">All employees</option>' +
-    DATA.employees.map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+    DATA.employees.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
   locFilter.innerHTML = '<option value="">All boats</option>' +
-    DATA.boats.map(b=>{ const d=describeBoat(b); return '<option value="'+b.boatId+'">'+d.customerName+' — '+d.model+'</option>'; }).join('');
+    DATA.boats.map(b=>{ const d=describeBoat(b); return '<option value="'+esc(b.boatId)+'">'+esc(d.customerName)+' — '+esc(d.model)+'</option>'; }).join('');
   if (prevEmp) empFilter.value = prevEmp;
   if (prevLoc) locFilter.value = prevLoc;
   if (!dateFilter.value) dateFilter.value = new Date().toISOString().slice(0,10);
@@ -729,7 +740,7 @@ function populateAssignCustomerSelect(){
   const sel = document.getElementById('assignCustomerSelect');
   const prevVal = sel.value; // keep a half-filled Assign form intact across reloads
   sel.innerHTML = '<option value="">— Select customer —</option>' +
-    DATA.customers.map(c=>'<option value="'+c.customerId+'">'+c.name+'</option>').join('') +
+    DATA.customers.map(c=>'<option value="'+esc(c.customerId)+'">'+esc(c.name)+'</option>').join('') +
     '<option value="__new__">+ New Customer</option>';
   if (prevVal) sel.value = prevVal;
 }
@@ -740,9 +751,9 @@ function renderCustomerSuggestions(){
 
   let html = '';
   if (term && matches.length === 0){
-    html += '<div class="suggestion-item no-match">No customers match "'+term+'"</div>';
+    html += '<div class="suggestion-item no-match">No customers match "'+esc(term)+'"</div>';
   } else {
-    html += matches.map(c => '<div class="suggestion-item" onmousedown="event.preventDefault(); selectCustomerSuggestion(\''+c.customerId+'\', \''+c.name.replace(/'/g,"\\'")+'\')">'+c.name+'</div>').join('');
+    html += matches.map(c => '<div class="suggestion-item" onmousedown="event.preventDefault(); selectCustomerSuggestion('+jsArg(c.customerId)+', '+jsArg(c.name)+')">'+esc(c.name)+'</div>').join('');
   }
   html += '<div class="suggestion-item new-item" onmousedown="event.preventDefault(); selectCustomerSuggestion(\'__new__\', \'\')">+ New Customer</div>';
   box.innerHTML = html;
@@ -910,7 +921,7 @@ function populateAssignBoatSelect(customerId){
     sel.innerHTML = '<option value="">— Select boat (or pick a customer first) —</option>' +
       DATA.boats.map(b => {
         const cust = customerById(b.customerId);
-        return '<option value="'+b.boatId+'">'+(cust?cust.name:'—')+' — '+b.model+(b.boatName?' "'+b.boatName+'"':'')+'</option>';
+        return '<option value="'+esc(b.boatId)+'">'+(cust?esc(cust.name):'—')+' — '+esc(b.model)+(esc(b.boatName)?' "'+esc(b.boatName)+'"':'')+'</option>';
       }).join('');
     return;
   }
@@ -921,7 +932,7 @@ function populateAssignBoatSelect(customerId){
   }
   const boats = DATA.boats.filter(b => b.customerId === customerId);
   sel.innerHTML = '<option value="">— Select boat —</option>' +
-    boats.map(b=>'<option value="'+b.boatId+'">'+b.model+(b.loa?' ('+b.loa+')':'')+(b.boatName?' — "'+b.boatName+'"':'')+'</option>').join('') +
+    boats.map(b=>'<option value="'+esc(b.boatId)+'">'+esc(b.model)+(b.loa?' ('+esc(b.loa)+')':'')+(esc(b.boatName)?' — "'+esc(b.boatName)+'"':'')+'</option>').join('') +
     '<option value="__new__">+ New Boat</option>';
 }
 function cancelNewBoat(){
@@ -1010,7 +1021,7 @@ function populateAssignLocSelect(){
     '<option value="__yard__">Yard / Land Storage</option>' +
     DATA.locations.map(l => {
       const d = describeLocation(l);
-      return '<option value="'+l.slipId+'">'+slipLabel(l.slipId)+' — currently '+d.customerName+(d.model?' / '+d.model:'')+'</option>';
+      return '<option value="'+esc(l.slipId)+'">'+slipLabel(l.slipId)+' — currently '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'')+'</option>';
     }).join('');
   if (prevVal) sel.value = prevVal;
 }
@@ -1067,16 +1078,16 @@ function reviewAssign(){
   } else if (loc.boatId && loc.boatId !== boatSel){
     const bumpedBoat = boatById(loc.boatId);
     const bd = describeBoat(bumpedBoat);
-    warnHtml += '<div class="warn">' + slipLabel(locId) + ' currently has ' + bd.customerName + ' (' + bd.model + ') in it — that boat will be moved to the yard to make room.</div>';
+    warnHtml += '<div class="warn">' + slipLabel(locId) + ' currently has ' + esc(bd.customerName) + ' (' + esc(bd.model) + ') in it — that boat will be moved to the yard to make room.</div>';
   }
 
   const destLabel = toYard ? 'Yard / Land Storage' : slipLabel(loc.slipId);
   document.getElementById('assignReview').innerHTML =
     '<div class="review-box">' + warnHtml +
     '<p><b>' + destLabel + '</b> will be set to:</p>' +
-    '<p>' + custName + ' — ' + boatModel + (boatLoa ? ' (' + boatLoa + ')' : '') + (boatName ? ' "' + boatName + '"' : '') + ' (' + wo + ')</p>' +
+    '<p>' + esc(custName) + ' — ' + esc(boatModel) + (boatLoa ? ' (' + esc(boatLoa) + ')' : '') + (boatName ? ' "' + esc(boatName) + '"' : '') + ' (' + esc(wo) + ')</p>' +
     '<p>' + tasks.length + ' task(s):</p>' +
-    '<ul>' + tasks.map(t => '<li>' + t.name + ' <span style="color:var(--slate);">— ' +
+    '<ul>' + tasks.map(t => '<li>' + esc(t.name) + ' <span style="color:var(--slate);">— ' +
       (t.billMode==='timed'?'Timed':'Completion') + ', Priority ' + t.priority + '</span></li>').join('') + '</ul>' +
     '<button class="btn primary big" onclick="confirmAssign()">Yes — Post this Work Order</button>' +
     '<button class="btn" style="width:100%;margin-top:8px;" onclick="cancelAssign()">Cancel, Go Back</button>' +
@@ -1179,16 +1190,16 @@ function renderLog(){
     '<th>Employee</th><th>Boat</th><th>Work Order</th><th>Task</th><th>Start</th><th>End</th><th>Min</th><th></th>' +
     '</tr></thead><tbody>' +
     rows.map(r => { const d = describeBoat(boatById(r.boatId)); return '<tr>' +
-      '<td>'+r.employee+'</td><td>'+d.customerName+' — '+d.model+'</td><td>'+(r.workOrder||'—')+'</td><td>'+r.taskName+'</td>' +
+      '<td>'+esc(r.employee)+'</td><td>'+esc(d.customerName)+' — '+esc(d.model)+'</td><td>'+(esc(r.workOrder)||'—')+'</td><td>'+esc(r.taskName)+'</td>' +
       '<td>'+fmtDT(r.segStart)+'</td><td>'+fmtDT(r.segEnd)+'</td><td>'+r.durationMin+'</td>' +
-      '<td><button class="btn small" onclick="editEntry(\''+r.taskId+'\')">Edit</button>' +
-      '<button class="btn small danger" onclick="deleteEntry(\''+r.taskId+'\')">Delete</button></td></tr>'; }).join('') +
+      '<td><button class="btn small" onclick="editEntry('+jsArg(r.taskId)+')">Edit</button>' +
+      '<button class="btn small danger" onclick="deleteEntry('+jsArg(r.taskId)+')">Delete</button></td></tr>'; }).join('') +
     '</tbody></table>';
 
   const totals = {};
   rows.forEach(r => { totals[r.employee] = (totals[r.employee]||0) + Number(r.durationMin || 0); });
   document.getElementById('summaryRow').innerHTML = 'Totals shown: ' +
-    Object.entries(totals).map(([n,m]) => '<b>'+n+'</b>: '+m+' min').join(' &nbsp;·&nbsp; ');
+    Object.entries(totals).map(([n,m]) => '<b>'+esc(n)+'</b>: '+m+' min').join(' &nbsp;·&nbsp; ');
 }
 async function editEntry(id){
   const entry = DATA.entries.find(e => e.taskId === id);
@@ -1224,31 +1235,31 @@ function renderBoats(){
     const tasks = DATA.tasks.filter(t => t.boatId === boat.boatId).sort((a,b)=> a.order - b.order);
     const boatPhotos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
     const gallery = boatPhotos.length === 0 ? '' : '<div class="photo-gallery">' + boatPhotos.map(p =>
-      '<div class="photo-thumb" onclick="openLightbox(\''+p.photoId+'\',\''+(p.url||'').replace(/'/g,"\\'")+'\')"><img src="'+p.url+'" alt="Boat photo"></div>'
+      '<div class="photo-thumb" onclick="openLightbox('+jsArg(p.photoId)+','+jsArg(p.url||'')+')"><img src="'+esc(p.url)+'" alt="Boat photo"></div>'
     ).join('') + '</div>';
     return '<div class="loc-card">' +
       '<div class="loc-head '+(loc ? 'slip' : 'yard')+'">' +
         '<div><div class="loc-title">'+locLabel+'</div>' +
-        '<div class="loc-sub">'+d.customerName+(d.model?' — '+d.model:'')+(d.loa?' ('+d.loa+')':'')+(d.boatName?' "'+d.boatName+'"':'')+' · '+(boat.currentWorkOrder||'—')+'</div></div>' +
-        '<button class="btn small danger" onclick="deleteWorkOrder(\''+boat.boatId+'\')" title="Permanently delete this work order and all its tasks">Delete Work Order</button>' +
+        '<div class="loc-sub">'+esc(d.customerName)+(esc(d.model)?' — '+esc(d.model):'')+(esc(d.loa)?' ('+esc(d.loa)+')':'')+(esc(d.boatName)?' "'+esc(d.boatName)+'"':'')+' · '+(esc(boat.currentWorkOrder)||'—')+'</div></div>' +
+        '<button class="btn small danger" onclick="deleteWorkOrder('+jsArg(boat.boatId)+')" title="Permanently delete this work order and all its tasks">Delete Work Order</button>' +
       '</div>' +
       gallery +
       '<div class="loc-body">' +
         (tasks.length === 0 ? '<div class="empty-note">No tasks assigned yet.</div>' : '') +
         tasks.map(t => {
           const taskPhotos = (DATA.photos || []).filter(p => p.taskId === t.taskId);
-          const photoBtn = taskPhotos.length === 0 ? '' : '<button class="task-photo-btn" onclick="showTaskPhotos(\''+t.taskId+'\')" title="View attached photos">&#128247; '+taskPhotos.length+'</button>';
+          const photoBtn = taskPhotos.length === 0 ? '' : '<button class="task-photo-btn" onclick="showTaskPhotos('+jsArg(t.taskId)+')" title="View attached photos">&#128247; '+taskPhotos.length+'</button>';
           return '<div class="task-line">' +
-          '<span class="name">'+t.name+'<span class="status-tag '+t.status+'">'+t.status+'</span>' +
+          '<span class="name">'+esc(t.name)+'<span class="status-tag '+esc(t.status)+'">'+esc(t.status)+'</span>' +
             '<span style="color:var(--slate);font-size:11px;margin-left:6px;">'+(t.billMode==='timed'?'⏱ Timed':'✅ Completion')+'</span>' + photoBtn + '</span>' +
           '<span>' +
-            '<select class="task-draft-priority p'+(t.priority||2)+'" style="margin-bottom:0;" onchange="updateTaskPriority(\''+t.taskId+'\', this)">' +
+            '<select class="task-draft-priority p'+(t.priority||2)+'" style="margin-bottom:0;" onchange="updateTaskPriority('+jsArg(t.taskId)+', this)">' +
               '<option value="1"'+(t.priority===1?' selected':'')+'>1 — High</option>' +
               '<option value="2"'+((t.priority||2)===2?' selected':'')+'>2 — Normal</option>' +
               '<option value="3"'+(t.priority===3?' selected':'')+'>3 — Low</option>' +
             '</select>' +
-            '<button class="btn small" onclick="editTask(\''+t.taskId+'\')">Edit</button>' +
-            '<button class="btn small danger" onclick="deleteTask(\''+t.taskId+'\')">Delete</button>' +
+            '<button class="btn small" onclick="editTask('+jsArg(t.taskId)+')">Edit</button>' +
+            '<button class="btn small danger" onclick="deleteTask('+jsArg(t.taskId)+')">Delete</button>' +
           '</span></div>';
         }).join('') +
       '</div></div>';
@@ -1304,9 +1315,9 @@ function showLightboxPhoto_(photoId, url){
   // the source of the color issue.
   const viewUrl = url;
   document.getElementById('lightboxContent').innerHTML =
-    '<img src="'+viewUrl+'" alt="Photo">' +
-    '<a class="btn primary" href="'+downloadUrl+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">Download Photo</a>' +
-    '<button class="btn danger" onclick="deletePhotoFromLightbox(\''+photoId+'\')">Delete Photo</button>' +
+    '<img src="'+esc(viewUrl)+'" alt="Photo">' +
+    '<a class="btn primary" href="'+esc(downloadUrl)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">Download Photo</a>' +
+    '<button class="btn danger" onclick="deletePhotoFromLightbox('+jsArg(photoId)+')">Delete Photo</button>' +
     (lightboxList.length > 1 ? '<div class="lightbox-counter">' + (lightboxIndex + 1) + ' of ' + lightboxList.length + '</div>' : '');
   document.getElementById('lightboxPrev').hidden = !(lightboxList.length > 1 && lightboxIndex > 0);
   document.getElementById('lightboxNext').hidden = !(lightboxList.length > 1 && lightboxIndex < lightboxList.length - 1);
@@ -1368,7 +1379,7 @@ function renderQBImportsTab(){
   wrap.innerHTML = imports.map(imp => {
     const lineCount = (imp.lineItems || []).length;
     const when = imp.qbDate ? new Date(imp.qbDate).toLocaleDateString() : '—';
-    return '<div class="billing-row" onclick="previewQBImport(\''+imp.importId+'\')">' +
+    return '<div class="billing-row" onclick="previewQBImport('+jsArg(imp.importId)+')">' +
       '<div><div class="b-who">'+escapeHtml(imp.rawCustomerName || '—')+'</div>' +
       '<div class="b-meta">Estimate '+escapeHtml(imp.qbNum || '—')+' · '+when+' · '+lineCount+' task(s)</div></div>' +
     '</div>';
@@ -1403,9 +1414,9 @@ function previewQBImport(importId){
       '<table class="billing-table"><thead><tr><th>Task</th><th>Billing (best guess)</th><th>Quoted</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">No line items came through for this one.</td></tr>') +
       '</tbody></table>' +
-      '<button class="btn primary" onclick="openQBPost(\''+id+'\')">Post Work Order</button> ' +
-      '<button class="btn" onclick="editQBImport(\''+id+'\')">Edit</button> ' +
-      '<button class="btn danger" onclick="deleteQBImport(\''+id+'\')">Delete</button>' +
+      '<button class="btn primary" onclick="openQBPost('+jsArg(id)+')">Post Work Order</button> ' +
+      '<button class="btn" onclick="editQBImport('+jsArg(id)+')">Edit</button> ' +
+      '<button class="btn danger" onclick="deleteQBImport('+jsArg(id)+')">Delete</button>' +
     '</div>';
 }
 
@@ -1529,8 +1540,8 @@ function renderQBPost(){
         '<p><b>' + escapeHtml(wo || 'No work order #') + '</b> — ' + tasks.length + ' task(s):</p>' +
         '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + ' <span style="color:var(--slate);">— ' + (t.billMode === 'timed' ? 'Timed' : 'Completion') + (t.auto ? ', added for the move' : '') + '</span></li>').join('') + '</ul>' +
         '<button class="btn primary big" id="qbPostBtn" onclick="postQBImport()"' + (st.posting ? ' disabled' : '') + '>' + (st.posting ? 'Posting…' : 'Post Work Order') + '</button>' +
-        '<button class="btn" style="width:100%;margin-top:8px;" onclick="previewQBImport(\'' + escapeAttr(st.importId) + '\')">Cancel</button>' +
-        '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport(\'' + escapeAttr(st.importId) + '\'); return false;">Need priorities or other changes? Open in Manual Work Order</a></p>' +
+        '<button class="btn" style="width:100%;margin-top:8px;" onclick="previewQBImport('+jsArg(st.importId)+')">Cancel</button>' +
+        '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need priorities or other changes? Open in Manual Work Order</a></p>' +
       '</div>' +
     '</div>';
 }
@@ -1625,7 +1636,7 @@ function renderQBEdit(){
       '<button class="btn small" onclick="qbEditAddTask()">+ Add Task</button>' +
       '<div style="margin-top:14px;">' +
         '<button class="btn primary" onclick="saveQBImportEdit()">Save Changes</button> ' +
-        '<button class="btn" onclick="previewQBImport(\''+escapeAttr(d.importId)+'\')">Cancel</button>' +
+        '<button class="btn" onclick="previewQBImport('+jsArg(d.importId)+')">Cancel</button>' +
       '</div>' +
     '</div>';
 }
@@ -1750,7 +1761,7 @@ function renderPhotosTab(){
 
   const sortedKeys = Object.keys(groups).sort((a,b) => groupBy === 'customer' ? a.localeCompare(b) : b.localeCompare(a));
   if (sortedKeys.length === 0){
-    wrap.innerHTML = '<div class="empty-note">' + (term ? 'No matching photos.' : 'No photos uploaded yet.') + '</div>';
+    wrap.innerHTML = '<div class="empty-note">' + (esc(term) ? 'No matching photos.' : 'No photos uploaded yet.') + '</div>';
     return;
   }
 
@@ -1758,14 +1769,14 @@ function renderPhotosTab(){
   wrap.innerHTML = sortedKeys.map((key, gi) => {
     const group = groups[key];
     const cards = group.items.map((g, ii) => {
-      const label = '<b>'+g.who+'</b><br>' + (g.workOrder ? 'WO '+g.workOrder : 'No work order') + (g.p.taskId ? ' · task photo' : '');
+      const label = '<b>'+esc(g.who)+'</b><br>' + (g.workOrder ? 'WO '+esc(g.workOrder) : 'No work order') + (g.p.taskId ? ' · task photo' : '');
       return '<div class="photo-card" onclick="openPhotoFromGroup('+gi+','+ii+')">' +
-        '<div class="photo-card-img"><img src="'+g.p.url+'" alt="Photo" loading="lazy"></div>' +
+        '<div class="photo-card-img"><img src="'+esc(g.p.url)+'" alt="Photo" loading="lazy"></div>' +
         '<div class="photo-card-label">'+label+'</div>' +
       '</div>';
     }).join('');
     const count = group.items.length;
-    return '<div class="photo-date-group"><div class="photo-date-heading">'+group.heading+'<span class="photo-count">· '+count+' photo'+(count === 1 ? '' : 's')+'</span></div>' +
+    return '<div class="photo-date-group"><div class="photo-date-heading">'+esc(group.heading)+'<span class="photo-count">· '+count+' photo'+(count === 1 ? '' : 's')+'</span></div>' +
       '<div class="photo-strip-wrap">' +
         '<button class="strip-arrow left" onclick="scrollPhotoStrip(this,-1)" title="Earlier photos" hidden>&#8249;</button>' +
         '<div class="photo-strip" onscroll="updateStripArrows(this.parentNode)">'+cards+'</div>' +
@@ -1797,7 +1808,7 @@ function showTaskPhotos(taskId){
   if (photos.length === 1){ openLightbox(photos[0].photoId, photos[0].url); return; }
   document.getElementById('lightboxContent').innerHTML =
     '<div class="photo-gallery" style="padding:0;">' + photos.map(p =>
-      '<div class="photo-thumb" style="width:120px;height:120px;" onclick="openLightbox(\''+p.photoId+'\',\''+(p.url||'').replace(/'/g,"\\'")+'\')"><img src="'+p.url+'" alt="Task photo"></div>'
+      '<div class="photo-thumb" style="width:120px;height:120px;" onclick="openLightbox('+jsArg(p.photoId)+','+jsArg(p.url||'')+')"><img src="'+esc(p.url)+'" alt="Task photo"></div>'
     ).join('') + '</div>';
   document.getElementById('photoLightbox').style.display = 'flex';
 }
@@ -1852,12 +1863,12 @@ function renderBillingList(){
   }).filter(Boolean);
 
   if (rows.length === 0){
-    wrap.innerHTML = '<div class="empty-note">' + (term ? 'No matching jobs.' : 'Nothing to bill yet.') + '</div>';
+    wrap.innerHTML = '<div class="empty-note">' + (esc(term) ? 'No matching jobs.' : 'Nothing to bill yet.') + '</div>';
     return;
   }
   wrap.innerHTML = rows.map(r =>
-    '<div class="billing-row" onclick="renderBillingDetail(\''+r.j.boatId+'\',\''+String(r.j.workOrder).replace(/'/g,"\\'")+'\')">' +
-      '<div><div class="b-who">'+r.who+'</div>' +
+    '<div class="billing-row" onclick="renderBillingDetail('+jsArg(r.j.boatId)+','+jsArg(String(r.j.workOrder))+')">' +
+      '<div><div class="b-who">'+esc(r.who)+'</div>' +
       '<div class="b-meta">WO '+r.j.workOrder+' · '+r.j.tasks.length+' task(s)'+(r.hasFlat?' · includes flat-fee item(s)':'')+'</div></div>' +
       '<div class="b-hours">'+r.hours.toFixed(2)+' hrs</div>' +
     '</div>'
@@ -1906,7 +1917,7 @@ function renderBillingDetailInner(boatId, workOrder){
     const name = ct ? ct.name : (nameFromEntry[taskId] || '(unnamed task)');
     const isTimed = ct ? String(ct.billMode||'').trim().toLowerCase() !== 'complete' : (taskId in hoursByTaskId);
     if (isTimed) totalHours += mins / 60;
-    return '<tr><td>'+name+'</td><td>'+(isTimed?'Timed':'Flat fee')+'</td>' +
+    return '<tr><td>'+esc(name)+'</td><td>'+(isTimed?'Timed':'Flat fee')+'</td>' +
       '<td>'+(isTimed ? (mins/60).toFixed(2)+' hrs' : '—')+'</td></tr>';
   }).join('');
 
@@ -1921,8 +1932,8 @@ function renderBillingDetailInner(boatId, workOrder){
     const price = Number(p.listPrice) || 0;
     const lineTotal = qty * price;
     partsTotal += lineTotal;
-    return '<tr><td>'+p.partName+(p.partNumber ? ' <span class="b-part-num">('+p.partNumber+')</span>' : '')+'</td>' +
-      '<td>'+(p.quantity || 1)+'</td>' +
+    return '<tr><td>'+esc(p.partName)+(esc(p.partNumber) ? ' <span class="b-part-num">('+esc(p.partNumber)+')</span>' : '')+'</td>' +
+      '<td>'+(esc(p.quantity) || 1)+'</td>' +
       '<td>'+(price ? '$'+price.toFixed(2) : '—')+'</td>' +
       '<td>'+(lineTotal ? '$'+lineTotal.toFixed(2) : '—')+'</td></tr>';
   }).join('');
@@ -1934,8 +1945,8 @@ function renderBillingDetailInner(boatId, workOrder){
     '<div class="billing-detail">' +
       '<button class="billing-close" onclick="document.getElementById(\'billingDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
       (stillActive.length > 0 ? '<div class="billing-outstanding">This is the boat\'s current work order, and it still has '+stillActive.length+' task(s) not yet finished — this bill may be incomplete.</div>' : '') +
-      '<h3>Work Order '+workOrder+'</h3>' +
-      '<div class="b-contact">'+contact+'<br>'+boatDesc+'</div>' +
+      '<h3>Work Order '+esc(workOrder)+'</h3>' +
+      '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">No completed tasks recorded for this work order.</td></tr>') +
       '</tbody></table>' +
@@ -1945,7 +1956,7 @@ function renderBillingDetailInner(boatId, workOrder){
       (partsRows || '<tr><td colspan="4">No parts logged for this work order.</td></tr>') +
       '</tbody></table>' +
       '<div class="billing-total">Parts total: $'+partsTotal.toFixed(2)+'</div>' +
-      '<button class="btn primary" onclick="copyBillingSummary(\''+boatId+'\',\''+String(workOrder).replace(/'/g,"\\'")+'\')">Copy Summary</button>' +
+      '<button class="btn primary" onclick="copyBillingSummary('+jsArg(boatId)+','+jsArg(String(workOrder))+')">Copy Summary</button>' +
     '</div>';
 }
 
@@ -1979,8 +1990,8 @@ function renderMissingWoList(){
     const boat = boatById(j.boatId);
     const cust = boat ? customerById(boat.customerId) : null;
     const who = (cust ? cust.name : '—') + (boat && boat.model ? ' — ' + boat.model : '');
-    return '<div class="billing-row" onclick="renderMissingWoDetail(\''+j.boatId+'\')">' +
-      '<div><div class="b-who">'+who+'</div>' +
+    return '<div class="billing-row" onclick="renderMissingWoDetail('+jsArg(j.boatId)+')">' +
+      '<div><div class="b-who">'+esc(who)+'</div>' +
       '<div class="b-meta">'+j.tasks.length+' task(s) waiting on a work order</div></div>' +
     '</div>';
   }).join('');
@@ -1999,7 +2010,7 @@ function renderMissingWoDetail(boatId){
     const mins = hoursByTaskId[t.taskId] || 0;
     const isTimed = String(t.billMode||'').trim().toLowerCase() !== 'complete';
     if (isTimed) totalHours += mins / 60;
-    return '<tr><td>'+t.name+'</td><td>'+(isTimed?'Timed':'Flat fee')+'</td>' +
+    return '<tr><td>'+esc(t.name)+'</td><td>'+(isTimed?'Timed':'Flat fee')+'</td>' +
       '<td>'+(isTimed ? (mins/60).toFixed(2)+' hrs' : '—')+'</td></tr>';
   }).join('');
 
@@ -2010,7 +2021,7 @@ function renderMissingWoDetail(boatId){
     '<div class="billing-detail" style="border-color:var(--danger);background:var(--danger-bg);">' +
       '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
       '<h3>No work order yet</h3>' +
-      '<div class="b-contact">'+contact+'<br>'+boatDesc+'</div>' +
+      '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">Nothing here.</td></tr>') +
       '</tbody></table>' +
@@ -2048,8 +2059,8 @@ function renderFlaggedTasksList(){
     const boat = boatById(j.boatId);
     const cust = boat ? customerById(boat.customerId) : null;
     const who = (cust ? cust.name : '—') + (boat && boat.model ? ' — ' + boat.model : '');
-    return '<div class="billing-row" onclick="renderFlaggedTaskDetail(\''+j.boatId+'\',\''+String(j.workOrder).replace(/'/g,"\\'")+'\')">' +
-      '<div><div class="b-who">'+who+'</div>' +
+    return '<div class="billing-row" onclick="renderFlaggedTaskDetail('+jsArg(j.boatId)+','+jsArg(String(j.workOrder))+')">' +
+      '<div><div class="b-who">'+esc(who)+'</div>' +
       '<div class="b-meta">'+(j.workOrder ? 'WO '+j.workOrder+' · ' : 'No work order · ')+j.tasks.length+' task(s) flagged as incompletable</div></div>' +
     '</div>';
   }).join('');
@@ -2059,7 +2070,7 @@ function renderFlaggedTaskDetail(boatId, workOrder){
   const cust = boat ? customerById(boat.customerId) : null;
   const tasks = (DATA.tasks || []).filter(t => t.boatId === boatId && t.status === 'flagged' && String(t.workOrder || '') === String(workOrder));
 
-  const rows = tasks.map(t => '<tr><td>'+t.name+'</td><td>'+(t.note ? t.note : '—')+'</td></tr>').join('');
+  const rows = tasks.map(t => '<tr><td>'+esc(t.name)+'</td><td>'+(esc(t.note) ? esc(t.note) : '—')+'</td></tr>').join('');
   const contact = cust ? [cust.name, cust.phone, cust.email, cust.address].filter(Boolean).join(' · ') : '—';
   const boatDesc = boat ? (boat.model + (boat.boatName ? ' "'+boat.boatName+'"' : '') + (boat.loa ? ' ('+boat.loa+')' : '')) : '—';
 
@@ -2067,7 +2078,7 @@ function renderFlaggedTaskDetail(boatId, workOrder){
     '<div class="billing-detail" style="border-color:var(--caution-border);background:var(--caution-bg);">' +
       '<button class="billing-close" onclick="document.getElementById(\'flaggedTasksDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
       '<h3>Flagged — Can\'t Complete</h3>' +
-      '<div class="b-contact">'+contact+'<br>'+boatDesc+'</div>' +
+      '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Note</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="2">Nothing here.</td></tr>') +
       '</tbody></table>' +
@@ -2250,22 +2261,22 @@ async function onYardCardClick(boatId){
 function slipBoxHtml(loc){
   const d = describeLocation(loc);
   const occupied = !!loc.boatId;
-  const dragAttrs = occupied ? 'draggable="true" ondragstart="onSlipDragStart(event,\''+loc.slipId+'\')"' : '';
-  const dropAttrs = ' ondragover="onSlipDragOver(event)" ondragleave="onSlipDragLeave(event)" ondrop="onSlipDrop(event,\''+loc.slipId+'\')"';
+  const dragAttrs = occupied ? 'draggable="true" ondragstart="onSlipDragStart(event,'+jsArg(loc.slipId)+')"' : '';
+  const dropAttrs = ' ondragover="onSlipDragOver(event)" ondragleave="onSlipDragLeave(event)" ondrop="onSlipDrop(event,'+jsArg(loc.slipId)+')"';
   return '<div class="slip-box'+(occupied?'':' empty')+'" '+dragAttrs+dropAttrs+
-    ' onclick="onSlipClick(\''+loc.slipId+'\')" title="'+(occupied ? 'Click to move, or drag onto an empty slip' : 'Empty')+'">' +
+    ' onclick="onSlipClick('+jsArg(loc.slipId)+')" title="'+(occupied ? 'Click to move, or drag onto an empty slip' : 'Empty')+'">' +
     '<div class="slip-label">'+slipLabel(loc.slipId)+'</div>' +
     (occupied
-      ? '<div class="slip-boat">'+(d.model||'—')+(d.boatName?' "'+d.boatName+'"':'')+'</div><div class="slip-owner">'+d.customerName+'</div>'
+      ? '<div class="slip-boat">'+(esc(d.model)||'—')+(esc(d.boatName)?' "'+esc(d.boatName)+'"':'')+'</div><div class="slip-owner">'+esc(d.customerName)+'</div>'
       : '<div>Empty</div>') +
     '</div>';
 }
 function yardCardHtml(boat){
   const d = describeBoat(boat);
-  return '<div class="slip-box" draggable="true" ondragstart="onYardCardDragStart(event,\''+boat.boatId+'\')"'+
-    ' onclick="onYardCardClick(\''+boat.boatId+'\')" title="Click to move into a slip, or drag onto an empty slip">' +
-    '<div class="slip-label">'+(d.model||'—')+(d.boatName?' "'+d.boatName+'"':'')+'</div>' +
-    '<div class="slip-owner">'+d.customerName+'</div>' +
+  return '<div class="slip-box" draggable="true" ondragstart="onYardCardDragStart(event,'+jsArg(boat.boatId)+')"'+
+    ' onclick="onYardCardClick('+jsArg(boat.boatId)+')" title="Click to move into a slip, or drag onto an empty slip">' +
+    '<div class="slip-label">'+(esc(d.model)||'—')+(esc(d.boatName)?' "'+esc(d.boatName)+'"':'')+'</div>' +
+    '<div class="slip-owner">'+esc(d.customerName)+'</div>' +
     '</div>';
 }
 function renderChart(){
@@ -2364,19 +2375,19 @@ function renderCustomers(){
       '<div class="loc-head customer">' +
         '<div><div class="loc-title">'+escapeHtml(c.name)+'</div>' +
         '<div class="loc-sub">'+escapeHtml(c.phone?((c.phoneType?c.phoneType+' ':'')+c.phone):'—')+' · '+escapeHtml(c.email||'—')+'<br>'+escapeHtml(c.address||'—')+'</div></div>' +
-        '<div><button class="btn small" onclick="editCustomer(\''+c.customerId+'\')">Edit</button>' +
-        '<button class="btn small danger" onclick="deleteCustomer(\''+c.customerId+'\')">Delete</button></div>' +
+        '<div><button class="btn small" onclick="editCustomer('+jsArg(c.customerId)+')">Edit</button>' +
+        '<button class="btn small danger" onclick="deleteCustomer('+jsArg(c.customerId)+')">Delete</button></div>' +
       '</div>' +
       '<div class="loc-body">' +
         (boats.length===0 ? '<div class="empty-note">No boats on file.</div>' : '') +
         boats.map(b=>'<div class="task-line"><span class="name">'+escapeHtml(b.model+(b.loa?' ('+b.loa+')':'')+(b.boatName?' — "'+b.boatName+'"':''))+'</span>' +
-          '<span><button class="btn small" onclick="editBoat(\''+b.boatId+'\')">Edit</button>' +
-          '<button class="btn small danger" onclick="deleteBoat(\''+b.boatId+'\')">Delete</button></span></div>').join('') +
+          '<span><button class="btn small" onclick="editBoat('+jsArg(b.boatId)+')">Edit</button>' +
+          '<button class="btn small danger" onclick="deleteBoat('+jsArg(b.boatId)+')">Delete</button></span></div>').join('') +
         '<div class="add-row">' +
-          '<input type="text" id="qNewBoatModel-'+c.customerId+'" placeholder="Boat model">' +
-          '<input type="text" id="qNewBoatName-'+c.customerId+'" placeholder="Boat name (optional)">' +
-          '<input type="text" id="qNewBoatLoa-'+c.customerId+'" placeholder="LOA (optional)" style="max-width:100px;">' +
-          '<button class="btn primary" onclick="addBoatToCustomer(\''+c.customerId+'\')">+ Add Boat</button>' +
+          '<input type="text" id="qNewBoatModel-'+esc(c.customerId)+'" placeholder="Boat model">' +
+          '<input type="text" id="qNewBoatName-'+esc(c.customerId)+'" placeholder="Boat name (optional)">' +
+          '<input type="text" id="qNewBoatLoa-'+esc(c.customerId)+'" placeholder="LOA (optional)" style="max-width:100px;">' +
+          '<button class="btn primary" onclick="addBoatToCustomer('+jsArg(c.customerId)+')">+ Add Boat</button>' +
         '</div>' +
       '</div></div>';
   }).join('');
@@ -2438,8 +2449,8 @@ async function deleteBoat(id){
 function renderEmployees(){
   const wrap = document.getElementById('empWrap');
   wrap.innerHTML = '<table><tbody>' +
-    DATA.employees.map(n => '<tr><td>'+n+'</td><td style="text-align:right;">' +
-      '<button class="btn small danger" onclick="deleteEmployee(\''+n+'\')">Remove</button></td></tr>').join('') +
+    DATA.employees.map(n => '<tr><td>'+esc(n)+'</td><td style="text-align:right;">' +
+      '<button class="btn small danger" onclick="deleteEmployee('+jsArg(n)+')">Remove</button></td></tr>').join('') +
     '</tbody></table>';
 }
 async function addEmployee(){
