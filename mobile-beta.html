@@ -130,7 +130,7 @@
   .big.pause{ background:var(--white); color:var(--ink); }
   .big.done{ background:var(--brass); color:var(--brass-ink); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); }
   .tabbar{ background:var(--nav); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
-  .tab{ height:56px; border:0; background:none; color:var(--white); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:13px; font-weight:600; border-radius:12px; }
+  .tab{ height:64px; border:0; background:none; color:var(--white); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:13px; font-weight:600; border-radius:12px; }
   .tab:active{ background:rgba(255,255,255,.08); }
   .tab .count{ color:var(--brass); }
 
@@ -1430,7 +1430,6 @@ function renderBoatProfile(){
     '</div>' +
     '<section class="section"><div class="section-head"><span class="label">To do · '+openTasks.length+'</span></div>' +
       (openTasks.length ? '<div>'+taskRows+'</div>' : '<div class="empty">Nothing open on this boat.</div>') +
-      '<button class="add-row" onclick="openNewTask()">'+ic_(I_.plus, 18, 2.5)+'New task</button>' +
     '</section>' +
     '<section class="section"><div class="section-head"><span class="label">'+ic_(I_.notes, 14, 2.25)+'Notes</span>' +
       '<button class="link-btn" onclick="openNotes()">All notes · '+notes.length+'</button></div>' +
@@ -1504,7 +1503,7 @@ function renderDock_(boat){
     const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId).length;
     const notes = (DATA.boatNotes || []).filter(n => n.boatId === boat.boatId).length;
     const parts = (DATA.parts || []).filter(p => p.boatId === boat.boatId).length;
-    const tab = (fn, icon, label, n) => '<button class="tab" onclick="'+fn+'">'+ic_(icon, 22)+'<span>'+label+(n ? ' <span class="count">'+n+'</span>' : '')+'</span></button>';
+    const tab = (fn, icon, label, n) => '<button class="tab" onclick="'+fn+'">'+ic_(icon, 28)+'<span>'+label+(n ? ' <span class="count">'+n+'</span>' : '')+'</span></button>';
     bar.innerHTML = tab('openNewTask()', I_.task, 'Task') + tab('openPhotos()', I_.camera, 'Photos', photos) + tab('openNotes()', I_.notes, 'Notes', notes) + tab('openParts()', I_.parts, 'Parts', parts);
     bar.style.display = 'grid';
   } else {
