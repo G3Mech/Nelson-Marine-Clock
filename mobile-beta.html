@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- Advisory only -- GitHub Pages/Android's pinned-shortcut cache has been
+     known to ignore these. The real staleness protection is the
+     BUILD_VERSION check further down (see checkForStaleBuild_), which
+     actively compares against version.json and forces a visible banner
+     rather than silently trusting the browser to behave. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Nelson Marine Databasin — Mobile (BETA)</title>
+<meta name="theme-color" content="#0b1a2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+  /* Navy & Brass. Four type sizes (13/15/20/40, plus 28 for the boat
+     name), two weights (400/600), spacing on an 8px grid. */
+  :root{
+    --nav:#0b1a2b; --panel:#16365c; --label:#b8cde6;
+    --blue:#1d5fa8; --blue-tint:#e3edf8;
+    --brass:#d9a441; --brass-ink:#2b1d00; --brass-tint:#f8ecd2; --brass-dark:#6b4a00;
+    --ink:#0b1a2b; --text:#1f2a37; --muted:#4a5768; --faint:#8a96a5;
+    --line:#dde3ea; --soft:#f3f5f7; --white:#ffffff; --bg:#eef2f6;
+    --note:#fff8d6; --note-edge:#f0dc8a; --rule:#c9dbe6; --margin:#e58a8a;
+    --stop:#a33a26;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:15px; color:var(--text); background:var(--bg); }
+  button{ font-family:inherit; cursor:pointer; }
+  input, textarea{ font-family:inherit; }
+  /* iPhone zooms into any text box under 16px; keep them all at 16. */
+  input, textarea, select{ font-size:16px !important; }
+  .app{ max-width:480px; margin:0 auto; min-height:100vh; background:var(--white); position:relative; }
+  svg{ flex-shrink:0; }
+
+  /* status + stale strips */
+  .statusbar{ background:var(--nav); color:var(--label); font-size:13px; padding:8px 16px; display:flex; align-items:center; gap:8px; }
+  .statusbar .grow{ flex:1; }
+  .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .dot.on{ background:#4fd18b; } .dot.off{ background:#e0705a; } .dot.connecting{ background:#a9b7c0; }
+  .beta-tag{ font-size:13px; font-weight:600; color:var(--brass); letter-spacing:.08em; }
+  .stale-strip, .build-stale-strip{ display:none; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; font-size:13px; }
+  .stale-strip{ background:var(--stop); color:#ffe9e5; }
+  .build-stale-strip{ background:var(--brass); color:var(--brass-ink); }
+  .stale-strip.show, .build-stale-strip.show{ display:flex; }
+  .demo .build-stale-strip{ display:none !important; }
+  .stale-strip button, .build-stale-strip button{ border:0; border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; background:var(--white); color:var(--ink); flex-shrink:0; }
+
+  /* top search */
+  .topbar{ display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--white); position:relative; z-index:30; }
+  .search-wrap{ flex:1; position:relative; }
+  .search-box{ display:flex; align-items:center; gap:8px; height:48px; padding:0 16px; border-radius:16px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
+  .search-box input{ flex:1; min-width:0; border:0; background:transparent; font-size:15px; color:var(--text); outline:none; }
+  .menu-btn{ width:48px; height:48px; border:0; background:transparent; color:var(--ink); display:flex; align-items:center; justify-content:center; border-radius:12px; }
+  .suggestions-list{ display:none; position:absolute; top:100%; left:0; right:-56px; margin-top:8px; background:var(--white); border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 32px rgba(11,26,43,.18); max-height:70vh; overflow-y:auto; }
+  .suggestions-list.show{ display:block; }
+  .suggestion-section-label{ padding:12px 16px 4px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .suggestion-item{ padding:12px 16px; border-top:1px solid var(--soft); }
+  .suggestion-item:active{ background:var(--soft); }
+  .s-main{ font-weight:600; color:var(--ink); }
+  .s-sub{ font-size:13px; color:var(--muted); margin-top:4px; }
+
+  /* boat header */
+  .hero{ height:240px; background:var(--panel); position:relative; display:flex; align-items:center; justify-content:center; color:var(--label); font-size:13px; overflow:hidden; }
+  .hero img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .hero-add{ display:flex; flex-direction:column; align-items:center; gap:8px; border:0; background:transparent; color:var(--label); font-size:15px; font-weight:600; }
+  .hero-edit{ position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(11,26,43,.7); color:var(--white); display:flex; align-items:center; justify-content:center; }
+  .title-card{ position:relative; margin:-24px 12px 0; background:var(--white); border-radius:20px; padding:24px; box-shadow:0 8px 24px rgba(22,54,92,.16); }
+  .boat-name{ margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:28px; line-height:34px; font-weight:600; color:var(--ink); padding-right:40px; overflow-wrap:anywhere; }
+  .boat-sub{ font-size:17px; font-weight:600; color:var(--ink); margin-top:8px; }
+  .boat-owner{ font-size:17px; color:var(--muted); margin-top:4px; }
+  .pill-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .pill{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border-radius:999px; font-size:15px; font-weight:600; border:0; }
+  .pill.loc{ background:var(--panel); color:var(--white); }
+  .pill.loc svg{ color:var(--brass); }
+  .pill.wo{ background:var(--white); color:var(--panel); border:2px solid var(--panel); }
+  .card-edit{ position:absolute; top:16px; right:16px; width:44px; height:44px; border-radius:50%; border:0; background:var(--soft); color:var(--muted); display:flex; align-items:center; justify-content:center; }
+
+  /* sections */
+  .section{ padding:24px 16px 0; }
+  .section-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .label{ font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:8px; }
+  .link-btn{ border:0; background:none; color:var(--blue); font-size:13px; font-weight:600; text-decoration:underline; padding:12px 0; }
+  .empty{ color:var(--muted); font-size:15px; padding:8px 0 4px; }
+
+  .task-row{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--soft); }
+  .task-row:last-child{ border-bottom:0; }
+  .task-dot{ width:12px; height:12px; border-radius:50%; border:2px solid var(--faint); flex-shrink:0; }
+  .task-dot.running{ background:var(--blue); border-color:var(--blue); }
+  .task-dot.paused{ border-color:var(--brass); background:var(--brass-tint); }
+  .task-dot.flagged{ border-color:var(--stop); }
+  .task-main{ flex:1; min-width:0; border:0; background:none; text-align:left; padding:0; color:inherit; }
+  .task-name{ font-size:15px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .task-sub{ font-size:13px; color:var(--muted); margin-top:4px; }
+  .task-sub.flag{ color:var(--stop); font-weight:600; }
+  .row-btn{ height:44px; min-width:72px; padding:0 16px; border-radius:12px; border:0; background:var(--blue-tint); color:var(--blue); font-size:15px; font-weight:600; flex-shrink:0; }
+  .row-btn.brass{ background:var(--brass); color:var(--brass-ink); }
+.row-right{ display:flex; } .worker{ margin-right:4px; display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0; transform:translateY(10px); }
+  .worker-dot{ width:32px; height:32px; border-radius:50%; background:var(--blue); color:var(--white); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .worker-time{ font-size:13px; font-weight:600; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .task-note{ display:inline-flex; align-items:center; gap:4px; max-width:100%; margin-top:8px; padding:4px 8px; border-radius:8px; background:var(--note); border:1px solid var(--note-edge); font-size:13px; color:var(--text); }
+  .task-note span:first-of-type{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .task-note .by{ color:var(--muted); flex-shrink:0; }
+  .pin-btn{ height:32px; display:inline-flex; align-items:center; gap:4px; padding:0 8px; border:0; border-radius:999px; background:none; color:var(--faint); font-size:13px; font-weight:600; }
+  .pin-btn.on{ color:var(--brass-dark); }
+  .pad-task{ display:flex; align-items:center; gap:4px; height:32px; font-size:13px; font-weight:600; color:var(--brass-dark); }
+  .timing-tag{ font-size:13px; font-weight:600; letter-spacing:.08em; color:var(--blue); flex-shrink:0; font-variant-numeric:tabular-nums; }
+  .add-row{ width:100%; height:48px; margin-top:8px; border-radius:12px; border:2px dashed var(--line); background:none; color:var(--muted); font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
+
+  .note-card{ background:var(--note); border:1px solid var(--note-edge); border-radius:12px; padding:12px 16px; }
+  .note-card + .note-card{ margin-top:8px; }
+  .note-card ul{ margin:0; padding-left:16px; }
+  .note-card li{ font-size:15px; line-height:24px; color:var(--text); }
+  .note-meta{ font-size:13px; color:var(--muted); margin-top:4px; }
+
+  .done-row{ display:flex; align-items:center; gap:12px; width:100%; padding:12px 0; border:0; border-bottom:1px solid var(--soft); background:none; text-align:left; color:inherit; }
+  .done-row:last-child{ border-bottom:0; }
+  .done-row .check{ color:var(--blue); }
+  .done-row .grow{ flex:1; min-width:0; font-size:15px; color:var(--text); }
+  .done-row .date{ font-size:13px; color:var(--muted); flex-shrink:0; }
+  .more-btn{ border:0; background:none; color:var(--blue); font-size:13px; font-weight:600; padding:12px 0; }
+
+  .start-empty{ padding:48px 24px; text-align:center; color:var(--muted); }
+  .start-empty h2{ font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; color:var(--ink); margin:16px 0 8px; font-weight:600; }
+
+  /* bottom dock: clock panel + tab bar */
+  .dock{ position:fixed; left:0; right:0; bottom:0; z-index:40; pointer-events:none; }
+  .dock-inner{ max-width:480px; margin:0 auto; pointer-events:auto; }
+  .clock{ margin:0 12px 12px; background:var(--panel); border-radius:20px; padding:16px; box-shadow:0 8px 24px rgba(11,26,43,.3); color:var(--white); }
+  .clock-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .clock-label{ font-size:13px; font-weight:600; letter-spacing:.08em; color:var(--label); text-transform:uppercase; }
+  .clock-task{ font-size:15px; font-weight:600; margin-top:4px; overflow-wrap:anywhere; }
+  .clock-time{ font-family:"Space Grotesk", Inter, sans-serif; font-size:40px; line-height:44px; font-weight:600; font-variant-numeric:tabular-nums; flex-shrink:0; }
+  .clock-btns{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .big{ height:72px; border-radius:16px; border:0; font-size:20px; font-weight:600; }
+  .big.pause{ background:var(--white); color:var(--ink); }
+  .big.done{ background:var(--brass); color:var(--brass-ink); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); }
+  .tabbar{ background:var(--nav); display:grid; grid-template-columns:repeat(4,1fr); padding:4px 8px max(4px, calc(env(safe-area-inset-bottom) - 16px)); }
+  .tab{ transform:translateY(6px); height:52px; border:0; background:none; color:var(--white); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:13px; font-weight:600; border-radius:12px; }
+  .tab:active{ background:rgba(255,255,255,.08); }
+  .tab .count{ color:var(--brass); }
+
+  /* sheets */
+  .overlay{ position:fixed; inset:0; background:rgba(11,26,43,.55); z-index:60; display:none; align-items:flex-end; justify-content:center; }
+  .overlay.show{ display:flex; }
+  .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
+  .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
+  .sheet-head{ display:flex; align-items:center; gap:8px; }
+  .sheet-head h2{ flex:1; margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .round{ width:44px; height:44px; border-radius:50%; border:0; background:var(--soft); color:var(--text); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .field{ display:flex; flex-direction:column; gap:8px; }
+  .input{ height:56px; width:100%; padding:0 16px; border-radius:12px; border:1px solid var(--line); background:var(--white); font-size:15px; color:var(--text); outline:none; }
+  .input:focus{ border:2px solid var(--brass); padding:0 15px; }
+  .btn-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .btn{ height:64px; border-radius:16px; font-size:20px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .btn.primary{ border:0; background:var(--brass); color:var(--brass-ink); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(22,54,92,.25); }
+  .btn.secondary{ border:2px solid var(--panel); background:var(--white); color:var(--panel); }
+  .btn.navy{ border:0; background:var(--panel); color:var(--white); }
+  .btn.quiet{ border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; height:56px; }
+  .btn.danger{ border:1px solid var(--line); background:var(--white); color:var(--stop); font-size:15px; height:56px; }
+  .btn:disabled{ opacity:.5; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ height:44px; min-width:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .chip.on{ border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
+  .unit-chip{ min-width:44px; padding:0 8px; }
+  .seg{ display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:8px; }
+  .seg .chip{ border-radius:12px; height:48px; justify-content:flex-start; padding:0 12px; min-width:0; }
+  .seg .chip span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seg .chip.boat{ justify-content:center; }
+
+  .stepper{ display:flex; align-items:center; gap:4px; flex-shrink:0; }
+  .step{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; }
+  .step-val{ min-width:48px; text-align:center; font-size:15px; font-weight:600; color:var(--ink); }
+  .step-val small{ font-size:15px; font-weight:400; color:var(--muted); }
+
+  .list-row{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--soft); }
+  .list-row:first-child{ border-top:0; }
+  .list-row .grow{ flex:1; min-width:0; }
+  .list-row .name{ font-size:15px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .list-row .sub{ font-size:13px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
+  .x-btn{ width:44px; height:44px; border:0; background:none; color:var(--faint); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .plus-btn{ width:44px; height:44px; border-radius:50%; border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .boxed{ border-radius:16px; background:var(--soft); padding:16px; }
+  .boxed .list-row{ border-top-color:var(--line); }
+
+  .search-field{ display:flex; gap:8px; }
+  .search-field .box{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; height:56px; padding:0 16px; border-radius:16px; border:1px solid var(--line); background:var(--soft); color:var(--muted); }
+  .search-field .box.active{ border:2px solid var(--brass); background:var(--white); padding:0 15px; }
+  .search-field input{ flex:1; min-width:0; border:0; background:transparent; font-size:15px; color:var(--text); outline:none; }
+  .scan-btn{ width:56px; height:56px; border-radius:16px; border:2px solid var(--panel); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .result{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--white); text-align:left; width:100%; color:inherit; }
+  .result.picked{ border:2px solid var(--brass); padding:16px; flex-direction:column; align-items:stretch; gap:16px; }
+  .result-list{ display:flex; flex-direction:column; gap:8px; }
+  .new-part-btn{ height:56px; display:flex; align-items:center; gap:12px; padding:0 16px; border-radius:16px; border:2px dashed var(--label); background:var(--white); color:var(--panel); font-size:15px; font-weight:600; text-align:left; width:100%; }
+
+  /* photos */
+  .photo-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .photo{ aspect-ratio:1/1; border-radius:12px; overflow:hidden; position:relative; background:var(--line); border:0; padding:0; }
+  .photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .photo .badge{ position:absolute; top:8px; left:8px; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .badge.task{ background:var(--brass); color:var(--brass-ink); }
+  .badge.boat{ background:var(--panel); color:var(--white); }
+  .viewer{ position:fixed; inset:0; z-index:80; background:rgba(11,26,43,.92); display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:16px; }
+  .viewer.show{ display:flex; }
+  .viewer img{ max-width:100%; max-height:72vh; border-radius:12px; }
+  .viewer-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .viewer-btns button{ height:48px; padding:0 16px; border-radius:999px; border:0; background:var(--white); color:var(--ink); font-size:15px; font-weight:600; }
+  .viewer-btns .danger{ color:var(--stop); }
+
+  /* notepad */
+  .pad{ border-radius:12px; overflow:hidden; border:1px solid var(--brass); }
+  .pad-top{ height:12px; background:var(--panel); }
+  .pad-body{ background-color:var(--note); background-image:linear-gradient(90deg, transparent 39px, var(--margin) 39px, var(--margin) 41px, transparent 41px), repeating-linear-gradient(transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px); padding:0 16px 32px 56px; }
+  .pad-note{ padding-top:32px; }
+  .pad-meta{ display:flex; align-items:center; gap:8px; height:32px; }
+  .initial{ width:28px; height:28px; border-radius:50%; background:var(--panel); color:var(--white); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-left:-46px; margin-right:6px; flex-shrink:0; }
+  .pad-meta .who{ font-size:13px; font-weight:600; color:var(--ink); }
+  .pad-meta .when{ font-size:13px; color:var(--muted); white-space:nowrap; flex:1; }
+  .pad-meta .x-btn{ width:32px; height:32px; }
+  .pad-note ul{ margin:0; padding-left:16px; }
+  .pad-note li{ font-size:15px; line-height:32px; color:var(--text); overflow-wrap:anywhere; }
+  .pad-empty{ padding-top:32px; font-size:15px; line-height:32px; color:var(--muted); }
+  .composer{ width:100%; min-height:88px; resize:vertical; padding:12px 16px; border-radius:12px; border:1px solid var(--line); background:var(--soft); font-size:15px; line-height:24px; color:var(--text); outline:none; }
+  .composer:focus{ border:2px solid var(--brass); padding:11px 15px; background:var(--white); }
+
+  /* summary card in sheets */
+  .summary{ border-radius:16px; background:var(--soft); padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .summary-time{ font-family:"Space Grotesk", Inter, sans-serif; font-size:40px; line-height:44px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .summary .row{ display:flex; justify-content:space-between; gap:12px; font-size:15px; }
+  .summary .muted{ color:var(--muted); font-size:13px; }
+
+  /* full screen menu */
+  .menu{ position:fixed; inset:0; z-index:90; background:var(--white); display:none; flex-direction:column; overflow-y:auto; }
+  .menu.show{ display:flex; }
+  .menu-inner{ max-width:480px; width:100%; margin:0 auto; padding:16px 24px 32px; display:flex; flex-direction:column; gap:16px; }
+  .menu-who{ padding-bottom:24px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
+  .menu-who .name{ font-family:"Space Grotesk", Inter, sans-serif; font-size:28px; font-weight:600; color:var(--ink); }
+  .menu-item{ display:flex; align-items:center; justify-content:space-between; padding:20px 0; border-bottom:1px solid var(--line); font-size:20px; font-weight:600; color:var(--ink); text-decoration:none; }
+  .menu-item .tag{ font-size:13px; color:var(--brass-dark); background:var(--brass-tint); border-radius:999px; padding:4px 12px; }
+
+  .name-btn{ width:100%; height:56px; text-align:left; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--white); font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px; }
+  .name-btn:active{ background:var(--soft); }
+
+  .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:100; background:var(--panel); color:var(--white); border-radius:999px; padding:12px 24px; font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(11,26,43,.3); display:none; align-items:center; gap:8px; max-width:calc(100% - 32px); }
+  .toast.show{ display:flex; }
+  .toast svg{ color:var(--brass); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar">
+    <span class="dot connecting" id="dot"></span><span id="netlabel">Connecting…</span><span id="whoLabel"></span>
+    <span class="grow"></span><span class="beta-tag" id="betaTag">BETA</span>
+  </div>
+  <div class="stale-strip" id="staleStrip">
+    <span id="staleStripText">A change hasn't been confirmed by the server yet.</span>
+    <button id="staleStripRetryBtn">Retry now</button>
+  </div>
+  <div class="build-stale-strip" id="buildStaleStrip">
+    <span>A newer version of this page is ready.</span>
+    <button id="buildStaleReloadBtn">Reload</button>
+  </div>
+  <div class="topbar">
+    <div class="search-wrap">
+      <label class="search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="boatSearch" placeholder="Search boat, owner, or WO #" autocomplete="off" aria-label="Search boats"></label>
+      <div class="suggestions-list" id="searchSuggestions"></div>
+    </div>
+    <button class="menu-btn" id="hamburgerBtn" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <main id="profileContent"></main>
+</div>
+
+<div class="dock" id="dock"><div class="dock-inner"><div id="clockPanel"></div><nav class="tabbar" id="tabbar" style="display:none"></nav></div></div>
+
+<div class="menu" id="menuOverlay">
+  <div class="menu-inner">
+    <button class="round" id="menuCloseBtn" aria-label="Close menu" style="align-self:flex-end"></button>
+    <div class="menu-who">
+      <span class="label">Signed in as</span>
+      <span class="name" id="menuWhoName">—</span>
+      <button class="btn quiet" id="menuSwitchUser">Not you? Switch user</button>
+    </div>
+    <nav>
+      <a class="menu-item" href="index.html">Mobile (classic)</a>
+      <a class="menu-item" href="mobile-beta.html">Mobile <span class="tag">BETA</span></a>
+      <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode</a>
+      <a class="menu-item" href="view.html">View Work / Parts</a>
+      <a class="menu-item" href="task-history.html">Task History</a>
+    </nav>
+  </div>
+</div>
+
+<div class="overlay" id="setupOverlay"><div class="sheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>Who's working?</h2></div>
+  <div id="nameButtons"></div>
+</div></div>
+
+<div class="overlay" id="sheetOverlay"><div class="sheet" id="sheet"></div></div>
+
+<div class="viewer" id="photoViewer">
+  <img id="photoViewImg" src="" alt="Photo">
+  <div class="viewer-btns" id="photoViewBtns"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<input type="file" accept="image/*" capture="environment" id="cameraInput" style="display:none">
+<input type="file" accept="image/*" multiple id="galleryInput" style="display:none">
+<input type="file" accept="image/*" capture="environment" id="scanInput" style="display:none">
+<script>
+// DEMO MODE (?demo=1): sample data, nothing is sent to the Sheet.
+(function(){
+  if (!/[?&]demo=1/.test(location.search) && !window.NMB_FORCE_DEMO) return;
+  window.NMB_DEMO = true;
+  document.documentElement.classList.add('demo');
+  const DEMO = {
+  employees: ['Nick','Cory','Gordon'],
+  customers: [{customerId:'c1', name:'Jude & Heather Lazzari'}],
+  boats: [{boatId:'b1', customerId:'c1', model:'Pearson 39', boatName:'Willing Spirit II', loa:"42'", currentWorkOrder:'12', thumbnailPhotoId:''},
+          {boatId:'b2', customerId:'c1', model:'Grady White', boatName:'', loa:"25'", currentWorkOrder:''}],
+  locations: [{slipId:'s14', boatId:''},{slipId:'s15', boatId:''}],
+  tasks: [
+    {taskId:'t1', boatId:'b1', name:'Fuel gauge install', status:'paused', accumulatedMs: 3600000, billMode:'timed', priority:2, order:1, source:'office'},
+    {taskId:'t2', boatId:'b1', name:'Replace bilge pump', status:'active', activeEmployee:'Cory', activeSince:'2026-12-18T20:40:00Z', accumulatedMs: 0, billMode:'timed', priority:2, order:2, source:'mobile'},
+    {taskId:'t3', boatId:'b1', name:'Wash down', status:'pending', billMode:'complete', priority:2, order:3, source:'office'}
+  ],
+  completedTasks: [{taskId:'t0', boatId:'b1', name:'Oil, oil filter, fuel filter and antifreeze', status:'done', billMode:'timed', completedAt:'2026-12-04T19:00:00Z', '':'5700000', employee:'Nick', note:''}],
+  photos: [{photoId:'p1', boatId:'b1', taskId:'t0', url:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="%2399a"/></svg>'}],
+  parts: [
+    {partId:'pa1', taskId:'t0', boatId:'b1', partName:'Oil', partNumber:'15w40', supplier:'Mesco', quantity:'3', employee:'Nick', loggedAt:'2026-12-04T18:00:00Z', listPrice:'8.92'},
+    {partId:'pa2', taskId:'t0', boatId:'b1', partName:'Fuel filter', partNumber:'Racor 2000', supplier:'Mesco', quantity:'1', employee:'Nick', loggedAt:'2026-12-04T18:01:00Z'},
+    {partId:'pa3', taskId:'', boatId:'b2', partName:'Fuel filter', partNumber:'Racor 2000', supplier:'Mesco', quantity:'1', employee:'Nick', loggedAt:'2026-11-11T18:01:00Z'},
+    {partId:'pa4', taskId:'', boatId:'b2', partName:'Antifreeze', partNumber:'SBC31400R', supplier:'Mesco', quantity:'2 gal', employee:'Nick', loggedAt:'2026-11-11T18:02:00Z'}
+  ],
+  boatNotes: [{noteId:'n1', boatId:'b1', text:'Bilge pump failing\nFloat switch sticks', employee:'Nick', loggedAt:'2026-12-04T19:33:00Z'}]
+};
+  DEMO.timeSegments = [{ taskId: 't1', employee: 'Nick', startedAt: new Date(Date.now() - 600000).toISOString(), endedAt: '' }, { taskId: 't2', employee: 'Cory', startedAt: '2026-12-18T20:40:00Z', endedAt: '' }];
+  DEMO.tasks[0].status = 'active'; DEMO.tasks[0].activeEmployee = 'Nick'; DEMO.tasks[0].activeSince = new Date(Date.now() - 600000).toISOString();
+  let n = 0;
+  try{ localStorage.setItem('nmb_crew_key', 'demo'); localStorage.setItem('nelsonMarineClockState_v2', JSON.stringify({ currentUser: 'Nick' })); localStorage.setItem('nelsonMarineSearchProfileBoatId_v1', 'b1'); localStorage.removeItem('nelsonMarineClockQueue_v1'); localStorage.removeItem('nelsonMarineClockDataCache_v1'); }catch(e){}
+  const realFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts){
+    if (String(url).indexOf('script.google.com') === -1) return realFetch(url, opts);
+    const ok = (o) => Promise.resolve(new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } }));
+    if (!opts || opts.method !== 'POST') return ok(JSON.parse(JSON.stringify(window.DATA_FOR_DEMO_ || DEMO)));
+    const b = JSON.parse(opts.body); n++;
+    if (b.action === 'uploadPhoto') return ok({ ok: true, photoId: 'demoph' + n, url: 'data:image/jpeg;base64,' + b.imageData });
+    return ok({ ok: true, id: 'demot' + n, noteId: 'demon' + n, partId: 'demop' + n });
+  };
+})();
+</script>
+<script>
+/* ==========================================================================
+ * NELSON MARINE DATABASIN — MOBILE (BETA)  (this file: mobile-beta.html)
+ * ==========================================================================
+ * The redesigned boat page (Navy & Brass), running side by side with the
+ * classic Mobile Mode (index.html) until it has proven itself.
+ *
+ * Same backend, same actions: everything here goes through the exact same
+ * Code.gs routes index.html already uses (getAll, updateTask, addTask,
+ * deleteTask, uploadPhoto, deletePhoto, addPart, updatePart, deletePart,
+ * addBoatNote, deleteBoatNote, updateBoat, moveBoat/clearSlip/
+ * placeBoatInSlip). No server changes are needed to run it.
+ *
+ * It also shares index.html's localStorage keys on purpose (signed-in
+ * employee, offline queue, data cache, last open boat), so switching
+ * between the classic page and the beta is one continuous session.
+ *
+ * The sync, queue, retry, stale-override and stale-build code below is
+ * copied unchanged from index.html; see the comments there for the bugs
+ * each piece fixes. The beta's own code (rendering and the bottom-sheet
+ * pop-ups) starts at "icons" further down.
+ *
+ * What the beta adds on top of the classic page's behavior:
+ *   - one clock per person: starting a task pauses your other running task
+ *   - photos and parts link to the task you're timing (or the boat)
+ *   - parts: search past parts, "used on this boat before", +/- quantity
+ *     with units, barcode scan where the phone supports it
+ * Waiting on server changes (not in the beta yet): per-person clocks on a
+ * shared task, pinned/task-linked notes, reopening a completed task, and
+ * saving a time estimate on a new task.
+ * ========================================================================== */
+// ======================= CONFIG =======================
+const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyPOyqiEvgv_qH8ivtO-MU44PO-txgXUDK_gip24RwoJiFt-IIPXc5jrOHyT0bttHRFEw/exec';
+
+// ======================= HTML escaping =======================
+// Every value that came from the Sheet (task names, notes, part names,
+// customer names, anything a person typed) goes through esc() before it
+// is put into the page as HTML, and through jsArg() when it is passed to
+// an onclick="..." handler. Without this, a part named
+// <img src=x onerror=...> would run as code on every phone that shows it.
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
+
+// ======================= crew passcode =======================
+// Code.gs refuses every read and write that doesn't carry the crew
+// passcode (Script Properties CREW_KEY, made with generateCrewKey()).
+// It's typed once per phone/tablet and kept in localStorage, the same
+// way admin.html keeps the office passcode. If the passcode is wrong or
+// gets changed, the server answers authRequired and this screen comes
+// back. Anything still waiting in the offline queue stays queued and is
+// sent once the right passcode is in.
+const CREW_KEY_STORAGE = 'nmb_crew_key';
+function getCrewKey(){ try{ return localStorage.getItem(CREW_KEY_STORAGE) || ''; } catch(e){ return ''; } }
+function saveCrewKey_(k){ try{ if (k) localStorage.setItem(CREW_KEY_STORAGE, k); else localStorage.removeItem(CREW_KEY_STORAGE); } catch(e){} }
+function crewUrl_(action){ return WEBAPP_URL + '?action=' + encodeURIComponent(action) + '&key=' + encodeURIComponent(getCrewKey()); }
+function crewKeyRejected_(){
+  const hadKey = !!getCrewKey();
+  saveCrewKey_('');
+  showCrewLogin_(hadKey);
+}
+function showCrewLogin_(wasRejected){
+  let ov = document.getElementById('crewLoginOverlay');
+  if (!ov){
+    ov = document.createElement('div');
+    ov.id = 'crewLoginOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,25,40,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit;';
+    ov.innerHTML =
+      '<form id="crewLoginForm" style="background:#fff;color:#1a2b3c;border-radius:14px;padding:24px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4);">' +
+        '<div style="font-size:20px;font-weight:700;margin-bottom:6px;">Crew passcode</div>' +
+        '<div style="font-size:14px;color:#556;margin-bottom:14px;">Ask the office for the passcode. This device will remember it.</div>' +
+        '<input id="crewLoginInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:2px solid #c5d0dc;border-radius:10px;">' +
+        '<div id="crewLoginMsg" style="min-height:20px;font-size:14px;color:#c0392b;margin:8px 0;"></div>' +
+        '<button type="submit" style="width:100%;font-size:18px;font-weight:700;padding:12px;border:0;border-radius:10px;background:#1565c0;color:#fff;">Unlock</button>' +
+      '</form>';
+    document.body.appendChild(ov);
+    document.getElementById('crewLoginForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const input = document.getElementById('crewLoginInput');
+      const msg = document.getElementById('crewLoginMsg');
+      const typed = input.value.trim().toLowerCase();
+      if (!typed){ msg.textContent = 'Type the passcode first.'; return; }
+      msg.style.color = '#556'; msg.textContent = 'Checking…';
+      try{
+        const res = await fetch(WEBAPP_URL + '?action=checkCrewKey&key=' + encodeURIComponent(typed));
+        const json = await res.json();
+        if (json && json.ok){
+          saveCrewKey_(typed);
+          location.reload();
+          return;
+        }
+        msg.style.color = '#c0392b';
+        msg.textContent = 'Wrong passcode.';
+      } catch(err){
+        msg.style.color = '#c0392b';
+        msg.textContent = 'No connection. Try again when you have signal.';
+      }
+    });
+  }
+  const msg = document.getElementById('crewLoginMsg');
+  msg.style.color = '#c0392b';
+  msg.textContent = wasRejected ? 'The passcode was changed or is wrong. Enter the new one.' : '';
+  ov.style.display = 'flex';
+  setTimeout(() => { const i = document.getElementById('crewLoginInput'); if (i) i.focus(); }, 50);
+}
+if (!getCrewKey()) showCrewLogin_(false);
+// BUILD_VERSION is stamped by hand each time this file is shipped -- must
+// match version.json's "build" value at ship time. See checkForStaleBuild_
+// below for why this exists: a phone "pinned to home screen" on Android
+// has been observed serving an indefinitely stale cached copy of this
+// page's HTML even after GitHub Pages has a newer version, ignoring the
+// Cache-Control meta tags in <head> entirely (those are advisory, not
+// enforced). This is the active check that catches that: rather than
+// trusting the browser to notice a new version exists, this page asks
+// GitHub directly, on its own, every time it's opened and periodically
+// while left open, and puts an impossible-to-miss banner up if what's
+// running is behind -- instead of a mechanic silently working for hours
+// against logic that was already fixed.
+const BUILD_VERSION = '202612182156';
+
+// This page's local storage keys -- kept under their original
+// "nelsonMarineClock..." names even though this page is now Mobile Mode
+// rather than Search, since anyone still signed in with data cached
+// under these names shouldn't lose that on the rename. These were
+// shared with the old index.html before it was retired; Shop Mode
+// (board.html) has always used its own separate set.
+const STORAGE_KEY = 'nelsonMarineClockState_v2';
+const QUEUE_KEY = 'nelsonMarineClockQueue_v1';
+const CACHE_KEY = 'nelsonMarineClockDataCache_v1';
+
+// NFC tags are attached to the boats themselves (not the slips), so the
+// same tag stays correct no matter which slip -- or the yard -- a boat
+// ends up in. Tapping a boat's tag links here with ?boat=b47 (etc) --
+// this used to open a separate "index.html" page; that page is retired
+// now, and this one (formerly Search, now Mobile Mode) is what every
+// physical tag already mounted around the marina needs to keep working
+// against, unchanged.
+const tagUrlParams = new URLSearchParams(window.location.search);
+const tagBoatId = tagUrlParams.get('boat') || null;
+// ?slip= is kept as a secondary option -- e.g. looking up "whoever is in
+// slip 14 right now" -- but it's not what gets written onto a physical
+// tag; boats carry their own tag, not slips.
+const tagSlipId = tagUrlParams.get('slip') || null;
+// The tag URL should only steer the page on the actual NFC tap that
+// opened it. Once read, strip it from the address bar -- otherwise it
+// wins every reload of this same tab forever (e.g. iOS discarding a
+// backgrounded tab and reloading it later), snapping back to the tapped
+// boat even after deliberately switching to a different one via search.
+// A fresh tap still works fine regardless of what any open tab's address
+// bar currently shows.
+if (tagBoatId || tagSlipId){
+  window.history.replaceState(null, '', window.location.pathname);
+}
+
+// Which boat's profile (if any) was open, so a real browser reload --
+// including the silent ones mobile browsers do to a backgrounded tab --
+// comes back to the same boat instead of the empty search bar. Kept in
+// its own key, separate from STORAGE_KEY, since that blob gets
+// overwritten wholesale by Shop Mode's own save routine.
+const SEARCH_PROFILE_KEY = 'nelsonMarineSearchProfileBoatId_v1';
+function saveSearchProfileBoatId(boatId){
+  try{
+    if (boatId) localStorage.setItem(SEARCH_PROFILE_KEY, boatId);
+    else localStorage.removeItem(SEARCH_PROFILE_KEY);
+  } catch(e){}
+}
+function loadSearchProfileBoatId(){
+  try{ return localStorage.getItem(SEARCH_PROFILE_KEY) || null; } catch(e){ return null; }
+}
+// No RUNTIME_KEY/local segment history anymore -- a task's elapsed time
+// (accumulatedMs/activeSince) comes straight off the fetched task object
+// now, same as every other page, so there's nothing page-specific left to
+// persist for it. See liveMs() below.
+
+let DATA = null;
+let currentUser = null;
+// Per-task { status, activeSince, accumulatedMs, _setAt } guard, same
+// purpose and shape as board.html's -- see this file's mergeFetchedTasks
+// (added below, there wasn't one here before) and Code.gs's updateTask_
+// for why elapsed time is server truth now rather than reconstructed
+// from each device's own local segment history. _setAt (added alongside
+// the flushQueue retry fix -- see the BUG comment there) is when this
+// override was made, purely so staleOverrideWatchdog can tell "waiting
+// on a normal server round trip" apart from "this has been unconfirmed
+// for way too long, something's actually wrong."
+let pendingStatusOverride = {};
+// Every write to pendingStatusOverride should go through this rather
+// than assigning the object literal directly, so _setAt is never
+// accidentally left off one call site while present on the others.
+function setPendingOverride_(taskId, override){
+  pendingStatusOverride[taskId] = Object.assign({}, override, { _setAt: Date.now() });
+}
+// If an override sits unconfirmed by a real server fetch for longer
+// than this, something is genuinely wrong -- almost certainly the
+// original request never actually reached the server (see the BUG
+// comment on flushQueue) -- and the person should be told directly
+// rather than have the screen keep confidently showing a timer that the
+// database has no record of. Set well above the 15s poll interval and
+// the 30s queue-retry interval, so a couple of ordinary slow round trips
+// never trip it; this is specifically for "confirmed nothing, repeatedly,
+// for minutes."
+const STALE_OVERRIDE_MS = 2 * 60 * 1000;
+let isOnline = navigator.onLine;
+
+const dot = document.getElementById('dot');
+const netlabel = document.getElementById('netlabel');
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+const menuOverlay = document.getElementById('menuOverlay');
+const menuCloseBtn = document.getElementById('menuCloseBtn');
+const menuSwitchUser = document.getElementById('menuSwitchUser');
+const whoName = document.getElementById('menuWhoName');
+const overlay = document.getElementById('setupOverlay');
+const nameButtons = document.getElementById('nameButtons');
+
+// ======================= local persistence =======================
+// currentUser is read from (and written back into) the SAME blob
+// index.html uses, merging rather than overwriting so this page never
+// clobbers the main page's own currentCtx/activeTaskId/segStart/
+// sessionCompletions fields it doesn't know or need to care about.
+function loadSharedState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.currentUser) currentUser = saved.currentUser;
+  } catch(e){}
+}
+function saveCurrentUser(name){
+  currentUser = name;
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? JSON.parse(raw) : {};
+    saved.currentUser = name;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch(e){}
+}
+function cacheData(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); } catch(e){} }
+function loadCachedData(){ try{ const raw = localStorage.getItem(CACHE_KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+
+// ======================= queue + sync (shared queue with index.html) =======================
+function loadQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(e){ return []; } }
+function saveQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e){} }
+function enqueue(action, body){
+  const q = loadQueue();
+  q.push({ action, body });
+  saveQueue(q);
+  flushQueue();
+}
+async function postToSheet(action, body){
+  let res;
+  try{
+    res = await fetch(WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, body, { key: getCrewKey() }))
+    });
+  } catch(networkErr){
+    const e = new Error(networkErr.message || 'Network error'); e.isNetworkError = true; throw e;
+  }
+  const json = await res.json();
+  if (json && json.error){
+    const e = new Error(json.error);
+    // Wrong/missing crew passcode: nothing ran. Flagged separately so
+    // flushQueue keeps the action queued instead of dropping it.
+    if (json.authRequired){ e.isAuthError = true; crewKeyRejected_(); throw e; }
+    // transient:true (see withActiveTasksLock_ in Code.gs) means the
+    // request never actually ran at all -- pure lock contention, most
+    // likely several devices' actions landing within the same moment --
+    // as opposed to every other error shape here, which means the
+    // request DID run and was genuinely rejected. That distinction
+    // matters: a genuine rejection should be dropped after one try (see
+    // the BUG below for why retrying one forever is dangerous), but a
+    // transient one was never attempted and has to be retried, or the
+    // action it represents (most critically, a Start) silently never
+    // happens at all while the UI keeps showing it as if it had.
+    if (json.transient) e.isTransientError = true;
+    else e.isServerError = true;
+    throw e;
+  }
+  return json;
+}
+let flushing = false;
+// BUG THIS FIXES: an employee could tap Start, have that request hit
+// lock contention (several devices clocking in within the same moment,
+// most commonly right at shift-start) and come back with a transient
+// "system is busy" error -- which used to be treated exactly like a
+// genuine rejection ("task not found") and silently dropped after one
+// try, with nothing beyond a console.warn nobody was ever going to see.
+// The phone's own screen kept showing the timer running the whole time
+// regardless, because that display is driven by the optimistic
+// pendingStatusOverride set the moment Start was tapped, not by
+// anything the server actually confirmed -- and every 15-second
+// background poll for the rest of the shift kept re-applying that same
+// override on top of the server's real (never-started) row, masking the
+// mismatch completely. Hours later, Pause would finally reach a server
+// that had no record this task was ever started, and correctly compute
+// zero elapsed time. The fix is two-sided: this function keeps a
+// transient failure in the queue and retries it (see maxAttempts below)
+// instead of discarding it, and staleOverrideWatchdog() elsewhere in
+// this file stops trusting an unconfirmed override after a couple of
+// minutes and warns the person directly rather than silently masking a
+// mismatch for an entire shift.
+async function flushQueue(){
+  if (flushing) return;
+  if (!isOnline) return;
+  flushing = true;
+  try{
+    while (true){
+      const q = loadQueue();
+      if (q.length === 0) break;
+      const item = q[0];
+      try{
+        const result = await postToSheet(item.action, item.body);
+        if (item.action === 'addTask' && item.tempId && result && result.id){
+          reconcileTempTaskId(item.tempId, result.id);
+        }
+        // Only clear the override for a 'done' transition, and only once
+        // this exact call's own status still matches what's held -- same
+        // fix as board.html, for the same reason: 'done' is the one case
+        // that HAS to be cleared here, since a completed task moves out of
+        // Active Tasks entirely and will never again appear in a future
+        // getAll() fetch for mergeFetchedTasks (below) to confirm against.
+        // Everything else (active/paused/flagged/pending) is left alone
+        // here and only cleared once a real subsequent fetch confirms it --
+        // "our own POST came back OK" isn't proof a closely-timed,
+        // independent doGet is guaranteed to see that write yet, since
+        // Apps Script doesn't lock across separate executions.
+        if (item.action === 'updateTask' && item.body && item.body.taskId && item.body.status === 'done'
+            && pendingStatusOverride[item.body.taskId] && pendingStatusOverride[item.body.taskId].status === 'done'){
+          delete pendingStatusOverride[item.body.taskId];
+        }
+        const remaining = loadQueue(); remaining.shift(); saveQueue(remaining);
+      } catch(err){
+        if (err.isAuthError) break;
+        if (err.isNetworkError){ isOnline = false; updateConnBadge(); break; }
+        if (err.isTransientError){
+          // Never attempted server-side -- leave it at the front of the
+          // queue so the next flush (retryTick below, or the next
+          // enqueue/online event) tries it again. Capped at 8 attempts
+          // (roughly 4 minutes of retrying at the 30s retry interval)
+          // purely as a last-resort safety valve against a genuinely
+          // stuck item spinning forever; staleOverrideWatchdog will have
+          // already surfaced a visible warning to the person well before
+          // that cap is reached (see STALE_OVERRIDE_MS below).
+          item.attempts = (item.attempts || 0) + 1;
+          if (item.attempts < 8){
+            const requeued = loadQueue(); requeued[0] = item; saveQueue(requeued);
+            break;
+          }
+          console.warn('Giving up on a queued action after repeated "system busy" errors:', item, err.message);
+        } else {
+          console.warn('Dropping a queued action the server rejected:', item, err.message);
+          notifyActionFailed_(item);
+        }
+        const remaining2 = loadQueue(); remaining2.shift(); saveQueue(remaining2);
+      }
+    }
+  } finally { flushing = false; updateConnBadge(); }
+}
+// Retries anything left in the queue (most importantly a transient
+// failure held there by the block above) on a steady cadence, so a
+// busy-system error doesn't just sit unretried until the person happens
+// to tap something else. 30s is deliberately slower than the 15s data
+// refresh -- this is a fallback path for an uncommon case, not the
+// primary sync mechanism.
+setInterval(flushQueue, 30000);
+// Surfaces a DEFINITELY-rejected action (Drive storage full, a
+// permission error, any other genuine server-side rejection -- as
+// opposed to a transient "system busy" retry, handled separately
+// above) immediately, instead of leaving the person to find out up to
+// STALE_OVERRIDE_MS later via staleOverrideWatchdog. Reverts whatever
+// this action had already optimistically applied locally, then
+// re-syncs from the server, so the screen goes back to matching the
+// last known-good state instead of continuing to show a change that
+// never actually happened -- added after an incident where Drive
+// storage filled up, every write silently failed, and buttons
+// appeared to do nothing.
+function notifyActionFailed_(item){
+  if (item.action === 'addTask' && item.tempId){
+    DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
+  } else if (item.action === 'addPart' && item.tempId){
+    DATA.parts = (DATA.parts || []).filter(p => p.partId !== item.tempId);
+  } else if (item.body && item.body.taskId){
+    delete pendingStatusOverride[item.body.taskId];
+  }
+  refreshData();
+  const strip = document.getElementById('staleStrip');
+  const textEl = document.getElementById('staleStripText');
+  if (strip && textEl){
+    textEl.textContent = 'Update failed — please try again or check with the office.';
+    strip.classList.add('show');
+    clearTimeout(notifyActionFailed_._hideTimer);
+    notifyActionFailed_._hideTimer = setTimeout(() => strip.classList.remove('show'), 8000);
+  }
+}
+function reconcileTempTaskId(tempId, realId){
+  if (DATA){ const t = DATA.tasks.find(t => t.taskId === tempId); if (t) t.taskId = realId; }
+  if (pendingStatusOverride[tempId] !== undefined){ pendingStatusOverride[realId] = pendingStatusOverride[tempId]; delete pendingStatusOverride[tempId]; }
+  const q = loadQueue();
+  q.forEach(item => { if (item.body && item.body.taskId === tempId) item.body.taskId = realId; });
+  saveQueue(q);
+  if (currentProfileBoatId) renderBoatProfile();
+}
+function updateConnBadge(){
+  const q = loadQueue();
+  dot.className = 'dot ' + (isOnline ? 'on' : 'off');
+  netlabel.textContent = isOnline ? (q.length ? 'Syncing…' : 'Online') : ('Offline' + (q.length ? ' — ' + q.length + ' change(s) waiting' : ''));
+}
+window.addEventListener('online', ()=>{ isOnline = true; updateConnBadge(); flushQueue(); });
+window.addEventListener('offline', ()=>{ isOnline = false; updateConnBadge(); });
+
+// ======================= stale-override watchdog =======================
+// See the BUG comment on flushQueue for the full story: this is the
+// second half of that fix. An override that's still sitting in
+// pendingStatusOverride after STALE_OVERRIDE_MS means the server has
+// not agreed with what this screen is showing for that long, despite
+// repeated fetches (refreshData every 15s) and repeated retries
+// (flushQueue's own retry every 30s) -- something is genuinely stuck,
+// most likely a queued request that keeps failing, or one that's been
+// silently dropped. Rather than let the timer on screen keep looking
+// normal while the underlying data may not exist, this surfaces it
+// directly so the person can act (stay on this screen so the retry has
+// a chance to land, or flag it for the office) instead of finding out
+// only when they finally hit Pause hours later.
+function staleOverrideWatchdog(){
+  const strip = document.getElementById('staleStrip');
+  const textEl = document.getElementById('staleStripText');
+  const now = Date.now();
+  const staleIds = Object.keys(pendingStatusOverride).filter(id => {
+    const setAt = pendingStatusOverride[id]._setAt;
+    return setAt && (now - setAt) > STALE_OVERRIDE_MS;
+  });
+  if (staleIds.length === 0){
+    strip.classList.remove('show');
+    return;
+  }
+  const staleNames = staleIds.map(id => {
+    const t = DATA && DATA.tasks ? DATA.tasks.find(t => t.taskId === id) : null;
+    return t ? t.name : null;
+  }).filter(Boolean);
+  textEl.textContent = staleIds.length === 1
+    ? ('"' + (staleNames[0] || 'A task') + '" hasn\'t been confirmed by the server in a few minutes — don\'t trust this timer yet.')
+    : (staleIds.length + ' changes haven\'t been confirmed by the server in a few minutes — don\'t trust these timers yet.');
+  strip.classList.add('show');
+}
+document.getElementById('staleStripRetryBtn').addEventListener('click', () => {
+  flushQueue();
+  refreshData();
+});
+setInterval(staleOverrideWatchdog, 10000);
+
+// ======================= build-staleness check =======================
+// WHY THIS EXISTS: a phone with this page pinned to its home screen (the
+// normal way technicians use it) was found running a build from before
+// several timer/lock fixes had shipped -- Android's pinned-shortcut cache
+// had simply never re-fetched the page from GitHub Pages, and the
+// Cache-Control meta tags in <head> are advisory only, not something
+// every browser actually honors for a standalone/pinned shortcut. The
+// person using it had no way to know: the old page loaded fine, looked
+// normal, and quietly ran old logic (an old status-merge bug that let a
+// freshly-created task flip to 'paused' on its own; missing
+// activeEmployee tracking, which is what made a task only resumable by
+// whoever's device originally started it) for who knows how long before
+// anyone noticed the timers were wrong.
+//
+// This asks GitHub directly, on load and periodically while the page
+// stays open, whether a newer build exists -- deliberately NOT trusting
+// the browser's own cache for this one specific request (the cache-
+// busting query param below), since asking through the cache is exactly
+// what failed before. If what's running is behind, it says so loudly
+// rather than staying silent, and gives a one-tap way to actually get
+// the new version rather than trusting the person to know to clear their
+// cache.
+const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
+async function checkForStaleBuild_(){
+  try{
+    const res = await fetch(BUILD_CHECK_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return; // GitHub hiccup -- say nothing, try again next interval rather than false-alarming
+    const json = await res.json();
+    if (json.build && json.build !== BUILD_VERSION){
+      document.getElementById('buildStaleStrip').classList.add('show');
+    }
+  } catch(e){
+    // Offline, or GitHub unreachable -- not evidence of staleness either
+    // way, so stay quiet rather than guessing.
+  }
+}
+document.getElementById('buildStaleReloadBtn').addEventListener('click', () => {
+  // Cache-busting the navigation itself, not just this one fetch -- a
+  // plain location.reload() can still be served from the same stale
+  // cache that caused the problem in the first place.
+  window.location.href = window.location.pathname + '?v=' + Date.now();
+});
+checkForStaleBuild_();
+setInterval(checkForStaleBuild_, 5 * 60000);
+
+// ======================= sounds (same as the rest of the site) =======================
+let audioCtx = null;
+function getCtx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state==='suspended'){ audioCtx.resume(); } return audioCtx; }
+function tone(ctx, freq, startAt, dur){
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type='sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001, startAt);
+  g.gain.exponentialRampToValueAtTime(0.32, startAt+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, startAt+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(startAt); o.stop(startAt+dur+0.02);
+}
+function playStartSound(){ tone(getCtx(), 880, getCtx().currentTime, 0.16); }
+function playPauseSound(){ tone(getCtx(), 550, getCtx().currentTime, 0.16); }
+function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14); tone(ctx,440,ctx.currentTime+0.13,0.20); }
+
+// ======================= fetching =======================
+async function fetchAllData(){
+  const res = await fetch(crewUrl_('getAll'));
+  const json = await res.json();
+  if (json.authRequired) crewKeyRejected_();
+  if (json.error) throw new Error(json.error);
+  return json;
+}
+// RESTORED/NEW: this page never actually applied pendingStatusOverride to
+// fetched data at all -- the variable existed and got set on every
+// start/pause/flag/complete, but refreshData() below just replaced DATA
+// wholesale with whatever the server returned, so a periodic fetch racing
+// an in-flight status change could silently overwrite it with nothing to
+// protect against that. board.html had a related but different bug (it
+// DID apply the override, but cleared it too eagerly); this page's gap was
+// simpler and bigger -- there was no protection here at all. Same fix
+// pattern as board.html now: only STATUS is compared (activeSince/
+// accumulatedMs are independently-computed guesses that were never going
+// to match exactly), and once status agrees, the whole fetched task is
+// trusted from that point on.
+// A task this device has optimistically deleted but not yet confirmed
+// gone from an actual fetch -- Apps Script doesn't guarantee
+// read-after-write consistency across separate executions, so a
+// periodic refresh landing in the narrow window before the delete has
+// fully committed server-side would otherwise silently resurrect the
+// task right after it was removed. See deleteTaskHandler below for where
+// entries get added/removed.
+let pendingDeletedTaskIds = new Set();
+function mergeFetchedTasks(freshTasks){
+  const stillPresent = new Set();
+  freshTasks = freshTasks.filter(t => {
+    if (pendingDeletedTaskIds.has(t.taskId)){ stillPresent.add(t.taskId); return false; }
+    return true;
+  });
+  // Anything pending-delete that this fetch DIDN'T see at all is
+  // confirmed gone for real now -- stop tracking it (iterating a copy of
+  // the set since it's unsafe to delete from it while iterating live).
+  Array.from(pendingDeletedTaskIds).forEach(id => { if (!stillPresent.has(id)) pendingDeletedTaskIds.delete(id); });
+
+  return freshTasks.map(t => {
+    const override = pendingStatusOverride[t.taskId];
+    if (override === undefined) return t;
+    if (t.status === override.status){ delete pendingStatusOverride[t.taskId]; return t; }
+    return Object.assign({}, t, { status: override.status, activeSince: override.activeSince, accumulatedMs: override.accumulatedMs, activeEmployee: override.activeEmployee });
+  });
+}
+async function refreshData(){
+  try{
+    const json = await fetchAllData();
+    json.tasks = mergeFetchedTasks(json.tasks);
+    DATA = json;
+    cacheData();
+    isOnline = true;
+  } catch(e){
+    console.warn('Could not reach the marina system, using last cached data:', e);
+    const cached = loadCachedData();
+    if (cached){ DATA = cached; }
+    isOnline = false;
+  }
+  updateConnBadge();
+  // Skip rebuilding the profile while someone's actively composing a note
+  // with unsaved text in it -- a full re-render replaces the textarea
+  // element entirely, which would silently wipe out whatever they'd
+  // typed but hadn't saved yet. The next periodic refresh, once they've
+  // moved on, picks up the fresh data as normal.
+  const noteInput = document.getElementById('boatNoteInput');
+  const isComposingNote = noteInput && document.activeElement === noteInput && noteInput.value.trim().length > 0;
+  if (currentProfileBoatId && !isComposingNote) renderBoatProfile();
+}
+
+// ======================= lookups =======================
+function boatById(id){ return DATA.boats.find(b => b.boatId === id); }
+function customerById(id){ return DATA.customers.find(c => c.customerId === id); }
+function slipForBoat(boatId){ return DATA.locations.find(l => l.boatId === boatId); }
+function findTaskById(taskId){ return DATA.tasks.find(t => t.taskId === taskId); }
+
+// Elapsed time is server truth -- accumulatedMs (total logged before
+// whatever segment is currently open) plus (now - activeSince) if the
+// task is currently active. No local segment history to keep in sync,
+// so nothing here can diverge from what board.html or index.html show
+// for the same task.
+function liveMs(task){
+  const accumulated = Number(task.accumulatedMs) || 0;
+  const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
+  return accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+}
+function fmtElapsed(ms){
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0');
+  return h > 0 ? (h + ':' + mm + ':' + ss) : (mm + ':' + ss);
+}
+
+// ======================= identity (shared with index.html) =======================
+let pendingAfterSignIn = null;
+function openSetup(){
+  nameButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
+    '<button class="name-btn" data-name="'+esc(n)+'">'+esc(n)+'</button>').join('');
+  nameButtons.querySelectorAll('.name-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      saveCurrentUser(btn.dataset.name);
+      whoName.textContent = currentUser;
+      overlay.style.display='none';
+      if (pendingAfterSignIn){ const fn = pendingAfterSignIn; pendingAfterSignIn = null; fn(); }
+    });
+  });
+  overlay.style.display = 'flex';
+}
+function requireUser(action){
+  if (currentUser){ action(); return; }
+  pendingAfterSignIn = action;
+  openSetup();
+}
+hamburgerBtn.addEventListener('click', ()=>{ whoName.textContent = currentUser || '—'; menuOverlay.classList.add('show'); });
+menuCloseBtn.addEventListener('click', ()=> menuOverlay.classList.remove('show'));
+menuSwitchUser.addEventListener('click', ()=>{
+  menuOverlay.classList.remove('show');
+  openSetup();
+});
+// Shop Mode (board.html) is built for the shop's shared/wall-mounted
+// tablet, not an individual phone -- and unlike this menu here, it has
+// no hamburger/nav of its own to get back out with, just a back-arrow
+// for boat profiles. Tapping it by mistake on a personal phone leaves
+// you stuck using the browser's own Back button to escape, so this
+// confirms first rather than navigating instantly. Returning false from
+// an onclick on an <a> cancels the navigation entirely; true lets it
+// proceed as normal.
+function confirmShopMode(){
+  return confirm('Switch to Shop Mode?\n\nTo get back, use your browser\'s Back button — there\'s no menu button once you\'re there.');
+}
+
+// ======================= search =======================
+let currentProfileBoatId = null;
+// Renders a list of boats into the suggestions box and wires up the
+// click-to-open handler -- shared by both the empty-search default view
+// (active work orders) and normal search matches below, so that wiring
+// only lives in one place.
+function renderSuggestionRows(boatsList, sectionLabel, subLineFn){
+  const box = document.getElementById('searchSuggestions');
+  const rows = boatsList.map(b =>
+    '<div class="suggestion-item" data-boat="'+esc(b.boatId)+'">' +
+      '<div class="s-main">' + (esc(b.model) || '') + (esc(b.boatName) ? ' "'+esc(b.boatName)+'"' : '') + '</div>' +
+      '<div class="s-sub">' + esc(subLineFn(b)) + '</div>' +
+    '</div>'
+  ).join('');
+  box.innerHTML = (esc(sectionLabel) ? '<div class="suggestion-section-label">'+esc(sectionLabel)+'</div>' : '') + rows;
+  box.classList.add('show');
+  box.querySelectorAll('.suggestion-item[data-boat]').forEach(el=>{
+    el.addEventListener('click', ()=> openBoatProfile(el.dataset.boat));
+  });
+}
+function renderSearchSuggestions(){
+  const term = document.getElementById('boatSearch').value.trim().toLowerCase();
+  const box = document.getElementById('searchSuggestions');
+  // currentWorkOrder on a boat is a label stamped on at assignment time
+  // -- it's only ever cleared by the explicit "delete this work order"
+  // admin action, NOT when a boat's tasks simply get finished through
+  // the normal workflow. Trusting it to mean "there's open work here"
+  // would mean every boat that's EVER had a work order keeps showing up
+  // as active forever, long after the work is actually done. What
+  // genuinely means that is whether the boat has any row at all in
+  // Active Tasks -- tasks move out of that sheet the moment they're
+  // marked done, so anything still in DATA.tasks is real, open work.
+  const boatIdsWithOpenTasks = new Set((DATA.tasks || []).map(t => t.boatId));
+
+  // Nothing typed yet -- lead with what's actually in progress right now
+  // rather than a blank hint, since "what's active" is the far more
+  // common reason to open this page with an empty search bar than any
+  // particular boat name. The moment a letter is typed, this falls
+  // through to ordinary name/customer/work-order matching below.
+  if (!term){
+    // b999 is the permanent test-boat fixture (see task-history.html
+    // header notes) -- exclude it from this default/browsing suggestion
+    // list so it doesn't clutter real work orders. It's still fully
+    // reachable below by explicitly typing its name/ID.
+    const active = (DATA.boats || []).filter(b => boatIdsWithOpenTasks.has(b.boatId) && b.boatId !== 'b999');
+    if (active.length === 0){
+      box.innerHTML = '<div class="suggestion-section-label">Active Work Orders</div><div class="suggestion-item"><div class="s-main">Nothing active right now.</div></div>';
+      box.classList.add('show');
+      return;
+    }
+    renderSuggestionRows(active, 'Active Work Orders', b => {
+      const loc = slipForBoat(b.boatId);
+      return (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard') + ' · WO ' + b.currentWorkOrder;
+    });
+    return;
+  }
+
+  const matches = DATA.boats.filter(b => {
+    const cust = customerById(b.customerId);
+    const haystack = [cust ? cust.name : '', b.model, b.boatName, b.currentWorkOrder, b.boatId].filter(Boolean).join(' ').toLowerCase();
+    return haystack.indexOf(term) !== -1;
+  }).slice(0, 12);
+
+  if (matches.length === 0){
+    box.innerHTML = '<div class="suggestion-item"><div class="s-main">No boats match "'+esc(term)+'"</div></div>';
+    box.classList.add('show');
+    return;
+  }
+  renderSuggestionRows(matches, null, b => {
+    const cust = customerById(b.customerId);
+    const loc = slipForBoat(b.boatId);
+    const hasOpenWork = boatIdsWithOpenTasks.has(b.boatId);
+    return (cust ? cust.name : '—') + ' · ' + (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard') + (hasOpenWork ? ' · WO ' + b.currentWorkOrder : ' · No active work order');
+  });
+}
+document.getElementById('boatSearch').addEventListener('input', renderSearchSuggestions);
+// Tapping into the search bar shows the dropdown fresh (active work
+// orders if it's empty, otherwise whatever's already typed) -- it now
+// floats OVER the boat profile below rather than replacing it, since the
+// search bar stays visible all the time instead of being swapped out for
+// a separate "back to search" view.
+document.getElementById('boatSearch').addEventListener('focus', renderSearchSuggestions);
+// Tapping away closes it -- delayed slightly so a tap on a suggestion
+// item (which blurs the input first) has time to register its own click
+// before the dropdown disappears out from under it, same reasoning as
+// the notes Save button elsewhere on this page.
+document.getElementById('boatSearch').addEventListener('blur', () => {
+  setTimeout(() => { document.getElementById('searchSuggestions').classList.remove('show'); }, 150);
+});
+
+function openBoatProfile(boatId){
+  currentProfileBoatId = boatId;
+  saveSearchProfileBoatId(boatId);
+  document.getElementById('boatSearch').value = '';
+  document.getElementById('boatSearch').blur();
+  document.getElementById('searchSuggestions').classList.remove('show');
+  renderBoatProfile();
+}
+
+// ======================= task actions =======================
+function startTask(task){
+  requireUser(() => {
+    const now = new Date().toISOString();
+    task.status = 'active';
+    task.activeSince = now;
+    task.activeEmployee = currentUser || '';
+    // activeSince is sent along, not just status -- if this request sits
+    // queued for a while (phone closed right after this tap, no signal,
+    // etc.) before actually reaching the server, the server needs to know
+    // it was THIS moment that Start was tapped, not whenever the delayed
+    // request happens to finally arrive. See Code.gs's updateTask_ for
+    // the other half of this fix. activeEmployee is who's running it --
+    // shown as "Active — Name" on every device looking at this task.
+    setPendingOverride_(task.taskId, { status: 'active', activeSince: now, accumulatedMs: Number(task.accumulatedMs) || 0, activeEmployee: task.activeEmployee });
+    enqueue('updateTask', { taskId: task.taskId, status: 'active', activeSince: now, activeEmployee: task.activeEmployee });
+    playStartSound();
+    renderBoatProfile();
+  });
+}
+// Closes out whatever segment was open on this task (if any) and folds
+// it into accumulatedMs -- mirrors updateTask_'s own math server-side,
+// kept here purely so this device's own display updates instantly.
+// asOfMs defaults to right now, but callers that also need to tell the
+// SERVER the exact same moment (pause/complete/flag, all of which can
+// end up queued and delayed the same way Start can) should capture one
+// Date.now() and pass it to both this function and the enqueued request,
+// so the client's own display and what the server ends up recording
+// never disagree about which instant this segment actually ended.
+function closeOpenSegment_(task, asOfMs){
+  const asOf = asOfMs || Date.now();
+  const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
+  const prior = Number(task.accumulatedMs) || 0;
+  return openSince ? prior + Math.max(0, asOf - openSince) : prior;
+}
+function pauseTask(task){
+  const pausedAtMs = Date.now();
+  const newAccumulated = closeOpenSegment_(task, pausedAtMs);
+  task.status = 'paused';
+  task.activeSince = '';
+  task.activeEmployee = '';
+  task.accumulatedMs = newAccumulated;
+  setPendingOverride_(task.taskId, { status: 'paused', activeSince: '', accumulatedMs: newAccumulated, activeEmployee: '' });
+  enqueue('updateTask', { taskId: task.taskId, status: 'paused', segmentEndedAt: new Date(pausedAtMs).toISOString() });
+  playPauseSound();
+  renderBoatProfile();
+}
+function completeSimpleTask(task){
+  task.status = 'done';
+  const employee = currentUser || '';
+  setPendingOverride_(task.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(task.accumulatedMs) || 0 });
+  enqueue('updateTask', { taskId: task.taskId, status: 'done', employee });
+  playDoneSound();
+  renderBoatProfile();
+}
+let pendingCompleteTaskId = null;
+function openCompleteConfirm(task){
+  pendingCompleteTaskId = task.taskId;
+  document.getElementById('confirmTaskName').textContent = '"' + task.name + '"';
+  document.getElementById('confirmOverlay').style.display = 'flex';
+}
+function completeTimedTask(task){
+  const completedAtMs = Date.now();
+  const finalAccumulated = closeOpenSegment_(task, completedAtMs);
+  // Whoever's signed in on THIS device when Complete is pressed gets
+  // credited -- there's no "whoever started it" to track anymore since
+  // the billed duration below is the server's own running total, not
+  // reconstructed from any one device's local history.
+  const employee = currentUser || 'Unknown';
+  task.status = 'done';
+  task.activeSince = '';
+  task.activeEmployee = '';
+  task.accumulatedMs = finalAccumulated;
+  setPendingOverride_(task.taskId, { status: 'done', activeSince: '', accumulatedMs: finalAccumulated, activeEmployee: '' });
+  // ONE action, not two -- Code.gs's updateTask_ computes the true total
+  // itself and writes the Recorded Times entry as part of handling this
+  // same status change (see logFinalDuration_ in Code.gs). There used to
+  // be a separate 'logEntry' call here carrying a duration reconstructed
+  // from this device's own local segment history -- exactly what let two
+  // devices touching the same task disagree about how long it ran.
+  // segmentEndedAt is the actual tap-time, same reasoning as pauseTask.
+  enqueue('updateTask', { taskId: task.taskId, status: 'done', employee, segmentEndedAt: new Date(completedAtMs).toISOString() });
+  playDoneSound();
+  renderBoatProfile();
+}
+let pendingFlagTaskId = null;
+function openFlagConfirm(task){
+  pendingFlagTaskId = task.taskId;
+  document.getElementById('flagConfirmTaskName').textContent = '"' + task.name + '"';
+  document.getElementById('flagConfirmOverlay').style.display = 'flex';
+}
+function setFlag(task, flagged){
+  const flaggedAtMs = Date.now();
+  if (flagged){
+    task._preFlagStatus = task.status;
+    task.accumulatedMs = closeOpenSegment_(task, flaggedAtMs);
+    task.activeSince = '';
+    task.activeEmployee = '';
+    task.status = 'flagged';
+  } else {
+    task.status = task._preFlagStatus || 'pending';
+    delete task._preFlagStatus;
+  }
+  setPendingOverride_(task.taskId, { status: task.status, activeSince: task.activeSince || '', accumulatedMs: Number(task.accumulatedMs) || 0, activeEmployee: '' });
+  enqueue('updateTask', { taskId: task.taskId, status: task.status, segmentEndedAt: new Date(flaggedAtMs).toISOString() });
+  renderBoatProfile();
+}
+
+
+// ======================= photo upload (from index.html) =======================
+// ======================= photo upload =======================
+function compressImage(file, maxDim, quality){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim){ height = Math.round(height * maxDim / width); width = maxDim; }
+        else if (height > maxDim){ width = Math.round(width * maxDim / height); height = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d', { colorSpace: 'srgb' });
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Could not read that image'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read that file'));
+    reader.readAsDataURL(file);
+  });
+}
+async function uploadPhoto(file, boatId, taskId){
+  try{
+    const dataUrl = await compressImage(file, 1600, 0.72);
+    const base64 = dataUrl.split(',')[1];
+    return await postToSheet('uploadPhoto', { boatId, taskId: taskId || '', imageData: base64, mimeType: 'image/jpeg', employee: currentUser || '' });
+  } catch(err){
+    alert('Photo upload failed: ' + err.message);
+    return null;
+  }
+}
+async function uploadPhotoBatch(files, boatId, taskId, progressCb, onSuccessCb){
+  for (let i = 0; i < files.length; i++){
+    if (progressCb) progressCb(i + 1, files.length);
+    const result = await uploadPhoto(files[i], boatId, taskId);
+    if (result && result.ok && onSuccessCb) onSuccessCb(result);
+  }
+}
+
+// ======================= icons =======================
+function ic_(path, size, sw){
+  return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+}
+const I_ = {
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 4 4H6l4-4-1-6z"/>',
+  mapPin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  scan: '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  gallery: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  chevron: '<path d="M9 6l6 6-6 6"/>',
+  task: '<path d="M12 5v14M5 12h14"/>',
+  notes: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  parts: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+document.getElementById('menuCloseBtn').innerHTML = ic_(I_.x, 20, 2.25);
+
+// ======================= small helpers =======================
+function fmtShortTime(ms){
+  const mins = Math.round(Math.max(0, ms) / 60000);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h + ':' + String(m).padStart(2, '0');
+}
+function fmtDay(iso){
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const today = new Date();
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+function fmtStamp(iso){
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return '';
+  return fmtDay(iso) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+function isTimed_(t){ return String(t.billMode || '').trim().toLowerCase() !== 'complete'; }
+function completedMs_(t){
+  // Completed Tasks has a blank header in column J, so accumulatedMs can
+  // arrive under an empty key instead -- read either.
+  return Number(t.accumulatedMs) || Number(t['']) || 0;
+}
+function noteLines_(text){
+  return String(text || '').split(/\r?\n/).map(s => s.replace(/^\s*[•\-*]\s*/, '').trim()).filter(Boolean);
+}
+let toastTimer_ = null;
+function toast_(html){
+  const el = document.getElementById('toast');
+  el.innerHTML = html;
+  el.classList.add('show');
+  clearTimeout(toastTimer_);
+  toastTimer_ = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// The task this person's clock is on right now, on any boat. One clock
+// per person: starting another task pauses this one first.
+function myRunningTask_(){
+  if (!DATA || !currentUser) return null;
+  return (DATA.tasks || []).find(isMine_) || null;
+}
+// ----- per-person clocks -----
+// Code.gs (Dec 2026) sends timeSegments with getAll. Until that version is
+// deployed the beta falls back to the single shared clock.
+function clocksOn_(){ return !!(DATA && Array.isArray(DATA.timeSegments)); }
+function namesOn_(t){ return String(t.activeEmployee || '').split(',').map(x => x.trim()).filter(Boolean); }
+function isMine_(t){ return t.status === 'active' && !!currentUser && namesOn_(t).indexOf(currentUser) !== -1; }
+function openSegs_(taskId){ return clocksOn_() ? DATA.timeSegments.filter(s => s.taskId === taskId && !s.endedAt) : []; }
+// One person's time on a task: their closed segments plus any open one.
+function personMs_(taskId, who){
+  if (!clocksOn_()) return 0;
+  return DATA.timeSegments.filter(s => s.taskId === taskId && s.employee === who).reduce((sum, s) =>
+    sum + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
+}
+// Task total: closed time plus every open clock.
+const liveMsClassic_ = liveMs;
+liveMs = function(task){
+  const open = openSegs_(task.taskId);
+  if (!open.length) return liveMsClassic_(task);
+  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, Date.now() - new Date(s.startedAt).getTime()), 0);
+};
+function syncTaskFromSegs_(t){
+  const open = openSegs_(t.taskId);
+  if (open.length){
+    t.status = 'active';
+    t.activeSince = new Date(Math.min.apply(null, open.map(s => new Date(s.startedAt).getTime()))).toISOString();
+    t.activeEmployee = open.map(s => s.employee).join(', ');
+  } else if (t.status === 'active'){
+    t.status = 'paused'; t.activeSince = ''; t.activeEmployee = '';
+  }
+  setPendingOverride_(t.taskId, { status: t.status, activeSince: t.activeSince || '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: t.activeEmployee || '' });
+}
+function closeMySeg_(t, atIso){
+  let added = 0;
+  DATA.timeSegments.forEach(s => {
+    if (s.taskId === t.taskId && s.employee === currentUser && !s.endedAt){
+      s.endedAt = atIso; s.ms = Math.max(0, new Date(atIso).getTime() - new Date(s.startedAt).getTime()); added += s.ms;
+    }
+  });
+  // A task that was running before per-person clocks existed has no
+  // segment here yet; count its time the classic way.
+  if (!added && isMine_(t) && t.activeSince && !openSegs_(t.taskId).length) added = Math.max(0, new Date(atIso).getTime() - new Date(t.activeSince).getTime());
+  t.accumulatedMs = (Number(t.accumulatedMs) || 0) + added;
+  if (!openSegs_(t.taskId).length && isMine_(t)){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
+}
+function clockInLocal_(t){
+  const at = new Date().toISOString();
+  (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && isMine_(o)){ closeMySeg_(o, at); syncTaskFromSegs_(o); } });
+  // A legacy single-clock run by someone else: give it a segment locally
+  // too, matching what the server does.
+  if (t.status === 'active' && t.activeSince && !openSegs_(t.taskId).length){
+    namesOn_(t).forEach(n => DATA.timeSegments.push({ taskId: t.taskId, employee: n, startedAt: t.activeSince, endedAt: '' }));
+  }
+  if (!openSegs_(t.taskId).some(s => s.employee === currentUser)) DATA.timeSegments.push({ taskId: t.taskId, employee: currentUser, startedAt: at, endedAt: '' });
+  syncTaskFromSegs_(t);
+  enqueue('clockIn', { taskId: t.taskId, employee: currentUser, at });
+  playStartSound();
+}
+function clockOutLocal_(t, done){
+  const at = new Date().toISOString();
+  closeMySeg_(t, at);
+  const othersOpen = openSegs_(t.taskId).length;
+  if (done) t.doneRequested = 'yes';
+  if (!othersOpen && (done || t.doneRequested)){
+    t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
+    setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
+  } else syncTaskFromSegs_(t);
+  enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done });
+  if (done) playDoneSound(); else playPauseSound();
+  return othersOpen;
+}
+// The task new photos/parts should link to on the open boat: your own
+// running task if it's on this boat.
+function linkTaskForBoat_(boatId){
+  const mine = myRunningTask_();
+  return mine && mine.boatId === boatId ? mine : null;
+}
+
+// ======================= task actions (beta wrappers) =======================
+// With per-person clocks, Start on someone else's job adds your clock
+// alongside theirs. On the older server there's one clock per task, so
+// it asks before taking it over.
+function joinTask_(taskId){
+  const t = findTaskById(taskId);
+  if (!t) return;
+  if (!clocksOn_() && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
+  startTaskBeta(taskId);
+}
+function startTaskBeta(taskId){
+  requireUser(() => {
+    const task = findTaskById(taskId);
+    if (!task) return;
+    if (clocksOn_()){
+      clockInLocal_(task);
+      closeSheet_(); renderBoatProfile();
+      return;
+    }
+    (DATA.tasks || []).forEach(t => {
+      if (t.taskId !== taskId && t.status === 'active' && t.activeEmployee === currentUser) pauseTask(t);
+    });
+    startTask(task);
+    closeSheet_();
+  });
+}
+function pauseTaskBeta(taskId){
+  const task = findTaskById(taskId);
+  if (!task) return;
+  if (clocksOn_() && isMine_(task)){ clockOutLocal_(task, false); closeSheet_(); renderBoatProfile(); return; }
+  pauseTask(task);
+  closeSheet_();
+}
+function finishTaskBeta(taskId){
+  const task = findTaskById(taskId);
+  if (!task) return;
+  if (clocksOn_() && isTimed_(task) && isMine_(task)){
+    const mine = personMs_(task.taskId, currentUser);
+    const others = clockOutLocal_(task, true);
+    closeSheet_(); renderBoatProfile();
+    toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(task.name) + ' · ' + fmtShortTime(mine) + (others ? ' · others still working' : '') + '</span>');
+    return;
+  }
+  const ms = liveMs(task);
+  if (isTimed_(task)) completeTimedTask(task); else completeSimpleTask(task);
+  closeSheet_();
+  toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(task.name) + (isTimed_(task) ? ' · ' + fmtShortTime(ms) : '') + '</span>');
+}
+
+// ======================= sheet plumbing =======================
+let currentSheet_ = null; // { kind, ... }
+const sheetOverlay_ = document.getElementById('sheetOverlay');
+const sheetEl_ = document.getElementById('sheet');
+function showSheet_(kind, state){
+  currentSheet_ = Object.assign({ kind }, state || {});
+  renderSheet_();
+  sheetOverlay_.classList.add('show');
+  sheetEl_.scrollTop = 0;
+}
+function closeSheet_(){
+  currentSheet_ = null;
+  sheetOverlay_.classList.remove('show');
+  sheetEl_.innerHTML = '';
+}
+sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_) closeSheet_(); });
+function sheetHead_(title, opts){
+  opts = opts || {};
+  return '<div class="grab"></div><div class="sheet-head">' +
+    (opts.back ? '<button class="round" aria-label="Back" onclick="'+opts.back+'">'+ic_(I_.back, 20, 2.25)+'</button>' : '') +
+    '<h2>'+title+'</h2>' +
+    '<button class="round" aria-label="Close" onclick="closeSheet_()">'+ic_(I_.x, 18, 2.25)+'</button></div>';
+}
+function renderSheet_(){
+  if (!currentSheet_) return;
+  const k = currentSheet_.kind;
+  let html = '';
+  if (k === 'newTask') html = newTaskSheetHtml_();
+  else if (k === 'taskActions') html = taskActionsSheetHtml_();
+  else if (k === 'confirmDone') html = confirmDoneSheetHtml_();
+  else if (k === 'completed') html = completedSheetHtml_();
+  else if (k === 'photos') html = photosSheetHtml_();
+  else if (k === 'photoSource') html = photoSourceSheetHtml_();
+  else if (k === 'notes') html = notesSheetHtml_();
+  else if (k === 'parts') html = partsSheetHtml_();
+  else if (k === 'location') html = locationSheetHtml_();
+  sheetEl_.innerHTML = html;
+  const focusEl = sheetEl_.querySelector('[data-autofocus]');
+  if (focusEl) setTimeout(() => focusEl.focus(), 60);
+}
+
+// ======================= main page =======================
+function renderBoatProfile(){
+  const wrap = document.getElementById('profileContent');
+  document.getElementById('whoLabel').textContent = currentUser ? '· ' + currentUser : '';
+  if (!DATA || !currentProfileBoatId){
+    wrap.innerHTML = '<div class="start-empty">' + ic_(I_.search, 40, 1.75) + '<h2>Find a boat</h2><div>Search by boat, customer, or work order.</div></div>';
+    renderDock_(null);
+    return;
+  }
+  const boat = boatById(currentProfileBoatId);
+  if (!boat){ wrap.innerHTML = '<div class="start-empty"><h2>Boat not found</h2><div>It may have been removed.</div></div>'; renderDock_(null); return; }
+
+  const cust = customerById(boat.customerId);
+  const loc = slipForBoat(boat.boatId);
+  const locLabel = loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+  const openTasks = DATA.tasks.filter(t => t.boatId === boat.boatId && t.status !== 'done')
+    .sort((a,b)=>(a.priority||2)-(b.priority||2) || (a.order||0)-(b.order||0));
+  const completed = (DATA.completedTasks || []).filter(t => t.boatId === boat.boatId)
+    .sort((a,b)=> (b.completedAt||'').localeCompare(a.completedAt||''));
+  const notes = (DATA.boatNotes || []).filter(n => n.boatId === boat.boatId)
+    .sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''));
+
+  const thumb = boat.thumbnailPhotoId ? (DATA.photos || []).find(p => p.photoId === boat.thumbnailPhotoId) : null;
+  const hero = thumb
+    ? '<div class="hero"><img src="'+esc(thumb.url)+'" alt="Boat photo" onclick="openPhotoViewer('+jsArg(thumb.photoId)+')"><button class="hero-edit" aria-label="Change boat photo" onclick="openPhotoSource('+jsArg('thumb')+')">'+ic_(I_.pencil, 18)+'</button></div>'
+    : '<div class="hero"><button class="hero-add" onclick="openPhotoSource('+jsArg('thumb')+')">'+ic_(I_.camera, 28, 1.75)+'Add boat photo</button></div>';
+
+  const hasName = !!(boat.boatName && boat.boatName.trim());
+  const title = hasName ? boat.boatName : (boat.model || 'Boat');
+  const sub = [hasName ? boat.model : '', boat.loa].filter(Boolean).join(' · ');
+  const woPill = (openTasks.length > 0 && boat.currentWorkOrder) ? 'WO ' + boat.currentWorkOrder : 'No active work order';
+
+  const taskRows = openTasks.map(taskRowBeta_).join('');
+  const pinned = notes.filter(n => isPinned_(n));
+  const latestNote = clocksOn_() ? null : notes[0];
+  const shownDone = completed.slice(0, showAllCompleted_ ? completed.length : 5);
+
+  wrap.innerHTML =
+    hero +
+    '<div class="title-card">' +
+      '<button class="card-edit" aria-label="Edit boat details" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')">'+ic_(I_.pencil, 18)+'</button>' +
+      '<h1 class="boat-name">'+esc(title)+'</h1>' +
+      (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
+      '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
+      '<div class="pill-row">' +
+        '<button class="pill loc" onclick="openLocationSheet('+jsArg(boat.boatId)+')">'+ic_(I_.mapPin, 16)+esc(locLabel)+'</button>' +
+        '<span class="pill wo">'+esc(woPill)+'</span>' +
+      '</div>' +
+    '</div>' +
+    '<section class="section"><div class="section-head"><span class="label">To do · '+openTasks.length+'</span></div>' +
+      (openTasks.length ? '<div>'+taskRows+'</div>' : '<div class="empty">Nothing open on this boat.</div>') +
+    '</section>' +
+    '<section class="section"><div class="section-head"><span class="label">'+ic_(clocksOn_() ? I_.pin : I_.notes, 14, 2.25)+(clocksOn_() ? 'Pinned notes' : 'Notes')+'</span>' +
+      '<button class="link-btn" onclick="openNotes()">All notes · '+notes.length+'</button></div>' +
+      (clocksOn_() ? (pinned.length ? pinned.map(n => '<div class="note-card" onclick="openNotes()"><ul>'+noteLines_(n.text).slice(0,3).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
+          '<div class="note-meta">'+[esc(n.employee), esc(fmtStamp(n.loggedAt))].filter(Boolean).join(' · ')+'</div></div>').join('') : '<div class="empty">Nothing pinned.</div>') : '') +
+      (clocksOn_() ? '' : latestNote
+        ? '<div class="note-card" onclick="openNotes()"><ul>'+noteLines_(latestNote.text).slice(0,3).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
+          '<div class="note-meta">'+[esc(latestNote.employee), esc(fmtStamp(latestNote.loggedAt))].filter(Boolean).join(' · ')+'</div></div>'
+        : '<div class="empty">No notes yet.</div>') +
+    '</section>' +
+    '<section class="section"><div class="section-head"><span class="label">Completed · '+completed.length+'</span></div>' +
+      (completed.length
+        ? shownDone.map(t =>
+            '<button class="done-row" onclick="openCompleted('+jsArg(t.taskId)+')"><span class="check">'+ic_(I_.check, 18, 2.5)+'</span>' +
+            '<span class="grow">'+esc(t.name)+'</span><span class="date">'+esc(fmtDay(t.completedAt))+'</span>'+ic_(I_.chevron, 16)+'</button>').join('') +
+          (completed.length > 5 && !showAllCompleted_ ? '<button class="more-btn" onclick="showAllCompleted_=true;renderBoatProfile()">Show all '+completed.length+'</button>' : '')
+        : '<div class="empty">No completed tasks yet.</div>') +
+    '</section>' +
+    '<div id="dockSpacer" style="height:160px"></div>';
+  renderDock_(boat);
+}
+let showAllCompleted_ = false;
+
+function taskRowBeta_(t){
+  const id = jsArg(t.taskId);
+  let dot = '', subParts = [], right = '';
+  const ms = liveMs(t);
+  if (t.status === 'flagged'){
+    dot = 'flagged';
+    subParts.push('<span class="task-sub flag">Flagged · can\'t finish</span>');
+  } else if (t.status === 'active'){
+    dot = 'running';
+    const others = namesOn_(t).filter(n => n !== currentUser);
+    const badges = others.slice(0, 2).map(who => {
+      const timeHtml = clocksOn_()
+        ? '<span class="worker-time" data-task="'+esc(t.taskId)+'" data-person="'+esc(who)+'" data-short="1">'+fmtShortTime(personMs_(t.taskId, who))+'</span>'
+        : '<span class="worker-time" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
+      return '<span class="worker" title="'+esc(who)+' is working on this"><span class="worker-dot">'+esc(who.charAt(0).toUpperCase())+'</span>'+timeHtml+'</span>';
+    }).join('');
+    if (isMine_(t)){
+      subParts.push('<span class="task-sub">Timing · you</span>');
+      const mineHtml = clocksOn_()
+        ? '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-person="'+esc(currentUser)+'" data-short="1">'+fmtShortTime(personMs_(t.taskId, currentUser))+'</span>'
+        : '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
+      right = badges + mineHtml;
+    } else {
+      right = badges + '<button class="row-btn" onclick="joinTask_('+id+')">Start</button>';
+    }
+  } else if (!isTimed_(t)){
+    right = '<button class="row-btn brass" onclick="finishTaskBeta('+id+')">Done</button>';
+    subParts.push('<span class="task-sub">Check off when finished</span>');
+  } else if (t.status === 'paused'){
+    dot = 'paused';
+    subParts.push('<span class="task-sub">Paused · '+fmtShortTime(ms)+' so far</span>');
+    right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Resume</button>';
+  } else {
+    if (ms > 0) subParts.push('<span class="task-sub">'+fmtShortTime(ms)+' so far</span>');
+    right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Start</button>';
+  }
+  if (Number(t.estimateMin) > 0 && subParts.length < 2) subParts.push('<span class="task-sub">est ' + esc(fmtEstimate_(t.estimateMin)) + '</span>');
+  const tn = latestTaskNote_(t.taskId);
+  const noteTag = tn ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
+  return '<div class="task-row"><span class="task-dot '+dot+'"></span>' +
+    '<button class="task-main" onclick="openTaskActions('+id+')"><div class="task-name">'+esc(t.name)+'</div>'+subParts.join('')+noteTag+'</button>' +
+    right + '</div>';
+}
+
+function renderDock_(boat){
+  const panel = document.getElementById('clockPanel');
+  const bar = document.getElementById('tabbar');
+  const mine = myRunningTask_();
+  if (mine){
+    const mineBoat = boatById(mine.boatId);
+    const elsewhere = boat && mine.boatId !== boat.boatId;
+    const boatLabel = mineBoat ? (mineBoat.boatName || mineBoat.model || '') : '';
+    panel.innerHTML = '<div class="clock">' +
+      '<div class="clock-top"><div style="min-width:0">' +
+        '<div class="clock-label">Now timing' + (elsewhere || !boat ? ' · ' + esc(boatLabel) : '') + '</div>' +
+        '<div class="clock-task">'+esc(mine.name)+'</div></div>' +
+        (clocksOn_()
+          ? '<div class="clock-time" data-task="'+esc(mine.taskId)+'" data-person="'+esc(currentUser)+'">'+fmtElapsed(personMs_(mine.taskId, currentUser))+'</div></div>'
+          : '<div class="clock-time" data-task="'+esc(mine.taskId)+'">'+fmtElapsed(liveMs(mine))+'</div></div>') +
+      '<div class="clock-btns">' +
+        '<button class="big pause" onclick="pauseTaskBeta('+jsArg(mine.taskId)+')">Pause</button>' +
+        '<button class="big done" onclick="openConfirmDone('+jsArg(mine.taskId)+')">Done</button>' +
+      '</div></div>';
+  } else {
+    panel.innerHTML = '';
+  }
+  if (boat){
+    const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId).length;
+    const notes = (DATA.boatNotes || []).filter(n => n.boatId === boat.boatId).length;
+    const parts = (DATA.parts || []).filter(p => p.boatId === boat.boatId).length;
+    const tab = (fn, icon, label, n) => '<button class="tab" onclick="'+fn+'">'+ic_(icon, 28)+'<span>'+label+(n ? ' <span class="count">'+n+'</span>' : '')+'</span></button>';
+    bar.innerHTML = tab('openNewTask()', I_.task, 'Task') + tab('openPhotos()', I_.camera, 'Photos', photos) + tab('openNotes()', I_.notes, 'Notes', notes) + tab('openParts()', I_.parts, 'Parts', parts);
+    bar.style.display = 'grid';
+  } else {
+    bar.innerHTML = ''; bar.style.display = 'none';
+  }
+  requestAnimationFrame(() => {
+    const spacer = document.getElementById('dockSpacer');
+    if (spacer) spacer.style.height = (document.getElementById('dock').offsetHeight + 24) + 'px';
+  });
+}
+
+function tickTimers(){
+  if (!DATA) return;
+  document.querySelectorAll('[data-task]').forEach(el => {
+    const task = findTaskById(el.dataset.task);
+    if (!task) return;
+    const ms = el.dataset.person ? personMs_(task.taskId, el.dataset.person) : liveMs(task);
+    el.textContent = el.dataset.short ? fmtShortTime(ms) : fmtElapsed(ms);
+  });
+}
+
+// ======================= task sheets =======================
+function openNewTask(){
+  if (!currentProfileBoatId) return;
+  showSheet_('newTask', { name: '' });
+}
+function newTaskSheetHtml_(){
+  return sheetHead_('New task') +
+    '<div class="field"><span class="label">What\'s the job</span>' +
+      '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" data-autofocus autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
+    (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row">' +
+      [30, 60, 120, 240].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
+    '</div></div>' : '') +
+    '<div class="btn-grid"><button class="btn secondary" onclick="addTaskBeta(false)">Add</button>' +
+      '<button class="btn primary" onclick="addTaskBeta(true)">Add &amp; start</button></div>';
+}
+function addTaskBeta(andStart){
+  const input = document.getElementById('newTaskName');
+  const name = input ? input.value.trim() : '';
+  if (!name){ if (input) input.focus(); return; }
+  const boatId = currentProfileBoatId;
+  const tempId = 'temp_' + Date.now();
+  const boat = boatById(boatId);
+  const existing = DATA.tasks.filter(t => t.boatId === boatId);
+  const estimateMin = (currentSheet_ && currentSheet_.est) || 0;
+  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
+  enqueueWithTemp_('addTask', Object.assign({ boatId, name, billMode: 'timed' }, estimateMin ? { estimateMin } : {}), tempId);
+  closeSheet_();
+  if (andStart) startTaskBeta(tempId); else renderBoatProfile();
+}
+function openTaskActions(taskId){ showSheet_('taskActions', { taskId }); }
+function taskActionsSheetHtml_(){
+  const t = findTaskById(currentSheet_.taskId);
+  if (!t) return sheetHead_('Task');
+  const id = jsArg(t.taskId);
+  const ms = liveMs(t);
+  const btns = [];
+  if (t.status === 'flagged'){
+    btns.push('<button class="btn navy" onclick="setFlag(findTaskById('+id+'), false);closeSheet_()">Unflag</button>');
+  } else {
+    if (t.status === 'active') btns.push('<div class="btn-grid"><button class="btn secondary" onclick="pauseTaskBeta('+id+')">Pause</button><button class="btn primary" onclick="openConfirmDone('+id+')">Done</button></div>');
+    else if (isTimed_(t)) btns.push('<div class="btn-grid"><button class="btn secondary" onclick="startTaskBeta('+id+')">'+(t.status === 'paused' ? 'Resume' : 'Start')+'</button><button class="btn primary" onclick="openConfirmDone('+id+')">Done</button></div>');
+    else btns.push('<button class="btn primary" onclick="finishTaskBeta('+id+')">Done</button>');
+    if (t.status !== 'active') btns.push('<button class="btn quiet" onclick="closeSheet_();openFlagConfirm(findTaskById('+id+'))">'+ic_(I_.flag, 18)+'Flag: can\'t finish</button>');
+  }
+  if (t.source === 'mobile') btns.push('<button class="btn danger" onclick="closeSheet_();deleteTaskHandler('+id+')">'+ic_(I_.trash, 18)+'Delete task</button>');
+  const statusLine = t.status === 'active' ? 'Timing · ' + (t.activeEmployee || '') : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : 'Not started';
+  return sheetHead_(esc(t.name)) +
+    (isTimed_(t) ? '<div class="summary"><div class="muted">'+esc(statusLine)+'</div><div class="summary-time" data-task="'+esc(t.taskId)+'">'+fmtElapsed(ms)+'</div></div>' : '') +
+    btns.join('');
+}
+function openConfirmDone(taskId){ showSheet_('confirmDone', { taskId }); }
+function confirmDoneSheetHtml_(){
+  const t = findTaskById(currentSheet_.taskId);
+  if (!t) return sheetHead_('Done');
+  return sheetHead_(esc(t.name)) +
+    '<div class="summary"><div class="muted">Total time</div><div class="summary-time" data-task="'+esc(t.taskId)+'">'+fmtElapsed(liveMs(t))+'</div></div>' +
+    '<div class="btn-grid"><button class="btn secondary" onclick="closeSheet_()">Not yet</button>' +
+    '<button class="btn primary" onclick="finishTaskBeta('+jsArg(t.taskId)+')">Done</button></div>';
+}
+// The classic page's flag confirm uses its own overlay; the beta asks
+// with a plain confirm instead.
+function openFlagConfirm(task){
+  if (!task) return;
+  if (confirm('Flag "' + task.name + '" as something that can\'t be finished? The office will see it.')) setFlag(task, true);
+}
+function openCompleted(taskId){ showSheet_('completed', { taskId }); }
+function completedSheetHtml_(){
+  const t = (DATA.completedTasks || []).find(x => x.taskId === currentSheet_.taskId);
+  if (!t) return sheetHead_('Completed task');
+  const parts = (DATA.parts || []).filter(p => p.taskId === t.taskId);
+  const photos = (DATA.photos || []).filter(p => p.taskId === t.taskId);
+  const ms = completedMs_(t);
+  return sheetHead_(esc(t.name)) +
+    '<div class="summary">' +
+      '<div class="muted">Done '+esc(fmtDay(t.completedAt))+(t.employee ? ' · ' + esc(t.employee) : '')+'</div>' +
+      (isTimed_(t) ? '<div class="summary-time">'+fmtShortTime(ms)+'</div>' : '') +
+      (t.note ? '<div>'+esc(t.note)+'</div>' : '') +
+    '</div>' +
+    (parts.length ? '<div><span class="label">Parts · '+parts.length+'</span>' + parts.map(p => partRowStatic_(p)).join('') + '</div>' : '') +
+    (photos.length ? '<div class="field"><span class="label">Photos · '+photos.length+'</span><div class="photo-grid">'+photos.map(photoTile_).join('')+'</div></div>' : '') +
+    '<button class="btn navy" onclick="reopenTask_('+jsArg(t.taskId)+')">Reopen task</button>';
+}
+// Moves the finished task back to the to-do list with its time so far
+// (Code.gs's updateTask_ -> moveTaskBackToActive_, the same "undo" the
+// office uses). Completing it again replaces its Recorded Times entry
+// with the new total.
+function reopenTask_(taskId){
+  const t = (DATA.completedTasks || []).find(x => x.taskId === taskId);
+  if (!t) return;
+  if (!confirm('Reopen "' + t.name + '"? It goes back on the to-do list with its time so far.')) return;
+  const existing = DATA.tasks.filter(x => x.boatId === t.boatId);
+  DATA.completedTasks = DATA.completedTasks.filter(x => x.taskId !== taskId);
+  DATA.tasks.push({ taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '' });
+  enqueue('updateTask', { taskId, status: 'pending' });
+  closeSheet_();
+  renderBoatProfile();
+  toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(t.name) + ' is back on the list</span>');
+}
+
+// ======================= location =======================
+function openLocationSheet(boatId){ locationPickerBoatId = boatId; showSheet_('location', { boatId }); }
+function locationSheetHtml_(){
+  const boatId = currentSheet_.boatId;
+  const currentLoc = slipForBoat(boatId);
+  const emptySlips = (DATA.locations || []).filter(l => !l.boatId).sort((a,b) =>
+    parseInt((a.slipId.match(/\d+/) || ['0'])[0], 10) - parseInt((b.slipId.match(/\d+/) || ['0'])[0], 10));
+  let html = sheetHead_('Where is the boat?');
+  let list = '';
+  if (currentLoc) list += '<button class="name-btn" onclick="closeSheet_();locationPickerBoatId='+jsArg(boatId)+';setBoatLocation(null)">Yard</button>';
+  list += emptySlips.map(l => '<button class="name-btn" onclick="closeSheet_();locationPickerBoatId='+jsArg(boatId)+';setBoatLocation('+jsArg(l.slipId)+')">Slip '+esc((l.slipId.match(/\d+/) || ['?'])[0])+'</button>').join('');
+  return html + '<div>' + (list || '<div class="empty">No empty slips right now.</div>') + '</div>';
+}
+
+// ======================= photos =======================
+let photoTarget_ = 'task'; // 'task' or 'boat' for new photos
+function openPhotos(){ photoTarget_ = 'task'; showSheet_('photos', {}); }
+function photoTile_(p){
+  const badge = p.taskId
+    ? '<span class="badge task" aria-label="Linked to a task">'+ic_(I_.clock, 14, 2.25)+'</span>'
+    : '<span class="badge boat" aria-label="Saved to the boat">'+ic_(I_.pin, 14, 2.25)+'</span>';
+  return '<button class="photo" onclick="openPhotoViewer('+jsArg(p.photoId)+')"><img src="'+esc(p.url)+'" alt="" loading="lazy">'+badge+'</button>';
+}
+function photosSheetHtml_(){
+  const boatId = currentProfileBoatId;
+  const photos = (DATA.photos || []).filter(p => p.boatId === boatId).slice().reverse();
+  const linkTask = linkTaskForBoat_(boatId);
+  const target = linkTask ? photoTarget_ : 'boat';
+  const uploading = currentSheet_.uploading;
+  return sheetHead_('Photos · ' + photos.length) +
+    (photos.length ? '<div class="photo-grid">'+photos.map(photoTile_).join('')+'</div>' : '<div class="empty">No photos yet.</div>') +
+    (linkTask ? '<div class="field"><span class="label">New photos go to</span><div class="seg">' +
+      '<button class="chip'+(target === 'task' ? ' on' : '')+'" onclick="photoTarget_=\'task\';renderSheet_()">'+ic_(I_.clock, 16, 2.25)+'<span>'+esc(linkTask.name)+'</span></button>' +
+      '<button class="chip boat'+(target === 'boat' ? ' on' : '')+'" onclick="photoTarget_=\'boat\';renderSheet_()">'+ic_(I_.pin, 16, 2.25)+'Boat</button>' +
+    '</div></div>' : '') +
+    '<div class="btn-grid"><button class="btn secondary" '+(uploading ? 'disabled' : '')+' onclick="pickPhotos_(\'gallery\')">'+ic_(I_.gallery, 22)+'Gallery</button>' +
+      '<button class="btn primary" '+(uploading ? 'disabled' : '')+' onclick="pickPhotos_(\'camera\')">'+ic_(I_.camera, 22)+(uploading ? esc(uploading) : 'Camera')+'</button></div>';
+}
+let photoUploadContext = null;
+function pickPhotos_(source){
+  const boatId = currentProfileBoatId;
+  const linkTask = linkTaskForBoat_(boatId);
+  const taskId = (linkTask && photoTarget_ === 'task' && String(linkTask.taskId).indexOf('temp_') !== 0) ? linkTask.taskId : null;
+  photoUploadContext = { boatId, taskId, onProgress: (n, total) => {
+      if (currentSheet_ && currentSheet_.kind === 'photos'){ currentSheet_.uploading = total > 1 ? ('Uploading ' + n + ' of ' + total) : 'Uploading…'; renderSheet_(); }
+    },
+    onDone: () => { if (currentSheet_ && currentSheet_.kind === 'photos'){ currentSheet_.uploading = null; renderSheet_(); } renderBoatProfile(); } };
+  document.getElementById(source === 'camera' ? 'cameraInput' : 'galleryInput').click();
+}
+// Boat (hero) photo: choose camera or gallery first.
+function openPhotoSource(purpose){ showSheet_('photoSource', { purpose }); }
+function photoSourceSheetHtml_(){
+  return sheetHead_('Boat photo') +
+    '<div class="btn-grid"><button class="btn secondary" onclick="pickThumb_(\'gallery\')">'+ic_(I_.gallery, 22)+'Gallery</button>' +
+    '<button class="btn primary" onclick="pickThumb_(\'camera\')">'+ic_(I_.camera, 22)+'Camera</button></div>';
+}
+function pickThumb_(source){
+  const boatId = currentProfileBoatId;
+  photoUploadContext = { boatId, taskId: null, single: true,
+    onEach: async (result) => {
+      const boat = boatById(boatId);
+      if (boat) boat.thumbnailPhotoId = result.photoId;
+      try{ await postToSheet('updateBoat', { id: boatId, thumbnailPhotoId: result.photoId }); }
+      catch(err){ console.warn('Could not save the new boat photo:', err); }
+    },
+    onDone: () => renderBoatProfile() };
+  closeSheet_();
+  document.getElementById(source === 'camera' ? 'cameraInput' : 'galleryInput').click();
+}
+function handleChosenFiles(fileList){
+  let files = Array.from(fileList || []);
+  const ctx = photoUploadContext; photoUploadContext = null;
+  if (!ctx || files.length === 0) return;
+  if (ctx.single) files = files.slice(0, 1);
+  uploadPhotoBatch(files, ctx.boatId, ctx.taskId, ctx.onProgress, (result) => {
+    DATA.photos = DATA.photos || [];
+    DATA.photos.push({ boatId: ctx.boatId, taskId: ctx.taskId || '', url: result.url, photoId: result.photoId, employee: currentUser || '', uploadedAt: new Date().toISOString() });
+    if (ctx.onEach) ctx.onEach(result);
+  }).then(() => { if (ctx.onDone) ctx.onDone(); });
+}
+document.getElementById('cameraInput').addEventListener('change', (e) => { handleChosenFiles(e.target.files); e.target.value = ''; });
+document.getElementById('galleryInput').addEventListener('change', (e) => { handleChosenFiles(e.target.files); e.target.value = ''; });
+
+let viewedPhotoId_ = null;
+function openPhotoViewer(photoId){
+  const p = (DATA.photos || []).find(x => x.photoId === photoId);
+  if (!p) return;
+  viewedPhotoId_ = photoId;
+  document.getElementById('photoViewImg').src = p.url;
+  const boat = boatById(p.boatId);
+  const isThumb = boat && boat.thumbnailPhotoId === photoId;
+  const task = p.taskId ? (findTaskById(p.taskId) || (DATA.completedTasks || []).find(t => t.taskId === p.taskId)) : null;
+  document.getElementById('photoViewBtns').innerHTML =
+    (task ? '<button disabled>'+ic_(I_.clock, 16)+' '+esc(task.name)+'</button>' : '') +
+    (!isThumb && !p.taskId ? '<button onclick="makeBoatPhoto_()">Use as boat photo</button>' : '') +
+    '<button class="danger" onclick="deleteViewedPhoto_()">Delete</button>' +
+    '<button onclick="closePhotoViewer_()">Close</button>';
+  document.getElementById('photoViewer').classList.add('show');
+}
+function closePhotoViewer_(){ document.getElementById('photoViewer').classList.remove('show'); viewedPhotoId_ = null; }
+document.getElementById('photoViewer').addEventListener('click', (e) => { if (e.target.id === 'photoViewer') closePhotoViewer_(); });
+async function makeBoatPhoto_(){
+  const p = (DATA.photos || []).find(x => x.photoId === viewedPhotoId_);
+  if (!p) return;
+  const boat = boatById(p.boatId);
+  if (boat) boat.thumbnailPhotoId = p.photoId;
+  closePhotoViewer_();
+  renderBoatProfile();
+  try{ await postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: p.photoId }); }
+  catch(err){ alert('Could not save the boat photo: ' + (err && err.message ? err.message : err)); }
+}
+async function deleteViewedPhoto_(){
+  const photoId = viewedPhotoId_;
+  const p = (DATA.photos || []).find(x => x.photoId === photoId);
+  if (!p || !confirm('Delete this photo? This can\'t be undone.')) return;
+  closePhotoViewer_();
+  try{
+    await postToSheet('deletePhoto', { photoId });
+    DATA.photos = (DATA.photos || []).filter(x => x.photoId !== photoId);
+    const boat = boatById(p.boatId);
+    if (boat && boat.thumbnailPhotoId === photoId){
+      boat.thumbnailPhotoId = '';
+      postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: '' }).catch(()=>{});
+    }
+  } catch(err){
+    alert('Could not delete that photo: ' + (err && err.message ? err.message : err));
+  }
+  renderBoatProfile();
+  if (currentSheet_) renderSheet_();
+}
+
+// ======================= notes =======================
+function isPinned_(n){ return String(n.pinned || '').toLowerCase() === 'yes' || n.pinned === true; }
+function latestTaskNote_(taskId){
+  if (!clocksOn_()) return null;
+  return (DATA.boatNotes || []).filter(n => n.taskId === taskId).sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''))[0] || null;
+}
+function fmtEstimate_(min){ min = Number(min) || 0; return min < 60 ? min + ' min' : (min % 60 ? (min / 60).toFixed(1) : (min / 60)) + ' hr'; }
+function noteOptionsHtml_(){
+  const linkTask = linkTaskForBoat_(currentProfileBoatId);
+  const linked = linkTask && currentSheet_.linkTask !== false;
+  return '<div class="chip-row">' +
+    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.clock, 16, 2.25)+esc(linkTask.name)+(linked ? ' '+ic_(I_.x, 12, 2.5) : '')+'</button>' : '') +
+    '<button class="chip'+(currentSheet_.pin ? ' on' : '')+'" aria-pressed="'+!!currentSheet_.pin+'" onclick="currentSheet_.pin=!currentSheet_.pin;renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to boat</button></div>';
+}
+async function togglePin_(noteId){
+  const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  if (!n || String(noteId).indexOf('temp_') === 0) return;
+  const now = !isPinned_(n);
+  n.pinned = now ? 'yes' : '';
+  renderSheet_(); renderBoatProfile();
+  try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
+  catch(err){ n.pinned = now ? '' : 'yes'; renderSheet_(); renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+}
+function openNotes(){ showSheet_('notes', {}); }
+function notesSheetHtml_(){
+  const boatId = currentProfileBoatId;
+  const notes = (DATA.boatNotes || []).filter(n => n.boatId === boatId)
+    .sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''));
+  const draft = currentSheet_.draft || '';
+  const pad = notes.length ? notes.map(n => {
+      const who = n.employee || '?';
+      const task = n.taskId ? (findTaskById(n.taskId) || (DATA.completedTasks || []).find(x => x.taskId === n.taskId)) : null;
+      return '<div class="pad-note"><div class="pad-meta"><span class="initial">'+esc(who.charAt(0).toUpperCase())+'</span>' +
+        '<span class="who">'+esc(who)+'</span><span class="when">'+esc(fmtStamp(n.loggedAt))+'</span>' +
+        (clocksOn_() ? '<button class="pin-btn'+(isPinned_(n) ? ' on' : '')+'" aria-pressed="'+isPinned_(n)+'" aria-label="Pin to boat" onclick="togglePin_('+jsArg(n.noteId)+')">'+ic_(I_.pin, 14, 2.25)+(isPinned_(n) ? 'Pinned' : '')+'</button>' : '') +
+        '<button class="x-btn" aria-label="Delete note" onclick="deleteNoteBeta_('+jsArg(n.noteId)+')">'+ic_(I_.x, 14, 2.25)+'</button></div>' +
+        '<ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
+        (task ? '<div class="pad-task">'+ic_(I_.clock, 12, 2.25)+esc(task.name)+'</div>' : '') + '</div>';
+    }).join('') : '<div class="pad-empty">No notes yet.</div>';
+  return sheetHead_('Notes · ' + notes.length) +
+    '<div class="pad"><div class="pad-top"></div><div class="pad-body">'+pad+'</div></div>' +
+    '<div class="field"><span class="label">New note</span>' +
+      '<textarea class="composer" id="noteInput" placeholder="• Write a note…" oninput="currentSheet_.draft=this.value">'+esc(draft)+'</textarea>' +
+      (clocksOn_() ? noteOptionsHtml_() : '') + '</div>' +
+    '<button class="btn navy" id="noteSaveBtn" onclick="addNoteBeta_()">Add note</button>';
+}
+let noteSaving_ = false;
+async function addNoteBeta_(){
+  if (noteSaving_) return;
+  const input = document.getElementById('noteInput');
+  const text = input ? input.value.trim() : '';
+  if (!text){ if (input) input.focus(); return; }
+  requireUser(async () => {
+    noteSaving_ = true;
+    const boatId = currentProfileBoatId;
+    const tempId = 'temp_' + Date.now();
+    DATA.boatNotes = DATA.boatNotes || [];
+    const linkTask = linkTaskForBoat_(boatId);
+    const taskId = (clocksOn_() && linkTask && currentSheet_ && currentSheet_.linkTask !== false && String(linkTask.taskId).indexOf('temp_') !== 0) ? linkTask.taskId : '';
+    const pinned = !!(clocksOn_() && currentSheet_ && currentSheet_.pin);
+    DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentUser || '', loggedAt: new Date().toISOString(), taskId, pinned: pinned ? 'yes' : '' });
+    if (currentSheet_){ currentSheet_.draft = ''; currentSheet_.pin = false; currentSheet_.linkTask = true; }
+    renderSheet_(); renderBoatProfile();
+    try{
+      const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentUser || '' }, taskId ? { taskId } : {}, pinned ? { pinned: true } : {}));
+      const note = DATA.boatNotes.find(n => n.noteId === tempId);
+      if (note && res && res.noteId) note.noteId = res.noteId;
+    } catch(err){
+      DATA.boatNotes = DATA.boatNotes.filter(n => n.noteId !== tempId);
+      if (currentSheet_ && currentSheet_.kind === 'notes') currentSheet_.draft = text;
+      alert('Could not save that note: ' + (err && err.message ? err.message : err));
+      renderSheet_(); renderBoatProfile();
+    } finally { noteSaving_ = false; }
+  });
+}
+async function deleteNoteBeta_(noteId){
+  if (!confirm('Delete this note?')) return;
+  const before = DATA.boatNotes || [];
+  DATA.boatNotes = before.filter(n => n.noteId !== noteId);
+  renderSheet_(); renderBoatProfile();
+  if (String(noteId).indexOf('temp_') === 0) return;
+  try{ await postToSheet('deleteBoatNote', { noteId }); }
+  catch(err){ DATA.boatNotes = before; renderSheet_(); renderBoatProfile(); alert('Could not delete that note: ' + (err && err.message ? err.message : err)); }
+}
+
+// ======================= parts =======================
+const UNITS_ = ['ea', 'qt', 'gal', 'ft', 'in'];
+function parseQty_(q){
+  const m = String(q == null ? '' : q).trim().match(/^([\d.]+)\s*([a-zA-Z]*)/);
+  if (!m) return { n: 1, unit: '' };
+  const unit = m[2].toLowerCase();
+  return { n: Number(m[1]) || 1, unit: UNITS_.indexOf(unit) !== -1 ? unit : '' };
+}
+function qtyStr_(n, unit){ return unit ? (n + ' ' + unit) : String(n); }
+function partKey_(p){ return [p.partName, p.partNumber, p.supplier].map(s => String(s || '').trim().toLowerCase()).join('|'); }
+function partSub_(p){ return [p.partNumber, p.supplier].filter(Boolean).map(esc).join(' · '); }
+// Every part ever logged, folded into one entry per name + number +
+// supplier, newest first, with how often it's been used.
+function partCatalog_(){
+  const map = {};
+  (DATA.parts || []).forEach(p => {
+    if (!p.partName) return;
+    const k = partKey_(p);
+    const e = map[k] || (map[k] = { key: k, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', count: 0, last: '', quantity: p.quantity, listPrice: p.listPrice || '' });
+    e.count++;
+    if ((p.loggedAt || '') >= e.last){ e.last = p.loggedAt || ''; e.quantity = p.quantity; if (p.listPrice) e.listPrice = p.listPrice; }
+  });
+  return Object.values(map).sort((a,b)=> b.last.localeCompare(a.last));
+}
+function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
+function partsSheetHtml_(){
+  const s = currentSheet_;
+  if (s.view === 'search') return partsSearchHtml_();
+  if (s.view === 'new') return partsNewHtml_();
+  const boatId = currentProfileBoatId;
+  const linkTask = linkTaskForBoat_(boatId);
+  const boatParts = (DATA.parts || []).filter(p => p.boatId === boatId).sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''));
+  const today = new Date().toDateString();
+  const current = linkTask
+    ? boatParts.filter(p => p.taskId === linkTask.taskId)
+    : boatParts.filter(p => p.loggedAt && new Date(p.loggedAt).toDateString() === today);
+  const currentKeys = new Set(current.map(partKey_));
+  const seen = new Set();
+  const before = boatParts.filter(p => {
+    if (current.indexOf(p) !== -1) return false;
+    const k = partKey_(p);
+    if (currentKeys.has(k) || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).slice(0, 10);
+  const heading = linkTask ? ic_(I_.clock, 14, 2.25) + esc(linkTask.name) + ' · ' + current.length : 'Added today · ' + current.length;
+  return sheetHead_('Parts · ' + boatParts.length) +
+    partsSearchBar_(false) +
+    '<div><span class="label">'+heading+'</span>' +
+      (current.length ? current.map(partRowEditable_).join('') : '<div class="empty">Nothing yet. Search or scan to add a part.</div>') +
+    '</div>' +
+    (before.length ? '<div class="boxed"><span class="label">Used on this boat before</span>' +
+      before.map(p => {
+        const q = parseQty_(p.quantity);
+        return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), p.quantity ? esc(qtyStr_(q.n, q.unit)) : ''].filter(Boolean).join(' · ')+'</div></div>' +
+          '<button class="plus-btn" aria-label="Add '+esc(p.partName)+'" onclick="addPartFrom_('+jsArg(p.partId)+')">'+ic_(I_.plus, 18, 2.5)+'</button></div>';
+      }).join('') + '</div>' : '');
+}
+function partsSearchBar_(active){
+  const q = currentSheet_.query || '';
+  return '<div class="search-field"><label class="box'+(active ? ' active' : '')+'">'+ic_(I_.search, 20) +
+      '<input type="search" id="partSearch" placeholder="Search parts" value="'+esc(q)+'" autocomplete="off" '+(active ? 'data-autofocus ' : '')+'oninput="partSearchInput_(this.value)" onfocus="partSearchFocus_()"></label>' +
+    '<button class="scan-btn" aria-label="Scan barcode" onclick="startScan_()">'+ic_(I_.scan, 24)+'</button></div>';
+}
+function partSearchFocus_(){
+  if (currentSheet_.view !== 'search'){ currentSheet_.view = 'search'; renderSheet_(); }
+}
+function partSearchInput_(v){
+  currentSheet_.query = v;
+  currentSheet_.picked = null;
+  const list = document.getElementById('partResults');
+  if (list) list.innerHTML = partResultsHtml_();
+}
+function partRowStatic_(p){
+  return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+(p.quantity ? ' × '+esc(p.quantity) : '')+'</div><div class="sub">'+[partSub_(p), esc(p.employee)].filter(Boolean).join(' · ')+'</div></div></div>';
+}
+function partRowEditable_(p){
+  const q = parseQty_(p.quantity);
+  const id = jsArg(p.partId);
+  return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), esc(p.employee)].filter(Boolean).join(' · ')+'</div></div>' +
+    '<div class="stepper"><button class="step" aria-label="Less" onclick="bumpPart_('+id+', -1)">'+ic_(I_.minus, 18, 2.5)+'</button>' +
+    '<span class="step-val">'+esc(String(q.n))+' <small>'+esc(q.unit)+'</small></span>' +
+    '<button class="step" aria-label="More" onclick="bumpPart_('+id+', 1)">'+ic_(I_.plus, 18, 2.5)+'</button></div>' +
+    '<button class="x-btn" aria-label="Remove part" onclick="removePart_('+id+')">'+ic_(I_.x, 16, 2.25)+'</button></div>';
+}
+const partSaveTimers_ = {};
+function bumpPart_(partId, delta){
+  const p = (DATA.parts || []).find(x => x.partId === partId);
+  if (!p) return;
+  const q = parseQty_(p.quantity);
+  const n = Math.max(1, q.n + delta);
+  if (n === q.n) return;
+  p.quantity = qtyStr_(n, q.unit);
+  renderSheet_();
+  if (String(partId).indexOf('temp_') === 0){
+    // Not sent yet: change the queued add instead of sending an update.
+    const queue = loadQueue();
+    queue.forEach(item => { if (item.action === 'addPart' && item.tempId === partId) item.body.quantity = p.quantity; });
+    saveQueue(queue);
+    return;
+  }
+  clearTimeout(partSaveTimers_[partId]);
+  partSaveTimers_[partId] = setTimeout(() => enqueue('updatePart', { partId, quantity: p.quantity }), 900);
+}
+async function removePart_(partId){
+  const p = (DATA.parts || []).find(x => x.partId === partId);
+  if (!p || !confirm('Remove ' + p.partName + '?')) return;
+  DATA.parts = DATA.parts.filter(x => x.partId !== partId);
+  renderSheet_(); renderBoatProfile();
+  if (String(partId).indexOf('temp_') === 0){
+    saveQueue(loadQueue().filter(item => !(item.action === 'addPart' && item.tempId === partId)));
+    return;
+  }
+  try{ await postToSheet('deletePart', { partId }); }
+  catch(err){ DATA.parts.push(p); renderSheet_(); renderBoatProfile(); alert('Could not remove that part: ' + (err && err.message ? err.message : err)); }
+}
+function logPart_(fields){
+  requireUser(() => {
+    const boatId = currentProfileBoatId;
+    const linkTask = linkTaskForBoat_(boatId);
+    const taskId = linkTask ? linkTask.taskId : '';
+    const tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
+    const body = { boatId, taskId, partName: fields.partName, partNumber: fields.partNumber || '', supplier: fields.supplier || '', quantity: fields.quantity || '1', listPrice: fields.listPrice || '', employee: currentUser || '' };
+    DATA.parts = DATA.parts || [];
+    DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
+    // A part added to a task that hasn't synced yet carries the temp id;
+    // reconcileTempTaskId swaps it for the real one before it's sent.
+    body.clientTempId = tempId; // ignored by Code.gs; lets the reply be matched back to this part
+    enqueueWithTemp_('addPart', body, tempId);
+    currentSheet_ = { kind: 'parts', view: 'main', query: '', picked: null, draft: null };
+    renderSheet_(); renderBoatProfile();
+    toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(fields.partName) + (linkTask ? ' added to ' + esc(linkTask.name) : ' added') + '</span>');
+  });
+}
+function addPartFrom_(partId){
+  const p = (DATA.parts || []).find(x => x.partId === partId);
+  if (!p) return;
+  logPart_({ partName: p.partName, partNumber: p.partNumber, supplier: p.supplier, quantity: p.quantity || '1', listPrice: p.listPrice });
+}
+function partResultsHtml_(){
+  const s = currentSheet_;
+  const q = (s.query || '').trim().toLowerCase();
+  const cat = partCatalog_();
+  const terms = q.split(/\s+/).filter(Boolean);
+  const hits = terms.length
+    ? cat.filter(e => { const hay = (e.partName + ' ' + e.partNumber + ' ' + e.supplier).toLowerCase(); return terms.every(t => hay.indexOf(t) !== -1); })
+    : cat;
+  const shown = hits.slice(0, 20);
+  const linkTask = linkTaskForBoat_(currentProfileBoatId);
+  const used = e => (e.count === 1 ? 'Used once' : 'Used ' + e.count + ' times') + (e.last ? ' · last ' + fmtDay(e.last) : '');
+  let html = shown.map(e => {
+    if (s.picked === e.key){
+      const d = s.draft;
+      return '<div class="result picked"><div><div class="name" style="font-weight:600;color:var(--ink)">'+esc(e.partName)+'</div><div class="sub" style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div></div>' +
+        draftQtyHtml_(d) +
+        '<button class="btn primary" style="height:56px" onclick="addPicked_()">'+(linkTask ? ic_(I_.clock, 18, 2.25) + 'Add to ' + esc(linkTask.name) : 'Add to boat')+'</button></div>';
+    }
+    return '<button class="result" onclick="pickPart_('+jsArg(e.key)+')"><div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--ink)">'+esc(e.partName)+'</div>' +
+      '<div style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div></div><span style="color:var(--panel)">'+ic_(I_.plus, 20, 2.5)+'</span></button>';
+  }).join('');
+  if (!shown.length && terms.length) html += '<div class="empty">No parts match "'+esc(s.query.trim())+'".</div>';
+  html += '<button class="new-part-btn" onclick="openNewPart_()">'+ic_(I_.plus, 20, 2.5)+(terms.length ? 'New part "'+esc(s.query.trim())+'"' : 'New part')+'</button>';
+  return html;
+}
+function draftQtyHtml_(d){
+  return '<div style="display:flex;flex-direction:column;gap:12px">' +
+    '<div class="stepper"><button class="step" aria-label="Less" onclick="bumpDraft_(-1)">'+ic_(I_.minus, 18, 2.5)+'</button>' +
+    '<span class="step-val">'+esc(String(d.n))+'</span>' +
+    '<button class="step" aria-label="More" onclick="bumpDraft_(1)">'+ic_(I_.plus, 18, 2.5)+'</button></div>' +
+    '<div class="chip-row">'+UNITS_.map(u => '<button class="chip unit-chip'+(d.unit === u ? ' on' : '')+'" onclick="setDraftUnit_('+jsArg(u)+')">'+u+'</button>').join('')+'</div></div>';
+}
+function partsSearchHtml_(){
+  return sheetHead_('Add part', { back: 'currentSheet_.view=\'main\';currentSheet_.picked=null;renderSheet_()' }) +
+    partsSearchBar_(true) +
+    '<div class="result-list" id="partResults">'+partResultsHtml_()+'</div>';
+}
+function pickPart_(key){
+  const e = partCatalog_().find(x => x.key === key);
+  if (!e) return;
+  const q = parseQty_(e.quantity);
+  currentSheet_.picked = key;
+  currentSheet_.draft = { n: q.n, unit: q.unit };
+  const list = document.getElementById('partResults');
+  if (list) list.innerHTML = partResultsHtml_();
+}
+function bumpDraft_(delta){
+  const d = currentSheet_.draft; if (!d) return;
+  d.n = Math.max(1, d.n + delta);
+  if (currentSheet_.view === 'new') renderSheet_();
+  else { const list = document.getElementById('partResults'); if (list) list.innerHTML = partResultsHtml_(); }
+}
+function setDraftUnit_(u){
+  const d = currentSheet_.draft; if (!d) return;
+  d.unit = u;
+  if (currentSheet_.view === 'new') renderSheet_();
+  else { const list = document.getElementById('partResults'); if (list) list.innerHTML = partResultsHtml_(); }
+}
+function addPicked_(){
+  const e = partCatalog_().find(x => x.key === currentSheet_.picked);
+  const d = currentSheet_.draft;
+  if (!e || !d) return;
+  logPart_({ partName: e.partName, partNumber: e.partNumber, supplier: e.supplier, quantity: qtyStr_(d.n, d.unit), listPrice: e.listPrice });
+}
+function openNewPart_(){
+  const q = (currentSheet_.query || '').trim();
+  currentSheet_.view = 'new';
+  currentSheet_.draft = { n: 1, unit: '', partName: q, partNumber: currentSheet_.scanned || '', supplier: '', otherSupplier: '', listPrice: '' };
+  renderSheet_();
+}
+function knownSuppliers_(){
+  const counts = {};
+  (DATA.parts || []).forEach(p => { const s = String(p.supplier || '').trim(); if (s) counts[s] = (counts[s] || 0) + 1; });
+  return Object.keys(counts).sort((a,b)=> counts[b]-counts[a]).slice(0, 5);
+}
+function partsNewHtml_(){
+  const d = currentSheet_.draft;
+  const sups = knownSuppliers_();
+  const isOther = d.supplier === '__other';
+  return sheetHead_('New part', { back: 'currentSheet_.view=\'search\';renderSheet_()' }) +
+    '<div class="field"><span class="label">Part</span><input class="input" id="npName" value="'+esc(d.partName)+'" placeholder="e.g. Oil filter" '+(d.partName ? '' : 'data-autofocus ')+'oninput="currentSheet_.draft.partName=this.value"></div>' +
+    '<div class="field"><span class="label">Part number</span><div class="search-field"><label class="box" style="background:var(--white)"><input id="npNumber" value="'+esc(d.partNumber)+'" placeholder="Optional" oninput="currentSheet_.draft.partNumber=this.value" autocomplete="off"></label>' +
+      '<button class="scan-btn" aria-label="Scan barcode" onclick="startScan_()">'+ic_(I_.scan, 24)+'</button></div></div>' +
+    '<div class="field"><span class="label">Supplier</span><div class="chip-row">' +
+      sups.map(s => '<button class="chip'+(d.supplier === s ? ' on' : '')+'" onclick="currentSheet_.draft.supplier='+jsArg(s)+';renderSheet_()">'+esc(s)+'</button>').join('') +
+      '<button class="chip'+(isOther ? ' on' : '')+'" onclick="currentSheet_.draft.supplier=\'__other\';renderSheet_()">Other</button></div>' +
+      (isOther ? '<input class="input" id="npOther" value="'+esc(d.otherSupplier)+'" placeholder="Supplier name" data-autofocus oninput="currentSheet_.draft.otherSupplier=this.value">' : '') + '</div>' +
+    '<div class="field"><span class="label">Quantity</span>'+draftQtyHtml_(d)+'</div>' +
+    '<div class="field"><span class="label">Price each (optional)</span><input class="input" id="npPrice" inputmode="decimal" value="'+esc(d.listPrice)+'" placeholder="$" oninput="currentSheet_.draft.listPrice=this.value"></div>' +
+    '<div class="btn-grid" style="grid-template-columns:1fr 2fr"><button class="btn secondary" onclick="currentSheet_.view=\'main\';renderSheet_()">Cancel</button>' +
+      '<button class="btn primary" onclick="saveNewPart_()">Add part</button></div>';
+}
+function saveNewPart_(){
+  const d = currentSheet_.draft;
+  const name = String(d.partName || '').trim();
+  if (!name){ const el = document.getElementById('npName'); if (el) el.focus(); return; }
+  const supplier = d.supplier === '__other' ? String(d.otherSupplier || '').trim() : (d.supplier || '');
+  logPart_({ partName: name, partNumber: String(d.partNumber || '').trim(), supplier, quantity: qtyStr_(d.n, d.unit), listPrice: String(d.listPrice || '').replace(/[^\d.]/g, '') });
+}
+
+// Barcode scan: take a photo of the label and read it on the phone.
+// Uses the browser's built-in BarcodeDetector (Chrome on Android).
+function startScan_(){
+  if (!('BarcodeDetector' in window)){
+    alert('This phone\'s browser can\'t read barcodes yet. Type the part number instead.');
+    return;
+  }
+  document.getElementById('scanInput').click();
+}
+document.getElementById('scanInput').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file || !currentSheet_ || currentSheet_.kind !== 'parts') return;
+  try{
+    const bmp = await createImageBitmap(file);
+    const codes = await new BarcodeDetector().detect(bmp);
+    if (!codes.length){ alert('No barcode found. Try again a little closer, with the label flat and in good light.'); return; }
+    const value = codes[0].rawValue;
+    if (currentSheet_.view === 'new'){
+      currentSheet_.draft.partNumber = value;
+      renderSheet_();
+      return;
+    }
+    const match = (DATA.parts || []).find(p => String(p.partNumber || '').replace(/\s/g, '').toLowerCase() === value.replace(/\s/g, '').toLowerCase());
+    currentSheet_.view = 'search';
+    currentSheet_.scanned = value;
+    currentSheet_.query = match ? match.partName + ' ' + match.partNumber : value;
+    currentSheet_.picked = null;
+    renderSheet_();
+    if (match) pickPart_(partKey_(match));
+  } catch(err){
+    alert('Could not read that barcode: ' + (err && err.message ? err.message : err));
+  }
+});
+
+
+// The classic page tags a queued add with its temp id only AFTER
+// enqueue() has already started sending it, so when online the response
+// never gets matched back to the temp id. The beta tags it first.
+function enqueueWithTemp_(action, body, tempId){
+  const q = loadQueue();
+  q.push({ action, body, tempId });
+  saveQueue(q);
+  flushQueue();
+}
+// Once a queued part add is confirmed, swap its temp id for the real one
+// so +/- and remove work on it, and send any quantity change made while
+// it was in flight.
+const postToSheetClassic_ = postToSheet;
+postToSheet = async function(action, body){
+  const result = await postToSheetClassic_(action, body);
+  if (action === 'addPart' && result && result.partId && DATA){
+    const tempId = body.clientTempId || null;
+    const part = tempId ? (DATA.parts || []).find(p => p.partId === tempId) : null;
+    if (part){
+      part.partId = result.partId;
+      if (String(part.quantity) !== String(body.quantity)) setTimeout(() => enqueue('updatePart', { partId: result.partId, quantity: part.quantity }), 0);
+      if (currentSheet_ && currentSheet_.kind === 'parts') renderSheet_();
+    }
+  }
+  return result;
+};
+
+// When a temp task id becomes real, carry it into queued part adds too.
+const reconcileTempTaskIdClassic_ = reconcileTempTaskId;
+reconcileTempTaskId = function(tempId, realId){
+  (DATA && DATA.parts || []).forEach(p => { if (p.taskId === tempId) p.taskId = realId; });
+  (DATA && DATA.photos || []).forEach(p => { if (p.taskId === tempId) p.taskId = realId; });
+  reconcileTempTaskIdClassic_(tempId, realId);
+};
+
+// ======================= edit boat details =======================
+// Boat details only -- model, boat name, length. Customer contact info
+// is deliberately off limits here on purpose: fixing a wrong boat model
+// or name is a normal on-the-job correction, but a customer's personal
+// info (phone, email, address) should only ever be changed through the
+// office Admin Dashboard, not from a page any employee can open. Uses
+// the same updateBoat_ function Admin.html already calls via
+// google.script.run -- this page can't use that (it's a plain hosted
+// page, not running inside Apps Script's HtmlService), so it's exposed
+// as an ordinary doPost action instead, reusing the exact same
+// server-side logic rather than duplicating it.
+async function openEditBoatProfile(boatId){
+  const boat = boatById(boatId);
+  if (!boat) return;
+
+  const model = prompt('Boat model:', boat.model);
+  if (model === null) return;
+  const boatName = prompt('Boat name:', boat.boatName);
+  if (boatName === null) return;
+  const loa = prompt('LOA / length:', boat.loa);
+  if (loa === null) return;
+
+  try{
+    await postToSheet('updateBoat', { id: boat.boatId, model, boatName, loa });
+    Object.assign(boat, { model, boatName, loa });
+    renderBoatProfile();
+  } catch(err){
+    alert('Could not save those changes: ' + (err && err.message ? err.message : err));
+  }
+}
+
+// ======================= on-the-fly location correction =======================
+// Deliberately separate from the Admin Dashboard's Slip Chart / Assign
+// Work Order flows: reassigning a boat's slip through Assign Work Order
+// auto-adds a real "move the boat" TASK to be done and billed, because
+// that's an actual physical job for the shop. This is for the OPPOSITE
+// case -- the boat is already sitting somewhere and the SAVED RECORD is
+// just wrong (it was moved without going through the formal process, or
+// an early mistake needs a quick fix) -- so this only ever updates the
+// Slips sheet directly (moveBoat_/clearSlip_/placeBoatInSlip_, the exact
+// same functions the Admin Slip Chart itself uses), never creates a
+// task or touches the boat's work order at all.
+let locationPickerBoatId = null;
+async function setBoatLocation(toSlipId){
+  const boatId = locationPickerBoatId;
+  if (!boatId) return;
+  locationPickerBoatId = null;
+
+  const currentLoc = slipForBoat(boatId);
+  try{
+    if (toSlipId === null){
+      if (!currentLoc){ return; } // already in the yard -- nothing to change
+      await postToSheet('clearSlip', { locationId: currentLoc.slipId });
+    } else if (currentLoc){
+      await postToSheet('moveBoat', { fromLocationId: currentLoc.slipId, toLocationId: toSlipId });
+    } else {
+      await postToSheet('placeBoatInSlip', { boatId, toLocationId: toSlipId });
+    }
+    await refreshData();
+    if (currentProfileBoatId === boatId) renderBoatProfile();
+  } catch(err){
+    alert('Could not update the location: ' + (err && err.message ? err.message : err));
+  }
+}
+
+// Reopens whichever boat profile was open before a reload, if any --
+// tries instantly against cached data first (so it doesn't wait on a
+// network round trip), and again once the live fetch resolves in case
+// there was no cache yet (a boat's own boatId doesn't change fetch to
+// fetch, so calling this twice is harmless -- the guards below just make
+// each subsequent call a no-op once its job is already done). When
+// there's nothing to restore, it renders the default search suggestions
+// (active work orders) instead of leaving the search bar showing
+// nothing until the user types something.
+//
+// An NFC tag tap (tagBoatId/tagSlipId in the URL) takes priority over
+// all of that -- it's a deliberate "I'm looking at THIS boat right now"
+// action, and should win even over whatever boat was last open on this
+// phone. isLiveData distinguishes the cache-backed call from the
+// fetch-backed one: if a tag's boat isn't found yet, that might just be
+// because the cache is stale, not because the tag is wrong -- so this
+// keeps waiting rather than falling back to some OTHER boat and quietly
+// never correcting itself once real data arrives.
+let tagResolutionDone = false;
+function resolveTagBoatId(){
+  if (tagBoatId && boatById(tagBoatId)) return tagBoatId;
+  if (tagSlipId){
+    const slip = (DATA.locations || []).find(l => l.slipId === tagSlipId);
+    if (slip && slip.boatId) return slip.boatId;
+  }
+  return null;
+}
+function restoreSearchProfileIfAny(isLiveData){
+  if (!DATA || !DATA.boats) return;
+
+  if ((tagBoatId || tagSlipId) && !tagResolutionDone){
+    const resolved = resolveTagBoatId();
+    if (resolved){
+      tagResolutionDone = true;
+      openBoatProfile(resolved);
+      return;
+    }
+    if (!isLiveData) return; // stale cache didn't have it -- wait for live data before giving up
+    tagResolutionDone = true; // live data STILL doesn't match -- this tag genuinely doesn't resolve; fall through below
+  }
+
+  if (currentProfileBoatId) return;
+  const savedBoatId = loadSearchProfileBoatId();
+  if (savedBoatId){
+    const boat = boatById(savedBoatId);
+    if (boat){ openBoatProfile(savedBoatId); return; }
+    saveSearchProfileBoatId(null); // that boat no longer exists -- stop trying to reopen it
+  }
+  renderSearchSuggestions();
+}
+
+// Only ever shown for a task added from a phone in the first place (see
+// taskRowHtml) -- the server enforces the same rule independently
+// (deleteTaskFromMobile_ in Code.gs), so this can't be used to remove an
+// office-assigned work-order task even if something bypassed the button.
+async function deleteTaskHandler(taskId){
+  const task = findTaskById(taskId);
+  if (!task) return;
+  if (!confirm('Delete "'+task.name+'"? This can\'t be undone.')) return;
+
+  // A temp_ id means the addTask that created this task is still sitting
+  // in the local queue, not yet sent (or its response not yet back) --
+  // the server has never heard of this task under this id, so sending it
+  // a delete request would just get correctly rejected as "not found".
+  // The right move is to cancel the still-queued add instead: nothing
+  // ever reaches the server either way, which is exactly right, since
+  // net effect of "add then immediately delete before it synced" should
+  // be nothing happened at all.
+  if (String(taskId).indexOf('temp_') === 0){
+    saveQueue(loadQueue().filter(item => !(item.action === 'addTask' && item.tempId === taskId)));
+    DATA.tasks = DATA.tasks.filter(t => t.taskId !== taskId);
+    renderBoatProfile();
+    return;
+  }
+
+  pendingDeletedTaskIds.add(taskId);
+  DATA.tasks = DATA.tasks.filter(t => t.taskId !== taskId);
+  renderBoatProfile();
+  try{
+    await postToSheet('deleteTask', { taskId });
+    // Left in pendingDeletedTaskIds on purpose -- a genuinely deleted
+    // task will never show up in a future fetch again, so mergeFetchedTasks
+    // cleans this entry up on its own the next time it confirms that.
+  } catch(err){
+    pendingDeletedTaskIds.delete(taskId); // it didn't actually get deleted -- stop suppressing it
+    DATA.tasks.push(task);
+    renderBoatProfile();
+    alert('Could not delete that task: ' + (err && err.message ? err.message : err));
+  }
+}
+
+// ======================= boot =======================
+function boot(){
+  if (window.NMB_DEMO) setInterval(() => { window.DATA_FOR_DEMO_ = DATA; }, 1000);
+  if (window.NMB_DEMO) document.getElementById('betaTag').textContent = 'DEMO · not saved';
+  loadSharedState();
+  renderBoatProfile();
+  const cached = loadCachedData();
+  if (cached){ DATA = cached; restoreSearchProfileIfAny(false); renderBoatProfile(); }
+  refreshData().then(() => { restoreSearchProfileIfAny(true); renderBoatProfile(); });
+  setInterval(refreshData, 15000);
+  setInterval(tickTimers, 1000);
+  flushQueue();
+}
+boot();
+</script>
+</body>
+</html>
