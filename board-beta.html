@@ -380,6 +380,8 @@
   .bp-pin{ display:flex !important; align-items:center; gap:12px; }
   #profileContent .bp-pinbtn{ width:48px; height:48px; min-height:48px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; background:transparent; color:var(--muted); border:2px solid var(--line); }
   #profileContent .bp-pinbtn.on{ background:var(--brass); color:var(--brass-ink); border-color:var(--brass); }
+  .bp-left{ position:relative; }
+  #profileContent .bp-x{ position:absolute; top:12px; right:12px; z-index:2; width:56px; height:56px; border:none; border-radius:50%; background:rgba(255,255,255,.94); color:var(--navy); font-size:34px; line-height:1; cursor:pointer; box-shadow:0 2px 10px rgba(11,26,43,.3); }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -797,7 +799,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191902';
+const BUILD_VERSION = '202612191903';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2857,7 +2859,8 @@ renderBoatProfile = function(){
     : '<button class="bp-dash" onclick="sbNoteDraft_=\'\';renderBoatProfile();setTimeout(()=>{const e=document.getElementById(\'sbNoteText\');if(e)e.focus();},0)">+ Add note</button>';
 
   wrap.innerHTML =
-    '<div>' +
+    '<div class="bp-left">' +
+      '<button class="bp-x" onclick="closeBoatProfile()" aria-label="Close">&times;</button>' +
       (hero ? '<img class="bp-photo" src="' + esc(hero.url) + '" alt="" onclick="openPhotoView(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
       '<div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub" style="font-size:15px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
@@ -2868,7 +2871,6 @@ renderBoatProfile = function(){
       (done.length ? '<div class="bp-h">Completed · ' + done.length + '</div>' + doneRows : '') +
     '</div>' +
     '<div class="bp-cols">' +
-      '<div class="bp-top"><span class="bp-title">Boat profile</span><button class="bp-close" onclick="closeBoatProfile()">Close</button></div>' +
       '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
         pinned.map(n => '<div class="bp-pin"><div style="flex:1"><b>' + esc(n.text) + '</b><br><small>' + esc(n.employee || '') + ' · ' + fmtWhen_(n.loggedAt) + '</small></div>' + pinBtn_(n) + '</div>').join('') +
         notes.filter(n => !isPinned_(n)).map(noteRow).join('') + composer + '</div>' +
