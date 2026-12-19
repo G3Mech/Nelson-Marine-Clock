@@ -307,6 +307,8 @@
   .sb-pills{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .sb-pill{ border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; border:2px solid var(--navy); color:var(--navy); background:#fff; }
   .sb-pill.loc{ background:var(--navy); color:#fff; display:inline-flex; align-items:center; gap:6px; }
+  .dr-move{ margin-top:20px; } .dr-move .bp-h{ margin-bottom:8px; } .dr-move .sbp-chips{ margin-bottom:8px; } .dr-dest{ background:var(--brass-tint); border:2px solid var(--brass); color:var(--brass-ink); border-radius:12px; padding:10px 14px; font-weight:700; margin:0 0 20px; display:flex; align-items:center; gap:8px; justify-content:center; }
+  .sbp-save.off{ opacity:.4; }
   .locico{ display:inline-block; width:18px; height:18px; flex:none; }
   .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v11'/%3E%3Cpath d='M12 4l6 9h-6z'/%3E%3Cpath d='M4 15h16l-2.5 3.5h-11z'/%3E%3Cpath d='M2 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -914,7 +916,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192133';
+const BUILD_VERSION = '202612192151';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2794,6 +2796,32 @@ function sbPause(taskId, who){
 }
 // ---- Done review: final look at the work (time, parts, notes) before it is submitted ----
 let doneRev_ = null, doneRevTimer_ = null;
+// A move task changes where the boat is (launch, haul and block, haul to trailer). Set t.moveType, or name it Launch / Haul ...
+function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul)/i.test(t.name || ''))); }
+function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
+function destOptions_(boatId){
+  const slips = (DATA.locations || []).filter(l => !l.boatId || l.boatId === boatId).sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
+  return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: 'Slip ' + slipNum_(l), icon: 'slip' }))
+    .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }]);
+}
+function pickDest_(key){ if (doneRev_){ doneRev_.dest = key; renderDoneReview_(); } }
+function destHtml_(t){
+  const r = doneRev_, opts = destOptions_(t.boatId);
+  return '<div class="dr-move"><div class="bp-h">Where is the boat now?</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
+}
+function applyDest_(boatId, key){
+  const opt = destOptions_(boatId).find(o => o.key === key); if (!opt) return '';
+  const boat = boatById(boatId), cur = slipForBoat(boatId);
+  if (cur) cur.boatId = '';
+  if (opt.type === 'slip'){ const l = (DATA.locations || []).find(x => x.slipId === opt.slipId); if (l) l.boatId = boatId; }
+  if (boat) boat.locType = opt.type === 'slip' ? '' : opt.type;
+  (DATA.boatLocations = DATA.boatLocations || []).push({ boatId, where: opt.label, type: opt.type, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() });
+  try{
+    if (opt.type === 'slip') postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: opt.slipId } : { boatId, toLocationId: opt.slipId }).catch(()=>{});
+    else { if (cur) postToSheet('clearSlip', { locationId: cur.slipId }).catch(()=>{}); postToSheet('updateBoat', { id: boatId, locType: opt.type }).catch(()=>{}); }
+  }catch(e){}
+  return opt.label;
+}
 function sbDone(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
   doneRev_ = { taskId, who: who || '' };
@@ -2857,26 +2885,30 @@ function renderDoneReview_(){
     '<div class="sbp-body">' +
     '<div class="dr-time">' + drWho_(r.who, names) + '<b>' + fmtElapsed(mine) + '</b></div>' +
     drCrewHtml_(crew, names, r.who, est, total) +
+    (isMoveTask_(t) ? destHtml_(t) : '') +
     '<div class="sbp-addedbox" style="margin-top:20px"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div></div>' +
     '<button class="sbp-new" onclick="openPartsSheet_(' + jsArg(t.boatId) + ',' + jsArg(t.taskId) + ')">+ Add part</button>' +
     '<div class="bp-h">Notes</div>' + (notes.length ? notes.slice(0, 4).map(n => '<div class="bp-note"><div class="bp-nbody">' + esc(n.text) + '<br><small>' + esc(n.employee || '') + '</small></div></div>').join('') : '<div class="sb-sub" style="padding:8px 0">No notes on this job.</div>') +
-    '<div class="sbp-actions" style="margin-top:20px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div>' +
+    '<div class="sbp-actions" style="margin-top:20px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save' + (isMoveTask_(t) && !r.dest ? ' off' : '') + '" onclick="sbDoneConfirm_()">Done</button></div>' +
     '</div></div>';
   ov.style.display = 'flex';
 }
 function sbDoneConfirm_(){
-  const r = doneRev_; if (!r || r.busy) return; r.busy = true;
+  const r = doneRev_; if (!r || r.busy) return;
+  { const tt = findTaskById(r.taskId); if (isMoveTask_(tt) && !r.dest){ const m = document.querySelector('#doneReviewOverlay .dr-move'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
+  r.busy = true;
   clearInterval(doneRevTimer_);
   const t = findTaskById(r.taskId), boat = t ? boatById(t.boatId) : null;
   const crew = {};
   if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
   const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
+  const destLabel = (t && isMoveTask_(t) && r.dest) ? applyDest_(t.boatId, r.dest) : '';
   sbDoneNow_(r.taskId, r.who);
   const t2 = findTaskById(r.taskId);
   const waiting = t2 && t2.status !== 'done' ? Object.keys(crew).filter(n => n !== r.who && !DATA.timeSegments.filter(s => s.taskId === r.taskId && s.employee === n).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished) : [];
   const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
   ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
-    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
+    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (destLabel ? '<div class="dr-dest">Boat is now: ' + esc(destLabel) + '</div>' : '') + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
     '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
