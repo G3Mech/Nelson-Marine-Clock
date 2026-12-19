@@ -909,7 +909,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192106';
+const BUILD_VERSION = '202612192109';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2890,7 +2890,7 @@ function sbResume(taskId, who){
 }
 function sbReopen(taskId){
   const t = (DATA.completedTasks || []).find(x => x.taskId === taskId);
-  if (!t || !confirm('Reopen "' + t.name + '"?')) return;
+  if (!t) return;
   const existing = DATA.tasks.filter(x => x.boatId === t.boatId);
   DATA.completedTasks = DATA.completedTasks.filter(x => x.taskId !== taskId);
   DATA.tasks.push({ taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '', estimateMin: t.estimateMin || '' });
