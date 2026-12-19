@@ -153,6 +153,7 @@
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
+  .mm-lbl.other{ background:repeating-linear-gradient(135deg,#dfe5ec,#dfe5ec 10px,#e9eef4 10px,#e9eef4 20px); border:2px dashed #b9c4d1; color:#6d7b8c; }
   .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
   .mm-lbl.well{ margin:16px 0; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
   .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
@@ -941,7 +942,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192239';
+const BUILD_VERSION = '202612192242';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2531,7 +2532,7 @@ const MM_PIERS_ = [
 ];
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock', row: 2, col: 11, w: 1, h: 16 },
-  { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
+  { cls: 'mm-lbl other v', label: 'Other marina', row: 28, col: 1, w: 2, h: 20 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
   { cls: 'mm-dock thin top', label: '', row: 18, col: 9, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '', row: 18, col: 9, w: 4, h: 1 }, { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 9, w: 4, h: 1 },
   { cls: 'mm-lbl pad', label: 'Pad & Lift', row: 17, col: 13, w: 2, h: 3 },
   { cls: 'mm-dock v', label: 'Dock', row: 19, col: 11, w: 1, h: 4 },
