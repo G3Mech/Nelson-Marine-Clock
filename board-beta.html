@@ -948,7 +948,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192351';
+const BUILD_VERSION = '202612192354';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3129,7 +3129,7 @@ renderRunning = function(){
   runCount.textContent = cards.filter(c => c.running).length;
   if (!cards.length){ runList.innerHTML = '<div class="run-empty">Nothing running right now.</div>'; return; }
   const segMin_ = (taskId, who) => { const ss = (DATA.timeSegments || []).filter(s => s.taskId === taskId && (!who || s.employee === who)).map(s => new Date(s.startedAt).getTime()); return ss.length ? Math.min.apply(null, ss) : 0; };
-  cards.sort((a, b) => segMin_(a.t.taskId) - segMin_(b.t.taskId) || String(a.t.taskId).localeCompare(String(b.t.taskId)) || segMin_(a.t.taskId, a.who) - segMin_(b.t.taskId, b.who) || String(a.who).localeCompare(String(b.who)));
+  cards.sort((a, b) => (a.running === b.running ? 0 : (a.running ? -1 : 1)) || segMin_(a.t.taskId) - segMin_(b.t.taskId) || String(a.t.taskId).localeCompare(String(b.t.taskId)) || segMin_(a.t.taskId, a.who) - segMin_(b.t.taskId, b.who) || String(a.who).localeCompare(String(b.who)));
   const cardHtml_ = ({ who, t, running }) => {
     const boat = boatById(t.boatId);
     const others = namesOn_(t).filter(n => n !== who);
