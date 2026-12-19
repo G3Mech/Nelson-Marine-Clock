@@ -433,6 +433,11 @@
   .wo-completed .sb-head, .wo-completed .sb-row{ border-bottom-color:#ecc979; }
   .wo-completed .sb-pill:not(.loc){ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
   .wo-completed .sb-act{ background:var(--brass); color:var(--brass-ink); }
+  .wo-completed .sb-card.wip{ background:#fff; border-color:#9fb6cf; }
+  .wo-completed .sb-card.wip .sb-head, .wo-completed .sb-card.wip .sb-row{ border-bottom-color:var(--line); }
+  .wo-completed .sb-card.wip .sb-pill:not(.loc){ background:var(--tint); border-color:#9fb6cf; color:var(--navy); }
+  .wo-completed .sb-card.wip .sb-act{ background:var(--blue); color:#fff; }
+  .wo-completed .sb-card.wip .sb-dot.done{ background:var(--blue); border-color:var(--blue); }
   .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
   .sub-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
@@ -948,7 +953,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192354';
+const BUILD_VERSION = '202612192358';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3325,7 +3330,8 @@ function completedWOs_(){
     (groups[key] = groups[key] || { boat, wo, tasks: [] }).tasks.push(t);
   });
   return Object.values(groups)
-    .filter(g => !(DATA.tasks || []).some(t => t.boatId === g.boat.boatId && t.status !== 'done' && String(t.workOrder || g.boat.currentWorkOrder || '') === g.wo))
+    .map(g => Object.assign(g, { open: (DATA.tasks || []).filter(t => t.boatId === g.boat.boatId && t.status !== 'done' && String(t.workOrder || g.boat.currentWorkOrder || '') === g.wo).length }))
+    .map(g => Object.assign(g, { wip: g.open > 0 }))
     .map(g => Object.assign(g, { last: g.tasks.reduce((m, t) => String(t.completedAt || '') > m ? String(t.completedAt || '') : m, '') }))
     .sort((a, b) => b.last.localeCompare(a.last));
 }
@@ -3364,13 +3370,13 @@ renderWorkOrders = function(){
   if (shopView_ !== 'completed') return;
   if (!done.length){ woGrid.innerHTML = '<div class="empty-note">' + (term ? 'No completed work orders match that search.' : 'No completed work orders yet.') + '</div>'; return; }
   const day = iso => iso ? new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
-  woGrid.innerHTML = done.map(({ boat, wo, tasks, last }) => {
+  woGrid.innerHTML = done.map(({ boat, wo, tasks, last, wip, open }) => {
     const cust = customerById(boat.customerId);
     const sorted = tasks.slice().sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
-    return '<div class="sb-card"><div class="sb-head"><div class="grow">' +
+    return '<div class="sb-card' + (wip ? ' wip' : '') + '"><div class="sb-head"><div class="grow">' +
       '<div class="sb-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub">' + [boat.boatName ? esc(boat.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
-      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (wo ? '<span class="sb-pill">WO ' + esc(wo) + '</span>' : '') + (last ? '<span class="sb-pill">Done ' + day(last) + '</span>' : '') + '</div></div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (wo ? '<span class="sb-pill">WO ' + esc(wo) + '</span>' : '') + (wip ? '<span class="sb-pill">In progress &middot; ' + open + ' open</span>' : (last ? '<span class="sb-pill">Done ' + day(last) + '</span>' : '')) + '</div></div>' +
       '<button class="sb-btn" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">Boat profile</button></div>' +
       sorted.map(t => '<div class="sb-row"><span class="sb-dot done"></span><div class="sb-task" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">' + esc(t.name) +
         '<small>' + [day(t.completedAt), 'Crew ' + shortTime_(completedMs_(t)), esc(t.employee || '')].filter(Boolean).join(' · ') + '</small></div>' +
