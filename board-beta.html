@@ -341,6 +341,9 @@
   .tc-who{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .tc-time{ flex:none; white-space:nowrap; }
   #doneReviewOverlay{ z-index:590 !important; }
+  .dr-check{ width:88px; height:88px; margin:4px auto 20px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(217,164,65,.4); animation:drPop .35s ease-out; }
+  @keyframes drPop{ from{ transform:scale(.6); } to{ transform:scale(1); } }
+  @media (prefers-reduced-motion: reduce){ .dr-check{ animation:none; } }
   .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
   .dr-time span{ color:var(--muted); font-size:15px; }
   .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
@@ -876,7 +879,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192039';
+const BUILD_VERSION = '202612192040';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2795,6 +2798,7 @@ function renderDoneReview_(){
   const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
   ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body">' +
+    '<div class="dr-check"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
     '<div class="dr-time"><span>Your time</span><b>' + fmtElapsed(mine) + '</b></div>' +
     (rows ? '<div class="dr-crew">' + rows + '</div>' : '') +
     (est > 0 ? '<div class="bp-bar" style="height:8px"><i style="width:' + pct + '%"></i></div><div class="sb-sub">Crew so far ' + shortTime_(total) + ' of ' + shortTime_(est) + '</div>' : '') +
