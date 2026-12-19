@@ -348,6 +348,7 @@
   .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
   .dr-time span{ color:var(--muted); font-size:15px; }
   .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .dr-sub{ font-size:14px; font-weight:600; color:var(--muted); margin:10px 0 2px; }
   .dr-crew{ display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding:14px 0; font-size:17px; }
   .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
   .tc-group{ border:4px solid var(--brass); border-right:none; border-radius:20px 0 0 20px; padding:10px 0 0 10px; margin:0 0 12px; }
@@ -880,7 +881,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192043';
+const BUILD_VERSION = '202612192044';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2770,9 +2771,13 @@ function closeDoneReview_(){
   const ov = document.getElementById('doneReviewOverlay'); if (ov) ov.style.display = 'none';
 }
 function drPartsHtml_(t){
-  const parts = (DATA.parts || []).filter(p => p.taskId === t.taskId);
-  return parts.length ? parts.map(p => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>').join('')
-    : '<div class="sb-sub" style="padding:8px 0">No parts added yet.</div>';
+  const all = DATA.parts || [];
+  const row = (p, label) => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), label ? esc(label) : ''].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>';
+  const mine = all.filter(p => p.taskId === t.taskId);
+  const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
+  const other = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
+  return '<div class="dr-sub">On this job · ' + mine.length + '</div>' + (mine.length ? mine.map(p => row(p)).join('') : '<div class="sb-sub" style="padding:8px 0">No parts on this job yet.</div>') +
+    (other.length ? '<div class="dr-sub">Also on this work order · ' + other.length + '</div>' + other.map(p => row(p, p.taskId ? taskName_(p.taskId) : 'No job')).join('') : '');
 }
 function refreshDoneParts_(){
   if (!doneRev_) return;
