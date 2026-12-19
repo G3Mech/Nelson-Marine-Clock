@@ -348,6 +348,13 @@
   .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
   .dr-time span{ color:var(--muted); font-size:15px; }
   .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .sbp-addedbox{ background:var(--brass-tint); border:2px solid var(--brass); border-radius:16px; padding:6px 16px 2px; margin:0 0 16px; }
+  .sbp-added-h{ display:flex; align-items:center; gap:10px; font-size:17px; font-weight:700; color:var(--brass-ink); padding:8px 0; }
+  .sbp-added-h b{ margin-left:auto; background:var(--brass); border-radius:999px; padding:2px 12px; font-size:15px; }
+  .sbp-check{ width:28px; height:28px; border-radius:50%; background:var(--brass); display:flex; align-items:center; justify-content:center; font-size:16px; flex:none; }
+  .sbp-addedbox .sbp-row{ border-bottom-color:#ecc979; }
+  .sbp-addedbox .sbp-row:last-child{ border-bottom:none; }
+  .sbp-addedbox .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
   .dr-sub{ font-size:14px; font-weight:600; color:var(--muted); margin:10px 0 2px; }
   .dr-crew{ display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding:14px 0; font-size:17px; }
   .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
@@ -881,7 +888,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192044';
+const BUILD_VERSION = '202612192046';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3205,8 +3212,8 @@ function sbpEnsureDom_(){
   const d = document.createElement('div');
   d.className = 'overlay'; d.id = 'sbPartsOverlay'; d.style.display = 'none';
   d.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Parts</div><div class="sbp-sub" id="sbpSub"></div></div><button class="bp-x" id="sbpClose" aria-label="Close">&times;</button></div>' +
-    '<div class="sbp-body"><div id="sbpGoes"></div><div class="sbp-search"><input id="sbpSearch" type="search" placeholder="Search parts or add a new one" autocomplete="off"></div>' +
-    '<div id="sbpResults"></div><div id="sbpAdded"></div></div></div>';
+    '<div class="sbp-body"><div id="sbpGoes"></div><div id="sbpAdded"></div><div class="sbp-search"><input id="sbpSearch" type="search" placeholder="Search parts or add a new one" autocomplete="off"></div>' +
+    '<div id="sbpResults"></div></div></div>';
   document.body.appendChild(d);
   document.getElementById('sbpClose').addEventListener('click', sbpClose);
   d.addEventListener('click', e => { if (e.target === d) sbpClose(); });
@@ -3309,9 +3316,9 @@ function sbpSaveNew(){
 function sbpRenderAdded(){
   const t = findTaskById(sbp.taskId);
   const items = (DATA.parts || []).filter(p => p.boatId === sbp.boatId && p.taskId === sbp.taskId && sbp.taskId);
-  document.getElementById('sbpAdded').innerHTML = items.length ? '<div class="bp-h">On ' + esc(t ? t.name : 'this task') + ' · ' + items.length + '</div>' +
+  document.getElementById('sbpAdded').innerHTML = items.length ? '<div class="sbp-addedbox"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Added to ' + esc(t ? t.name : 'this task') + '<b>' + items.length + '</b></div>' +
     items.map(p => '<div class="sbp-row"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b>' +
-      (String(p.partId).indexOf('temp_') === 0 ? '' : '<button class="sbp-del" aria-label="Remove" onclick="sbpRemove(' + esc(JSON.stringify(p.partId)) + ')">&times;</button>') + '</div>').join('') : '';
+      (String(p.partId).indexOf('temp_') === 0 ? '' : '<button class="sbp-del" aria-label="Remove" onclick="sbpRemove(' + esc(JSON.stringify(p.partId)) + ')">&times;</button>') + '</div>').join('') + '</div>' : '';
 }
 async function sbpRemove(partId){
   if (!confirm('Remove this part?')) return;
