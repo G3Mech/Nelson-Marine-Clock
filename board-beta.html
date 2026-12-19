@@ -943,7 +943,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192334';
+const BUILD_VERSION = '202612192339';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -1814,7 +1814,7 @@ function renderWorkOrders(){
     const cust = customerById(boat.customerId);
     const slip = slipForBoat(boat.boatId);
     const locType = slip ? 'slip' : 'yard';
-    const locLabel = slip ? ('Slip ' + (slip.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+    const locLabel = slip ? slipDisp_(slip.slipId) : 'Yard';
     const sortedTasks = tasks.slice().sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
     const custLabel = (cust ? cust.name : '—') + ' — ' + (boat.model || '');
 
@@ -1881,7 +1881,7 @@ function renderSearchSuggestions(){
     box.innerHTML = matches.map(b => {
       const cust = customerById(b.customerId);
       const loc = slipForBoat(b.boatId);
-      const locLabel = loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+      const locLabel = loc ? slipDisp_(loc.slipId) : 'Yard';
       return '<div class="search-suggestion-item" data-boat="' + esc(b.boatId) + '">' +
         '<div class="s-main">' + (cust ? esc(cust.name) : '—') + ' — ' + (esc(b.model) || '') + (esc(b.boatName) ? ' "' + esc(b.boatName) + '"' : '') + '</div>' +
         '<div class="s-sub">' + locLabel + (esc(b.currentWorkOrder) ? ' · WO ' + esc(b.currentWorkOrder) : ' · No active work order') + '</div>' +
@@ -1923,7 +1923,7 @@ function renderBoatProfile(){
   const cust = customerById(boat.customerId);
   const loc = slipForBoat(boat.boatId);
   const locType = loc ? 'slip' : 'yard';
-  const locLabel = loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+  const locLabel = loc ? slipDisp_(loc.slipId) : 'Yard';
   const activeTasks = DATA.tasks.filter(t => t.boatId === boat.boatId && t.status !== 'done')
     .sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boat.boatId)
@@ -2287,12 +2287,12 @@ function openSlipAssign(row, col){
   });
   document.getElementById('slipAssignTitle').textContent = current ? 'Reassign this spot' : 'Assign a slip here';
   document.getElementById('slipAssignSub').textContent = current
-    ? ('Currently placed here: Slip ' + (current.slipId.match(/\d+/) || ['?'])[0])
+    ? ('Currently placed here: ' + slipDisp_(current.slipId))
     : 'Pick which real slip belongs at this spot on the chart.';
   const list = document.getElementById('slipAssignList');
   list.innerHTML = eligible.length === 0
     ? '<p style="color:var(--slate);font-size:13px;">Every slip is already placed somewhere on the chart.</p>'
-    : eligible.map(l => '<button class="name-btn" onclick="assignSlipToCell('+jsArg(l.slipId)+')">Slip ' + (l.slipId.match(/\d+/) || ['?'])[0] + '</button>').join('');
+    : eligible.map(l => '<button class="name-btn" onclick="assignSlipToCell('+jsArg(l.slipId)+')">' + slipDisp_(l.slipId) + '</button>').join('');
   document.getElementById('slipAssignOverlay').style.display = 'flex';
 }
 document.getElementById('slipAssignCancelBtn').addEventListener('click', () => {
@@ -2877,10 +2877,15 @@ function sbPause(taskId, who){
 let doneRev_ = null, doneRevTimer_ = null;
 // A move task changes where the boat is (launch, haul and block, haul to trailer). Set t.moveType, or name it Launch / Haul ...
 function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul)/i.test(t.name || ''))); }
+function slipDisp_(slipId){
+  const n = parseInt((String(slipId).match(/\d+/) || ['0'])[0], 10);
+  if (marinaPreset_()) for (const pr of MM_PIERS_) for (const k of pr.labels) if (pr.base + k === n) return MM_NAMES_[pr.pier + k] || (pr.pier + k);
+  return 'Slip ' + n;
+}
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 function destOptions_(boatId){
   const slips = (DATA.locations || []).filter(l => !l.boatId || l.boatId === boatId).sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
-  return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: 'Slip ' + slipNum_(l), icon: 'slip' }))
+  return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: slipDisp_(l.slipId), icon: 'slip' }))
     .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }]);
 }
 function pickDest_(key){ if (doneRev_){ doneRev_.dest = key; renderDoneReview_(); } }
@@ -2890,10 +2895,10 @@ function destHtml_(t){
 }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
-  const here = cur ? 'Slip ' + slipNum_(cur) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[String((boat && boat.locType) || '')] || 'Yard');
+  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[String((boat && boat.locType) || '')] || 'Yard');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
-  const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, 'Slip ' + slipNum_(l), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
+  const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
   return '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Where is the boat now?</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; now: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
     (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '') +
@@ -3029,7 +3034,7 @@ function sbReopen(taskId){
 }
 
 // ---- board cards ----
-function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>Slip ' + (String(s.slipId).match(/\d+/) || ['?'])[0]; const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; return '<i class="locico yard"></i>Yard'; }
+function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>' + slipDisp_(s.slipId); const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; return '<i class="locico yard"></i>Yard'; }
 function sbTaskRow_(t){
   const id = jsArg(t.taskId);
   const people = t.status === 'active' ? namesOn_(t) : [];
