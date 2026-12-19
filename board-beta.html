@@ -336,6 +336,7 @@
   .tc-btns button{ border:none; border-radius:12px; height:48px; font-weight:600; font-size:16px; cursor:pointer; }
   .tc-pause{ background:#fff; color:var(--ink); }
   .tc-done{ background:var(--brass); color:var(--brass-ink); }
+  .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
   .tc-resume{ grid-column:1 / -1; background:var(--blue); color:#fff; }
   .run-empty{ color:var(--muted); }
   /* boat pop-up */
@@ -840,7 +841,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192020';
+const BUILD_VERSION = '202612192023';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2639,6 +2640,13 @@ liveMs = function(task){
 function completedMs_(t){ return Number(t.accumulatedMs) || Number(t['']) || 0; }
 function isTimed_(t){ return true; } // every job is timed; no check-off-only tasks
 function shortTime_(ms){ const m = Math.floor(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function pausedFmt_(ms){
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return s + '<small class="tc-unit">sec</small>';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + '<small class="tc-unit">min</small>';
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + '<small class="tc-unit">hrs</small>';
+}
 function initial_(n){ return esc(String(n || '?').trim().charAt(0).toUpperCase()); }
 function syncTaskFromSegs_(t){
   const open = openSegs_(t.taskId);
@@ -2806,7 +2814,7 @@ renderRunning = function(){
     const ms = clocksOn_() ? personMs_(t.taskId, who) : liveMs(t);
     const id = jsArg(t.taskId), w = jsArg(who);
     return '<div class="tc' + (running ? '' : ' paused') + '"><div class="tc-top"><span class="tc-av">' + initial_(who) + '</span><span class="tc-who">' + esc(who) + '</span>' +
-      '<span class="tc-time" data-sbtask="' + esc(t.taskId) + '" data-person="' + esc(clocksOn_() ? who : '') + '" data-short="' + (running ? '' : '1') + '">' + (running ? fmtElapsed(ms) : shortTime_(ms)) + '</span></div>' +
+      '<span class="tc-time" data-sbtask="' + esc(t.taskId) + '" data-person="' + esc(clocksOn_() ? who : '') + '" data-short="' + (running ? '' : '1') + '">' + (running ? fmtElapsed(ms) : pausedFmt_(ms)) + '</span></div>' +
       '<div class="tc-task">' + esc(t.name) + '</div><div class="tc-meta">' + meta + '</div>' +
       '<div class="tc-btns">' + (running
         ? '<button class="tc-pause" onclick="sbPause(' + id + ',' + w + ')">Pause</button><button class="tc-done" onclick="sbDone(' + id + ',' + w + ')">Done</button>'
@@ -2818,7 +2826,7 @@ tickTimers = function(){
   document.querySelectorAll('[data-sbtask]').forEach(el => {
     const t = findTaskById(el.dataset.sbtask); if (!t) return;
     const ms = el.dataset.person ? personMs_(t.taskId, el.dataset.person) : liveMs(t);
-    el.textContent = el.dataset.short ? shortTime_(ms) : fmtElapsed(ms);
+    if (el.dataset.short) el.innerHTML = pausedFmt_(ms); else el.textContent = fmtElapsed(ms);
   });
 };
 
