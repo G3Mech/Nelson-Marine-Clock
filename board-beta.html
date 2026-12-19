@@ -751,7 +751,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191834';
+const BUILD_VERSION = '202612191840';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2548,7 +2548,7 @@ liveMs = function(task){
   return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, Date.now() - new Date(s.startedAt).getTime()), 0);
 };
 function completedMs_(t){ return Number(t.accumulatedMs) || Number(t['']) || 0; }
-function isTimed_(t){ return String(t.billMode || '').trim().toLowerCase() !== 'complete'; }
+function isTimed_(t){ return true; } // every job is timed; no check-off-only tasks
 function shortTime_(ms){ const m = Math.floor(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
 function initial_(n){ return esc(String(n || '?').trim().charAt(0).toUpperCase()); }
 function syncTaskFromSegs_(t){
