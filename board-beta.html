@@ -940,7 +940,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192228';
+const BUILD_VERSION = '202612192234';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2520,12 +2520,13 @@ document.getElementById('partsTabDeleteBtn').addEventListener('click', async () 
 // ---- marina map: the yard's real shape (from Gordon's plan). Used until a custom Pier Layout is saved. ----
 // Grid is 14 columns x 47 rows. Slips are numbered 1..67 along each pier in the order listed here.
 const MM_PIERS_ = [
-  { from: 1,  n: 6,  dir: 'h', row: 2,  col: 3, ext: 'down' },   // top-left basin
-  { from: 7,  n: 15, dir: 'v', row: 3,  col: 10, ext: 'left' },  // top dock, right side
-  { from: 22, n: 4,  dir: 'v', row: 19, col: 10, ext: 'left' },  // below the lift well
-  { from: 26, n: 17, dir: 'v', row: 27, col: 14, ext: 'left' },   // lower right finger
-  { from: 43, n: 16, dir: 'v', row: 29, col: 4, ext: 'right' },   // lower left finger
-  { from: 59, n: 9,  dir: 'h', row: 46, col: 4, ext: 'up' }    // bottom row by the crane
+  // pier letter, labels in drawing order, and the slip number each one maps to in the Slips sheet (placeholder order until the real mapping is confirmed)
+  { pier: 'A', labels: [1, 2, 3, 4, 5, 6], base: 0, dir: 'h', row: 2, col: 3, ext: 'down' },
+  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 3, col: 10, ext: 'left' },
+  { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 10, ext: 'left' },
+  { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 26, dir: 'v', row: 26, col: 14, ext: 'left' },
+  { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 29, col: 4, ext: 'right' },
+  { pier: 'F', labels: [1, 2, 3, 4, 5], base: 59, dir: 'h', row: 46, col: 8, ext: 'up' }
 ];
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock', row: 2, col: 11, w: 1, h: 16 },
@@ -2549,12 +2550,12 @@ function renderMarinaMap_(){
   const decor = MM_DECOR_.map(d => '<div class="' + d.cls + '" style="grid-row:' + d.row + ' / span ' + d.h + '; grid-column:' + d.col + ' / span ' + d.w + '"><span>' + esc(d.label) + '</span></div>').join('');
   const slips = MM_PIERS_.map(pr => {
     let out = '';
-    for (let i = 0; i < pr.n; i++){
-      const num = pr.from + i, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
+    pr.labels.forEach((k, i) => {
+      const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
       const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
       const rs = pr.dir === 'h' ? 2 : 1, cs = pr.dir === 'v' ? 2 : 1;
-      out += '<div class="mm-slip' + (boat ? ' occ' : '') + '" style="grid-row:' + r0 + ' / span ' + rs + ';grid-column:' + c0 + ' / span ' + cs + '"' + (boat ? ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"' : '') + '>' + num + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
-    }
+      out += '<div class="mm-slip' + (boat ? ' occ' : '') + '" style="grid-row:' + r0 + ' / span ' + rs + ';grid-column:' + c0 + ' / span ' + cs + '"' + (boat ? ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"' : '') + '>' + pr.pier + k + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+    });
     return out;
   }).join('');
   canvas.innerHTML = decor + slips;
