@@ -149,7 +149,7 @@
   .mm-slip.occ small{ color:var(--label); }
   .mm-slip.occ:active{ background:var(--blue); }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
-  .mm-dock.thin{ height:20px; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
+  .mm-dock.thin{ height:20px; } .mm-dock.half{ width:30px; justify-self:center; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
@@ -2538,7 +2538,7 @@ const MM_DECOR_ = [
   { cls: 'mm-lbl pad', label: 'Pad & Lift', row: 18, col: 13, w: 5, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 10, w: 1, h: 4 },
   { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 8, w: 10, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 8, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 10, w: 8, h: 1 },
-  { cls: 'mm-dock', label: '8', row: 27, col: 12, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 10, w: 6, h: 1 },
+  { cls: 'mm-dock half', label: '8', row: 27, col: 12, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 10, w: 6, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 15, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
   { cls: 'mm-lbl bay', label: 'Open water', row: 47, col: 13, w: 2, h: 3 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 17, w: 2, h: 4 },
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 11, h: 1 }
