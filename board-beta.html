@@ -348,8 +348,8 @@
   #whoamiButtons .name-btn::before{ content:attr(data-initial); width:64px; height:64px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:28px; flex:none; }
   #whoamiButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
   /* boat profile: full-size, larger type and touch targets for the shared tablet */
-  .profile-view{ padding:16px !important; }
-  #profileContent{ max-width:1500px !important; width:100%; min-height:calc(100vh - 32px); box-sizing:border-box; padding:32px !important; gap:32px !important; grid-template-columns:minmax(380px, 440px) 1fr !important; align-content:start; font-size:17px; }
+  .profile-view{ padding:16px !important; overflow:hidden !important; }
+  #profileContent{ max-width:1500px !important; width:100%; height:calc(100vh - 32px); height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:32px !important; gap:32px !important; grid-template-columns:minmax(380px, 440px) 1fr !important; align-content:start; font-size:17px; }
   #profileContent .bp-photo{ height:260px; border-radius:20px; }
   #profileContent .bp-name{ font-size:34px; margin-top:20px; }
   #profileContent .sb-sub{ font-size:17px !important; }
@@ -417,9 +417,10 @@
   .sbp-del{ width:48px; height:48px; border:none; border-radius:12px; background:transparent; color:#a33; font-size:28px; cursor:pointer; }
   #sbPartsOverlay .bp-h{ font-size:15px; font-weight:600; color:var(--muted); margin:20px 0 6px; }
   .bp-donewrap{ grid-column:1 / -1; border-top:2px solid var(--line); padding-top:4px; min-width:0; }
-  .bp-donestrip{ display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 2px 16px; -webkit-overflow-scrolling:touch; }
+  .bp-donestrip{ touch-action:pan-x pan-y; cursor:grab; user-select:none; -webkit-user-select:none; display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 2px 16px; -webkit-overflow-scrolling:touch; }
   .bp-donestrip .bp-done{ flex:0 0 340px; margin-top:0; scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; }
-  .bp-donestrip .bp-reopen{ margin-top:auto; }
+  .bp-donestrip .bp-done{ touch-action:pan-x pan-y; }
+  .bp-donestrip .bp-reopen{ margin-top:auto; cursor:pointer; }
   .bp-donestrip .bp-done small{ white-space:nowrap; }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
@@ -838,7 +839,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191948';
+const BUILD_VERSION = '202612191951';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3154,6 +3155,12 @@ sbAddPart = function(boatId){
 })();
 
 boot();
+
+(function(){ var d=null;
+  document.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse')return; var s=e.target.closest&&e.target.closest('.bp-donestrip'); if(!s||e.target.closest('.bp-reopen'))return; d={s:s,x:e.clientX,l:s.scrollLeft}; });
+  document.addEventListener('pointermove',function(e){ if(d){ d.s.scrollLeft=d.l-(e.clientX-d.x); } });
+  document.addEventListener('pointerup',function(){ d=null; });
+})();
 </script>
 </body>
 </html>
