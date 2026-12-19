@@ -940,7 +940,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192219';
+const BUILD_VERSION = '202612192220';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2525,7 +2525,7 @@ const MM_PIERS_ = [
   { from: 22, n: 4,  dir: 'v', row: 19, col: 10 },  // below the lift well
   { from: 26, n: 17, dir: 'v', row: 27, col: 9 },   // lower right finger
   { from: 43, n: 16, dir: 'v', row: 29, col: 4 },   // lower left finger
-  { from: 59, n: 9,  dir: 'h', row: 46, col: 3 }    // bottom row by the crane
+  { from: 59, n: 9,  dir: 'h', row: 46, col: 4 }    // bottom row by the crane
 ];
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock', row: 2, col: 11, w: 1, h: 16 },
@@ -2535,9 +2535,9 @@ const MM_DECOR_ = [
   { cls: 'mm-dock v', label: 'Dock', row: 19, col: 11, w: 1, h: 4 },
   { cls: 'mm-dock', label: 'Dock', row: 23, col: 7, w: 8, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 7, w: 8, h: 1 },
   { cls: 'mm-dock', label: 'Dock', row: 25, col: 7, w: 8, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock', row: 26, col: 10, w: 1, h: 20 }, { cls: 'mm-dock v', label: 'Dock', row: 28, col: 3, w: 1, h: 18 },
+  { cls: 'mm-dock v', label: 'Dock', row: 26, col: 10, w: 1, h: 20 }, { cls: 'mm-dock v', label: 'Dock', row: 28, col: 3, w: 1, h: 19 },
   { cls: 'mm-lbl bay', label: 'Open water', row: 44, col: 6, w: 4, h: 2 }, { cls: 'mm-lbl crane v', label: 'Crane', row: 44, col: 10, w: 1, h: 2 },
-  { cls: 'mm-dock', label: 'Dock', row: 47, col: 3, w: 9, h: 1 }
+  { cls: 'mm-dock', label: 'Dock', row: 47, col: 3, w: 11, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 function renderMarinaMap_(){
