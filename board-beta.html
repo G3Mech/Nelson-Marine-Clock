@@ -840,7 +840,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191954';
+const BUILD_VERSION = '202612192020';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2744,7 +2744,7 @@ function sbTaskRow_(t){
   } else if (t.status === 'active'){
     dot += ' run';
     right = '<span class="sb-time run" data-sbtask="' + esc(t.taskId) + '">' + fmtElapsed(liveMs(t)) + '</span>' + avs +
-      (people.indexOf(currentEmployee) === -1 ? '<button class="sb-act" onclick="sbStart(' + id + ')">Join</button>' : '');
+      '<button class="sb-act" onclick="sbStart(' + id + ')">Join</button>';
   } else if (t.status === 'paused' || Number(t.accumulatedMs) > 0){
     dot += ' paused';
     right = '<span class="sb-time">' + shortTime_(liveMs(t)) + '</span><button class="sb-act" onclick="sbStart(' + id + ')">Resume</button>';
