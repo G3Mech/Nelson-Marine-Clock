@@ -293,7 +293,12 @@
   .tab-btn.active{ background:var(--navy) !important; color:#fff !important; }
   .body{ background:var(--bg); }
   .right{ background:var(--bg); border-left:1px solid var(--line); }
-  .wo-grid{ display:block !important; columns:2 360px; column-gap:16px; }
+  .wo-grid{ display:block !important; columns:320px; column-gap:16px; }
+  .left{ padding:16px !important; }
+  .right{ flex:0 0 320px !important; min-width:0 !important; max-width:320px !important; }
+  .sb-card{ padding:14px; }
+  .sb-btn{ padding:10px 12px; white-space:nowrap; }
+  @media (max-width:900px){ .right{ flex-basis:280px !important; max-width:280px !important; } .tc-time{ font-size:34px; } }
   .sb-card{ break-inside:avoid; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin:0 0 16px; }
   .sb-head{ display:flex; gap:12px; align-items:flex-start; padding-bottom:12px; border-bottom:1px solid var(--line); }
   .sb-head .grow{ flex:1; min-width:0; }
@@ -751,7 +756,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191840';
+const BUILD_VERSION = '202612191848';
 const REFRESH_MS = 15000;
 
 let DATA = null;
