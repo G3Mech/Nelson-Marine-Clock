@@ -908,7 +908,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192056';
+const BUILD_VERSION = '202612192101';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2696,7 +2696,7 @@ function openSegs_(taskId){ return clocksOn_() ? DATA.timeSegments.filter(s => s
 function personMs_(taskId, who){
   if (!clocksOn_()) return 0;
   return DATA.timeSegments.filter(s => s.taskId === taskId && s.employee === who).reduce((sum, s) =>
-    sum + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
+    sum + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
 }
 const liveMsClassic_ = liveMs;
 liveMs = function(task){
@@ -2836,13 +2836,13 @@ function renderDoneReview_(){
   const crew = {};
   if (clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => {
     const c = crew[s.employee] || (crew[s.employee] = { ms: 0, open: false });
-    if (s.endedAt) c.ms += Number(s.ms) || 0; else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(s.startedAt).getTime()); }
+    if (s.endedAt) c.ms += Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0; else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(s.startedAt).getTime()); }
   });
   const prior = Number(t.accumulatedMs) || 0;
   const names = Object.keys(crew);
   const mine = clocksOn_() && r.who ? (crew[r.who] ? crew[r.who].ms : 0) : liveMs(t);
   const total = clocksOn_() && names.length ? names.reduce((s, n) => s + crew[n].ms, 0) : liveMs(t);
-  const est = Number(t.estimateMin) * 60000;
+  const est = (Number(t.estimateMin) * 60000) || 0;
   const pct = est > 0 ? Math.min(100, Math.round(total / est * 100)) : 0;
   const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId);
   const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
@@ -2862,7 +2862,7 @@ function sbDoneConfirm_(){
   clearInterval(doneRevTimer_);
   const t = findTaskById(r.taskId), boat = t ? boatById(t.boatId) : null;
   const crew = {};
-  if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
+  if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
   const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
   sbDoneNow_(r.taskId, r.who);
   const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
