@@ -909,7 +909,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192109';
+const BUILD_VERSION = '202612192111';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3393,7 +3393,7 @@ sbAddPart = function(boatId){
     const c = b.classList, txt = (b.textContent || '').trim().toLowerCase();
     if (c.contains('tc-done')) return 'open';                                                                    // Done now opens the review; the finish sound plays on submit
     if (c.contains('tc-pause') || c.contains('tc-resume')) return null;               // timer cards: own sounds
-    if (c.contains('sb-act')) return null;                                                                       // Start / Resume / Join / Done: own sounds
+    if (c.contains('sb-act')) return /^reopen/.test(txt) ? 'reopen' : null;                                                                       // Start / Resume / Join / Done: own sounds
     if (c.contains('name-btn')) return 'pick';
     if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt) || b.id === 'whoamiCloseBtn') return 'close';
     if (c.contains('bp-pinbtn')) return 'pin';
