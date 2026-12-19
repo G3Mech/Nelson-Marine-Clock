@@ -339,6 +339,13 @@
   .tc-resume{ grid-column:1 / -1; background:var(--blue); color:#fff; }
   .run-empty{ color:var(--muted); }
   /* boat pop-up */
+  #whoamiOverlay .who-sheet{ width:min(520px, 92vw); max-width:520px; padding:28px; border-radius:24px; background:#fff; box-shadow:0 24px 64px rgba(11,26,43,.35); }
+  .who-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .who-head h3{ margin:0; font-size:26px; font-weight:700; color:var(--ink); }
+  .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; cursor:pointer; }
+  #whoamiButtons .name-btn{ display:flex; align-items:center; gap:16px; min-height:72px; padding:12px 20px; border:2px solid var(--line); border-radius:16px; font-size:22px; font-weight:700; margin-bottom:12px; }
+  #whoamiButtons .name-btn::before{ content:attr(data-initial); width:44px; height:44px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:20px; flex:none; }
+  #whoamiButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
   .btn-secondary{ background:#fff; color:var(--navy); border:2px solid var(--navy); }
@@ -471,9 +478,8 @@
 </div>
 
 <div class="overlay" id="whoamiOverlay" style="display:none;">
-  <div class="sheet">
-    <h3>Who's working?</h3>
-    <p>Whoever starts or resumes a job gets credited for the time logged on it.</p>
+  <div class="sheet who-sheet">
+    <div class="who-head"><h3>Who's working?</h3><button class="who-x" id="whoamiCloseBtn" aria-label="Close">&times;</button></div>
     <div id="whoamiButtons"></div>
   </div>
 </div>
@@ -756,7 +762,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191849';
+const BUILD_VERSION = '202612191851';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -1077,7 +1083,7 @@ function fmtElapsed(ms){
 let pendingWhoamiAction = null;
 function openWhoami(){
   whoamiButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
-    '<button class="name-btn" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('');
+    '<button class="name-btn" data-name="' + esc(n) + '" data-initial="' + esc(String(n).charAt(0).toUpperCase()) + '">' + esc(n) + '</button>').join('');
   whoamiButtons.querySelectorAll('.name-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       currentEmployee = btn.dataset.name;
@@ -2744,6 +2750,9 @@ closeBoatProfile = function(){
   document.getElementById('profileView').style.display = 'none';
   render();
 };
+function closeWho_(){ document.getElementById('whoamiOverlay').style.display = 'none'; pendingWhoamiAction = null; }
+document.getElementById('whoamiCloseBtn').addEventListener('click', closeWho_);
+document.getElementById('whoamiOverlay').addEventListener('click', e => { if (e.target.id === 'whoamiOverlay') closeWho_(); });
 document.getElementById('profileView').addEventListener('click', e => { if (e.target.id === 'profileView') closeBoatProfile(); });
 const renderClassic_ = render;
 render = function(){
