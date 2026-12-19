@@ -367,6 +367,7 @@
   .dr-leg b{ font-variant-numeric:tabular-nums; }
   .dr-leg small{ color:var(--muted); font-size:13px; min-width:76px; text-align:right; }
   .dr-total{ border-top:2px solid var(--line); padding-top:10px; margin-top:4px; font-weight:700; font-size:19px; }
+  .dr-wait{ background:var(--brass-tint); border:2px solid var(--brass); color:var(--brass-ink); border-radius:12px; padding:10px 14px; font-weight:700; margin:0 0 20px; }
   .dr-dot{ width:28px; height:28px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:700; }
   .dr-who{ display:flex; align-items:center; gap:12px; font-size:19px; font-weight:700; color:var(--ink); }
   .dr-who small{ display:block; font-size:13px; font-weight:600; color:var(--muted); }
@@ -908,7 +909,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192101';
+const BUILD_VERSION = '202612192104';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2753,7 +2754,8 @@ function clockOut_(t, who, done){
   closeSegFor_(t, who, at);
   const othersOpen = openSegs_(t.taskId).length;
   if (done) DATA.timeSegments.forEach(s => { if (s.taskId === t.taskId && s.employee === who) s.finished = true; });
-  if (!othersOpen && done){
+  const pend_ = Array.from(new Set(DATA.timeSegments.filter(s => s.taskId === t.taskId).map(s => s.employee))).filter(p => !DATA.timeSegments.filter(s => s.taskId === t.taskId && s.employee === p).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished);
+  if (!othersOpen && done && !pend_.length){
     t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
   } else syncTaskFromSegs_(t);
@@ -2865,9 +2867,11 @@ function sbDoneConfirm_(){
   if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
   const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
   sbDoneNow_(r.taskId, r.who);
+  const t2 = findTaskById(r.taskId);
+  const waiting = t2 && t2.status !== 'done' ? Object.keys(crew).filter(n => n !== r.who && !DATA.timeSegments.filter(s => s.taskId === r.taskId && s.employee === n).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished) : [];
   const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
   ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
-    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' +
+    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
     '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
