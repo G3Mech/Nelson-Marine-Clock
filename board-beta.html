@@ -908,7 +908,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192053';
+const BUILD_VERSION = '202612192056';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2752,8 +2752,8 @@ function clockOut_(t, who, done){
   const at = new Date().toISOString();
   closeSegFor_(t, who, at);
   const othersOpen = openSegs_(t.taskId).length;
-  if (done) t.doneRequested = 'yes';
-  if (!othersOpen && (done || t.doneRequested)){
+  if (done) DATA.timeSegments.forEach(s => { if (s.taskId === t.taskId && s.employee === who) s.finished = true; });
+  if (!othersOpen && done){
     t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
   } else syncTaskFromSegs_(t);
@@ -2951,11 +2951,13 @@ function timerCards_(){
     DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today && !openBy[s.employee]).forEach(s => {
       if (!last[s.employee] || s.endedAt > last[s.employee].endedAt) last[s.employee] = s;
     });
-    Object.keys(last).forEach(who => { const t = findTaskById(last[who].taskId); if (t && t.status !== 'done') cards.push({ who, t, running: false }); });
+    Object.keys(last).forEach(who => { const t = findTaskById(last[who].taskId); if (t && t.status !== 'done' && !last[who].finished) cards.push({ who, t, running: false }); });
     // Also keep a paused card for any job someone left while others are still timing it, so the group stays together.
     const seen_ = {}; cards.forEach(c => { seen_[c.who + '|' + c.t.taskId] = 1; });
     DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today).forEach(s => {
       const k = s.employee + '|' + s.taskId; if (seen_[k]) return;
+      const lat = DATA.timeSegments.filter(x => x.taskId === s.taskId && x.employee === s.employee).reduce((m, x) => String(x.startedAt) > String(m.startedAt) ? x : m);
+      if (lat.finished) return;
       const t = findTaskById(s.taskId);
       if (t && t.status === 'active' && !personOn_(t, s.employee)){ seen_[k] = 1; cards.push({ who: s.employee, t, running: false }); }
     });
