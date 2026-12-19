@@ -377,6 +377,9 @@
   #profileContent .bp-reopen{ height:56px; font-size:17px; }
   #profileContent .bp-photos img, #profileContent .bp-photos .add{ width:128px; height:128px; border-radius:16px; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr !important; } #profileContent .bp-cols{ grid-template-columns:1fr; } }
+  .bp-pin{ display:flex !important; align-items:center; gap:12px; }
+  #profileContent .bp-pinbtn{ width:48px; height:48px; min-height:48px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; background:transparent; color:var(--muted); border:2px solid var(--line); }
+  #profileContent .bp-pinbtn.on{ background:var(--brass); color:var(--brass-ink); border-color:var(--brass); }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -794,7 +797,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191900';
+const BUILD_VERSION = '202612191902';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2805,6 +2808,8 @@ function isPinned_(n){ return String(n.pinned || '').toLowerCase() === 'yes' || 
 let sbNoteDraft_ = null;
 function fmtWhen_(iso){ if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
 function taskName_(id){ const t = findTaskById(id) || (DATA.completedTasks || []).find(x => x.taskId === id); return t ? t.name : ''; }
+const PIN_SVG_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>';
+function pinBtn_(n){ return clocksOn_() ? '<button class="bp-pinbtn' + (isPinned_(n) ? ' on' : '') + '" title="' + (isPinned_(n) ? 'Unpin' : 'Pin to top') + '" aria-label="Pin" onclick="sbTogglePin(' + jsArg(n.noteId) + ')">' + PIN_SVG_ + '</button>' : ''; }
 renderBoatProfile = function(){
   const boat = boatById(currentProfileBoatId);
   const wrap = document.getElementById('profileContent');
@@ -2844,7 +2849,7 @@ renderBoatProfile = function(){
   }).join('');
   const noteRow = n => '<div class="bp-note"><span class="sb-av" style="margin:0">' + initial_(n.employee) + '</span><div class="bp-nbody"><b>' + esc(n.employee || '') + '</b> <small>' + fmtWhen_(n.loggedAt) + '</small><div>' + esc(n.text) + '</div>' +
     (n.taskId && taskName_(n.taskId) ? '<small>On: ' + esc(taskName_(n.taskId)) + '</small>' : '') + '</div>' +
-    (clocksOn_() ? '<button class="bp-pinbtn' + (isPinned_(n) ? ' on' : '') + '" onclick="sbTogglePin(' + jsArg(n.noteId) + ')">' + (isPinned_(n) ? 'Pinned' : 'Pin') + '</button>' : '') + '</div>';
+    pinBtn_(n) + '</div>';
   const composer = sbNoteDraft_ !== null
     ? '<div class="bp-composer"><textarea id="sbNoteText" placeholder="Note">' + esc(sbNoteDraft_) + '</textarea><div class="row">' +
       (linkId && clocksOn_() ? '<small>On: ' + esc(running.name) + '</small>' : '') + '<span style="flex:1"></span>' +
@@ -2864,8 +2869,9 @@ renderBoatProfile = function(){
     '</div>' +
     '<div class="bp-cols">' +
       '<div class="bp-top"><span class="bp-title">Boat profile</span><button class="bp-close" onclick="closeBoatProfile()">Close</button></div>' +
-      '<div>' + (pinned.length ? '<div class="bp-h">Pinned</div>' + pinned.map(n => '<div class="bp-pin"><b>' + esc(n.text) + '</b> <small>· ' + esc(n.employee || '') + ' · ' + fmtWhen_(n.loggedAt) + '</small></div>').join('') : '') +
-        '<div class="bp-h">Notes · ' + notes.length + '</div>' + notes.filter(n => !isPinned_(n)).map(noteRow).join('') + composer + '</div>' +
+      '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
+        pinned.map(n => '<div class="bp-pin"><div style="flex:1"><b>' + esc(n.text) + '</b><br><small>' + esc(n.employee || '') + ' · ' + fmtWhen_(n.loggedAt) + '</small></div>' + pinBtn_(n) + '</div>').join('') +
+        notes.filter(n => !isPinned_(n)).map(noteRow).join('') + composer + '</div>' +
       '<div><div class="bp-h">Parts</div>' +
         '<button class="bp-dash" onclick="sbAddPart(' + bid + ')">+ Add part</button>' +
         (used.length ? '<div class="bp-h">On this work order · ' + used.length + '</div>' + used.map(p => '<div class="bp-item"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + (p.taskId && taskName_(p.taskId) ? ' · ' + esc(taskName_(p.taskId)) : '') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>').join('') : '') +
