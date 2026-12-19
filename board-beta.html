@@ -948,7 +948,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192349';
+const BUILD_VERSION = '202612192351';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3101,14 +3101,15 @@ function timerCards_(){
   const cards = [];
   const tasks = DATA.tasks || [];
   if (clocksOn_()){
-    const openBy = {};
-    DATA.timeSegments.filter(s => !s.endedAt).forEach(s => { const t = findTaskById(s.taskId); if (t && t.status !== 'done') { openBy[s.employee] = 1; cards.push({ who: s.employee, t, running: true }); } });
-    // Paused today: each person's latest closed clock, if they have none open.
+    const openBy = {}, openKey = {};
+    DATA.timeSegments.filter(s => !s.endedAt).forEach(s => { const t = findTaskById(s.taskId); if (t && t.status !== 'done') { openBy[s.employee] = 1; openKey[s.employee + '|' + s.taskId] = 1; cards.push({ who: s.employee, t, running: true }); } });
+    // Paused today: every job a person stopped (and has not finished) keeps a paused card, even while they time something else.
     const today = new Date().toDateString(), last = {};
-    DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today && !openBy[s.employee]).forEach(s => {
-      if (!last[s.employee] || s.endedAt > last[s.employee].endedAt) last[s.employee] = s;
+    DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today && !openKey[s.employee + '|' + s.taskId]).forEach(s => {
+      const k = s.employee + '|' + s.taskId;
+      if (!last[k] || s.endedAt > last[k].endedAt) last[k] = s;
     });
-    Object.keys(last).forEach(who => { const t = findTaskById(last[who].taskId); if (t && t.status !== 'done' && !last[who].finished) cards.push({ who, t, running: false }); });
+    Object.keys(last).forEach(k => { const sg = last[k], t = findTaskById(sg.taskId); if (t && t.status !== 'done' && !sg.finished) cards.push({ who: sg.employee, t, running: false }); });
     // Also keep a paused card for any job someone left while others are still timing it, so the group stays together.
     const seen_ = {}; cards.forEach(c => { seen_[c.who + '|' + c.t.taskId] = 1; });
     DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today).forEach(s => {
