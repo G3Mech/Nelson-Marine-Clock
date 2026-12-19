@@ -2797,8 +2797,11 @@ function closeDoneReview_(){
   clearInterval(doneRevTimer_); if (doneRev_ && doneRev_.auto) clearTimeout(doneRev_.auto); doneRev_ = null;
   const ov = document.getElementById('doneReviewOverlay'); if (ov) ov.style.display = 'none';
 }
-function drWho_(who){
-  return '<span class="dr-who">' + (who ? '<span class="dr-av">' + initial_(who) + '</span><span><small>Logged time</small>' + esc(who) + '</span>' : '<span>Logged time</span>') + '</span>';
+function drColor_(i){ return DR_COLORS_[((i % DR_COLORS_.length) + DR_COLORS_.length) % DR_COLORS_.length]; }
+function drInk_(c){ return c === '#d9a441' ? '#2b1d00' : '#fff'; }
+function drWho_(who, names){
+  const i = (names || []).indexOf(who), c = i >= 0 ? drColor_(i) : '#d9a441';
+  return '<span class="dr-who">' + (who ? '<span class="dr-av" style="background:' + c + ';color:' + drInk_(c) + '">' + initial_(who) + '</span><span><small>Logged time</small>' + esc(who) + '</span>' : '<span>Logged time</span>') + '</span>';
 }
 const DR_COLORS_ = ['#1d5fa8', '#d9a441', '#2a9d8f', '#8e5ea2', '#c4605a'];
 function drCrewHtml_(crew, names, who, est, total){
@@ -2806,7 +2809,7 @@ function drCrewHtml_(crew, names, who, est, total){
   const span = Math.max(est, total) || 1, over = est > 0 && total > est;
   const segs = names.map((n, i) => '<i style="width:' + (crew[n].ms / span * 100) + '%;background:' + DR_COLORS_[i % DR_COLORS_.length] + '"></i>').join('');
   const tick = over ? '<span class="dr-tick" style="left:' + (est / span * 100) + '%"></span>' : '';
-  const legend = names.map((n, i) => '<div class="dr-leg"><span class="dr-dot" style="background:' + DR_COLORS_[i % DR_COLORS_.length] + '">' + initial_(n) + '</span><span class="grow">' + esc(n) + (n === who ? ' (finishing)' : crew[n].open ? ' \u00b7 still running' : '') + '</span><b>' + fmtElapsed(crew[n].ms) + '</b>' + (est > 0 ? '<small>' + Math.round(crew[n].ms / est * 100) + '% of est</small>' : '') + '</div>').join('');
+  const legend = names.map((n, i) => '<div class="dr-leg"><span class="dr-dot" style="background:' + drColor_(i) + ';color:' + drInk_(drColor_(i)) + '">' + initial_(n) + '</span><span class="grow">' + esc(n) + (n === who ? ' (finishing)' : crew[n].open ? ' \u00b7 still running' : '') + '</span><b>' + fmtElapsed(crew[n].ms) + '</b>' + (est > 0 ? '<small>' + Math.round(crew[n].ms / est * 100) + '% of est</small>' : '') + '</div>').join('');
   return '<div class="dr-bar">' + segs + tick + '</div>' +
     (est > 0 ? '<div class="dr-estline"><span>Crew ' + shortTime_(total) + ' of ' + shortTime_(est) + ' est</span>' + (over ? '<b>' + shortTime_(total - est) + ' over</b>' : '<b>' + Math.round(total / est * 100) + '%</b>') + '</div>' : '') +
     '<div class="dr-legend">' + legend + '<div class="dr-leg dr-total"><span class="grow">Total</span><b>' + fmtElapsed(total) + '</b>' + (est > 0 ? '<small>' + Math.round(total / est * 100) + '% of est</small>' : '') + '</div></div>';
@@ -2845,7 +2848,7 @@ function renderDoneReview_(){
   const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
   ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body">' +
-    '<div class="dr-time">' + drWho_(r.who) + '<b>' + fmtElapsed(mine) + '</b></div>' +
+    '<div class="dr-time">' + drWho_(r.who, names) + '<b>' + fmtElapsed(mine) + '</b></div>' +
     drCrewHtml_(crew, names, r.who, est, total) +
     '<div class="sbp-addedbox" style="margin-top:20px"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div></div>' +
     '<button class="sbp-new" onclick="openPartsSheet_(' + jsArg(t.boatId) + ',' + jsArg(t.taskId) + ')">+ Add part</button>' +
@@ -2865,7 +2868,7 @@ function sbDoneConfirm_(){
   const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
   ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
     '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' +
-    '<div class="dr-time">' + drWho_(r.who) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
+    '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
 }
