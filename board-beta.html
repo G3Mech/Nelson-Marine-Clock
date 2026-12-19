@@ -149,11 +149,12 @@
   .mm-slip.occ small{ color:var(--label); }
   .mm-slip.occ:active{ background:var(--blue); }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
+  .mm-dock.thin{ height:8px; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
-  .mm-lbl.well{ background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
+  .mm-lbl.well{ margin:9px 0; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
   .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
   .mm-lbl.sluice{ background:#d4e4f4; border:2px dashed #7da3cc; color:#34567d; }
   .mm-lbl.crane{ background:#f1dbe5; border:2px solid #c07a9b; color:#6b2b48; }
@@ -940,7 +941,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192234';
+const BUILD_VERSION = '202612192237';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2522,7 +2523,7 @@ document.getElementById('partsTabDeleteBtn').addEventListener('click', async () 
 const MM_PIERS_ = [
   // pier letter, labels in drawing order, and the slip number each one maps to in the Slips sheet (placeholder order until the real mapping is confirmed)
   { pier: 'A', labels: [1, 2, 3, 4, 5, 6], base: 0, dir: 'h', row: 2, col: 3, ext: 'down' },
-  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 3, col: 10, ext: 'left' },
+  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 2, col: 10, ext: 'left' },
   { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 10, ext: 'left' },
   { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 26, dir: 'v', row: 26, col: 14, ext: 'left' },
   { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 29, col: 4, ext: 'right' },
@@ -2531,7 +2532,7 @@ const MM_PIERS_ = [
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock', row: 2, col: 11, w: 1, h: 16 },
   { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 10, w: 3, h: 1 },
+  { cls: 'mm-dock thin top', label: '', row: 18, col: 10, w: 3, h: 1 }, { cls: 'mm-dock thin bottom', label: '', row: 18, col: 10, w: 3, h: 1 }, { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 10, w: 3, h: 1 },
   { cls: 'mm-lbl pad', label: 'Pad & Lift', row: 17, col: 13, w: 2, h: 3 },
   { cls: 'mm-dock v', label: 'Dock', row: 19, col: 11, w: 1, h: 4 },
   { cls: 'mm-dock', label: 'Dock', row: 23, col: 7, w: 8, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 7, w: 8, h: 1 },
