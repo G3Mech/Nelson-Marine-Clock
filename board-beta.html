@@ -805,7 +805,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191906';
+const BUILD_VERSION = '202612191907';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2942,6 +2942,43 @@ function sbAddPhotos(boatId, taskId){
 }
 // keep the pop-up current when the parts / add-task windows close
 ['partsOverlay'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { if (el.style.display === 'none' && currentProfileBoatId) renderBoatProfile(); }).observe(el, { attributes: true, attributeFilter: ['style'] }); });
+
+
+// ---- button sounds: every button has a voice (timer actions keep their own) ----
+(function(){
+  function seq(notes, vol){ try{ const ctx = getCtx(); let t = ctx.currentTime; notes.forEach(([f, d]) => { tone(ctx, f, t, d); t += d * 0.8; }); }catch(e){} }
+  const SOUNDS = {
+    tap:     () => seq([[740, 0.05]]),
+    open:    () => seq([[520, 0.07], [700, 0.09]]),
+    close:   () => seq([[640, 0.07], [440, 0.09]]),
+    confirm: () => seq([[660, 0.08], [880, 0.12]]),
+    pin:     () => seq([[988, 0.06], [1319, 0.12]]),
+    add:     () => seq([[784, 0.06], [988, 0.06], [1175, 0.1]]),
+    remove:  () => seq([[300, 0.14]]),
+    pick:    () => seq([[587, 0.06], [784, 0.1]]),
+    reopen:  () => seq([[440, 0.07], [587, 0.07], [740, 0.1]])
+  };
+  function kind(b){
+    const c = b.classList, txt = (b.textContent || '').trim().toLowerCase();
+    if (c.contains('tc-pause') || c.contains('tc-done') || c.contains('tc-resume')) return null;               // timer cards: own sounds
+    if (c.contains('sb-act')) return null;                                                                       // Start / Resume / Join / Done: own sounds
+    if (c.contains('name-btn')) return 'pick';
+    if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt) || b.id === 'whoamiCloseBtn') return 'close';
+    if (c.contains('bp-pinbtn')) return 'pin';
+    if (c.contains('bp-plus')) return 'add';
+    if (c.contains('bp-reopen')) return 'reopen';
+    if (c.contains('part-del') || c.contains('delete-task-btn') || txt === '×') return 'remove';
+    if (c.contains('btn-primary') || /^(save|add task|\+ add part|add & start)/.test(txt) || b.id === 'partAddBtn') return 'confirm';
+    if (c.contains('tab-btn') || c.contains('sb-btn') || c.contains('sb-add') || c.contains('bp-dash') || c.contains('wo-addtask')) return 'open';
+    return 'tap';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button, .search-suggestion-item');
+    if (!b) return;
+    const k = b.classList.contains('search-suggestion-item') ? 'open' : kind(b);
+    if (k) SOUNDS[k]();
+  }, true);
+})();
 
 boot();
 </script>
