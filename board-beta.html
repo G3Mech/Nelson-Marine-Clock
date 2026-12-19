@@ -347,6 +347,36 @@
   #whoamiButtons .name-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:150px; padding:20px 12px; border:2px solid var(--line); border-radius:20px; font-size:22px; font-weight:700; margin:0; text-align:center; }
   #whoamiButtons .name-btn::before{ content:attr(data-initial); width:64px; height:64px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:28px; flex:none; }
   #whoamiButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
+  /* boat profile: full-size, larger type and touch targets for the shared tablet */
+  .profile-view{ padding:16px !important; }
+  #profileContent{ max-width:1500px !important; width:100%; min-height:calc(100vh - 32px); box-sizing:border-box; padding:32px !important; gap:32px !important; grid-template-columns:minmax(380px, 440px) 1fr !important; align-content:start; font-size:17px; }
+  #profileContent .bp-photo{ height:260px; border-radius:20px; }
+  #profileContent .bp-name{ font-size:34px; margin-top:20px; }
+  #profileContent .sb-sub{ font-size:17px !important; }
+  #profileContent .sb-pill{ font-size:16px; padding:8px 16px; }
+  #profileContent .bp-h{ font-size:15px; margin:24px 0 8px; letter-spacing:.04em; }
+  #profileContent .bp-title{ font-size:28px; }
+  #profileContent .bp-close{ padding:14px 26px; font-size:17px; min-height:52px; }
+  #profileContent .sb-row{ min-height:72px; gap:14px; }
+  #profileContent .sb-task{ font-size:18px; }
+  #profileContent .sb-task small{ font-size:14px; }
+  #profileContent .sb-time.run{ font-size:20px; }
+  #profileContent .sb-act{ min-height:52px; min-width:96px; font-size:17px; padding:12px 20px; }
+  #profileContent .sb-add{ min-height:52px; font-size:16px; }
+  #profileContent .bp-cols{ gap:32px; grid-template-columns:1fr 1fr; align-content:start; }
+  #profileContent .bp-note{ padding:14px 0; gap:14px; font-size:17px; }
+  #profileContent .bp-note .sb-av{ width:36px; height:36px; font-size:15px; flex:none; }
+  #profileContent .bp-pin{ font-size:17px; padding:14px 18px; }
+  #profileContent .bp-pinbtn{ font-size:14px; padding:8px 12px; min-height:40px; }
+  #profileContent .bp-dash{ min-height:56px; font-size:17px; }
+  #profileContent .bp-composer textarea{ font-size:17px; min-height:120px; }
+  #profileContent .bp-item{ padding:14px 0; font-size:17px; }
+  #profileContent .bp-item small, #profileContent .bp-note small{ font-size:14px; }
+  #profileContent .bp-plus{ width:56px; height:56px; font-size:28px; }
+  #profileContent .bp-done{ padding:18px; font-size:17px; }
+  #profileContent .bp-reopen{ height:56px; font-size:17px; }
+  #profileContent .bp-photos img, #profileContent .bp-photos .add{ width:128px; height:128px; border-radius:16px; }
+  @media (max-width:900px){ #profileContent{ grid-template-columns:1fr !important; } #profileContent .bp-cols{ grid-template-columns:1fr; } }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -764,7 +794,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191857';
+const BUILD_VERSION = '202612191900';
 const REFRESH_MS = 15000;
 
 let DATA = null;
