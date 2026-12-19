@@ -833,7 +833,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191909';
+const BUILD_VERSION = '202612191923';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2948,7 +2948,7 @@ async function sbTogglePin(noteId){
   catch(err){ n.pinned = now ? '' : 'yes'; renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
 }
 function sbTaskForParts_(boatId){
-  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  const open = partTasks_(boatId);
   return open.find(t => t.status === 'active' && personOn_(t, currentEmployee)) || open.find(t => t.status === 'active') || open[0] || null;
 }
 function sbAddPart(boatId){
@@ -2975,6 +2975,13 @@ function sbAddPhotos(boatId, taskId){
 // ======================= Parts sheet (shop beta) =======================
 const sbp = { boatId: '', taskId: '', q: '', form: null, qty: {} };
 const UNITS_ = ['ea', 'qt', 'gal', 'ft', 'in'];
+// Jobs that never need parts (until job types exist with a "uses parts" setting).
+function noParts_(t){ return /\b(wash|wash[- ]?down|clean|cleaning|polish|wax|detail|buff)/i.test(String(t.name || '')); }
+function partTasks_(boatId){
+  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  const ok = open.filter(t => !noParts_(t));
+  return ok.length ? ok : open;
+}
 function sbpEnsureDom_(){
   if (document.getElementById('sbPartsOverlay')) return;
   const d = document.createElement('div');
@@ -3001,7 +3008,7 @@ function sbpFmtQty_(n, u){ return String(n) + (u && u !== 'ea' ? ' ' + u : ''); 
 function openPartsSheet_(boatId, taskId){
   sbpEnsureDom_();
   const boat = boatById(boatId);
-  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  const open = partTasks_(boatId);
   sbp.boatId = boatId;
   sbp.taskId = taskId && open.some(t => t.taskId === taskId) ? taskId : ((open.find(t => t.status === 'active') || open[0] || {}).taskId || '');
   sbp.q = ''; sbp.form = null; sbp.qty = {};
@@ -3011,7 +3018,7 @@ function openPartsSheet_(boatId, taskId){
   document.getElementById('sbPartsOverlay').style.display = 'flex';
 }
 function sbpRenderGoes(){
-  const open = DATA.tasks.filter(t => t.boatId === sbp.boatId && t.status !== 'done');
+  const open = partTasks_(sbp.boatId);
   document.getElementById('sbpGoes').innerHTML = open.length ? '<div class="sbp-chips">' + open.map(t =>
     '<button class="sbp-chip' + (t.taskId === sbp.taskId ? ' on' : '') + '" onclick="sbp.taskId=' + esc(JSON.stringify(t.taskId)) + ';sbpRenderGoes();sbpRenderAdded()">' + esc(t.name) + '</button>').join('') + '</div>' : '';
 }
