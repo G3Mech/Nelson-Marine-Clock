@@ -148,6 +148,11 @@
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
   .mm-slip.occ small{ color:var(--label); }
   .mm-slip.occ:active{ background:var(--blue); }
+  .mm-slip.pick{ cursor:pointer; } .mm-slip.pick:active{ background:var(--brass-tint); }
+  .mm-slip.off{ cursor:not-allowed; opacity:.45; } .mm-slip.occ.off{ opacity:.6; }
+  .mm-slip.cur{ border-style:dashed; border-color:var(--brass); } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
+  .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
+  .mv-map .slip-chart-canvas.marina{ zoom:.7; border:none; border-radius:0; }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
   .mm-dock.thin{ height:20px; } .mm-dock.half{ width:30px; justify-self:start; margin-left:4px; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
@@ -943,7 +948,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192343';
+const BUILD_VERSION = '202612192349';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2546,10 +2551,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
-function renderMarinaMap_(){
-  const canvas = document.getElementById('slipChartCanvas');
-  canvas.className = 'slip-chart-canvas marina';
-  ['editLayoutBtn', 'addPierBtn', 'slipChartHint', 'editLayoutHint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+function marinaHtml_(pick){
   const byNum = {};
   (DATA.locations || []).forEach(l => { byNum[parseInt(slipNum_(l), 10)] = l; });
   const decor = MM_DECOR_.map(d => '<div class="' + d.cls + '" style="grid-row:' + d.row + ' / span ' + d.h + '; grid-column:' + d.col + ' / span ' + d.w + '"><span>' + esc(d.label) + '</span></div>').join('');
@@ -2559,11 +2561,26 @@ function renderMarinaMap_(){
       const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
       const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
       const rs = pr.dir === 'h' ? 2 : 1, cs = pr.dir === 'v' ? 2 : 1;
-      out += '<div class="mm-slip' + (boat ? ' occ' : '') + '" style="grid-row:' + r0 + ' / span ' + rs + ';grid-column:' + c0 + ' / span ' + cs + '"' + (boat ? ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"' : '') + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      let cls = 'mm-slip', click = '';
+      if (pick) {
+        const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
+        cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '');
+        if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
+      } else {
+        cls += boat ? ' occ' : '';
+        if (boat) click = ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
+      }
+      out += '<div class="' + cls + '" style="grid-row:' + r0 + ' / span ' + rs + ';grid-column:' + c0 + ' / span ' + cs + '"' + click + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
     return out;
   }).join('');
-  canvas.innerHTML = decor + slips;
+  return decor + slips;
+}
+function renderMarinaMap_(){
+  const canvas = document.getElementById('slipChartCanvas');
+  canvas.className = 'slip-chart-canvas marina';
+  ['editLayoutBtn', 'addPierBtn', 'slipChartHint', 'editLayoutHint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  canvas.innerHTML = marinaHtml_(null);
 }
 function renderSlipChartTab(){
   const canvas = document.getElementById('slipChartCanvas');
@@ -2893,6 +2910,7 @@ function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
   return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Where is the boat now?</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
 }
+function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
   const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[String((boat && boat.locType) || '')] || 'Yard');
@@ -2901,7 +2919,7 @@ function moveScreenHtml_(t, boat, who, mine){
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
   return '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Where is the boat now?</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; now: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
-    (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '') +
+    (marinaPreset_() ? '<div class="mv-h">Slips</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
     '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
     '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
     '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
@@ -2978,7 +2996,7 @@ function renderDoneReview_(){
   const pct = est > 0 ? Math.min(100, Math.round(total / est * 100)) : 0;
   const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId);
   const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
-  if (isMoveTask_(t)){ ov.innerHTML = moveScreenHtml_(t, boat, r.who, mine); ov.style.display = 'flex'; return; }
+  if (isMoveTask_(t)){ ov.innerHTML = moveScreenHtml_(t, boat, r.who, mine); ov.style.display = 'flex'; scrollMvMap_(); return; }
   ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body">' +
     '<div class="dr-time">' + drWho_(r.who, names) + '<b>' + fmtElapsed(mine) + '</b></div>' +
