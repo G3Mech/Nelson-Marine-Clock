@@ -340,6 +340,11 @@
   .tc-av{ flex:none; min-width:32px; aspect-ratio:1 / 1; }
   .tc-who{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .tc-time{ flex:none; white-space:nowrap; }
+  #doneReviewOverlay{ z-index:590 !important; }
+  .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .dr-time span{ color:var(--muted); font-size:15px; }
+  .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .dr-crew{ display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding:14px 0; font-size:17px; }
   .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
   .tc-group{ border:4px solid var(--brass); border-right:none; border-radius:20px 0 0 20px; padding:10px 0 0 10px; margin:0 0 12px; }
   .tc-group .tc{ border-radius:16px 0 0 16px; margin-bottom:10px; }
@@ -871,7 +876,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192035';
+const BUILD_VERSION = '202612192039';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2748,7 +2753,62 @@ function sbPause(taskId, who){
   if (clocksOn_() && who){ clockOut_(t, who, false); render(); return; }
   pauseTask(t);
 }
+// ---- Done review: final look at the work (time, parts, notes) before it is submitted ----
+let doneRev_ = null, doneRevTimer_ = null;
 function sbDone(taskId, who){
+  const t = findTaskById(taskId); if (!t) return;
+  doneRev_ = { taskId, who: who || '' };
+  renderDoneReview_();
+  clearInterval(doneRevTimer_); doneRevTimer_ = setInterval(refreshDoneParts_, 700);
+}
+function closeDoneReview_(){
+  clearInterval(doneRevTimer_); doneRev_ = null;
+  const ov = document.getElementById('doneReviewOverlay'); if (ov) ov.style.display = 'none';
+}
+function drPartsHtml_(t){
+  const parts = (DATA.parts || []).filter(p => p.taskId === t.taskId);
+  return parts.length ? parts.map(p => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>').join('')
+    : '<div class="sb-sub" style="padding:8px 0">No parts added yet.</div>';
+}
+function refreshDoneParts_(){
+  if (!doneRev_) return;
+  const t = findTaskById(doneRev_.taskId), el = document.getElementById('drParts'); if (!t || !el) return;
+  const h = drPartsHtml_(t); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+}
+function renderDoneReview_(){
+  const r = doneRev_, t = findTaskById(r.taskId); if (!t){ closeDoneReview_(); return; }
+  const boat = boatById(t.boatId);
+  let ov = document.getElementById('doneReviewOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'doneReviewOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  const crew = {};
+  if (clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => {
+    const c = crew[s.employee] || (crew[s.employee] = { ms: 0, open: false });
+    if (s.endedAt) c.ms += Number(s.ms) || 0; else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(s.startedAt).getTime()); }
+  });
+  const prior = Number(t.accumulatedMs) || 0;
+  const names = Object.keys(crew);
+  const mine = clocksOn_() && r.who ? (crew[r.who] ? crew[r.who].ms : 0) : liveMs(t);
+  const total = clocksOn_() && names.length ? names.reduce((s, n) => s + crew[n].ms, 0) : liveMs(t);
+  const est = Number(t.estimateMin) * 60000;
+  const pct = est > 0 ? Math.min(100, Math.round(total / est * 100)) : 0;
+  const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId);
+  const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
+  ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body">' +
+    '<div class="dr-time"><span>Your time</span><b>' + fmtElapsed(mine) + '</b></div>' +
+    (rows ? '<div class="dr-crew">' + rows + '</div>' : '') +
+    (est > 0 ? '<div class="bp-bar" style="height:8px"><i style="width:' + pct + '%"></i></div><div class="sb-sub">Crew so far ' + shortTime_(total) + ' of ' + shortTime_(est) + '</div>' : '') +
+    '<div class="bp-h">Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div>' +
+    '<button class="sbp-new" onclick="openPartsSheet_(' + jsArg(t.boatId) + ',' + jsArg(t.taskId) + ')">+ Add part</button>' +
+    '<div class="bp-h">Notes</div>' + (notes.length ? notes.slice(0, 4).map(n => '<div class="bp-note"><div class="bp-nbody">' + esc(n.text) + '<br><small>' + esc(n.employee || '') + '</small></div></div>').join('') : '<div class="sb-sub" style="padding:8px 0">No notes on this job.</div>') +
+    '<div class="sbp-actions" style="margin-top:20px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div>' +
+    '</div></div>';
+  ov.style.display = 'flex';
+}
+function sbDoneConfirm_(){
+  const r = doneRev_; closeDoneReview_(); if (r) sbDoneNow_(r.taskId, r.who);
+}
+function sbDoneNow_(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
   if (!isTimed_(t)){ completeSimpleTask(t); return; }
   if (clocksOn_() && who && personOn_(t, who)){ clockOut_(t, who, true); render(); return; }
