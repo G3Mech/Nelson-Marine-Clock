@@ -384,6 +384,10 @@
   .bp-header-title{ font-size:28px; font-weight:700; color:#fff; }
   #profileContent .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
   #profileContent .bp-x:active{ background:var(--brass); color:var(--brass-ink); }
+  :root{ color-scheme: light; }
+  .overlay input, .overlay select, .overlay textarea, #profileContent input, #profileContent textarea{ background:#fff !important; color:var(--ink) !important; border:2px solid var(--line); border-radius:12px; font-size:16px; padding:12px 14px; box-sizing:border-box; }
+  .overlay input:focus, .overlay select:focus, .overlay textarea:focus{ outline:none; border-color:var(--brass); background:#fdf8ec !important; }
+  .overlay input::placeholder, .overlay textarea::placeholder{ color:#7b8696; }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -801,7 +805,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191905';
+const BUILD_VERSION = '202612191906';
 const REFRESH_MS = 15000;
 
 let DATA = null;
