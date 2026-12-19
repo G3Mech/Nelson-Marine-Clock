@@ -416,6 +416,11 @@
   .sbp-save{ flex:2; min-height:56px; border-radius:14px; border:none; background:var(--brass); color:var(--brass-ink); font-size:17px; font-weight:700; cursor:pointer; }
   .sbp-del{ width:48px; height:48px; border:none; border-radius:12px; background:transparent; color:#a33; font-size:28px; cursor:pointer; }
   #sbPartsOverlay .bp-h{ font-size:15px; font-weight:600; color:var(--muted); margin:20px 0 6px; }
+  .bp-donewrap{ grid-column:1 / -1; border-top:2px solid var(--line); padding-top:4px; min-width:0; }
+  .bp-donestrip{ display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 2px 16px; -webkit-overflow-scrolling:touch; }
+  .bp-donestrip .bp-done{ flex:0 0 340px; margin-top:0; scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; }
+  .bp-donestrip .bp-reopen{ margin-top:auto; }
+  .bp-donestrip .bp-done small{ white-space:nowrap; }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -833,7 +838,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191923';
+const BUILD_VERSION = '202612191948';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2875,7 +2880,7 @@ renderBoatProfile = function(){
       : (isTimed_(t) ? '<button class="sb-act" onclick="sbStart(' + jsArg(t.taskId) + ')">' + (Number(t.accumulatedMs) > 0 ? 'Resume' : 'Start') + '</button>' : '<button class="sb-act done" onclick="sbDone(' + jsArg(t.taskId) + ')">Done</button>');
     return '<div class="sb-row"><span class="sb-dot' + (people.length ? ' run' : '') + '"></span><div class="sb-task" style="cursor:default">' + esc(t.name) + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + right + '</div>';
   }).join('');
-  const doneRows = done.slice(0, 5).map(t => {
+  const doneRows = done.map(t => {
     const ms = completedMs_(t), est = Number(t.estimateMin) * 60000;
     const counts = 'Parts ' + parts.filter(p => p.taskId === t.taskId).length + ' · Photos ' + photos.filter(p => p.taskId === t.taskId).length + ' · Notes ' + notes.filter(n => n.taskId === t.taskId).length;
     return '<div class="bp-done"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(t.name) + '</b><small>' + (t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + '</small></div>' +
@@ -2902,7 +2907,6 @@ renderBoatProfile = function(){
       '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (boat.currentWorkOrder ? '<span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span>' : '') + '</div>' +
       '<div class="bp-h">Open tasks · ' + open.length + '</div>' + (taskRows || '<div class="sb-sub">Nothing open.</div>') +
       '<button class="sb-add" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Task</button>' +
-      (done.length ? '<div class="bp-h">Completed · ' + done.length + '</div>' + doneRows : '') +
     '</div>' +
     '<div class="bp-cols">' +
       '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
@@ -2916,7 +2920,8 @@ renderBoatProfile = function(){
       '<div style="grid-column:1/-1"><div class="bp-h">Photos · ' + photos.length + '</div><div class="bp-photos">' +
         photos.slice(-12).reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') +
         '<div class="add" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add</div></div></div>' +
-    '</div>';
+    '</div>' +
+    (done.length ? '<div class="bp-donewrap"><div class="bp-h">Completed · ' + done.length + '</div><div class="bp-donestrip">' + doneRows + '</div></div>' : '');
   const ta = document.getElementById('sbNoteText');
   if (ta) ta.addEventListener('input', () => { sbNoteDraft_ = ta.value; });
 };
