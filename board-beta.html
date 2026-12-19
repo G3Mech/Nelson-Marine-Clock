@@ -756,7 +756,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191848';
+const BUILD_VERSION = '202612191849';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2603,9 +2603,11 @@ function clockOut_(t, who, done){
 }
 
 // ---- actions ----
+// Shared tablet: always ask who is starting, every time.
+function askWho_(action){ pendingWhoamiAction = () => { lastStatusChangeAt = Date.now(); action(); }; openWhoami(); }
 function sbStart(taskId){
   const t = findTaskById(taskId); if (!t) return;
-  requireEmployee(() => {
+  askWho_(() => {
     if (clocksOn_()){ clockIn_(t, currentEmployee); render(); return; }
     if (t.status === 'active' && t.activeEmployee && t.activeEmployee !== currentEmployee && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
     (DATA.tasks || []).forEach(o => { if (o.taskId !== taskId && o.status === 'active' && o.activeEmployee === currentEmployee) pauseTask(o); });
