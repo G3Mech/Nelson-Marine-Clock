@@ -388,6 +388,34 @@
   .overlay input, .overlay select, .overlay textarea, #profileContent input, #profileContent textarea{ background:#fff !important; color:var(--ink) !important; border:2px solid var(--line); border-radius:12px; font-size:16px; padding:12px 14px; box-sizing:border-box; }
   .overlay input:focus, .overlay select:focus, .overlay textarea:focus{ outline:none; border-color:var(--brass); background:#fdf8ec !important; }
   .overlay input::placeholder, .overlay textarea::placeholder{ color:#7b8696; }
+  .sbp{ width:min(760px, 94vw); max-height:92vh; background:#fff; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 64px rgba(11,26,43,.35); font-size:17px; color:var(--ink); }
+  .sbp-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px 16px 32px; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; flex:none; }
+  .sbp-title{ font-size:28px; font-weight:700; }
+  .sbp-sub{ font-size:15px; color:var(--label); margin-top:2px; }
+  .sbp-head .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
+  .sbp-body{ padding:20px 32px 28px; overflow-y:auto; }
+  .sbp-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .sbp-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:10px 18px; font-size:16px; font-weight:600; cursor:pointer; min-height:48px; }
+  .sbp-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .sbp-search input{ width:100%; font-size:18px !important; padding:16px 18px !important; min-height:60px; margin-bottom:8px; }
+  .sbp-row{ display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); min-height:72px; }
+  .sbp-row .grow{ flex:1; min-width:0; }
+  .sbp-row small{ display:block; color:var(--muted); font-size:14px; }
+  .sbp-step{ display:flex; align-items:center; gap:4px; background:var(--tint); border-radius:14px; }
+  .sbp-step button{ width:48px; height:48px; border:none; background:transparent; color:var(--blue); font-size:26px; cursor:pointer; }
+  .sbp-step span{ min-width:44px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+  .sbp-step.big button{ width:56px; height:56px; } .sbp-step.big span{ font-size:22px; min-width:56px; }
+  .sbp-add{ border:none; border-radius:14px; background:var(--brass); color:var(--brass-ink); font-weight:700; font-size:17px; min-height:52px; padding:0 24px; cursor:pointer; }
+  .sbp-new{ width:100%; margin-top:12px; border:2px dashed var(--blue); background:var(--tint); color:var(--blue); border-radius:14px; min-height:56px; font-size:17px; font-weight:600; cursor:pointer; }
+  .sbp-form{ display:flex; flex-direction:column; gap:12px; }
+  .sbp-form input{ width:100%; font-size:18px !important; min-height:56px; }
+  .sbp-qrow{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .sbp-qrow .sbp-chips{ margin:0; }
+  .sbp-actions{ display:flex; gap:12px; margin-top:6px; }
+  .sbp-cancel{ flex:1; min-height:56px; border-radius:14px; border:2px solid var(--navy); background:#fff; color:var(--navy); font-size:17px; font-weight:700; cursor:pointer; }
+  .sbp-save{ flex:2; min-height:56px; border-radius:14px; border:none; background:var(--brass); color:var(--brass-ink); font-size:17px; font-weight:700; cursor:pointer; }
+  .sbp-del{ width:48px; height:48px; border:none; border-radius:12px; background:transparent; color:#a33; font-size:28px; cursor:pointer; }
+  #sbPartsOverlay .bp-h{ font-size:15px; font-weight:600; color:var(--muted); margin:20px 0 6px; }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -805,7 +833,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191907';
+const BUILD_VERSION = '202612191909';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2944,6 +2972,135 @@ function sbAddPhotos(boatId, taskId){
 ['partsOverlay'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { if (el.style.display === 'none' && currentProfileBoatId) renderBoatProfile(); }).observe(el, { attributes: true, attributeFilter: ['style'] }); });
 
 
+// ======================= Parts sheet (shop beta) =======================
+const sbp = { boatId: '', taskId: '', q: '', form: null, qty: {} };
+const UNITS_ = ['ea', 'qt', 'gal', 'ft', 'in'];
+function sbpEnsureDom_(){
+  if (document.getElementById('sbPartsOverlay')) return;
+  const d = document.createElement('div');
+  d.className = 'overlay'; d.id = 'sbPartsOverlay'; d.style.display = 'none';
+  d.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Parts</div><div class="sbp-sub" id="sbpSub"></div></div><button class="bp-x" id="sbpClose" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body"><div id="sbpGoes"></div><div class="sbp-search"><input id="sbpSearch" type="search" placeholder="Search parts or add a new one" autocomplete="off"></div>' +
+    '<div id="sbpResults"></div><div id="sbpAdded"></div></div></div>';
+  document.body.appendChild(d);
+  document.getElementById('sbpClose').addEventListener('click', sbpClose);
+  d.addEventListener('click', e => { if (e.target === d) sbpClose(); });
+  document.getElementById('sbpSearch').addEventListener('input', e => { sbp.q = e.target.value; sbp.form = null; sbpRenderResults(); });
+}
+function sbpClose(){ document.getElementById('sbPartsOverlay').style.display = 'none'; if (currentProfileBoatId) renderBoatProfile(); }
+function sbpCatalog_(){
+  const seen = {}, out = [];
+  (DATA.parts || []).slice().sort((a, b) => String(b.loggedAt || '').localeCompare(String(a.loggedAt || ''))).forEach(p => {
+    const k = String(p.partNumber || p.partName || '').trim().toLowerCase();
+    if (!k || seen[k]) return; seen[k] = 1; out.push(p);
+  });
+  return out;
+}
+function sbpQtySplit_(q){ const m = String(q || '').trim().match(/^([\d.]+)\s*([a-zA-Z]*)$/); return m ? { n: Number(m[1]) || 1, u: (m[2] || 'ea').toLowerCase() } : { n: 1, u: 'ea' }; }
+function sbpFmtQty_(n, u){ return String(n) + (u && u !== 'ea' ? ' ' + u : ''); }
+function openPartsSheet_(boatId, taskId){
+  sbpEnsureDom_();
+  const boat = boatById(boatId);
+  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  sbp.boatId = boatId;
+  sbp.taskId = taskId && open.some(t => t.taskId === taskId) ? taskId : ((open.find(t => t.status === 'active') || open[0] || {}).taskId || '');
+  sbp.q = ''; sbp.form = null; sbp.qty = {};
+  document.getElementById('sbpSearch').value = '';
+  document.getElementById('sbpSub').textContent = boat ? (boat.boatName || boat.model || '') + (boat.currentWorkOrder ? ' · WO ' + boat.currentWorkOrder : '') : '';
+  sbpRenderGoes(); sbpRenderResults(); sbpRenderAdded();
+  document.getElementById('sbPartsOverlay').style.display = 'flex';
+}
+function sbpRenderGoes(){
+  const open = DATA.tasks.filter(t => t.boatId === sbp.boatId && t.status !== 'done');
+  document.getElementById('sbpGoes').innerHTML = open.length ? '<div class="sbp-chips">' + open.map(t =>
+    '<button class="sbp-chip' + (t.taskId === sbp.taskId ? ' on' : '') + '" onclick="sbp.taskId=' + esc(JSON.stringify(t.taskId)) + ';sbpRenderGoes();sbpRenderAdded()">' + esc(t.name) + '</button>').join('') + '</div>' : '';
+}
+function sbpStep(key, d){ const cur = sbp.qty[key] || { n: 1, u: 'ea' }; cur.n = Math.max(1, cur.n + d); sbp.qty[key] = cur; sbpRenderResults(); }
+function sbpRow_(p, key){
+  const q = sbp.qty[key] || (sbp.qty[key] = sbpQtySplit_(p.quantity));
+  return '<div class="sbp-row"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier)].filter(Boolean).join(' · ') + '</small></div>' +
+    '<div class="sbp-step"><button onclick="sbpStep(' + esc(JSON.stringify(key)) + ',-1)" aria-label="Less">&minus;</button><span>' + q.n + (q.u !== 'ea' ? ' ' + esc(q.u) : '') + '</span><button onclick="sbpStep(' + esc(JSON.stringify(key)) + ',1)" aria-label="More">+</button></div>' +
+    '<button class="sbp-add" onclick="sbpAddCatalog(' + esc(JSON.stringify(key)) + ')">Add</button></div>';
+}
+function sbpRenderResults(){
+  const box = document.getElementById('sbpResults');
+  if (sbp.form){ box.innerHTML = sbpFormHtml_(); return; }
+  const cat = sbpCatalog_(), term = sbp.q.trim().toLowerCase();
+  let list, head;
+  if (term){
+    list = cat.filter(p => [p.partName, p.partNumber, p.supplier].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1).slice(0, 8);
+    head = '';
+  } else {
+    const onBoat = {}; (DATA.parts || []).filter(p => p.boatId === sbp.boatId).forEach(p => { onBoat[String(p.partNumber || p.partName).toLowerCase()] = 1; });
+    list = cat.filter(p => onBoat[String(p.partNumber || p.partName).toLowerCase()]).slice(0, 6);
+    head = list.length ? '<div class="bp-h">Used on this boat before</div>' : '';
+  }
+  box.innerHTML = head + list.map(p => sbpRow_(p, String(p.partNumber || p.partName).toLowerCase())).join('') +
+    (term ? '<button class="sbp-new" onclick="sbpNewForm()">+ New part &ldquo;' + esc(sbp.q.trim()) + '&rdquo;</button>' : '<button class="sbp-new" onclick="sbpNewForm()">+ New part</button>');
+  window.__sbpList = list;
+}
+function sbpNewForm(){ sbp.form = { name: sbp.q.trim(), number: '', supplier: '', n: 1, u: 'ea', price: '' }; sbpRenderResults(); }
+function sbpFormHtml_(){
+  const f = sbp.form;
+  const sups = Array.from(new Set((DATA.parts || []).map(p => p.supplier).filter(Boolean))).slice(0, 8);
+  return '<div class="bp-h">New part</div><div class="sbp-form">' +
+    '<input id="sbfName" placeholder="Part name" value="' + esc(f.name) + '" oninput="sbp.form.name=this.value">' +
+    '<input id="sbfNum" placeholder="Part number" value="' + esc(f.number) + '" oninput="sbp.form.number=this.value">' +
+    '<div class="sbp-chips">' + sups.map(s => '<button class="sbp-chip' + (f.supplier === s ? ' on' : '') + '" onclick="sbp.form.supplier=' + esc(JSON.stringify(s)) + ';sbpRenderResults()">' + esc(s) + '</button>').join('') + '</div>' +
+    '<input id="sbfSup" placeholder="Supplier" value="' + esc(f.supplier) + '" oninput="sbp.form.supplier=this.value">' +
+    '<div class="sbp-qrow"><div class="sbp-step big"><button onclick="sbp.form.n=Math.max(1,sbp.form.n-1);sbpRenderResults()" aria-label="Less">&minus;</button><span>' + f.n + '</span><button onclick="sbp.form.n++;sbpRenderResults()" aria-label="More">+</button></div>' +
+    '<div class="sbp-chips">' + UNITS_.map(u => '<button class="sbp-chip' + (f.u === u ? ' on' : '') + '" onclick="sbp.form.u=' + esc(JSON.stringify(u)) + ';sbpRenderResults()">' + u + '</button>').join('') + '</div></div>' +
+    '<input id="sbfPrice" placeholder="Price (optional)" inputmode="decimal" value="' + esc(f.price) + '" oninput="sbp.form.price=this.value">' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="sbp.form=null;sbpRenderResults()">Cancel</button><button class="sbp-save" onclick="sbpSaveNew()">Add part</button></div></div>';
+}
+function sbpWho_(){
+  const t = findTaskById(sbp.taskId), names = t && t.status === 'active' ? namesOn_(t) : [];
+  return names.length === 1 ? names[0] : (currentEmployee || '');
+}
+async function sbpPost_(body){
+  const tempId = 'temp_' + Date.now() + Math.random().toString(36).slice(2, 5);
+  DATA.parts = DATA.parts || [];
+  DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
+  sbpRenderAdded();
+  try{
+    const res = await postToSheet('addPart', body);
+    const p = DATA.parts.find(x => x.partId === tempId); if (p && res && res.partId) p.partId = res.partId;
+  } catch(e){ enqueue('addPart', body); }
+  sbpRenderAdded();
+}
+function sbpAddCatalog(key){
+  const p = (window.__sbpList || []).find(x => String(x.partNumber || x.partName).toLowerCase() === key);
+  if (!p) return;
+  const q = sbp.qty[key] || { n: 1, u: 'ea' };
+  sbpPost_({ taskId: sbp.taskId, boatId: sbp.boatId, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', quantity: sbpFmtQty_(q.n, q.u), listPrice: p.listPrice || '', employee: sbpWho_() });
+  sbp.qty[key] = { n: 1, u: q.u };
+  sbpRenderResults();
+}
+function sbpSaveNew(){
+  const f = sbp.form; if (!f || !f.name.trim()) { const e = document.getElementById('sbfName'); if (e) e.focus(); return; }
+  sbpPost_({ taskId: sbp.taskId, boatId: sbp.boatId, partName: f.name.trim(), partNumber: f.number.trim(), supplier: f.supplier.trim(), quantity: sbpFmtQty_(f.n, f.u), listPrice: String(f.price || '').trim(), employee: sbpWho_() });
+  sbp.form = null; sbp.q = ''; document.getElementById('sbpSearch').value = ''; sbpRenderResults();
+}
+function sbpRenderAdded(){
+  const t = findTaskById(sbp.taskId);
+  const items = (DATA.parts || []).filter(p => p.boatId === sbp.boatId && p.taskId === sbp.taskId && sbp.taskId);
+  document.getElementById('sbpAdded').innerHTML = items.length ? '<div class="bp-h">On ' + esc(t ? t.name : 'this task') + ' · ' + items.length + '</div>' +
+    items.map(p => '<div class="sbp-row"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b>' +
+      (String(p.partId).indexOf('temp_') === 0 ? '' : '<button class="sbp-del" aria-label="Remove" onclick="sbpRemove(' + esc(JSON.stringify(p.partId)) + ')">&times;</button>') + '</div>').join('') : '';
+}
+async function sbpRemove(partId){
+  if (!confirm('Remove this part?')) return;
+  DATA.parts = (DATA.parts || []).filter(p => p.partId !== partId);
+  sbpRenderAdded();
+  try{ await postToSheet('deletePart', { partId }); } catch(e){ enqueue('deletePart', { partId }); }
+}
+sbAddPart = function(boatId){
+  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  if (!open.length){ alert('Add a task first.'); return; }
+  const t = sbTaskForParts_(boatId);
+  openPartsSheet_(boatId, t ? t.taskId : '');
+};
+
 // ---- button sounds: every button has a voice (timer actions keep their own) ----
 (function(){
   function seq(notes, vol){ try{ const ctx = getCtx(); let t = ctx.currentTime; notes.forEach(([f, d]) => { tone(ctx, f, t, d); t += d * 0.8; }); }catch(e){} }
@@ -2965,7 +3122,11 @@ function sbAddPhotos(boatId, taskId){
     if (c.contains('name-btn')) return 'pick';
     if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt) || b.id === 'whoamiCloseBtn') return 'close';
     if (c.contains('bp-pinbtn')) return 'pin';
-    if (c.contains('bp-plus')) return 'add';
+    if (c.contains('bp-plus') || c.contains('sbp-add')) return 'add';
+    if (c.contains('sbp-save')) return 'confirm';
+    if (c.contains('sbp-chip')) return 'pick';
+    if (c.contains('sbp-new')) return 'open';
+    if (c.contains('sbp-cancel')) return 'close';
     if (c.contains('bp-reopen')) return 'reopen';
     if (c.contains('part-del') || c.contains('delete-task-btn') || txt === '×') return 'remove';
     if (c.contains('btn-primary') || /^(save|add task|\+ add part|add & start)/.test(txt) || b.id === 'partAddBtn') return 'confirm';
