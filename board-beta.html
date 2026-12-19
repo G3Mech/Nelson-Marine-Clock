@@ -349,7 +349,7 @@
   #whoamiButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
   /* boat profile: full-size, larger type and touch targets for the shared tablet */
   .profile-view{ padding:16px !important; overflow:hidden !important; }
-  #profileContent{ max-width:1500px !important; width:100%; height:calc(100vh - 32px); height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:32px !important; gap:32px !important; grid-template-columns:minmax(380px, 440px) 1fr !important; align-content:start; font-size:17px; }
+  #profileContent{ max-width:1500px !important; width:100%; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:32px !important; gap:32px !important; grid-template-columns:minmax(380px, 440px) 1fr !important; align-content:start; font-size:17px; }
   #profileContent .bp-photo{ height:260px; border-radius:20px; }
   #profileContent .bp-name{ font-size:34px; margin-top:20px; }
   #profileContent .sb-sub{ font-size:17px !important; }
@@ -839,7 +839,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191951';
+const BUILD_VERSION = '202612191953';
 const REFRESH_MS = 15000;
 
 let DATA = null;
