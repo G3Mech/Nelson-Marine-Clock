@@ -355,7 +355,11 @@
   .sbp-addedbox .sbp-row{ border-bottom-color:#ecc979; }
   .sbp-addedbox .sbp-row:last-child{ border-bottom:none; }
   .sbp-addedbox .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
-  .dr-sub{ font-size:14px; font-weight:600; color:var(--muted); margin:10px 0 2px; }
+  .dr-sub{ font-size:15px; font-weight:700; color:var(--brass-ink); margin:8px 0 2px; }
+  #drParts .sbp-row{ border-bottom-color:#ecc979; }
+  #drParts .sbp-row:last-child{ border-bottom:none; }
+  #drParts .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
+  #drParts .sbp-row small, #drParts .sb-sub{ color:#6b5420; }
   .dr-crew{ display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding:14px 0; font-size:17px; }
   .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
   .tc-group{ border:4px solid var(--brass); border-right:none; border-radius:20px 0 0 20px; padding:10px 0 0 10px; margin:0 0 12px; }
@@ -888,7 +892,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192046';
+const BUILD_VERSION = '202612192048';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2814,7 +2818,7 @@ function renderDoneReview_(){
     '<div class="dr-time"><span>Your time</span><b>' + fmtElapsed(mine) + '</b></div>' +
     (rows ? '<div class="dr-crew">' + rows + '</div>' : '') +
     (est > 0 ? '<div class="bp-bar" style="height:8px"><i style="width:' + pct + '%"></i></div><div class="sb-sub">Crew so far ' + shortTime_(total) + ' of ' + shortTime_(est) + '</div>' : '') +
-    '<div class="bp-h">Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div>' +
+    '<div class="sbp-addedbox" style="margin-top:20px"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div></div>' +
     '<button class="sbp-new" onclick="openPartsSheet_(' + jsArg(t.boatId) + ',' + jsArg(t.taskId) + ')">+ Add part</button>' +
     '<div class="bp-h">Notes</div>' + (notes.length ? notes.slice(0, 4).map(n => '<div class="bp-note"><div class="bp-nbody">' + esc(n.text) + '<br><small>' + esc(n.employee || '') + '</small></div></div>').join('') : '<div class="sb-sub" style="padding:8px 0">No notes on this job.</div>') +
     '<div class="sbp-actions" style="margin-top:20px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div>' +
