@@ -880,7 +880,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192042';
+const BUILD_VERSION = '202612192043';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2823,7 +2823,6 @@ function sbDoneConfirm_(){
     '<div class="dr-time"><span>Your time</span><b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
-  r.auto = setTimeout(closeDoneReview_, 3500);
 }
 function sbDoneNow_(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
