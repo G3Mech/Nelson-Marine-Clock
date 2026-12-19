@@ -390,6 +390,7 @@
   .overlay input::placeholder, .overlay textarea::placeholder{ color:#7b8696; }
   .sbp{ width:min(760px, 94vw); max-height:92vh; background:#fff; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 64px rgba(11,26,43,.35); font-size:17px; color:var(--ink); }
   .sbp-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px 16px 32px; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; flex:none; }
+  .sbp-h2{ font-size:17px; font-weight:700; color:var(--navy); margin:0 0 8px; }
   .sbp-title{ font-size:28px; font-weight:700; }
   .sbp-sub{ font-size:15px; color:var(--label); margin-top:2px; }
   .sbp-head .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
@@ -839,7 +840,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191953';
+const BUILD_VERSION = '202612191954';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3025,7 +3026,7 @@ function openPartsSheet_(boatId, taskId){
 }
 function sbpRenderGoes(){
   const open = partTasks_(sbp.boatId);
-  document.getElementById('sbpGoes').innerHTML = open.length ? '<div class="sbp-chips">' + open.map(t =>
+  document.getElementById('sbpGoes').innerHTML = open.length ? '<div class="sbp-h2">Select Job</div><div class="sbp-chips">' + open.map(t =>
     '<button class="sbp-chip' + (t.taskId === sbp.taskId ? ' on' : '') + '" onclick="sbp.taskId=' + esc(JSON.stringify(t.taskId)) + ';sbpRenderGoes();sbpRenderAdded()">' + esc(t.name) + '</button>').join('') + '</div>' : '';
 }
 function sbpStep(key, d){ const cur = sbp.qty[key] || { n: 1, u: 'ea' }; cur.n = Math.max(1, cur.n + d); sbp.qty[key] = cur; sbpRenderResults(); }
