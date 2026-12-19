@@ -334,6 +334,9 @@
   .tc-resume{ grid-column:1 / -1; background:var(--blue); color:#fff; }
   .run-empty{ color:var(--muted); }
   /* boat pop-up */
+  .overlay{ z-index:600 !important; }
+  .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
+  .btn-secondary{ background:#fff; color:var(--navy); border:2px solid var(--navy); }
   .profile-view{ position:fixed !important; inset:0; background:rgba(11,26,43,.55); z-index:500; overflow:auto; padding:24px; }
   #profileContent{ max-width:1140px; margin:0 auto; background:#fff; border-radius:24px; padding:24px; display:grid; grid-template-columns:360px 1fr; gap:24px; }
   .bp-photo{ width:100%; height:170px; border-radius:16px; background:var(--navy); color:var(--label); display:flex; align-items:center; justify-content:center; object-fit:cover; cursor:pointer; font-weight:600; }
@@ -748,7 +751,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191748';
+const BUILD_VERSION = '202612191834';
 const REFRESH_MS = 15000;
 
 let DATA = null;
