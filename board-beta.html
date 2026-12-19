@@ -942,7 +942,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192242';
+const BUILD_VERSION = '202612192246';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2528,7 +2528,8 @@ const MM_PIERS_ = [
   { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 10, ext: 'left' },
   { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 26, dir: 'v', row: 26, col: 14, ext: 'left' },
   { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 29, col: 4, ext: 'right' },
-  { pier: 'F', labels: [1, 2, 3, 4, 5], base: 59, dir: 'h', row: 46, col: 8, ext: 'up' }
+  { pier: 'F', labels: [1, 2, 3, 4, 5], base: 59, dir: 'h', row: 46, col: 8, ext: 'up' },
+  { pier: 'G', labels: [1], base: 64, dir: 'v', row: 24, col: 8, ext: 'left' }
 ];
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock', row: 2, col: 11, w: 1, h: 16 },
@@ -2536,7 +2537,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock thin top', label: '', row: 18, col: 9, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '', row: 18, col: 9, w: 4, h: 1 }, { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 9, w: 4, h: 1 },
   { cls: 'mm-lbl pad', label: 'Pad & Lift', row: 17, col: 13, w: 2, h: 3 },
   { cls: 'mm-dock v', label: 'Dock', row: 19, col: 11, w: 1, h: 4 },
-  { cls: 'mm-dock', label: 'Dock', row: 23, col: 7, w: 8, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 7, w: 8, h: 1 },
+  { cls: 'mm-dock', label: 'Dock', row: 23, col: 7, w: 8, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 9, w: 6, h: 1 },
   { cls: 'mm-dock', label: 'Dock', row: 25, col: 7, w: 9, h: 1 },
   { cls: 'mm-dock v', label: 'Dock', row: 26, col: 15, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock', row: 28, col: 3, w: 1, h: 20 },
   { cls: 'mm-lbl bay', label: 'Open water', row: 44, col: 13, w: 2, h: 3 }, { cls: 'mm-lbl crane', label: 'Crane', row: 43, col: 17, w: 2, h: 4 },
