@@ -341,9 +341,10 @@
   .tc-who{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .tc-time{ flex:none; white-space:nowrap; }
   #doneReviewOverlay{ z-index:590 !important; }
-  .dr-check{ width:88px; height:88px; margin:4px auto 20px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(217,164,65,.4); animation:drPop .35s ease-out; }
-  @keyframes drPop{ from{ transform:scale(.6); } to{ transform:scale(1); } }
-  @media (prefers-reduced-motion: reduce){ .dr-check{ animation:none; } }
+  .dr-check{ width:88px; height:88px; margin:4px auto 20px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(217,164,65,.4); }
+  .dr-check.play{ animation:drPop .5s ease-out; }
+  @keyframes drPop{ 0%{ transform:scale(.6); } 60%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
+  @media (prefers-reduced-motion: reduce){ .dr-check.play{ animation:none; } }
   .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
   .dr-time span{ color:var(--muted); font-size:15px; }
   .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
@@ -879,7 +880,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192040';
+const BUILD_VERSION = '202612192041';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2810,7 +2811,9 @@ function renderDoneReview_(){
   ov.style.display = 'flex';
 }
 function sbDoneConfirm_(){
-  const r = doneRev_; closeDoneReview_(); if (r) sbDoneNow_(r.taskId, r.who);
+  const r = doneRev_; if (!r || r.busy) return; r.busy = true;
+  const ck = document.querySelector('#doneReviewOverlay .dr-check'); if (ck){ ck.classList.remove('play'); void ck.offsetWidth; ck.classList.add('play'); }
+  setTimeout(() => { closeDoneReview_(); sbDoneNow_(r.taskId, r.who); }, 750);
 }
 function sbDoneNow_(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
