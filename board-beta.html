@@ -307,6 +307,14 @@
   .sb-pills{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .sb-pill{ border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; border:2px solid var(--navy); color:var(--navy); background:#fff; }
   .sb-pill.loc{ background:var(--navy); color:#fff; display:inline-flex; align-items:center; gap:6px; }
+  .mv-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-bottom:16px; }
+  .mv-tile{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:14px; min-height:72px; padding:8px; font-size:16px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; }
+  .mv-tile small{ font-size:12px; font-weight:600; color:#5b6b7e; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mv-tile.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .mv-tile.full{ background:#eef1f5; color:#8a97a6; cursor:not-allowed; }
+  .mv-tile .locico{ width:26px; height:26px; } .mv-tile.big{ min-height:88px; font-size:18px; } .mv-tile.big .locico{ width:32px; height:32px; }
+  .mv-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin:4px 0 8px; }
+  .mv-time{ text-align:center; color:#5b6b7e; font-size:14px; margin-top:4px; }
   .dr-move{ margin-top:20px; } .dr-move .bp-h{ margin-bottom:8px; } .dr-move .sbp-chips{ margin-bottom:8px; } .dr-dest{ background:var(--brass-tint); border:2px solid var(--brass); color:var(--brass-ink); border-radius:12px; padding:10px 14px; font-weight:700; margin:0 0 20px; display:flex; align-items:center; gap:8px; justify-content:center; }
   .dr-move.need{ border:2px solid var(--brass); background:var(--brass-tint); border-radius:14px; padding:12px; animation:drNeed .5s; } @keyframes drNeed{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
   .locico{ display:inline-block; width:18px; height:18px; flex:none; }
@@ -916,7 +924,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192153';
+const BUILD_VERSION = '202612192155';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2809,6 +2817,19 @@ function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
   return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Where is the boat now?</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
 }
+function moveScreenHtml_(t, boat, who, mine){
+  const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
+  const here = cur ? 'Slip ' + slipNum_(cur) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[String((boat && boat.locType) || '')] || 'Yard');
+  const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
+  const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+  const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, 'Slip ' + slipNum_(l), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
+  return '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Where is the boat now?</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; now: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
+    (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '') +
+    '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
+    '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
+    '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
+}
 function applyDest_(boatId, key){
   const opt = destOptions_(boatId).find(o => o.key === key); if (!opt) return '';
   const boat = boatById(boatId), cur = slipForBoat(boatId);
@@ -2881,6 +2902,7 @@ function renderDoneReview_(){
   const pct = est > 0 ? Math.min(100, Math.round(total / est * 100)) : 0;
   const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId);
   const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
+  if (isMoveTask_(t)){ ov.innerHTML = moveScreenHtml_(t, boat, r.who, mine); ov.style.display = 'flex'; return; }
   ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body">' +
     '<div class="dr-time">' + drWho_(r.who, names) + '<b>' + fmtElapsed(mine) + '</b></div>' +
