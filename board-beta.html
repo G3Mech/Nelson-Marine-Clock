@@ -149,7 +149,7 @@
   .mm-slip.occ small{ color:var(--label); }
   .mm-slip.occ:active{ background:var(--blue); }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
-  .mm-dock.thin{ height:20px; } .mm-dock.half{ width:30px; justify-self:center; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
+  .mm-dock.thin{ height:20px; } .mm-dock.half{ width:30px; justify-self:start; margin-left:-4px; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
@@ -942,7 +942,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192318';
+const BUILD_VERSION = '202612192319';
 const REFRESH_MS = 15000;
 
 let DATA = null;
