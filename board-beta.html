@@ -320,7 +320,8 @@
   .sb-avs{ display:flex; }
   .sb-av{ width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid #fff; margin-left:-6px; }
   .sb-av.n1{ background:var(--navy); }
-  .sb-act{ border:none; border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; background:var(--tint); color:var(--blue); min-width:72px; }
+  .sb-act{ border:none; border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; background:var(--blue); color:#fff; min-width:72px; box-shadow:0 2px 0 rgba(11,26,43,.25); }
+  .sb-act:active{ background:var(--navy); transform:translateY(1px); box-shadow:none; }
   .sb-act.done{ background:var(--brass); color:var(--brass-ink); }
   .sb-add{ margin-top:8px; width:100%; border:2px dashed var(--line); background:transparent; border-radius:12px; padding:8px; color:var(--muted); font-weight:600; cursor:pointer; }
   .panel-title{ color:var(--muted); font-weight:600; }
@@ -841,7 +842,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192027';
+const BUILD_VERSION = '202612192028';
 const REFRESH_MS = 15000;
 
 let DATA = null;
