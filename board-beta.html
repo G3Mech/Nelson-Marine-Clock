@@ -940,7 +940,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192221';
+const BUILD_VERSION = '202612192222';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2536,7 +2536,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 23, col: 7, w: 8, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 7, w: 8, h: 1 },
   { cls: 'mm-dock', label: 'Dock', row: 25, col: 7, w: 8, h: 1 },
   { cls: 'mm-dock v', label: 'Dock', row: 26, col: 10, w: 1, h: 20 }, { cls: 'mm-dock v', label: 'Dock', row: 28, col: 3, w: 1, h: 19 },
-  { cls: 'mm-lbl bay', label: 'Open water', row: 44, col: 6, w: 4, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 43, col: 12, w: 2, h: 3 },
+  { cls: 'mm-lbl bay', label: 'Open water', row: 44, col: 5, w: 5, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 43, col: 12, w: 2, h: 3 },
   { cls: 'mm-dock', label: 'Dock', row: 47, col: 3, w: 11, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
