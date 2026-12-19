@@ -762,7 +762,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612191851';
+const BUILD_VERSION = '202612191854';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2610,7 +2610,14 @@ function clockOut_(t, who, done){
 
 // ---- actions ----
 // Shared tablet: always ask who is starting, every time.
-function askWho_(action){ pendingWhoamiAction = () => { lastStatusChangeAt = Date.now(); action(); }; openWhoami(); }
+let whoExclude_ = [];
+const openWhoamiOrig_ = openWhoami;
+openWhoami = function(){
+  const ex = whoExclude_; whoExclude_ = [];
+  openWhoamiOrig_();
+  whoamiButtons.querySelectorAll('.name-btn').forEach(b => { if (ex.indexOf(b.dataset.name) !== -1) b.remove(); });
+};
+function askWho_(action, exclude){ whoExclude_ = exclude || []; pendingWhoamiAction = () => { lastStatusChangeAt = Date.now(); action(); }; openWhoami(); }
 function sbStart(taskId){
   const t = findTaskById(taskId); if (!t) return;
   askWho_(() => {
@@ -2618,7 +2625,7 @@ function sbStart(taskId){
     if (t.status === 'active' && t.activeEmployee && t.activeEmployee !== currentEmployee && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
     (DATA.tasks || []).forEach(o => { if (o.taskId !== taskId && o.status === 'active' && o.activeEmployee === currentEmployee) pauseTask(o); });
     startTask(t);
-  });
+  }, t.status === 'active' ? namesOn_(t) : []);
 }
 function sbPause(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
