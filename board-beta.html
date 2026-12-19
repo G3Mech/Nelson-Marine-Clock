@@ -366,6 +366,7 @@
   .dr-leg .grow{ flex:1; min-width:0; }
   .dr-leg b{ font-variant-numeric:tabular-nums; }
   .dr-leg small{ color:var(--muted); font-size:13px; min-width:76px; text-align:right; }
+  .dr-total{ border-top:2px solid var(--line); padding-top:10px; margin-top:4px; font-weight:700; font-size:19px; }
   .dr-dot{ width:14px; height:14px; border-radius:50%; flex:none; }
   .dr-sub{ font-size:15px; font-weight:700; color:var(--brass-ink); margin:8px 0 2px; }
   #drParts .sbp-row{ border-bottom-color:#ecc979; }
@@ -2802,7 +2803,7 @@ function drCrewHtml_(crew, names, who, est, total){
   const legend = names.map((n, i) => '<div class="dr-leg"><span class="dr-dot" style="background:' + DR_COLORS_[i % DR_COLORS_.length] + '"></span><span class="grow">' + esc(n) + (n === who ? ' (finishing)' : crew[n].open ? ' \u00b7 still running' : '') + '</span><b>' + fmtElapsed(crew[n].ms) + '</b>' + (est > 0 ? '<small>' + Math.round(crew[n].ms / est * 100) + '% of est</small>' : '') + '</div>').join('');
   return '<div class="dr-bar">' + segs + tick + '</div>' +
     (est > 0 ? '<div class="dr-estline"><span>Crew ' + shortTime_(total) + ' of ' + shortTime_(est) + ' est</span>' + (over ? '<b>' + shortTime_(total - est) + ' over</b>' : '<b>' + Math.round(total / est * 100) + '%</b>') + '</div>' : '') +
-    '<div class="dr-legend">' + legend + '</div>';
+    '<div class="dr-legend">' + legend + '<div class="dr-leg dr-total"><span class="grow">Total</span><b>' + fmtElapsed(total) + '</b>' + (est > 0 ? '<small>' + Math.round(total / est * 100) + '% of est</small>' : '') + '</div></div>';
 }
 function drPartsHtml_(t){
   const all = DATA.parts || [];
