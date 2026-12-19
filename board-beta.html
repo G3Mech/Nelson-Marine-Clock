@@ -880,7 +880,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192041';
+const BUILD_VERSION = '202612192042';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2766,7 +2766,7 @@ function sbDone(taskId, who){
   clearInterval(doneRevTimer_); doneRevTimer_ = setInterval(refreshDoneParts_, 700);
 }
 function closeDoneReview_(){
-  clearInterval(doneRevTimer_); doneRev_ = null;
+  clearInterval(doneRevTimer_); if (doneRev_ && doneRev_.auto) clearTimeout(doneRev_.auto); doneRev_ = null;
   const ov = document.getElementById('doneReviewOverlay'); if (ov) ov.style.display = 'none';
 }
 function drPartsHtml_(t){
@@ -2799,7 +2799,6 @@ function renderDoneReview_(){
   const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
   ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body">' +
-    '<div class="dr-check"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
     '<div class="dr-time"><span>Your time</span><b>' + fmtElapsed(mine) + '</b></div>' +
     (rows ? '<div class="dr-crew">' + rows + '</div>' : '') +
     (est > 0 ? '<div class="bp-bar" style="height:8px"><i style="width:' + pct + '%"></i></div><div class="sb-sub">Crew so far ' + shortTime_(total) + ' of ' + shortTime_(est) + '</div>' : '') +
@@ -2812,8 +2811,19 @@ function renderDoneReview_(){
 }
 function sbDoneConfirm_(){
   const r = doneRev_; if (!r || r.busy) return; r.busy = true;
-  const ck = document.querySelector('#doneReviewOverlay .dr-check'); if (ck){ ck.classList.remove('play'); void ck.offsetWidth; ck.classList.add('play'); }
-  setTimeout(() => { closeDoneReview_(); sbDoneNow_(r.taskId, r.who); }, 750);
+  clearInterval(doneRevTimer_);
+  const t = findTaskById(r.taskId), boat = t ? boatById(t.boatId) : null;
+  const crew = {};
+  if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
+  const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
+  sbDoneNow_(r.taskId, r.who);
+  const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
+  ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' +
+    '<div class="dr-time"><span>Your time</span><b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
+    '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
+  ov.style.display = 'flex';
+  r.auto = setTimeout(closeDoneReview_, 3500);
 }
 function sbDoneNow_(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
