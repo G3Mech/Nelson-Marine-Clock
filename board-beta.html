@@ -158,6 +158,7 @@
   .mm-lbl.well{ margin:24px 0; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
   .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
   .mm-lbl.sluice{ background:#d4e4f4; border:2px dashed #7da3cc; color:#34567d; }
+  .mm-lbl.office{ background:#e8dcc4; border:2px solid #b8a67a; color:#4a3f22; }
   .mm-lbl.crane{ background:#f1dbe5; border:2px solid #c07a9b; color:#6b2b48; }
   .mm-lbl.bay{ border:2px dashed #c07a9b; color:#6b2b48; background:transparent; font-style:italic; }
   .slip-chart-toolbar{ display:flex; gap:10px; margin-bottom:12px; }
@@ -942,7 +943,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192322';
+const BUILD_VERSION = '202612192324';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2540,7 +2541,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 8, w: 10, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 8, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 10, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '8', row: 27, col: 12, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 10, w: 6, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 15, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
-  { cls: 'mm-lbl bay', label: 'Open water', row: 47, col: 13, w: 2, h: 3 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 17, w: 2, h: 4 },
+  { cls: 'mm-lbl bay', label: 'Open water', row: 47, col: 13, w: 2, h: 3 }, { cls: 'mm-lbl office', label: 'Office', row: 29, col: 16, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 17, w: 2, h: 4 },
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 11, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
