@@ -142,7 +142,7 @@
   .parts-tab-row .p-meta{ color:var(--slate); font-size:12px; text-align:right; flex-shrink:0; line-height:1.5; }
   .slip-chart-hint{ color:var(--slate); font-size:13px; max-width:640px; margin:0 0 18px; line-height:1.5; }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
-  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(18,60px); grid-template-rows:repeat(17,42px) 80px repeat(32,42px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(22,60px); grid-template-rows:repeat(17,42px) 80px repeat(32,42px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
   .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
   .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
@@ -943,7 +943,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192329';
+const BUILD_VERSION = '202612192331';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2525,24 +2525,24 @@ document.getElementById('partsTabDeleteBtn').addEventListener('click', async () 
 const MM_PIERS_ = [
   // pier letter, labels in drawing order, and the slip number each one maps to in the Slips sheet (placeholder order until the real mapping is confirmed)
   { pier: 'A', labels: [1, 2, 3, 4, 5, 6], base: 0, dir: 'h', row: 2, col: 3, ext: 'down' },
-  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 2, col: 10, ext: 'left' },
-  { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 9, ext: 'left' },
-  { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], base: 26, dir: 'v', row: 29, col: 14, ext: 'left' },
+  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 2, col: 14, ext: 'left' },
+  { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 13, ext: 'left' },
+  { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], base: 26, dir: 'v', row: 29, col: 18, ext: 'left' },
   { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 32, col: 4, ext: 'right' },
   { pier: 'F', labels: [6, 1, 2, 3, 4, 5], base: 59, dir: 'h', row: 49, col: 7, ext: 'up' },
-  { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 11, ext: 'left' }
+  { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 15, ext: 'left' }
 ];
 const MM_DECOR_ = [
-  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 11, w: 1, h: 16 },
+  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 13, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 15, w: 1, h: 16 },
   { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-dock thin top', label: '3', row: 18, col: 9, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 9, w: 4, h: 1 }, { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 9, w: 4, h: 1 },
-  { cls: 'mm-lbl pad', label: 'Pad', row: 18, col: 13, w: 4, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 10, w: 1, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 8, w: 10, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 8, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 10, w: 8, h: 1 },
-  { cls: 'mm-dock half', label: '8', row: 27, col: 12, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 10, w: 6, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 15, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
-  { cls: 'mm-lbl bay', label: 'Open water', row: 47, col: 13, w: 2, h: 3 }, { cls: 'mm-lbl office', label: 'Office', row: 30, col: 16, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 17, w: 2, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 11, h: 1 }
+  { cls: 'mm-dock thin top', label: '3', row: 18, col: 13, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 13, w: 4, h: 1 }, { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 13, w: 4, h: 1 },
+  { cls: 'mm-lbl pad', label: 'Pad', row: 18, col: 17, w: 4, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 14, w: 1, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 12, w: 10, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 12, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 14, w: 8, h: 1 },
+  { cls: 'mm-dock half', label: '8', row: 27, col: 16, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 14, w: 6, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 19, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
+  { cls: 'mm-lbl bay', label: 'Open water', row: 47, col: 17, w: 2, h: 3 }, { cls: 'mm-lbl office', label: 'Office', row: 30, col: 20, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 21, w: 2, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 15, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 function renderMarinaMap_(){
