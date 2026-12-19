@@ -307,7 +307,9 @@
   .sb-pills{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .sb-pill{ border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; border:2px solid var(--navy); color:var(--navy); background:#fff; }
   .sb-pill.loc{ background:var(--navy); color:#fff; display:inline-flex; align-items:center; gap:6px; }
-  .sb-pill.loc::before{ content:''; width:16px; height:16px; flex:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico{ display:inline-block; width:18px; height:18px; flex:none; }
+  .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v11'/%3E%3Cpath d='M12 4l6 9h-6z'/%3E%3Cpath d='M4 15h16l-2.5 3.5h-11z'/%3E%3Cpath d='M2 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
   .sb-btn{ border-radius:12px; padding:10px 16px; font-weight:600; font-size:15px; cursor:pointer; border:2px solid var(--navy); background:#fff; color:var(--navy); }
   .sb-row{ display:flex; align-items:center; gap:10px; min-height:56px; border-bottom:1px solid var(--line); }
   .sb-row:last-child{ border-bottom:none; }
@@ -910,7 +912,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192129';
+const BUILD_VERSION = '202612192130';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2900,7 +2902,7 @@ function sbReopen(taskId){
 }
 
 // ---- board cards ----
-function locLabel_(boat){ const s = slipForBoat(boat.boatId); return s ? ('Slip ' + (String(s.slipId).match(/\d+/) || ['?'])[0]) : 'Yard'; }
+function locLabel_(boat){ const s = slipForBoat(boat.boatId); return s ? ('<i class="locico slip"></i>Slip ' + (String(s.slipId).match(/\d+/) || ['?'])[0]) : '<i class="locico yard"></i>Yard'; }
 function sbTaskRow_(t){
   const id = jsArg(t.taskId);
   const people = t.status === 'active' ? namesOn_(t) : [];
