@@ -143,8 +143,8 @@
   .slip-chart-hint{ color:var(--slate); font-size:13px; max-width:640px; margin:0 0 18px; line-height:1.5; }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
   .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(17,60px); grid-template-rows:repeat(47,42px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
-  .mm-slip{ width:60px; height:42px; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
-  .mm-slip small{ font-size:9.5px; font-weight:600; max-width:54px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
+  .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
   .mm-slip.occ small{ color:var(--label); }
   .mm-slip.occ:active{ background:var(--blue); }
@@ -940,7 +940,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192224';
+const BUILD_VERSION = '202612192225';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2520,12 +2520,12 @@ document.getElementById('partsTabDeleteBtn').addEventListener('click', async () 
 // ---- marina map: the yard's real shape (from Gordon's plan). Used until a custom Pier Layout is saved. ----
 // Grid is 14 columns x 47 rows. Slips are numbered 1..67 along each pier in the order listed here.
 const MM_PIERS_ = [
-  { from: 1,  n: 6,  dir: 'h', row: 2,  col: 3 },   // top-left basin
-  { from: 7,  n: 15, dir: 'v', row: 3,  col: 10 },  // top dock, right side
-  { from: 22, n: 4,  dir: 'v', row: 19, col: 10 },  // below the lift well
-  { from: 26, n: 17, dir: 'v', row: 27, col: 13 },   // lower right finger
-  { from: 43, n: 16, dir: 'v', row: 29, col: 4 },   // lower left finger
-  { from: 59, n: 9,  dir: 'h', row: 46, col: 4 }    // bottom row by the crane
+  { from: 1,  n: 6,  dir: 'h', row: 2,  col: 3, ext: 'down' },   // top-left basin
+  { from: 7,  n: 15, dir: 'v', row: 3,  col: 10, ext: 'left' },  // top dock, right side
+  { from: 22, n: 4,  dir: 'v', row: 19, col: 10, ext: 'left' },  // below the lift well
+  { from: 26, n: 17, dir: 'v', row: 27, col: 13, ext: 'left' },   // lower right finger
+  { from: 43, n: 16, dir: 'v', row: 29, col: 4, ext: 'right' },   // lower left finger
+  { from: 59, n: 9,  dir: 'h', row: 46, col: 4, ext: 'up' }    // bottom row by the crane
 ];
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock', row: 1, col: 3, w: 9, h: 1 }, { cls: 'mm-dock v', label: 'Dock', row: 2, col: 11, w: 1, h: 16 },
@@ -2551,8 +2551,9 @@ function renderMarinaMap_(){
     let out = '';
     for (let i = 0; i < pr.n; i++){
       const num = pr.from + i, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
-      const row = pr.dir === 'v' ? pr.row + i : pr.row, col = pr.dir === 'h' ? pr.col + i : pr.col;
-      out += '<div class="mm-slip' + (boat ? ' occ' : '') + '" style="grid-row:' + row + ';grid-column:' + col + '"' + (boat ? ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"' : '') + '>' + num + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
+      const rs = pr.dir === 'h' ? 2 : 1, cs = pr.dir === 'v' ? 2 : 1;
+      out += '<div class="mm-slip' + (boat ? ' occ' : '') + '" style="grid-row:' + r0 + ' / span ' + rs + ';grid-column:' + c0 + ' / span ' + cs + '"' + (boat ? ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"' : '') + '>' + num + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     }
     return out;
   }).join('');
