@@ -359,6 +359,29 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .sc-row{ width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); min-height:56px; font-size:18px; font-weight:600; color:var(--ink); display:flex; align-items:center; justify-content:space-between; }
 .sc-row small{ font-size:14px; font-weight:400; color:var(--muted,#5b6777); }
 
+.menu{ background:var(--nav); }
+.menu-inner{ gap:0; padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 32px); }
+.mn-top{ display:flex; align-items:center; justify-content:space-between; height:56px; }
+.mn-title{ font-family:"Space Grotesk", Inter, sans-serif; font-size:24px; font-weight:600; color:#fff; }
+.mn-close{ background:rgba(255,255,255,.14); color:#fff; }
+.mn-who{ display:flex; align-items:center; gap:16px; margin:8px 0 24px; padding:16px; border-radius:20px; background:var(--navy); }
+.mn-av{ width:48px; height:48px; flex:none; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; }
+.mn-whotext{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.mn-lab{ font-size:13px; color:var(--label); }
+.mn-name{ font-size:20px; font-weight:600; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mn-switch{ flex:none; height:40px; padding:0 16px; border-radius:999px; border:1px solid var(--label); background:none; color:#fff; font-size:13px; font-weight:600; }
+.mn-sec{ font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--label); margin:8px 8px 8px; }
+.mn-list{ display:flex; flex-direction:column; border-radius:20px; background:var(--navy); overflow:hidden; margin-bottom:24px; }
+.mn-item{ display:flex; align-items:center; gap:16px; min-height:64px; padding:0 16px; color:#fff; text-decoration:none; font-size:17px; font-weight:600; }
+.mn-item + .mn-item{ border-top:1px solid rgba(255,255,255,.1); }
+.mn-item:active{ background:rgba(255,255,255,.08); }
+.mn-ico{ width:40px; height:40px; flex:none; border-radius:12px; background:rgba(217,164,65,.16); color:var(--brass); display:flex; align-items:center; justify-content:center; }
+.mn-lbl{ flex:1; min-width:0; }
+.mn-lbl .tag{ margin-left:8px; font-size:11px; color:var(--brass-ink); background:var(--brass); border-radius:999px; padding:2px 8px; vertical-align:middle; }
+.mn-chev{ flex:none; color:var(--label); }
+.mn-here{ flex:none; font-size:13px; font-weight:600; color:var(--brass); }
+.mn-item.cur{ background:rgba(217,164,65,.1); }
+
 </style>
 </head>
 <body>
@@ -390,19 +413,19 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 
 <div class="menu" id="menuOverlay">
   <div class="menu-inner">
-    <button class="round" id="menuCloseBtn" aria-label="Close menu" style="align-self:flex-end"></button>
-    <div class="menu-who">
-      <span class="label">Signed in as</span>
-      <span class="name" id="menuWhoName">—</span>
-      <button class="btn quiet" id="menuSwitchUser">Not you? Switch user</button>
-    </div>
-    <nav>
-      <a class="menu-item" href="#" id="menuSlipChart">Slip Chart</a>
-      <a class="menu-item" href="index.html">Mobile (classic)</a>
-      <a class="menu-item" href="mobile-beta.html">Mobile <span class="tag">BETA</span></a>
-      <a class="menu-item" href="view.html">View Work / Parts</a>
-      <a class="menu-item" href="task-history.html">Task History</a>
-      <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode (Tablet or PC Only)</a>
+    <div class="mn-top"><span class="mn-title">Menu</span><button class="round mn-close" id="menuCloseBtn" aria-label="Close menu"></button></div>
+    <div class="mn-who"><span class="mn-av" id="menuAvatar">?</span><div class="mn-whotext"><span class="mn-lab">Signed in as</span><span class="mn-name" id="menuWhoName">—</span></div><button class="mn-switch" id="menuSwitchUser">Switch user</button></div>
+    <div class="mn-sec">Yard</div>
+    <nav class="mn-list">
+      <a class="mn-item" href="#" id="menuSlipChart"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><span class="mn-lbl">Slip Chart</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="mn-item" href="view.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="mn-lbl">View Work / Parts</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="mn-item" href="task-history.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="mn-lbl">Task History</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    </nav>
+    <div class="mn-sec">Modes</div>
+    <nav class="mn-list">
+      <a class="mn-item" href="index.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="mn-lbl">Mobile (classic)</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="mn-item cur" href="mobile-beta.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="mn-lbl">Mobile <span class="tag">BETA</span></span><span class="mn-here">You are here</span></a>
+      <a class="mn-item" href="board.html" onclick="return confirmShopMode()"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="mn-lbl">Shop Mode (Tablet or PC Only)</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     </nav>
   </div>
 </div>
@@ -586,7 +609,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200535';
+const BUILD_VERSION = '202612200540';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2781,6 +2804,8 @@ setTimeout(function demoYard_(){
   pool.forEach((b, i) => { b.locType = ['stands', 'stands', 'trailer', 'left'][i % 4]; });
   const b2 = DATA.boats.find(b => b.boatId === 'b2'); if (b2) b2.locType = 'trailer';
 }, 800);
+
+(function(){ const n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar'); if (!n || !av) return; const sync = () => { const t = (n.textContent || '').trim(); av.textContent = t && t !== '—' ? t.charAt(0).toUpperCase() : '?'; }; new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true }); sync(); })();
 
 </script>
 </body>
