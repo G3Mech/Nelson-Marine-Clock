@@ -314,6 +314,9 @@
   .wo-right{ flex:1 1 560px; min-width:0; padding:18px; }
   .td-row{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e3e8ee; border-radius:10px; margin-bottom:8px; background:#fff; flex-wrap:wrap; }
   .td-row.move{ border-color:var(--brass); background:#fffaf0; }
+  .td-row.bad{ border-color:#c2492b; background:#fdf1ee; }
+  .td-warn{ flex-basis:100%; font-size:13px; font-weight:600; color:#a3361b; padding-left:34px; }
+  .td-main select.td-where{ flex:none; border-color:var(--line); font-weight:600; font-size:12.5px; color:var(--slate); }
   .td-row.done{ border:1.5px solid var(--brass); background:var(--brass-tint); padding:10px; }
   .td-row.done .td-spacer{ width:22px; flex:none; }
   .td-check{ width:22px; height:22px; border-radius:50%; background:#2f8f4e; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
@@ -1319,7 +1322,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201945';
+const BUILD_VERSION = '202612202000';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1689,6 +1692,24 @@ function draftRoute_(){
 // A boat can only be launched from land. An unknown spot doesn't block it.
 // A Haul can optionally say where the boat ends up on land: stands or trailer.
 function haulSpot_(t){ return t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
+// ---- where each job can be done (land / water), checked against the route ----
+// Each Service row has a "Where" choice. The office can set it, and a few
+// words (sand, paint, shaft...) pick one automatically. Then every row is
+// checked against where the boat will be at that point in the list.
+const NEEDS_LAND_ = /\b(sand(ing)?|paint(ing)?|bottom|antifoul(ing)?|anti-foul|barrier|gel ?coat|fiberglass|fibreglass|blister|strut|shaft|rudder|prop(eller)?s?|zincs?|anodes?|thru-?hulls?|seacocks?|keel|trim tabs?|hull (repair|work)|pressure wash|power wash|bottom job)\b/i;
+const NEEDS_WATER_ = /\b(sea trial|sea-trial|splash test|float test)\b/i;
+function suggestWhere_(name){ return NEEDS_LAND_.test(name || '') ? 'land' : NEEDS_WATER_.test(name || '') ? 'water' : ''; }
+function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
+function rowProblem_(t, from){
+  if (!from || from === 'Left the yard') return '';
+  const land = isLandSpot_(from);
+  if (t.kind === 'task'){
+    if (t.where === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
+    if (t.where === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
+  } else if (t.kind === 'haul' && land) return 'The boat is already on land at this point.';
+  else if (t.kind === 'move' && t.dest && land && (LOC_NAME_[t.dest] || DATA.locations.some(l => l.slipId === t.dest))) return 'The boat is on land. Add a Launch before moving it to the water.';
+  return '';
+}
 function canLaunchFrom_(spot){ return !spot || spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
 
 // ---------- input checks for New work order ----------
@@ -1755,7 +1776,9 @@ function renderTaskDrafts(){
     const from = route.before[i];
     const fromPin = from ? '<span class="muted">from</span> '+pinHtml_(from) : '';
     if (t.kind === 'task'){
-      main = '<input type="text" class="task-draft-name" placeholder="Task name" value="'+escapeAttr(t.name)+'" list="taskNameSuggestions" autocomplete="off" aria-label="Task '+(i+1)+' name">';
+      main = '<input type="text" class="task-draft-name" placeholder="Task name" maxlength="120" value="'+escapeAttr(t.name)+'" list="taskNameSuggestions" autocomplete="off" aria-label="Task '+(i+1)+' name">' +
+        '<select class="td-where" aria-label="Where this can be done" title="Where this job can be done">' +
+        [['', 'Anywhere'], ['land', 'On land only'], ['water', 'In water only']].map(([v, l]) => '<option value="'+v+'"'+((t.where || '') === v ? ' selected' : '')+'>'+l+'</option>').join('') + '</select>';
     } else if (t.kind === 'move'){
       main = '<b>Move</b> '+fromPin+' <span class="muted">to</span> <select class="td-dest" aria-label="Move to"><option value="">Pick a spot…</option>' +
         dests.map(o => '<option value="'+esc(o.key)+'"'+(t.dest === o.key ? ' selected' : '')+'>'+esc(o.n)+'</option>').join('') + '</select>';
@@ -1765,12 +1788,14 @@ function renderTaskDrafts(){
     } else {
       main = '<b>Launch</b> '+fromPin+' <span class="muted">to</span> '+pinHtml_('L1');
     }
-    return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+'" data-idx="'+i+'">' +
+    const prob = rowProblem_(t, route.before[i]);
+    return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+(prob ? ' bad' : '')+'" data-idx="'+i+'">' +
       '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
       '<span class="task-draft-num">'+(i+1)+'</span>' +
       '<div class="td-kinds" role="group" aria-label="Task type">'+kinds+'</div>' +
       '<div class="td-main">'+main+'</div>' +
       '<button type="button" class="td-del" aria-label="Remove task '+(i+1)+'" title="Remove">&times;</button>' +
+      (prob ? '<div class="td-warn">&#9888; '+esc(prob)+'</div>' : '') +
     '</div>';
   }).join('');
 
@@ -1795,6 +1820,10 @@ function renderTaskDrafts(){
         focusTaskDraft(idx + 1);
       });
     }
+    const wsel = row.querySelector('.td-where');
+    if (wsel) wsel.addEventListener('change', () => { t.where = wsel.value; t.whereSet = true; renderTaskDrafts(); });
+    const nin = row.querySelector('.task-draft-name');
+    if (nin) nin.addEventListener('change', () => { if (!t.whereSet){ const w = suggestWhere_(nin.value); if (w !== (t.where || '')){ t.name = nin.value; t.where = w; renderTaskDrafts(); } } });
     const hsel = row.querySelector('.td-haul-dest');
     if (hsel) hsel.addEventListener('change', () => { t.dest = hsel.value; renderTaskDrafts(); });
     const sel = row.querySelector('.td-dest');
@@ -1998,6 +2027,7 @@ function reviewAssign(){
   { const prob = assignInputProblem_(custSel, boatSel); if (prob){ alert(prob); return; } }
   if (taskDrafts.some(t => t.kind === 'move' && !t.dest)){ alert('Pick where each Move goes.'); return; }
   { const r = draftRoute_(); const bad = taskDrafts.findIndex((t, i) => t.kind === 'launch' && !canLaunchFrom_(r.before[i])); if (bad >= 0){ alert('Launch (task ' + (bad + 1) + ') only works for a boat that is on land. The boat would be at ' + r.before[bad] + ' by then.'); return; } }
+  { const r2 = draftRoute_(); const i2 = taskDrafts.findIndex((t, i) => rowProblem_(t, r2.before[i])); if (i2 >= 0){ alert('Task ' + (i2 + 1) + ': ' + rowProblem_(taskDrafts[i2], r2.before[i2])); return; } }
   if (!locId){ alert('Pick where the boat is now.'); return; }
   if (!custSel){ alert('Pick or add a customer.'); return; }
   if (!boatSel){ alert('Pick or add a boat.'); return; }
