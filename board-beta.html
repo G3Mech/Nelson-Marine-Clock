@@ -156,6 +156,7 @@
   .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
   .mv-arrow{ font-size:32px; color:#5b6b7e; }
   #moveBriefOverlay{ z-index:595 !important; }
+  #moveBlockOverlay{ z-index:700 !important; }
   #destConfirmOverlay{ z-index:700 !important; }
   .mv-brief .mm-slip, .mv-brief .mm-sec{ pointer-events:none; }
   .mv-map .slip-chart-canvas.marina{ position:relative; }
@@ -1021,7 +1022,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200143';
+const BUILD_VERSION = '202612200150';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3051,6 +3052,7 @@ openWhoami = function(){
 function askWho_(action, exclude){ whoExclude_ = exclude || []; pendingWhoamiAction = () => { lastStatusChangeAt = Date.now(); action(); }; openWhoami(); }
 function sbStart(taskId){
   const t = findTaskById(taskId); if (!t) return;
+  const blk = moveBlock_(t); if (blk){ showMoveBlock_(blk); return; }
   askWho_(() => {
     if (clocksOn_()){ clockIn_(t, currentEmployee); render(); openMoveBrief_(t); return; }
     if (t.status === 'active' && t.activeEmployee && t.activeEmployee !== currentEmployee && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
@@ -3154,7 +3156,35 @@ function moveTarget_(t){
   let best = null;
   (DATA.locations || []).forEach(l => { const n = slipDisp_(l.slipId); if (hit(n) && (!best || n.length > best.n.length)) best = { key: 'slip:' + l.slipId, n }; });
   Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
+  // Hauls and launches go through the lift well: L1 unless the task names somewhere else.
+  if (!best && /^(haul|launch)$/.test(moveKind_(t))) best = { key: 'liftwell1', n: 'L1' };
   return best;
+}
+function moveKind_(t){ const m = String((t && t.moveType) || '').toLowerCase(), n = String((t && t.name) || ''); return /^\s*launch/i.test(n) || m === 'launch' ? 'launch' : /^\s*haul/i.test(n) || m === 'haul' ? 'haul' : 'move'; }
+const inWater_ = b => !!(b && (slipForBoat(b.boatId) || /^(liftwell|sluice)/.test(String(b.locType || ''))));
+let mvFromPad_ = false;
+// Lift well rules (it is one boat wide, L1 at the lift, L2 between L1 and open water). Returns why a move can't start, or ''.
+function moveBlock_(t){
+  if (!isMoveTask_(t) || t.status === 'active') return '';
+  const boat = boatById(t.boatId); if (!boat) return '';
+  const kind = moveKind_(t), tgt = moveTarget_(t), nm = b => b.boatName || b.model || 'A boat';
+  const other = k => zoneBoats_(k).filter(b => b.boatId !== boat.boatId)[0], l1 = other('liftwell1'), l2 = other('liftwell2');
+  const atL1 = boat.locType === 'liftwell1' && !slipForBoat(boat.boatId);
+  if (kind === 'launch' && inWater_(boat)) return nm(boat) + ' is already in the water.';
+  if (kind === 'haul' && !inWater_(boat)) return nm(boat) + ' is already out of the water.';
+  if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer') return nm(boat) + ' is on land. It has to be launched first.';
+  if (tgt && tgt.key === 'liftwell1' && !atL1){
+    if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
+    if (kind !== 'launch' && l2) return nm(l2) + ' in L2 is in the way. The lift well is one boat wide.';
+  }
+  if (atL1 && kind === 'move' && l2) return nm(l2) + ' in L2 is blocking the way out of L1. The lift well is one boat wide.';
+  return '';
+}
+function showMoveBlock_(msg){
+  let ov = document.getElementById('moveBlockOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'moveBlockOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title">Can\'t start yet</div><div class="sbp-sub">' + esc(msg) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-save" style="flex:1" onclick="document.getElementById(\'moveBlockOverlay\').style.display=\'none\'">OK</button></div></div></div>';
+  ov.style.display = 'flex'; try { mmSnd_('no'); } catch (e) {}
 }
 function curLabel_(boat){
   const cur = boat && slipForBoat(boat.boatId);
@@ -3164,7 +3194,10 @@ function curLabel_(boat){
 function openMoveBrief_(t){
   const boat = boatById(t.boatId), tgt = moveTarget_(t); if (!boat || !tgt || !isMoveTask_(t) || !marinaPreset_()) return;
   // Slip to slip only: boats on stands, on a trailer or out of the yard must be launched first.
-  if (!slipForBoat(boat.boatId) || String(tgt.key).indexOf('slip:') !== 0) return;
+  // Launch: from land into L1. Haul: from the water into L1. Move: water to a slip.
+  const kind = moveKind_(t);
+  if (kind === 'launch' ? inWater_(boat) : kind === 'haul' ? !inWater_(boat) : (!inWater_(boat) || String(tgt.key).indexOf('slip:') !== 0)) return;
+  mvFromPad_ = kind === 'launch';
   let ov = document.getElementById('moveBriefOverlay');
   if (!ov){ ov = document.createElement('div'); ov.id = 'moveBriefOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">Dockside Briefing</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; ' + esc(t.name) + '</div></div></div>' +
@@ -3238,7 +3271,7 @@ function mvRoute_(cv, cr, z, a, b, p, q){
 function drawMvArrow_(c){
   const cv = c.querySelector('.slip-chart-canvas'); if (!cv) return;
   const old = cv.querySelector('.mv-arrow-svg'); if (old) old.remove();
-  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur'), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt'); if (!a || !b || a === b) return;
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur') || (mvFromPad_ ? cv.querySelector('.mm-lbl.pad') : null), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt'); if (!a || !b || a === b) return;
   const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
   const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
   const p = ctr(a), q = ctr(b), d = mvRoute_(cv, cr, z, a, b, p, q);
@@ -3257,7 +3290,7 @@ function drawMvArrow_(c){
     const n = Array.prototype.filter.call(cv.querySelectorAll('.mm-slip'), e => { const c2 = rc(e), m = { x: (c2.l + c2.r) / 2, y: (c2.t + c2.b) / 2 }; return Math.abs(m[cross] - p[cross]) < 14 && (m[ax] - p[ax]) * sgn > 4 && (q[ax] - m[ax]) * sgn > -4; }).length;
     const mv = horiz ? [sgn, 0] : [0, sgn], right = [-f[1], f[0]], dot = mv[0] * right[0] + mv[1] * right[1];
     if (n) parts.push(n + (n === 1 ? ' Slip' : ' Slips') + ' to the ' + (dot > 0 ? 'Right' : 'Left'));
-  } else { const n = Math.round((cv._mvLen || 0) / 50); if (n) parts.push('About ' + n + ' Slips Away'); }
+  } else if (a.classList.contains('mm-slip') || a.classList.contains('mm-sec')){ const n = Math.round((cv._mvLen || 0) / 50); if (n) parts.push('About ' + n + ' Slips Away'); }
   // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
   let lab = '';
   if (parts.length){
@@ -3276,6 +3309,7 @@ function drawMvArrow_(c){
 function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); drawMvArrow_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
+  mvFromPad_ = moveKind_(t) === 'launch' && !inWater_(boatById(me));
   const tgtD = moveTarget_(t);
   const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
