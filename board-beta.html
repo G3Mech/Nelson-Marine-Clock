@@ -156,6 +156,7 @@
   .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
   .mv-arrow{ font-size:32px; color:#5b6b7e; }
   #moveBriefOverlay{ z-index:595 !important; }
+  #destConfirmOverlay{ z-index:700 !important; }
   .mv-brief .mm-slip, .mv-brief .mm-sec{ pointer-events:none; }
   .mv-map .slip-chart-canvas.marina{ position:relative; }
   .mv-arrow-svg{ position:absolute; left:0; top:0; pointer-events:none; z-index:5; overflow:visible; }
@@ -1020,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200122';
+const BUILD_VERSION = '202612200125';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3070,7 +3071,23 @@ function destOptions_(boatId){
   return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: slipDisp_(l.slipId), icon: 'slip' }))
     .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== boatId).length < LOC_CAP_[k]).map(k => ({ key: k, type: k, label: LOC_NAME_[k], icon: 'slip' }))));
 }
-function pickDest_(key){ if (doneRev_){ doneRev_.dest = key; renderDoneReview_(); } }
+function destName_(key){ return key.indexOf('slip:') === 0 ? slipDisp_(key.slice(5)) : (LOC_NAME_[key] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[key] || key); }
+function pickDest_(key){
+  if (!doneRev_) return;
+  const t = findTaskById(doneRev_.taskId), tgt = t && moveTarget_(t);
+  // The work order named a different place: make them confirm before choosing it.
+  if (tgt && tgt.key !== key && doneRev_.dest !== key){
+    let ov = document.getElementById('destConfirmOverlay');
+    if (!ov){ ov = document.createElement('div'); ov.id = 'destConfirmOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title">Select ' + esc(destName_(key)) + '?</div><div class="sbp-sub">The work order said ' + esc(tgt.n) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-cancel" style="flex:1" onclick="destConfirm_(\'\')">Back</button><button class="sbp-save" style="flex:1" onclick="destConfirm_(' + jsArg(key) + ')">Yes, ' + esc(destName_(key)) + '</button></div></div></div>';
+    ov.style.display = 'flex'; return;
+  }
+  doneRev_.dest = key; renderDoneReview_();
+}
+function destConfirm_(key){
+  const ov = document.getElementById('destConfirmOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; }
+  if (key && doneRev_){ doneRev_.dest = key; renderDoneReview_(); }
+}
 function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
   return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Confirm boat location</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
