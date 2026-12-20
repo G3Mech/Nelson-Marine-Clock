@@ -241,7 +241,7 @@
   .loc-card{ border-radius:14px; }
   .card{ background:#fff; border:1px solid var(--line); border-radius:14px; }
   .pin{ display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border-radius:14px; padding:3px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
-  .pin::before{ content:""; width:9px; height:11px; background:var(--brass); -webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 11.5S1 7.4 1 4.6a4 4 0 0 1 8 0C9 7.4 5 11.5 5 11.5z"/></svg>') no-repeat center/contain; mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 11.5S1 7.4 1 4.6a4 4 0 0 1 8 0C9 7.4 5 11.5 5 11.5z"/></svg>') no-repeat center/contain; }
+  .pin .locico{ width:15px; height:15px; margin-left:-2px; }
   .move-tag{ border:1px solid var(--brass); color:var(--amber); background:var(--brass-tint); border-radius:6px; padding:0 6px; font-size:10.5px; font-weight:700; letter-spacing:.04em; }
   .chips{ display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 16px; }
   .chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:20px; padding:6px 14px; font-size:13px; font-family:inherit; cursor:pointer; }
@@ -328,6 +328,7 @@
   .td-del:hover{ color:var(--danger); }
   .td-add{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
   .route{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; }
+  .route .step .locico{ width:14px; height:14px; margin-right:4px; vertical-align:-3px; }
   .route .step{ background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:1px 9px; font-weight:600; }
   .route .arrow{ color:#8a94a3; }
   .wo-left label:first-of-type{ margin-top:0; }
@@ -779,6 +780,12 @@ function placeName_(key){
   if (!key || key === '__yard__') return 'On land';
   return LOC_NAME_[key] || LAND_NAME_[key] || slipDisp_(key);
 }
+// Place tag with the same icon Shop uses: boat in water for slips and the lift well,
+// stands, trailer, and a map pin for "left the yard" / on land.
+function placeIcon_(name){
+  return { 'On stands': 'stand', 'Trailer': 'trailer', 'Left the yard': 'yard', 'On land': 'yard' }[name] || 'slip';
+}
+function pinHtml_(name){ return '<span class="pin"><i class="locico ' + placeIcon_(name) + '"></i>' + esc(name) + '</span>'; }
 function isMoveName_(name){ return /^\s*(launch|haul|move)/i.test(name || ''); }
 function fmtMs_(ms){
   const m = Math.round((ms || 0) / 60000);
@@ -935,7 +942,7 @@ function renderBoats(){
       const pct = i.tasks.length ? Math.round(100 * i.done / i.tasks.length) : 0;
       return '<div class="bw-row" role="button" tabindex="0" onclick="openBoat(' + jsArg(b.boatId) + ')" onkeydown="if(event.key===\'Enter\')openBoat(' + jsArg(b.boatId) + ')">' +
         '<div><div class="bw-boat">' + esc(title) + '</div><div class="bw-sub">' + esc(sub) + '</div></div>' +
-        '<div><span class="pin">' + esc(boatWhere_(b.boatId)) + '</span></div>' +
+        '<div>' + pinHtml_(boatWhere_(b.boatId)) + '</div>' +
         '<div style="font-size:13px;">' + (esc(b.currentWorkOrder) || '—') + '</div>' +
         '<div class="bw-next">' + nextHtml + '</div>' +
         '<div class="bw-prog"><span class="bw-bar"><i style="width:' + pct + '%"></i></span>' + i.done + ' of ' + i.tasks.length + '</div>' +
@@ -962,7 +969,7 @@ function renderBoatPage(){
   const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
   wrap.innerHTML =
     '<div class="bp-head"><div style="flex:1;min-width:220px;"><h2>' + esc(d.boatName || d.model || '—') + '</h2><div class="bp-sub">' + sub + '</div></div>' +
-      '<span class="pin">' + esc(boatWhere_(boat.boatId)) + '</span>' +
+      pinHtml_(boatWhere_(boat.boatId)) +
       '<span class="bp-wo">' + (esc(boat.currentWorkOrder) || 'No work order') + '</span>' +
       '<button class="btn small" onclick="editBoat(' + jsArg(boat.boatId) + ')">Edit boat</button>' +
       (tasks.length ? '<button class="btn small" onclick="deleteWorkOrder(' + jsArg(boat.boatId) + ')" title="Permanently delete this work order and all its tasks">Delete work order</button>' : '') +
@@ -1032,7 +1039,7 @@ function historyItem_(r, isNow, showBoat){
   return '<div class="hist-item' + (isNow ? ' now' : '') + '"><div class="hist-rail"><span class="hist-dot"></span><span class="hist-line"></span></div>' +
     '<div class="hist-body"><div class="hist-top">' +
       (d ? '<a href="#" onclick="openBoat(' + jsArg(r.boatId) + ');return false;">' + esc(d.boatName || d.model || '—') + '</a> to ' : '') +
-      '<span class="pin">' + esc(r.where || placeName_(r.slipId || r.type)) + '</span>' +
+      pinHtml_(r.where || placeName_(r.slipId || r.type)) +
       '<span class="when">' + esc(fmtWhen_(r.at)) + '</span></div>' +
     '<div class="hist-who">' + esc(r.employee || '') + (d && d.customerName ? ' · ' + esc(d.customerName) : '') + '</div></div></div>';
 }
@@ -1285,7 +1292,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201215';
+const BUILD_VERSION = '202612201300';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1666,14 +1673,14 @@ function renderTaskDrafts(){
       '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'">'+l+'</button>').join('');
     let main;
     const from = route.before[i];
-    const fromPin = from ? '<span class="muted">from</span> <span class="pin">'+esc(from)+'</span>' : '';
+    const fromPin = from ? '<span class="muted">from</span> '+pinHtml_(from) : '';
     if (t.kind === 'task'){
       main = '<input type="text" class="task-draft-name" placeholder="Task name" value="'+escapeAttr(t.name)+'" list="taskNameSuggestions" autocomplete="off" aria-label="Task '+(i+1)+' name">';
     } else if (t.kind === 'move'){
       main = '<b>Move</b> '+fromPin+' <span class="muted">to</span> <select class="td-dest" aria-label="Move to"><option value="">Pick a spot…</option>' +
         dests.map(o => '<option value="'+esc(o.key)+'"'+(t.dest === o.key ? ' selected' : '')+'>'+esc(o.n)+'</option>').join('') + '</select>';
     } else {
-      main = '<b>'+(t.kind === 'haul' ? 'Haul and block' : 'Launch')+'</b> '+fromPin+' <span class="muted">to</span> <span class="pin">'+(t.kind === 'haul' ? 'On land' : 'L1')+'</span>';
+      main = '<b>'+(t.kind === 'haul' ? 'Haul and block' : 'Launch')+'</b> '+fromPin+' <span class="muted">to</span> '+pinHtml_(t.kind === 'haul' ? 'On land' : 'L1');
     }
     return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+'" data-idx="'+i+'">' +
       '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
@@ -1726,7 +1733,7 @@ function renderRoute_(route){
   if (route.stops.length < 2){ box.style.display = 'none'; return; }
   box.style.display = 'block';
   document.getElementById('woRouteSteps').innerHTML = route.stops.map((n, i) =>
-    (i ? '<span class="arrow">&rarr;</span>' : '') + (i ? '<span class="step">'+esc(n)+'</span>' : '<span class="pin">'+esc(n)+'</span>')).join('');
+    (i ? '<span class="arrow">&rarr;</span>' : '') + (i ? '<span class="step"><i class="locico '+placeIcon_(n)+'"></i>'+esc(n)+'</span>' : pinHtml_(n))).join('');
 }
 // Focus right away (not on a timer) so the first letters typed after
 // Enter land in the new box.
@@ -1912,7 +1919,7 @@ function reviewAssign(){
   document.getElementById('assignReview').innerHTML =
     '<div class="review-box">' + warnHtml +
     '<p><b>' + esc(custName) + '</b> — ' + esc(boatModel) + (boatLoa ? ' (' + esc(boatLoa) + ')' : '') + (boatName ? ' "' + esc(boatName) + '"' : '') + ' · ' + esc(wo) + '</p>' +
-    '<p>Now at <span class="pin">' + esc(placeName_(locId)) + '</span></p>' +
+    '<p>Now at ' + pinHtml_(placeName_(locId)) + '</p>' +
     '<ol>' + tasks.map(t => '<li>' + (t.kind && t.kind !== 'task' ? '<span class="move-tag">MOVE</span> ' : '') + esc(t.name) + '</li>').join('') + '</ol>' +
     '<button class="btn primary big" onclick="confirmAssign()">Send to techs</button>' +
     '<button class="btn" style="width:100%;margin-top:8px;" onclick="cancelAssign()">Back</button>' +
