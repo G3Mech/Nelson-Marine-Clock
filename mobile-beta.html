@@ -316,6 +316,13 @@
 .sc-tg svg{ transition:transform .2s; }
 .sc-ov.collapsed .sc-tg svg{ transform:rotate(180deg); }
 .sc-ov.tl.collapsed .sc-bar, .sc-ov.tl.collapsed .sc-list{ display:none !important; }
+.sc-peek-on .statusbar, .sc-peek-on .topbar, .sc-peek-on .stale-strip, .sc-peek-on .build-stale-strip{ display:none !important; }
+.sc-peek-on .app{ position:fixed; top:56px; bottom:0; left:50%; width:min(100%,480px); transform:translateX(-50%); z-index:100; overflow-y:auto; -webkit-overflow-scrolling:touch; border-radius:20px 20px 0 0; min-height:0; box-shadow:0 -8px 32px rgba(11,26,43,.45); padding-bottom:200px; }
+.sc-peek-on .dock{ z-index:110; } .sc-peek-on .overlay{ z-index:120; } .sc-peek-on .viewer{ z-index:121; } .sc-peek-on .toast{ z-index:130; }
+body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; background:rgba(11,26,43,.45); }
+#scPeekX{ display:none; position:fixed; top:8px; right:8px; z-index:105; width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); color:#fff; font-size:26px; line-height:1; box-shadow:0 2px 8px rgba(11,26,43,.35); align-items:center; justify-content:center; }
+.sc-peek-on #scPeekX{ display:flex; }
+@media (orientation:landscape) and (max-height:600px){ .sc-peek-on .app{ top:0; border-radius:0; } }
 .sc-btns{ display:flex; gap:8px; }
 .sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 136px repeat(32,46px); }
 .port .mm-lbl.zones{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; grid-template-rows:auto 1fr; }
@@ -2653,7 +2660,13 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
 }
 // ---------------- Slip Chart screen (opened from the menu) ----------------
-function jumpToSlipBoat(id){ closeSlipChart_(); openBoatProfile(id); }
+function jumpToSlipBoat(id){
+  document.body.classList.add('sc-peek-on'); scPeekX_();
+  openBoatProfile(id);
+  const app = document.querySelector('.app'); if (app) app.scrollTop = 0;
+}
+function scPeekX_(){ let x = document.getElementById('scPeekX'); if (!x){ x = document.createElement('button'); x.id = 'scPeekX'; x.setAttribute('aria-label', 'Close boat'); x.innerHTML = '&times;'; x.addEventListener('click', closePeek_); document.body.appendChild(x); } return x; }
+function closePeek_(){ document.body.classList.remove('sc-peek-on'); }
 let scZoom_ = null, scList_ = '', scFit_ = 1;
 window.MM_PORTRAIT_ = true; window.scTurn_ = 0; window.scManual_ = 0;
 function scLand_(type){ return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId)); }
@@ -2678,7 +2691,7 @@ function openSlipChart_(){
 function scNat_(){ return window.innerWidth > window.innerHeight && window.innerHeight <= 600; }
 function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); ov._key = (nat ? 'n' : 'm' + window.scManual_); }
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
-function closeSlipChart_(){ try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
+function closeSlipChart_(){ closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
   const vp = document.getElementById('scVp'), cv = document.getElementById('scCanvas');
   cv.innerHTML = marinaHtml_(null);
