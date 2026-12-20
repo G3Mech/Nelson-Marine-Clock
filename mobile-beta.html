@@ -652,7 +652,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200711';
+const BUILD_VERSION = '202612200719';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1091,10 +1091,36 @@ function mergeFetchedTasks(freshTasks){
     return Object.assign({}, t, { status: override.status, activeSince: override.activeSince, accumulatedMs: override.accumulatedMs, activeEmployee: override.activeEmployee });
   });
 }
+// Taps that haven't reached the server yet (still in the queue) must keep
+// showing on screen. A fresh copy of the data from the server doesn't have
+// them, so without this the clock would drop back to 0:00 until the server
+// catches up. Re-applies each waiting clock-in / clock-out to the segments.
+function applyQueuedClocks_(d){
+  if (!d || !Array.isArray(d.timeSegments)) return;
+  loadQueue().forEach(item => {
+    const b = item.body || {};
+    if (item.action === 'clockIn' && b.taskId && b.employee){
+      const at = b.at || new Date().toISOString();
+      const has = d.timeSegments.some(s => s.taskId === b.taskId && s.employee === b.employee && (s.startedAt === at || !s.endedAt));
+      if (!has){
+        const t = (d.tasks || []).find(x => x.taskId === b.taskId);
+        d.timeSegments.push({ segmentId: 'local-' + at, taskId: b.taskId, boatId: t ? t.boatId : '', employee: b.employee, startedAt: at, endedAt: '', ms: '' });
+      }
+    } else if (item.action === 'clockOut' && b.taskId && b.employee){
+      const at = b.at || new Date().toISOString();
+      d.timeSegments.forEach(s => {
+        if (s.taskId === b.taskId && s.employee === b.employee && !s.endedAt){
+          s.endedAt = at; s.ms = Math.max(0, new Date(at).getTime() - new Date(s.startedAt).getTime());
+        }
+      });
+    }
+  });
+}
 async function refreshData(){
   try{
     const json = await fetchAllData();
     json.tasks = mergeFetchedTasks(json.tasks);
+    applyQueuedClocks_(json);
     DATA = json;
     cacheData();
     isOnline = true;
@@ -2657,7 +2683,7 @@ function boot(){
   loadSharedState();
   renderBoatProfile();
   const cached = loadCachedData();
-  if (cached){ DATA = cached; restoreSearchProfileIfAny(false); renderBoatProfile(); }
+  if (cached){ applyQueuedClocks_(cached); DATA = cached; restoreSearchProfileIfAny(false); renderBoatProfile(); }
   refreshData().then(() => { restoreSearchProfileIfAny(true); renderBoatProfile(); });
   setInterval(refreshData, 15000);
   setInterval(tickTimers, 1000);
