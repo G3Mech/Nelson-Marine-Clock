@@ -156,6 +156,8 @@
   .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
   .mv-arrow{ font-size:32px; color:#5b6b7e; }
   #moveBriefOverlay{ z-index:595 !important; }
+  .mv-aw{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px; }
+  .mv-count{ font-size:20px; font-weight:700; color:#14532d; white-space:nowrap; min-height:24px; }
   #destConfirmOverlay{ z-index:700 !important; }
   .mv-brief .mm-slip, .mv-brief .mm-sec{ pointer-events:none; }
   .mv-map .slip-chart-canvas.marina{ position:relative; }
@@ -1021,7 +1023,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200131';
+const BUILD_VERSION = '202612200134';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3168,7 +3170,7 @@ function openMoveBrief_(t){
   let ov = document.getElementById('moveBriefOverlay');
   if (!ov){ ov = document.createElement('div'); ov.id = 'moveBriefOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">Dockside Briefing</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; ' + esc(t.name) + '</div></div></div>' +
-    '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
+    '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-aw"><div class="mv-count"></div><div class="mv-arrow">&rarr;</div></div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
     '<div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div></div>' +
     '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
   ov.style.display = 'flex'; scrollMvMap_();
@@ -3240,6 +3242,11 @@ function drawMvArrow_(c){
   const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
   const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
   const p = ctr(a), q = ctr(b), d = mvRoute_(cv, cr, z, a, b, p, q);
+  // How far to go, in slips: 50px across a slip, 60px down one.
+  const hx = Math.round(Math.abs(q.x - p.x) / 50), vy = Math.round(Math.abs(q.y - p.y) / 60), parts = [];
+  if (hx) parts.push(hx + (hx === 1 ? ' Slip' : ' Slips') + ' to the ' + (q.x > p.x ? 'Right' : 'Left'));
+  if (vy) parts.push(vy + (vy === 1 ? ' Slip ' : ' Slips ') + (q.y > p.y ? 'Down' : 'Up'));
+  const cEl = (c.closest('.sbp') || document).querySelector('.mv-count'); if (cEl) cEl.textContent = parts.join(' \u00b7 ');
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'mv-arrow-svg'); svg.setAttribute('width', cv.offsetWidth); svg.setAttribute('height', cv.offsetHeight);
   svg.innerHTML = '<defs><marker id="mvAh" markerUnits="userSpaceOnUse" markerWidth="52" markerHeight="52" refX="38" refY="26" orient="auto"><path d="M2 2 L48 26 L2 50 Z" fill="#0b1a2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></marker></defs>' +
@@ -3257,7 +3264,7 @@ function moveScreenHtml_(t, boat, who, mine){
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
   return '<div class="sbp' + (marinaPreset_() ? ' mv-wide' : '') + '"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
-    (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
+    (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-aw"><div class="mv-count"></div><div class="mv-arrow">&rarr;</div></div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
     '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
     '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
     '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
