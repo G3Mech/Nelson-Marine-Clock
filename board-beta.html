@@ -155,6 +155,8 @@
   .mv-chip small{ font-size:12px; font-weight:800; letter-spacing:.1em; } .mv-chip b{ font-size:28px; }
   .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
   .mv-arrow{ font-size:32px; color:#5b6b7e; }
+  .mv-map .slip-chart-canvas.marina{ position:relative; }
+  .mv-arrow-svg{ position:absolute; left:0; top:0; pointer-events:none; z-index:5; overflow:visible; }
   .mm-slip.cur, .mm-sec.cur{ border:5px solid #c2492b !important; box-shadow:0 0 0 8px rgba(194,73,43,.4) !important; animation:mvpulseR 1.4s ease-in-out infinite; position:relative; z-index:2; }
   .mm-slip.cur::after, .mm-sec.cur::after{ content:'NOW'; background:#c2492b; color:#fff; font-size:14px; font-weight:800; padding:1px 5px; border-radius:5px; margin-top:2px; }
   .mm-slip.tgt, .mm-sec.tgt{ border:5px solid #2f8f4e !important; background:#dcf2e3 !important; color:#14532d !important; box-shadow:0 0 0 8px rgba(47,143,78,.45); animation:mvpulseG 1.4s ease-in-out infinite; position:relative; z-index:2; }
@@ -1013,7 +1015,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200104';
+const BUILD_VERSION = '202612200106';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3125,7 +3127,24 @@ function moveTarget_(t){
   Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
   return best;
 }
-function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
+function drawMvArrow_(c){
+  const cv = c.querySelector('.slip-chart-canvas'); if (!cv) return;
+  const old = cv.querySelector('.mv-arrow-svg'); if (old) old.remove();
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur'), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt'); if (!a || !b || a === b) return;
+  const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
+  const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
+  const p = ctr(a), q = ctr(b), dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+  const sh = 44, sx = p.x + dx / len * sh, sy = p.y + dy / len * sh, ex = q.x - dx / len * sh, ey = q.y - dy / len * sh;
+  const mx = (sx + ex) / 2 - dy / len * len * 0.18, my = (sy + ey) / 2 + dx / len * len * 0.18;
+  const d = 'M' + sx + ' ' + sy + ' Q' + mx + ' ' + my + ' ' + ex + ' ' + ey;
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'mv-arrow-svg'); svg.setAttribute('width', cv.offsetWidth); svg.setAttribute('height', cv.offsetHeight);
+  svg.innerHTML = '<defs><marker id="mvAh" markerUnits="userSpaceOnUse" markerWidth="52" markerHeight="52" refX="38" refY="26" orient="auto"><path d="M2 2 L48 26 L2 50 Z" fill="#0b1a2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></marker></defs>' +
+    '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="#0b1a2b" stroke-width="15" stroke-linecap="round" stroke-dasharray="1 26" marker-end="url(#mvAh)"/>';
+  cv.appendChild(svg);
+}
+function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); drawMvArrow_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
   const tgtD = moveTarget_(t);
