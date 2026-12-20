@@ -6,14 +6,16 @@
 <title>Nelson Marine — Office</title>
 <style>
   :root{
-    --ink:#0f2438; --slate:#3d5568; --line:#d7dfe4; --paper:#f3f6f7; --white:#ffffff;
-    --go:#1c6e4a; --go-dark:#154f37; --pause-blue:#1565a8; --amber:#a5690a; --amber-bg:#fbf1de;
-    --slip-accent:#1c4f72; --slip-bg:#eaf2f7; --yard-accent:#8a5a2b; --yard-bg:#f7f0e4;
-    --danger:#a5342a; --danger-bg:#fbeceb; --cust-bg:#eaf2f7;
+    /* Navy & Brass, the same palette as Mobile and Shop */
+    --ink:#0b1a2b; --slate:#4a5768; --line:#dfe5ec; --paper:#f3f5f7; --white:#ffffff;
+    --go:#1d5fa8; --go-dark:#16365c; --pause-blue:#1d5fa8; --amber:#7a5600; --amber-bg:#fbf3e2;
+    --slip-accent:#16365c; --slip-bg:#e3edf8; --yard-accent:#7a5600; --yard-bg:#fbf3e2;
+    --danger:#b03a2e; --danger-bg:#fdeae4; --cust-bg:#e9eef4;
+    --navy:#0b1a2b; --navy-2:#16365c; --navy-label:#b8cde6; --brass:#d9a441; --brass-ink:#2b1d00; --brass-tint:#fbf3e2;
     --caution-bg:#fff6cf; --caution-border:#e8cf5a; --caution-text:#7a5f0a;
   }
   *{box-sizing:border-box;}
-  body{ font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; margin:0; background:var(--paper); color:var(--ink); zoom:1.15; }
+  body{ font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; margin:0; background:var(--paper); color:var(--ink); zoom:1.15; }
   .tabs{ display:flex; background:var(--white); border-bottom:1px solid var(--line); flex-wrap:wrap; }
   .tab-btn{ flex:1; padding:13px 0; text-align:center; font-size:13px; font-weight:700; color:var(--slate); background:none; border:none; cursor:pointer; border-bottom:3px solid transparent; min-width:110px; }
   .tab-btn.active{ color:var(--ink); border-bottom-color:var(--go); }
@@ -124,7 +126,7 @@
   .photo-card-label b{ color:var(--ink); }
   .review-box .warn{ color:var(--danger); font-weight:700; font-size:13.5px; background:var(--danger-bg); padding:9px 12px; border-radius:8px; margin-bottom:12px; }
   .review-box p{ margin:6px 0; font-size:13.5px; }
-  .review-box ul{ margin:6px 0 14px; padding-left:20px; font-size:13.5px; }
+  .review-box ul, .review-box ol{ margin:6px 0 14px; padding-left:20px; font-size:13.5px; }
 
   .filters{ display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
   .filters select, .filters input{ width:auto; padding:8px 10px; font-size:13px; }
@@ -206,22 +208,145 @@
   .login-card input:focus{ outline:2px solid var(--go); outline-offset:1px; border-color:var(--go); }
   .login-card .btn{ width:100%; margin-top:14px; padding:12px; font-size:15px; }
   .login-msg{ min-height:18px; margin-top:12px; font-size:13px; font-weight:700; color:var(--danger); }
+
+  /* ---------- Navy & Brass layout (Dec 2026): side menu + main area ---------- */
+  .app{ display:flex; min-height:100vh; }
+  .side{ width:220px; flex-shrink:0; background:var(--navy); color:var(--navy-label); display:flex; flex-direction:column; gap:2px; padding:18px 10px 14px; position:sticky; top:0; height:calc(100vh / 1.15); overflow-y:auto; } /* body has zoom:1.15, which also scales vh */
+  .side-brand{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; font-size:18px; color:#fff; padding:0 12px; }
+  .side-sub{ font-size:12px; color:#9fbbd8; padding:0 12px 10px; }
+  .side-group{ font-size:11px; font-weight:600; letter-spacing:.08em; color:#9fbbd8; padding:14px 12px 4px; text-transform:uppercase; }
+  .tabs{ display:contents; }
+  .tab-btn{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:9px 12px; border:none; border-radius:8px; background:none; color:var(--navy-label); font-family:inherit; font-size:13.5px; font-weight:400; text-align:left; cursor:pointer; min-width:0; flex:0 0 auto; }
+  .tab-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .tab-btn.active{ background:var(--navy-2); color:#fff; font-weight:600; box-shadow:inset 3px 0 0 var(--brass); }
+  .tab-badge{ background:var(--brass); color:var(--brass-ink); border-radius:10px; padding:0 8px; font-weight:600; font-size:11.5px; line-height:18px; }
+  .tab-badge:empty{ display:none; }
+  .side-foot{ margin-top:auto; padding:14px 12px 0; font-size:12px; display:flex; flex-direction:column; gap:8px; }
+  .side-foot .bar-actions{ display:flex; gap:14px; }
+  .side-foot button{ background:none; border:none; padding:0; color:var(--navy-label); font-size:12px; cursor:pointer; font-family:inherit; }
+  .side-foot button:hover{ color:#fff; text-decoration:underline; }
+  .side-foot .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .main{ flex:1; min-width:0; }
+  .panel{ padding:26px 34px 40px; max-width:1240px; }
+  h2{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; font-size:24px; margin:0 0 6px; letter-spacing:-.01em; }
+  h3{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; }
+  .subtext{ color:var(--slate); }
+  .btn{ border-radius:10px; font-weight:600; }
+  .btn.primary{ background:var(--brass); color:var(--brass-ink); border-color:var(--brass); }
+  .btn.primary:hover{ background:#cf9a37; }
+  .btn.navy{ background:#fff; color:var(--navy-2); border-color:var(--navy-2); }
+  input[type="text"], input[type="date"], select, textarea{ background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--brass); outline-offset:0; border-color:var(--brass); }
+  .loc-card, .billing-row, details.manage-box{ background:#fff; }
+  .loc-card{ border-radius:14px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:14px; }
+  .pin{ display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border-radius:14px; padding:3px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .pin::before{ content:""; width:9px; height:11px; background:var(--brass); -webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 11.5S1 7.4 1 4.6a4 4 0 0 1 8 0C9 7.4 5 11.5 5 11.5z"/></svg>') no-repeat center/contain; mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 11.5S1 7.4 1 4.6a4 4 0 0 1 8 0C9 7.4 5 11.5 5 11.5z"/></svg>') no-repeat center/contain; }
+  .move-tag{ border:1px solid var(--brass); color:var(--amber); background:var(--brass-tint); border-radius:6px; padding:0 6px; font-size:10.5px; font-weight:700; letter-spacing:.04em; }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 16px; }
+  .chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:20px; padding:6px 14px; font-size:13px; font-family:inherit; cursor:pointer; }
+  .chip.on{ border-color:var(--brass); background:var(--brass-tint); font-weight:600; }
+  .page-head{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+  .page-head h2{ flex:1; margin:0; }
+  .page-head input{ width:320px; max-width:100%; }
+
+  /* Boats in work */
+  .bw-table{ background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .bw-row{ display:grid; grid-template-columns:2.1fr 1fr 1fr 2.3fr 1.2fr .8fr; gap:14px; padding:12px 18px; align-items:center; border-bottom:1px solid #eef1f4; cursor:pointer; }
+  .bw-row:last-child{ border-bottom:none; }
+  .bw-row:hover{ background:#f8fafb; }
+  .bw-row.head{ cursor:default; background:#f8fafb; font-size:12px; font-weight:600; color:var(--slate); }
+  .bw-boat{ font-weight:600; font-size:14.5px; }
+  .bw-sub{ color:var(--slate); font-size:12.5px; }
+  .bw-next{ font-size:13px; display:flex; align-items:center; gap:8px; min-width:0; }
+  .bw-next span.n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bw-live{ color:var(--go); font-weight:600; font-size:12px; white-space:nowrap; }
+  .bw-prog{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--slate); }
+  .bw-bar{ flex:1; height:6px; background:#e3e8ee; border-radius:3px; overflow:hidden; }
+  .bw-bar i{ display:block; height:6px; background:var(--go); }
+
+  /* Boat page */
+  .bp-head{ background:var(--navy-2); color:#fff; border-radius:14px; padding:20px 24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:10px 0 18px; }
+  .bp-head h2{ color:#fff; font-size:28px; margin:0; }
+  .bp-head .bp-sub{ color:var(--navy-label); font-size:13.5px; margin-top:2px; }
+  .bp-head .pin{ background:var(--navy); font-size:13px; padding:5px 12px; }
+  .bp-wo{ border:1px solid #9fbbd8; border-radius:16px; padding:4px 12px; font-size:13px; }
+  .bp-head .btn{ background:none; color:#fff; border-color:#fff; margin:0; }
+  .bp-cols{ display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
+  .bp-tasks{ flex:1 1 480px; min-width:0; padding:18px; }
+  .bp-hist{ flex:0 1 330px; min-width:0; padding:18px; }
+  .bp-sec-head{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .bp-sec-head h3{ flex:1; margin:0; font-size:19px; }
+  .bp-task{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; padding:9px 10px; border:1px solid #e3e8ee; border-radius:10px; margin-bottom:8px; background:#fff; }
+  .bp-task.live{ border-color:var(--go); background:#e3edf8; }
+  .bp-task.done .bp-name{ color:#8a94a3; text-decoration:line-through; }
+  .bp-task.dragging{ opacity:.4; }
+  .bp-task.drop-above{ box-shadow:0 -3px 0 var(--brass); }
+  .bp-task.drop-below{ box-shadow:0 3px 0 var(--brass); }
+  .drag-handle{ border:none; background:none; color:#8a94a3; font-size:16px; cursor:grab; padding:4px 2px; letter-spacing:-3px; font-family:inherit; }
+  .drag-handle:focus{ outline:2px solid var(--brass); border-radius:4px; }
+  .bp-num{ width:20px; font-weight:600; color:var(--slate); font-size:13px; text-align:right; }
+  .bp-name{ flex:1 1 160px; font-weight:600; font-size:14px; min-width:0; }
+  .bp-st{ font-size:12.5px; color:var(--slate); white-space:nowrap; }
+  .bp-st.live{ color:var(--go); font-weight:600; }
+  .bp-task select{ width:auto; min-width:0; padding:5px 6px; font-size:12px; }
+  .icon-btn{ width:30px; height:30px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--slate); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:18px; line-height:1; padding:0; flex-shrink:0; }
+  .icon-btn:hover{ border-color:var(--navy-2); color:var(--navy-2); }
+  .icon-btn.del:hover{ border-color:var(--danger); color:var(--danger); }
+  .hist-item{ display:flex; gap:12px; }
+  .hist-rail{ display:flex; flex-direction:column; align-items:center; width:14px; flex-shrink:0; }
+  .hist-dot{ width:12px; height:12px; border-radius:50%; border:2px solid #9fb6cf; background:#fff; margin-top:4px; box-sizing:border-box; }
+  .hist-item.now .hist-dot{ background:var(--brass); border-color:var(--brass); }
+  .hist-line{ flex:1; width:2px; background:#e3e8ee; min-height:22px; }
+  .hist-item:last-child .hist-line{ display:none; }
+  .hist-body{ flex:1; padding-bottom:14px; min-width:0; }
+  .hist-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:600; }
+  .hist-top .when{ margin-left:auto; font-weight:400; color:var(--slate); font-size:12px; }
+  .hist-top a{ color:var(--ink); text-decoration:none; }
+  .hist-top a:hover{ text-decoration:underline; }
+  .hist-who{ font-size:12px; color:var(--slate); margin-top:2px; }
+
+  /* New work order: task builder */
+  .wo-grid{ display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
+  .wo-left{ flex:0 1 360px; min-width:280px; padding:18px; }
+  .wo-right{ flex:1 1 560px; min-width:0; padding:18px; }
+  .td-row{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e3e8ee; border-radius:10px; margin-bottom:8px; background:#fff; flex-wrap:wrap; }
+  .td-row.move{ border-color:var(--brass); background:#fffaf0; }
+  .td-row.dragging{ opacity:.4; }
+  .td-row.drop-above{ box-shadow:0 -3px 0 var(--brass); }
+  .td-row.drop-below{ box-shadow:0 3px 0 var(--brass); }
+  .td-kinds{ display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; flex-shrink:0; }
+  .td-kinds button{ border:none; background:#fff; color:var(--slate); font-family:inherit; font-size:12.5px; font-weight:600; padding:7px 9px; cursor:pointer; }
+  .td-kinds button + button{ border-left:1px solid var(--line); }
+  .td-kinds button.on{ background:var(--navy-2); color:#fff; }
+  .td-row.move .td-kinds button.on{ background:var(--brass); color:var(--brass-ink); }
+  .td-main{ flex:1; min-width:200px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; }
+  .td-main input{ flex:1; min-width:160px; padding:8px 10px; }
+  .td-main select{ width:auto; padding:7px 8px; border-color:var(--brass); font-weight:600; }
+  .td-main .muted{ color:var(--slate); }
+  .td-del{ border:none; background:none; color:#8a94a3; font-size:20px; cursor:pointer; padding:0 4px; line-height:1; }
+  .td-del:hover{ color:var(--danger); }
+  .td-add{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .route{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; }
+  .route .step{ background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:1px 9px; font-weight:600; }
+  .route .arrow{ color:#8a94a3; }
+  .wo-left label:first-of-type{ margin-top:0; }
+  @media (max-width: 760px){
+    .app{ flex-direction:column; }
+    .side{ width:auto; height:auto; position:static; flex-direction:row; flex-wrap:wrap; }
+    .side-group, .side-sub{ display:none; }
+    .tab-btn{ width:auto; }
+    .panel{ padding:18px 14px 30px; }
+    .bw-row{ grid-template-columns:1.6fr 1fr 1.6fr; }
+    .bw-row > :nth-child(3), .bw-row > :nth-child(5), .bw-row > :nth-child(6){ display:none; }
+  }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<div class="build-stale-strip" id="buildStaleStrip">
-  A newer version of this page is available.
-  <button class="btn small primary" id="buildStaleReloadBtn">Reload now</button>
-</div>
 
-<div class="status-bar">
-  <span id="connStatus"><span class="dot connecting" id="connDot"></span><span id="connLabel">Connecting…</span></span>
-  <span class="bar-actions">
-    <button id="refreshBtn" title="Get the latest data now">Refresh</button>
-    <button id="logoutBtn" title="Forget the passcode on this computer">Log out</button>
-  </span>
-</div>
 
 <div class="login-overlay" id="loginOverlay">
   <form class="login-card" id="loginForm" autocomplete="off">
@@ -233,23 +358,45 @@
   </form>
 </div>
 
-<div class="tabs">
-  <button class="tab-btn active" data-tab="qbimports">QuickBooks Imports</button>
-  <button class="tab-btn" data-tab="assign">Manual Work Order</button>
-  <button class="tab-btn" data-tab="billing">Billing</button>
-  <button class="tab-btn" data-tab="log">Today's Log</button>
-  <button class="tab-btn" data-tab="photos">Photos</button>
-  <button class="tab-btn" data-tab="chart">Slip Chart</button>
-  <button class="tab-btn" data-tab="boats">Active Work Orders</button>
-  <button class="tab-btn" data-tab="customers">Customers</button>
-  <button class="tab-btn" data-tab="employees">Employees</button>
+<div class="app">
+<nav class="side" aria-label="Sections">
+  <div class="side-brand">Nelson Marine</div>
+  <div class="side-sub">Office</div>
+  <div class="tabs">
+    <div class="side-group">Work</div>
+    <button class="tab-btn active" data-tab="qbimports">QuickBooks inbox <span class="tab-badge" id="qbBadge"></span></button>
+    <button class="tab-btn" data-tab="assign">New work order</button>
+    <button class="tab-btn" data-tab="boats">Boats in work</button>
+    <button class="tab-btn" data-tab="billing">Billing</button>
+    <div class="side-group">Yard</div>
+    <button class="tab-btn" data-tab="chart">Slip chart</button>
+    <button class="tab-btn" data-tab="moves">Boat moves</button>
+    <div class="side-group">Records</div>
+    <button class="tab-btn" data-tab="log">Hours log</button>
+    <button class="tab-btn" data-tab="photos">Photos</button>
+    <button class="tab-btn" data-tab="customers">Customers &amp; boats</button>
+    <button class="tab-btn" data-tab="employees">Employees</button>
+  </div>
+  <div class="side-foot">
+    <span id="connStatus"><span class="dot connecting" id="connDot"></span><span id="connLabel">Connecting…</span></span>
+    <span class="bar-actions">
+      <button id="refreshBtn" title="Get the latest data now">Refresh</button>
+      <button id="logoutBtn" title="Forget the passcode on this computer">Log out</button>
+    </span>
+  </div>
+</nav>
+<div class="main">
+<div class="build-stale-strip" id="buildStaleStrip">
+  A newer version of this page is available.
+  <button class="btn small primary" id="buildStaleReloadBtn">Reload now</button>
 </div>
 
-<!-- ASSIGN WORK ORDER -->
+<!-- NEW WORK ORDER -->
 <div class="panel" id="panel-assign">
-  <h2>Manual Work Order</h2>
-  <p class="subtext">Find the customer, pick the boat and slip, enter the work order number, add the tasks, then press Review &amp; Save.</p>
-
+  <h2>New work order</h2>
+  <p class="subtext">Pick the customer and boat, enter the work order number, then list the tasks in the order the techs should do them.</p>
+  <div class="wo-grid">
+  <div class="card wo-left">
   <label>Customer</label>
   <div style="position:relative;">
     <input type="text" id="assignCustomerSearch" placeholder="Search customers…" autocomplete="off"
@@ -278,26 +425,37 @@
     <label>LOA / Length (optional)</label><input type="text" id="newBoatLoa" placeholder="e.g. 24'">
   </div>
 
-  <label>Slip / Stand</label>
-  <select id="assignLoc" onchange="onSlipSelectionChange()"></select>
-
-  <label>Work Order #</label>
+  <label>Work order #</label>
   <input type="text" id="assignWO" placeholder="e.g. WO #4471" onblur="onWorkOrderBlur()" onfocus="this.select();">
 
-  <div class="move-notice" id="moveNotice" style="display:none;"></div>
-  <div class="auto-task-badge" id="autoTaskBadge" style="display:none;"></div>
-  <label>Tasks</label>
-  <p class="subtext" style="margin-top:-8px;">Press Enter after each task to add another.</p>
+  <label>Boat is now at</label>
+  <select id="assignLoc" onchange="onSlipSelectionChange()"></select>
+
+  <div id="woRoute" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
+    <label style="margin-top:0;">Where it goes, step by step</label>
+    <div class="route" id="woRouteSteps"></div>
+  </div>
+  </div>
+
+  <div class="card wo-right">
+  <div class="bp-sec-head"><h3>Tasks, in order</h3><span class="subtext" style="margin:0;font-size:12.5px;">Drag &#8942;&#8942; to reorder</span></div>
   <div id="taskBuilder"></div>
   <datalist id="taskNameSuggestions"></datalist>
-
-  <button class="btn primary big" onclick="reviewAssign()">Review &amp; Save</button>
+  <div class="td-add">
+    <button type="button" class="btn navy" onclick="addTaskDraft('task')">+ Task</button>
+    <button type="button" class="btn navy" onclick="addTaskDraft('move')">+ Move</button>
+    <button type="button" class="btn navy" onclick="addTaskDraft('haul')">+ Haul</button>
+    <button type="button" class="btn navy" onclick="addTaskDraft('launch')">+ Launch</button>
+  </div>
+  <button class="btn primary big" onclick="reviewAssign()">Review &amp; send to techs</button>
   <div id="assignReview"></div>
+  </div>
+  </div>
 </div>
 
 <!-- QUICKBOOKS IMPORTS -->
 <div class="panel show" id="panel-qbimports">
-  <h2>QuickBooks Imports</h2>
+  <h2>QuickBooks inbox</h2>
   <p class="subtext">Click an estimate to open it. Edit to fix the name or tasks. Post Work Order to pick the boat and slip and send it to the techs. Delete to remove it from this list.</p>
   <div id="qbImportDetail"></div>
   <div id="qbImportsList" class="loading">Loading…</div>
@@ -329,7 +487,7 @@
 
 <!-- LOG -->
 <div class="panel" id="panel-log">
-  <h2>Hours Log</h2>
+  <h2>Hours log</h2>
   <div class="filters">
     <input type="date" id="dateFilter">
     <select id="empFilter"><option value="">All employees</option></select>
@@ -356,14 +514,14 @@
 
 <!-- SLIP CHART -->
 <div class="panel" id="panel-chart">
-  <h2>Slip Chart</h2>
+  <h2>Slip chart</h2>
   <p class="subtext">Drag a boat to an empty slip to move it, or click the boat and choose where it goes.</p>
   <div id="chartWrap" class="loading">Loading…</div>
 
-  <h2 style="margin-top:26px;">Yard / Land Storage</h2>
-  <p class="subtext">Drag a boat here, or click it and choose "Send to yard."</p>
+  <h3 style="margin-top:26px;font-size:19px;">On land</h3>
+  <p class="subtext">Boats out of the water. Drag one onto an empty slip, or click it to pick a slip.</p>
   <div id="yardDropZone" class="yard-dropzone" ondragover="onSlipDragOver(event)" ondragleave="onSlipDragLeave(event)" ondrop="onYardDrop(event)">
-    Drop a boat here to send it to land storage
+    Drop a boat here to take it out of the water
   </div>
   <input type="text" id="yardFilter" placeholder="Search by owner, model, or boat name…" oninput="renderChart()" style="margin-bottom:10px;">
   <div id="yardWrap" class="loading">Loading…</div>
@@ -384,18 +542,37 @@
   </details>
 </div>
 
-<!-- BOATS & SLIPS -->
+<!-- BOATS IN WORK -->
 <div class="panel" id="panel-boats">
-  <h2>Active Work Orders</h2>
-  <p class="subtext">Every boat with an open work order. Fix tasks here. To move a boat, use the Slip Chart.</p>
+  <div class="page-head">
+    <h2>Boats in work</h2>
+    <input type="text" id="boatsSearch" data-nodirty placeholder="Search boat, customer or work order" oninput="renderBoats()" autocomplete="off">
+    <button class="btn primary" style="margin:0;" onclick="showTab('assign')">+ New work order</button>
+  </div>
+  <div class="chips" id="boatsChips"></div>
   <div id="boatsWrap" class="loading">Loading…</div>
+</div>
+
+<!-- ONE BOAT (opened from Boats in work) -->
+<div class="panel" id="panel-boat">
+  <button class="btn small" style="margin:0;" onclick="showTab('boats')">&lsaquo; Boats in work</button>
+  <div id="boatPageWrap"></div>
+</div>
+
+<!-- BOAT MOVES (Boat Locations tab) -->
+<div class="panel" id="panel-moves">
+  <div class="page-head">
+    <h2>Boat moves</h2>
+    <input type="text" id="movesSearch" data-nodirty placeholder="Search boat, customer or place" oninput="renderMoves()" autocomplete="off">
+  </div>
+  <div class="card" style="padding:18px;" id="movesWrap"><div class="loading">Loading…</div></div>
 </div>
 
 <!-- CUSTOMERS -->
 <div class="panel" id="panel-customers">
-  <h2>Customers</h2>
+  <h2>Customers &amp; boats</h2>
   <p class="subtext">Add a new customer below. Use the search bar to find a customer. To add a boat, press "+ Add Boat" under the customer's name.</p>
-  <h2>Add a New Customer</h2>
+  <h3>Add a new customer</h3>
   <div class="form-grid">
     <input type="text" id="custName" placeholder="Customer name">
     <input type="text" id="custPhone" placeholder="Phone number">
@@ -421,6 +598,9 @@
     <button class="btn primary" onclick="addEmployee()">Add</button>
   </div>
 </div>
+
+</div><!-- /.main -->
+</div><!-- /.app -->
 
 <div class="photo-lightbox" id="photoLightbox" style="display:none;">
   <button class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</button>
@@ -476,6 +656,347 @@ let DATA = { locations: [], tasks: [], employees: [], entries: [], customers: []
 // ======================= CONFIG =======================
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyPOyqiEvgv_qH8ivtO-MU44PO-txgXUDK_gip24RwoJiFt-IIPXc5jrOHyT0bttHRFEw/exec';
 
+// ======================= Navy & Brass redesign (Dec 2026) =======================
+// Side menu, Boats in work, one boat's page, Boat moves, and the slip names
+// the crew uses (A20, B34, L1...). Slip names and the lift well/Sluethway
+// spots are copied from Mobile (index.html) so both pages name places alike.
+const MM_PIERS_ = [
+  { pier: 'A', labels: [1, 2, 3, 4, 5, 6], base: 0, dir: 'h', row: 2, col: 3, ext: 'down' },
+  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 2, col: 13, ext: 'left' },
+  { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 12, ext: 'left' },
+  { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], base: 26, dir: 'v', row: 29, col: 17, ext: 'left' },
+  { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 32, col: 4, ext: 'right' },
+  { pier: 'F', labels: [6, 1, 2, 3, 4, 5], base: 59, dir: 'h', row: 49, col: 7, ext: 'up' },
+  { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 14, ext: 'left' },
+  { pier: 'H', labels: [1], base: 66, dir: 'v', row: 47, col: 16, ext: 'right', rs: 3, cs: 2 }
+];
+const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'B23', 'F4': 'B24', 'F3': 'B25', 'F2': 'B26', 'F1': 'B27', 'F6': 'B28', 'E15': 'B29', 'E14': 'B30', 'E13': 'B31', 'E12': 'B32', 'E11': 'B33', 'E10': 'B34', 'E9': 'B35', 'E8': 'B36', 'E7': 'B37', 'E6': 'B38', 'E5': 'B39', 'E4': 'B40', 'E3': 'B41', 'E2': 'B42', 'E1': 'B43'};
+const LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' };
+const LAND_NAME_ = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' };
+function marinaPreset_(){ return !((DATA && DATA.pierLayout) || []).length; }
+function slipDisp_(slipId){
+  const n = parseInt((String(slipId).match(/\d+/) || ['0'])[0], 10);
+  if (marinaPreset_()) for (const pr of MM_PIERS_) for (const k of pr.labels) if (pr.base + k === n) return MM_NAMES_[pr.pier + k] || (pr.pier + k);
+  return 'Slip ' + n;
+}
+// Where a boat is right now, as a short name: its slip, else its spot on land
+// or in the lift well (Boats.locType), else just "On land".
+function boatWhere_(boatId){
+  const loc = DATA.locations.find(l => l.boatId === boatId);
+  if (loc) return slipDisp_(loc.slipId);
+  const b = boatById(boatId), k = b && b.locType;
+  return LOC_NAME_[k] || LAND_NAME_[k] || 'On land';
+}
+function boatWhereKey_(boatId){
+  const loc = DATA.locations.find(l => l.boatId === boatId);
+  if (loc) return loc.slipId;
+  const b = boatById(boatId), k = b && b.locType;
+  return (LOC_NAME_[k] || LAND_NAME_[k]) ? k : '__yard__';
+}
+function placeName_(key){
+  if (!key || key === '__yard__') return 'On land';
+  return LOC_NAME_[key] || LAND_NAME_[key] || slipDisp_(key);
+}
+function isMoveName_(name){ return /^\s*(launch|haul|move)/i.test(name || ''); }
+function fmtMs_(ms){
+  const m = Math.round((ms || 0) / 60000);
+  return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+}
+function taskMs_(t){
+  let ms = Number(t.accumulatedMs) || 0;
+  if (t.status === 'active' && t.activeSince){ const s = Date.parse(t.activeSince); if (s) ms += Math.max(0, Date.now() - s); }
+  return ms;
+}
+// Same order the techs see on Mobile: priority first, then the set order.
+function boatTasksSorted_(boatId){
+  return DATA.tasks.filter(t => t.boatId === boatId)
+    .sort((a, b) => (Number(a.priority) || 2) - (Number(b.priority) || 2) || (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+
+// ---------- side menu ----------
+function showTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === (tab === 'boat' ? 'boats' : tab)));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('panel-' + tab).classList.add('show');
+  window.scrollTo(0, 0);
+  if (tab === 'billing') loadBillingData();
+  if (tab === 'photos') loadPhotosTab();
+  if (tab === 'qbimports') loadQBImportsTab();
+  if (tab === 'moves') loadBoatLocations_(false).then(renderMoves);
+}
+
+// ---------- the crew's routes the office page reaches with the crew passcode ----------
+// The office passcode also works as a crew passcode (see crewKeyOk_ in Code.gs),
+// so these need no Code.gs change.
+async function crewPost_(action, body){
+  const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: action, key: ADMIN_KEY }, body)) });
+  if (!res.ok) throw new Error('Server returned ' + res.status);
+  const out = await res.json();
+  if (out && out.error) throw new Error(out.message || out.error);
+  formDirtySince = 0; DATA_VERSION = '';
+  return out;
+}
+// Boat Locations (one row per move) only comes with the crew's full data,
+// so it is fetched on its own, when a boat page or Boat moves is opened.
+let BOAT_LOCS = null, boatLocsAt = 0, boatLocsLoading = null;
+function loadBoatLocations_(force){
+  if (!force && BOAT_LOCS && Date.now() - boatLocsAt < 60000) return Promise.resolve(BOAT_LOCS);
+  if (boatLocsLoading) return boatLocsLoading;
+  boatLocsLoading = (async () => {
+    try {
+      await initialLoadPromise;
+      const res = await fetch(WEBAPP_URL + '?action=getAll&key=' + encodeURIComponent(ADMIN_KEY), { cache: 'no-store' });
+      const data = await res.json();
+      if (data && Array.isArray(data.boatLocations)){ BOAT_LOCS = data.boatLocations; boatLocsAt = Date.now(); }
+      else if (!BOAT_LOCS) BOAT_LOCS = [];
+    } catch (e) { if (!BOAT_LOCS) BOAT_LOCS = null; }
+    boatLocsLoading = null;
+    return BOAT_LOCS;
+  })();
+  return boatLocsLoading;
+}
+// Office moves (slip chart, new work order) go into the same log as the crew's.
+function logOfficeMove_(boatId, key){
+  const isSlip = key && key !== '__yard__' && !LOC_NAME_[key] && !LAND_NAME_[key];
+  const row = { boatId, where: placeName_(key), type: isSlip ? 'slip' : (key === '__yard__' ? 'land' : key), slipId: isSlip ? key : '', employee: 'Office', at: new Date().toISOString() };
+  if (BOAT_LOCS) BOAT_LOCS.push(row);
+  return crewPost_('logBoatLocation', row).catch(() => {});
+}
+function fmtWhen_(iso){
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const now = new Date(), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'Today ' + t;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday ' + t;
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ', ' + t;
+}
+
+// ---------- drag to reorder (used by the task builder and the boat page) ----------
+// Rows carry data-idx. Drag by the handle, or focus the handle and use the
+// up/down arrow keys.
+function makeSortable_(container, rowSel, onMove){
+  let from = -1;
+  container.querySelectorAll(rowSel).forEach(row => {
+    const handle = row.querySelector('.drag-handle');
+    if (!handle) return;
+    handle.addEventListener('mousedown', () => row.setAttribute('draggable', 'true'));
+    handle.addEventListener('touchstart', () => row.setAttribute('draggable', 'true'), { passive: true });
+    handle.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const i = Number(row.dataset.idx), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+      if (j < 0 || j >= container.querySelectorAll(rowSel).length) return;
+      onMove(i, j, true);
+    });
+    row.addEventListener('dragstart', e => { from = Number(row.dataset.idx); row.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'row'); });
+    row.addEventListener('dragend', () => { row.classList.remove('dragging'); row.removeAttribute('draggable'); container.querySelectorAll(rowSel).forEach(r => r.classList.remove('drop-above', 'drop-below')); });
+    row.addEventListener('dragover', e => {
+      if (from < 0) return;
+      e.preventDefault();
+      const r = row.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2;
+      container.querySelectorAll(rowSel).forEach(x => x.classList.remove('drop-above', 'drop-below'));
+      row.classList.add(below ? 'drop-below' : 'drop-above');
+    });
+    row.addEventListener('drop', e => {
+      if (from < 0) return;
+      e.preventDefault();
+      const r = row.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2;
+      let to = Number(row.dataset.idx) + (below ? 1 : 0);
+      if (to > from) to--;
+      const f = from; from = -1;
+      if (to !== f) onMove(f, to, false);
+    });
+  });
+}
+
+// ---------- Boats in work ----------
+let boatsFilter = 'all';
+const BOATS_FILTERS = [['all', 'All'], ['live', 'Being worked on'], ['move', 'Move waiting'], ['slip', 'In slips'], ['land', 'On land']];
+function boatRowInfo_(boat){
+  const tasks = boatTasksSorted_(boat.boatId);
+  const open = tasks.filter(t => t.status !== 'done');
+  const live = tasks.filter(t => t.status === 'active');
+  const next = live[0] || open[0] || null;
+  const done = tasks.length - open.length;
+  const inSlip = DATA.locations.some(l => l.boatId === boat.boatId);
+  return { tasks, open, live, next, done, inSlip, ms: tasks.reduce((s, t) => s + taskMs_(t), 0),
+    moveWaiting: open.some(t => isMoveName_(t.name)) };
+}
+function renderBoats(){
+  const wrap = document.getElementById('boatsWrap');
+  // A boat is "in work" while it has any row in Active Tasks.
+  const active = DATA.boats.filter(b => DATA.tasks.some(t => t.boatId === b.boatId));
+  const infos = active.map(b => ({ b, d: describeBoat(b), i: boatRowInfo_(b) }));
+  const counts = { all: infos.length, live: infos.filter(x => x.i.live.length).length, move: infos.filter(x => x.i.moveWaiting).length,
+    slip: infos.filter(x => x.i.inSlip).length, land: infos.filter(x => !x.i.inSlip).length };
+  document.getElementById('boatsChips').innerHTML = BOATS_FILTERS.map(([k, label]) =>
+    '<button type="button" class="chip' + (boatsFilter === k ? ' on' : '') + '" onclick="boatsFilter=' + jsArg(k) + ';renderBoats()">' + label + ' ' + counts[k] + '</button>').join('');
+  const q = (document.getElementById('boatsSearch').value || '').trim().toLowerCase();
+  const shown = infos.filter(x => {
+    if (boatsFilter === 'live' && !x.i.live.length) return false;
+    if (boatsFilter === 'move' && !x.i.moveWaiting) return false;
+    if (boatsFilter === 'slip' && !x.i.inSlip) return false;
+    if (boatsFilter === 'land' && x.i.inSlip) return false;
+    if (!q) return true;
+    return (x.d.customerName + ' ' + x.d.model + ' ' + x.d.boatName + ' ' + (x.b.currentWorkOrder || '') + ' ' + boatWhere_(x.b.boatId)).toLowerCase().includes(q);
+  }).sort((a, b) => String(a.d.boatName || a.d.model).localeCompare(String(b.d.boatName || b.d.model)));
+  if (infos.length === 0){ wrap.innerHTML = '<div class="empty-note">No boats have open work right now.</div>'; return; }
+  wrap.innerHTML = '<div class="bw-table"><div class="bw-row head"><span>Boat</span><span>Where</span><span>Work order</span><span>Next task</span><span>Progress</span><span>Crew time</span></div>' +
+    (shown.length === 0 ? '<div class="empty-note" style="padding:14px 18px;">No boats match.</div>' : shown.map(({ b, d, i }) => {
+      const title = d.boatName || d.model || '—';
+      const sub = [d.customerName, d.boatName ? d.model : ''].filter(Boolean).join(' · ');
+      const nx = i.next;
+      const nextHtml = nx ? ((isMoveName_(nx.name) ? '<span class="move-tag">MOVE</span>' : '') + '<span class="n">' + esc(nx.name) + '</span>' +
+        (nx.status === 'active' ? '<span class="bw-live">&#9679; ' + esc(nx.activeEmployee || 'On the clock') + '</span>' : '')) : '<span class="n" style="color:var(--slate);">All done</span>';
+      const pct = i.tasks.length ? Math.round(100 * i.done / i.tasks.length) : 0;
+      return '<div class="bw-row" role="button" tabindex="0" onclick="openBoat(' + jsArg(b.boatId) + ')" onkeydown="if(event.key===\'Enter\')openBoat(' + jsArg(b.boatId) + ')">' +
+        '<div><div class="bw-boat">' + esc(title) + '</div><div class="bw-sub">' + esc(sub) + '</div></div>' +
+        '<div><span class="pin">' + esc(boatWhere_(b.boatId)) + '</span></div>' +
+        '<div style="font-size:13px;">' + (esc(b.currentWorkOrder) || '—') + '</div>' +
+        '<div class="bw-next">' + nextHtml + '</div>' +
+        '<div class="bw-prog"><span class="bw-bar"><i style="width:' + pct + '%"></i></span>' + i.done + ' of ' + i.tasks.length + '</div>' +
+        '<div style="font-size:13px;">' + fmtMs_(i.ms) + '</div></div>';
+    }).join('')) + '</div>';
+}
+
+// ---------- one boat ----------
+let openBoatId = '';
+function openBoat(boatId){
+  openBoatId = boatId;
+  showTab('boat');
+  renderBoatPage();
+  loadBoatLocations_(false).then(() => { if (openBoatId === boatId) renderBoatHistory_(); });
+}
+function renderBoatPage(){
+  const wrap = document.getElementById('boatPageWrap');
+  if (!openBoatId || !document.getElementById('panel-boat').classList.contains('show')) return;
+  const boat = boatById(openBoatId);
+  if (!boat){ wrap.innerHTML = '<div class="empty-note">This boat is no longer in the list.</div>'; return; }
+  const d = describeBoat(boat), cust = customerById(boat.customerId) || {};
+  const tasks = boatTasksSorted_(boat.boatId);
+  const sub = [d.boatName ? d.model : '', d.loa, d.customerName, cust.phone].filter(Boolean).map(esc).join(' · ');
+  const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
+  wrap.innerHTML =
+    '<div class="bp-head"><div style="flex:1;min-width:220px;"><h2>' + esc(d.boatName || d.model || '—') + '</h2><div class="bp-sub">' + sub + '</div></div>' +
+      '<span class="pin">' + esc(boatWhere_(boat.boatId)) + '</span>' +
+      '<span class="bp-wo">' + (esc(boat.currentWorkOrder) || 'No work order') + '</span>' +
+      '<button class="btn small" onclick="editBoat(' + jsArg(boat.boatId) + ')">Edit boat</button>' +
+      (tasks.length ? '<button class="btn small" onclick="deleteWorkOrder(' + jsArg(boat.boatId) + ')" title="Permanently delete this work order and all its tasks">Delete work order</button>' : '') +
+    '</div>' +
+    '<div class="bp-cols">' +
+      '<section class="card bp-tasks"><div class="bp-sec-head"><h3>Tasks</h3>' +
+        '<button class="btn small navy" onclick="addMoveToBoat(' + jsArg(boat.boatId) + ')">+ Move</button>' +
+        '<button class="btn small primary" onclick="addTaskToBoat(' + jsArg(boat.boatId) + ')">+ Task</button></div>' +
+        '<div id="bpTaskList">' + (tasks.length === 0 ? '<div class="empty-note">No tasks.</div>' : tasks.map((t, i) => {
+          const photosN = (DATA.photos || []).filter(p => p.taskId === t.taskId).length;
+          const done = t.status === 'done', live = t.status === 'active';
+          const st = live ? '&#9679; ' + esc(t.activeEmployee || 'On the clock') : done ? 'Done' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : 'Not started';
+          const ms = taskMs_(t), est = Number(t.estimateMin) * 60000;
+          const time = ms ? fmtMs_(ms) + (est ? ' of ' + fmtMs_(est) : '') : (est ? 'est ' + fmtMs_(est) : '');
+          return '<div class="bp-task' + (live ? ' live' : '') + (done ? ' done' : '') + '" data-idx="' + i + '">' +
+            '<button type="button" class="drag-handle" aria-label="Drag to reorder ' + esc(t.name) + '" title="Drag to reorder">&#8942;&#8942;</button>' +
+            '<span class="bp-num">' + (i + 1) + '</span>' +
+            (isMoveName_(t.name) ? '<span class="move-tag">MOVE</span>' : '') +
+            '<span class="bp-name">' + esc(t.name) + (photosN ? ' <button class="task-photo-btn" onclick="showTaskPhotos(' + jsArg(t.taskId) + ')" title="View attached photos">&#128247; ' + photosN + '</button>' : '') + '</span>' +
+            '<span class="bp-st' + (live ? ' live' : '') + '">' + st + '</span>' +
+            (time ? '<span class="bp-st">' + time + '</span>' : '') +
+            '<select aria-label="Priority" class="task-draft-priority p' + (t.priority || 2) + '" onchange="updateTaskPriority(' + jsArg(t.taskId) + ', this)">' +
+              '<option value="1"' + (Number(t.priority) === 1 ? ' selected' : '') + '>High</option>' +
+              '<option value="2"' + ((Number(t.priority) || 2) === 2 ? ' selected' : '') + '>Normal</option>' +
+              '<option value="3"' + (Number(t.priority) === 3 ? ' selected' : '') + '>Low</option></select>' +
+            '<button class="icon-btn" aria-label="Rename ' + esc(t.name) + '" title="Rename" onclick="editTask(' + jsArg(t.taskId) + ')"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12H4v-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>' +
+            '<button class="icon-btn del" aria-label="Delete ' + esc(t.name) + '" title="Delete" onclick="deleteTask(' + jsArg(t.taskId) + ')">&times;</button>' +
+          '</div>';
+        }).join('')) + '</div>' +
+        (photos.length ? '<div class="photo-gallery" style="padding:8px 0 0;">' + photos.map(p => '<div class="photo-thumb" onclick="openLightbox(' + jsArg(p.photoId) + ',' + jsArg(p.url || '') + ')"><img src="' + esc(p.url) + '" alt="Boat photo"></div>').join('') + '</div>' : '') +
+      '</section>' +
+      '<section class="card bp-hist"><div class="bp-sec-head"><h3>Where it\'s been</h3></div><div id="bpHistory"></div></section>' +
+    '</div>';
+  makeSortable_(document.getElementById('bpTaskList'), '.bp-task', (from, to, byKey) => reorderBoatTasks_(boat.boatId, from, to, byKey));
+  renderBoatHistory_();
+}
+async function reorderBoatTasks_(boatId, from, to, byKey){
+  const tasks = boatTasksSorted_(boatId);
+  const [m] = tasks.splice(from, 1); tasks.splice(to, 0, m);
+  // Show the new order right away; the Sheet follows.
+  tasks.forEach((t, i) => { t.order = i + 1; });
+  // Mobile sorts by priority first, so a task dragged among tasks of another
+  // priority takes a priority that keeps it where it was dropped.
+  const P = x => Number(x.priority) || 2, pri = P(m), above = tasks[to - 1], below = tasks[to + 1];
+  const newPri = Math.min(below ? P(below) : 3, Math.max(above ? P(above) : 1, pri));
+  if (newPri !== pri) m.priority = newPri;
+  renderBoatPage();
+  if (byKey) setTimeout(() => { const h = document.querySelectorAll('#bpTaskList .drag-handle')[to]; if (h) h.focus(); }, 0);
+  try {
+    if (newPri !== pri) await run('adminUpdateTask', { id: m.taskId, priority: newPri });
+    await crewPost_('reorderTasks', { orderedIds: tasks.map(t => t.taskId) });
+  } catch (e) {
+    alert('Could not save the new order: ' + (e && e.message ? e.message : e));
+  }
+  await loadAll();
+}
+function renderBoatHistory_(){
+  const el = document.getElementById('bpHistory');
+  if (!el || !openBoatId) return;
+  if (BOAT_LOCS === null){ el.innerHTML = '<div class="loading">Loading…</div>'; return; }
+  const rows = BOAT_LOCS.filter(r => r.boatId === openBoatId).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (rows.length === 0){ el.innerHTML = '<div class="empty-note">No moves recorded yet. It is now at <b>' + esc(boatWhere_(openBoatId)) + '</b>.</div>'; return; }
+  el.innerHTML = rows.slice(0, 60).map((r, i) => historyItem_(r, i === 0)).join('');
+}
+function historyItem_(r, isNow, showBoat){
+  const b = showBoat ? boatById(r.boatId) : null, d = b ? describeBoat(b) : null;
+  return '<div class="hist-item' + (isNow ? ' now' : '') + '"><div class="hist-rail"><span class="hist-dot"></span><span class="hist-line"></span></div>' +
+    '<div class="hist-body"><div class="hist-top">' +
+      (d ? '<a href="#" onclick="openBoat(' + jsArg(r.boatId) + ');return false;">' + esc(d.boatName || d.model || '—') + '</a> to ' : '') +
+      '<span class="pin">' + esc(r.where || placeName_(r.slipId || r.type)) + '</span>' +
+      '<span class="when">' + esc(fmtWhen_(r.at)) + '</span></div>' +
+    '<div class="hist-who">' + esc(r.employee || '') + (d && d.customerName ? ' · ' + esc(d.customerName) : '') + '</div></div></div>';
+}
+async function addTaskToBoat(boatId){
+  const name = prompt('New task:'); if (!name || !name.trim()) return;
+  const res = await run('adminAddTask', { boatId, name: name.trim(), billMode: 'timed', priority: 2 });
+  if (res && res.error){ alert(res.error); return; }
+  await loadAll();
+}
+// Last place the boat is headed in its open move tasks, else where it is now.
+function boatEndPlace_(boatId){
+  let at = boatWhere_(boatId);
+  boatTasksSorted_(boatId).filter(t => t.status !== 'done').forEach(t => {
+    const m = String(t.name).match(/\bto\b(?![\s\S]*\bto\b)\s*(.+)$/i);
+    if (/^\s*haul/i.test(t.name)) at = 'On land'; else if (/^\s*launch/i.test(t.name)) at = 'L1'; else if (m) at = m[1].trim();
+  });
+  return at;
+}
+async function addMoveToBoat(boatId){
+  const from = boatEndPlace_(boatId);
+  const to = prompt('Move from ' + from + ' to where? (a slip like B4, or L1, L2, S1, S2, S3)');
+  if (!to || !to.trim()) return;
+  const want = to.trim().toLowerCase();
+  const ok = DATA.locations.some(l => slipDisp_(l.slipId).toLowerCase() === want) || Object.values(LOC_NAME_).some(n => n.toLowerCase() === want);
+  if (!ok){ alert(to.trim() + ' is not a slip or lift well spot.'); return; }
+  const name = DATA.locations.map(l => slipDisp_(l.slipId)).concat(Object.values(LOC_NAME_)).find(n => n.toLowerCase() === want);
+  const res = await run('adminAddTask', { boatId, name: 'Move from ' + from + ' to ' + name, billMode: 'timed', priority: 2 });
+  if (res && res.error){ alert(res.error); return; }
+  await loadAll();
+}
+
+// ---------- Boat moves ----------
+function renderMoves(){
+  const el = document.getElementById('movesWrap');
+  if (!document.getElementById('panel-moves').classList.contains('show')) return;
+  if (BOAT_LOCS === null){ el.innerHTML = '<div class="empty-note">Could not load the moves. Press Refresh to try again.</div>'; return; }
+  const q = (document.getElementById('movesSearch').value || '').trim().toLowerCase();
+  const rows = BOAT_LOCS.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).filter(r => {
+    if (!q) return true;
+    const d = describeBoat(boatById(r.boatId));
+    return (d.customerName + ' ' + d.model + ' ' + d.boatName + ' ' + (r.where || '') + ' ' + (r.employee || '')).toLowerCase().includes(q);
+  });
+  el.innerHTML = rows.length === 0 ? '<div class="empty-note">' + (BOAT_LOCS.length ? 'No moves match.' : 'No moves recorded yet. They show here once a tech finishes a move, haul or launch, or the office moves a boat.') + '</div>'
+    : rows.slice(0, 200).map(r => historyItem_(r, false, true)).join('');
+}
+
+
 // ======================= HTML escaping =======================
 // Every value that came from the Sheet (task names, notes, part names,
 // customer names, anything a person typed) goes through esc() before it
@@ -488,7 +1009,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201110';
+const BUILD_VERSION = '202612201200';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -622,15 +1143,7 @@ checkForStaleBuild_();
 setInterval(checkForStaleBuild_, 5 * 60000);
 
 document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
-    btn.classList.add('active');
-    document.getElementById('panel-' + btn.dataset.tab).classList.add('show');
-    if (btn.dataset.tab === 'billing') loadBillingData();
-    if (btn.dataset.tab === 'photos') loadPhotosTab();
-    if (btn.dataset.tab === 'qbimports') loadQBImportsTab();
-  });
+  btn.addEventListener('click', () => showTab(btn.dataset.tab));
 });
 // Completed Tasks is only fetched when the Billing tab is actually
 // opened -- it's not needed by anything else in the dashboard, so there's
@@ -669,6 +1182,7 @@ async function loadAll(){
   renderLog();
   renderChart();
   renderBoats();
+  renderBoatPage();
   renderCustomers();
   renderEmployees();
   // If someone started typing in the customer search box before this
@@ -818,94 +1332,147 @@ function cancelNewCustomer(){
 let boatOriginalLocation = null;   // where the currently-selected existing boat is right now: a slipId, '__yard__', or null (new boat / none selected)
 let autoInsertedMoveLine = null;   // the exact auto-added task line, if any, so re-selecting can replace it instead of stacking duplicates
 
-function resetMoveTracking(){
-  autoInsertedMoveLine = null;
-  document.getElementById('moveNotice').style.display = 'none';
-  document.getElementById('autoTaskBadge').style.display = 'none';
-}
+// Moves are tasks now (Move/Haul/Launch rows), so nothing is added behind
+// the office's back when the location changes.
+function resetMoveTracking(){ autoInsertedMoveLine = null; }
 
-// ---------- task builder (Timed vs Completion, priority, per-task delete) ----------
-let taskDrafts = [{ name:'', billMode:'timed', priority:2 }];
-let lastBillMode = 'timed';  // a new box defaults to whichever mode was most recently picked, on any box
+// ---------- task builder: tasks in order, each a Task or a Move/Haul/Launch ----------
+// Every job is timed now (Dec 2026), so there is no Timed/Completion choice.
+// The order of the list is the order the techs see. A move task's name is
+// what Mobile reads: "Move from A7 to B4", "Haul and block", "Launch".
+let taskDrafts = [{ kind:'task', name:'', dest:'' }];
 
 function escapeAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
 function resetTaskDrafts(){
-  taskDrafts = [{ name:'', billMode:lastBillMode, priority:2 }];
+  taskDrafts = [{ kind:'task', name:'', dest:'' }];
   renderTaskDrafts();
 }
-
+// Keep a typed or imported list when only the boat or customer changes.
+function resetTaskDraftsIfEmpty_(){
+  if (!taskDrafts.some(t => t.kind !== 'task' || (t.name || '').trim())) resetTaskDrafts();
+  else renderTaskDrafts();
+}
+// Spots a Move can go to: every slip by its crew name, then the lift well
+// and Sluethway spots.
+function moveDestOptions_(){
+  const slips = DATA.locations.map(l => ({ key: l.slipId, n: slipDisp_(l.slipId) }))
+    .sort((a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }));
+  return Object.keys(LOC_NAME_).map(k => ({ key: k, n: LOC_NAME_[k] })).concat(slips);
+}
+// Walks the list and works out where the boat is before each task.
+function draftRoute_(){
+  const startKey = document.getElementById('assignLoc').value;
+  let at = startKey ? placeName_(startKey) : '';
+  const before = [], stops = at ? [at] : [];
+  taskDrafts.forEach(t => {
+    before.push(at);
+    if (t.kind === 'haul') at = 'On land';
+    else if (t.kind === 'launch') at = 'L1';
+    else if (t.kind === 'move' && t.dest) at = placeName_(t.dest);
+    else return;
+    stops.push(at);
+  });
+  return { before, stops };
+}
+function draftName_(t, from){
+  if (t.kind === 'haul') return 'Haul and block';
+  if (t.kind === 'launch') return 'Launch';
+  if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
+  return (t.name || '').trim();
+}
 function renderTaskDrafts(){
   const wrap = document.getElementById('taskBuilder');
-  const header = '<div class="task-draft-header">' +
-    '<span class="h-num"></span><span class="h-name">Task Name</span>' +
-    '<span class="h-mode">Billing</span><span class="h-priority">Priority</span><span class="h-del"></span>' +
+  const route = draftRoute_();
+  const dests = moveDestOptions_();
+  wrap.innerHTML = taskDrafts.map((t, i) => {
+    const kinds = [['task','Task'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) =>
+      '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'">'+l+'</button>').join('');
+    let main;
+    const from = route.before[i];
+    const fromPin = from ? '<span class="muted">from</span> <span class="pin">'+esc(from)+'</span>' : '';
+    if (t.kind === 'task'){
+      main = '<input type="text" class="task-draft-name" placeholder="Task name" value="'+escapeAttr(t.name)+'" list="taskNameSuggestions" autocomplete="off" aria-label="Task '+(i+1)+' name">';
+    } else if (t.kind === 'move'){
+      main = '<b>Move</b> '+fromPin+' <span class="muted">to</span> <select class="td-dest" aria-label="Move to"><option value="">Pick a spot…</option>' +
+        dests.map(o => '<option value="'+esc(o.key)+'"'+(t.dest === o.key ? ' selected' : '')+'>'+esc(o.n)+'</option>').join('') + '</select>';
+    } else {
+      main = '<b>'+(t.kind === 'haul' ? 'Haul and block' : 'Launch')+'</b> '+fromPin+' <span class="muted">to</span> <span class="pin">'+(t.kind === 'haul' ? 'On land' : 'L1')+'</span>';
+    }
+    return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+'" data-idx="'+i+'">' +
+      '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
+      '<span class="task-draft-num">'+(i+1)+'</span>' +
+      '<div class="td-kinds" role="group" aria-label="Task type">'+kinds+'</div>' +
+      '<div class="td-main">'+main+'</div>' +
+      '<button type="button" class="td-del" aria-label="Remove task '+(i+1)+'" title="Remove">&times;</button>' +
     '</div>';
-  wrap.innerHTML = header + taskDrafts.map((t, i) =>
-    '<div class="task-draft-box">' +
-      '<span class="task-draft-num">'+(i+1)+'.</span>' +
-      '<input type="text" class="task-draft-name" placeholder="Task name" value="'+escapeAttr(t.name)+'" data-idx="'+i+'" list="taskNameSuggestions" autocomplete="off">' +
-      '<select class="task-draft-mode" data-idx="'+i+'" title="Timed or Completion">' +
-        '<option value="timed"'+(t.billMode==='timed'?' selected':'')+'>⏱ Timed</option>' +
-        '<option value="complete"'+(t.billMode==='complete'?' selected':'')+'>✅ Completion</option>' +
-      '</select>' +
-      '<select class="task-draft-priority p'+t.priority+'" data-idx="'+i+'" title="Priority">' +
-        '<option value="1"'+(t.priority===1?' selected':'')+'>1 — High</option>' +
-        '<option value="2"'+(t.priority===2?' selected':'')+'>2 — Normal</option>' +
-        '<option value="3"'+(t.priority===3?' selected':'')+'>3 — Low</option>' +
-      '</select>' +
-      '<button type="button" class="task-draft-delete" data-idx="'+i+'" title="Remove this task">&times;</button>' +
-    '</div>'
-  ).join('') + '<button type="button" class="btn" style="width:100%;margin-top:2px;" onclick="addTaskDraft()">+ Add Task</button>';
+  }).join('');
 
-  wrap.querySelectorAll('.task-draft-name').forEach(inp=>{
-    inp.addEventListener('input', ()=>{ taskDrafts[parseInt(inp.dataset.idx,10)].name = inp.value; });
-    inp.addEventListener('keydown', (e)=>{
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-      const idx = parseInt(inp.dataset.idx,10);
-      taskDrafts[idx].name = inp.value;
-      taskDrafts.splice(idx+1, 0, { name:'', billMode:lastBillMode, priority:2 });
+  wrap.querySelectorAll('.td-row').forEach(row => {
+    const idx = Number(row.dataset.idx), t = taskDrafts[idx];
+    row.querySelectorAll('.td-kinds button').forEach(b => b.addEventListener('click', () => {
+      t.kind = b.dataset.kind;
       renderTaskDrafts();
-      focusTaskDraft(idx+1);
-    });
-  });
-  wrap.querySelectorAll('.task-draft-mode').forEach(sel=>{
-    sel.addEventListener('change', ()=>{
-      const idx = parseInt(sel.dataset.idx,10);
-      taskDrafts[idx].billMode = sel.value;
-      lastBillMode = sel.value;
-    });
-  });
-  wrap.querySelectorAll('.task-draft-priority').forEach(sel=>{
-    sel.addEventListener('change', ()=>{
-      const idx = parseInt(sel.dataset.idx,10);
-      taskDrafts[idx].priority = parseInt(sel.value,10);
-      sel.className = 'task-draft-priority p'+sel.value;
-    });
-  });
-  wrap.querySelectorAll('.task-draft-delete').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const idx = parseInt(btn.dataset.idx,10);
-      taskDrafts.splice(idx,1);
-      if (taskDrafts.length === 0) taskDrafts.push({ name:'', billMode:lastBillMode, priority:2 });
+      if (t.kind === 'task') focusTaskDraft(idx);
+      else if (t.kind === 'move' && !t.dest) setTimeout(() => { const s = wrap.querySelectorAll('.td-row')[idx].querySelector('.td-dest'); if (s) s.focus(); }, 0);
+    }));
+    const inp = row.querySelector('.task-draft-name');
+    if (inp){
+      inp.addEventListener('input', () => { t.name = inp.value; });
+      inp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        t.name = inp.value;
+        taskDrafts.splice(idx + 1, 0, { kind:'task', name:'', dest:'' });
+        renderTaskDrafts();
+        focusTaskDraft(idx + 1);
+      });
+    }
+    const sel = row.querySelector('.td-dest');
+    if (sel) sel.addEventListener('change', () => { t.dest = sel.value; renderTaskDrafts(); });
+    row.querySelector('.td-del').addEventListener('click', () => {
+      taskDrafts.splice(idx, 1);
+      if (taskDrafts.length === 0) taskDrafts.push({ kind:'task', name:'', dest:'' });
       renderTaskDrafts();
     });
   });
+  makeSortable_(wrap, '.td-row', (from, to, byKey) => {
+    const [m] = taskDrafts.splice(from, 1); taskDrafts.splice(to, 0, m);
+    formDirtySince = Date.now();
+    renderTaskDrafts();
+    if (byKey) setTimeout(() => { const h = wrap.querySelectorAll('.drag-handle')[to]; if (h) h.focus(); }, 0);
+  });
+  renderRoute_(route);
 }
+function renderRoute_(route){
+  const box = document.getElementById('woRoute');
+  if (!box) return;
+  if (route.stops.length < 2){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  document.getElementById('woRouteSteps').innerHTML = route.stops.map((n, i) =>
+    (i ? '<span class="arrow">&rarr;</span>' : '') + (i ? '<span class="step">'+esc(n)+'</span>' : '<span class="pin">'+esc(n)+'</span>')).join('');
+}
+// Focus right away (not on a timer) so the first letters typed after
+// Enter land in the new box.
 function focusTaskDraft(idx){
-  setTimeout(()=>{
-    const inp = document.getElementById('taskBuilder').querySelector('.task-draft-name[data-idx="'+idx+'"]');
-    if (inp) inp.focus();
-  }, 0);
+  const row = document.getElementById('taskBuilder').querySelectorAll('.td-row')[idx];
+  const inp = row && row.querySelector('.task-draft-name');
+  if (inp) inp.focus();
 }
-function addTaskDraft(){
-  taskDrafts.push({ name:'', billMode:lastBillMode, priority:2 });
+function addTaskDraft(kind){
+  // Fill a blank last row instead of leaving it empty above the new one.
+  const last = taskDrafts[taskDrafts.length - 1];
+  if (last && last.kind === 'task' && !(last.name || '').trim()) last.kind = kind || 'task';
+  else taskDrafts.push({ kind: kind || 'task', name:'', dest:'' });
   renderTaskDrafts();
-  focusTaskDraft(taskDrafts.length-1);
+  const idx = taskDrafts.length - 1;
+  if ((kind || 'task') === 'task') focusTaskDraft(idx);
+  else if (kind === 'move') setTimeout(() => { const all = document.querySelectorAll('#taskBuilder .td-dest'), sel = all[all.length - 1]; if (sel) sel.focus(); }, 0);
 }
 function collectTaskDrafts(){
-  return taskDrafts.filter(t => t.name.trim()).map(t => ({ name: t.name.trim(), billMode: t.billMode, priority: t.priority }));
+  const route = draftRoute_();
+  return taskDrafts.map((t, i) => ({ name: draftName_(t, route.before[i]), billMode: 'timed', priority: 2, kind: t.kind, dest: t.dest }))
+    .filter(t => t.name);
 }
 renderTaskDrafts();
 function populateAssignBoatSelect(customerId){
@@ -913,7 +1480,7 @@ function populateAssignBoatSelect(customerId){
   document.getElementById('newBoatFields').style.display = 'none';
   boatOriginalLocation = null;
   resetMoveTracking();
-  resetTaskDrafts();
+  resetTaskDraftsIfEmpty_();
   document.getElementById('assignLoc').value = '';
   if (!customerId){
     // No customer picked yet -- let the boat be chosen directly instead;
@@ -947,7 +1514,6 @@ function onBoatChange(){
   const val = document.getElementById('assignBoatSelect').value;
   document.getElementById('newBoatFields').style.display = (val === '__new__') ? 'block' : 'none';
   resetMoveTracking();
-  resetTaskDrafts();
   if (val && val !== '__new__'){
     const boat = boatById(val);
     // If this boat was picked directly (before choosing a customer),
@@ -959,8 +1525,7 @@ function onBoatChange(){
       const cust = customerById(boat.customerId);
       document.getElementById('assignCustomerSearch').value = cust ? cust.name : '';
     }
-    const currentSlip = DATA.locations.find(l => l.boatId === val);
-    boatOriginalLocation = currentSlip ? currentSlip.slipId : '__yard__';
+    boatOriginalLocation = boatWhereKey_(val);
     document.getElementById('assignLoc').value = boatOriginalLocation;
     // Auto-fill with this boat's existing work order, if it has one --
     // the field stays editable (see onfocus below), so typing a new
@@ -970,8 +1535,10 @@ function onBoatChange(){
     boatOriginalLocation = null;
     document.getElementById('assignLoc').value = '';
   }
+  resetTaskDraftsIfEmpty_();
 }
-function locDisplayLabel(id){ return id === '__yard__' ? 'Yard / Land Storage' : slipLabel(id); }
+function locDisplayLabel(id){ return placeName_(id); }
+function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); }
 // Picking a different slip/stand than where the boat actually is right now
 // means the boat needs to physically move -- add a task for that
 // automatically. It's shown as its own read-only line rather than typed
@@ -980,13 +1547,11 @@ function locDisplayLabel(id){ return id === '__yard__' ? 'Yard / Land Storage' :
 function onSlipSelectionChange(){
   const boatSel = document.getElementById('assignBoatSelect').value;
   const newLoc = document.getElementById('assignLoc').value;
-  const notice = document.getElementById('moveNotice');
-  const badge = document.getElementById('autoTaskBadge');
 
   // Reverse auto-fill: if no boat is picked yet and the chosen slip has
   // an occupant, use that to fill in Customer + Boat -- same result as
   // picking them directly, just starting from the other end.
-  if ((!boatSel || boatSel === '__new__') && newLoc && newLoc !== '__yard__'){
+  if ((!boatSel || boatSel === '__new__') && isSlipKey_(newLoc)){
     const loc = DATA.locations.find(l => l.slipId === newLoc);
     const boat = loc && loc.boatId ? boatById(loc.boatId) : null;
     if (boat){
@@ -995,34 +1560,21 @@ function onSlipSelectionChange(){
     }
   }
 
-  if (!boatSel || boatSel === '__new__' || boatOriginalLocation === null) return; // nothing to move FROM
-
-  if (newLoc === boatOriginalLocation){
-    autoInsertedMoveLine = null;
-    notice.style.display = 'none';
-    badge.style.display = 'none';
-    return;
-  }
-
-  const fromLabel = locDisplayLabel(boatOriginalLocation);
-  const toLabel = locDisplayLabel(newLoc);
-  autoInsertedMoveLine = newLoc === '__yard__' ? 'Haul and block up boat' : ('Move from ' + fromLabel + ' to ' + toLabel);
-
-  notice.textContent = 'Moving boat from ' + fromLabel + ' to ' + toLabel + ' selected';
-  notice.style.display = 'block';
-  badge.innerHTML = '<b>Auto-added</b>' + autoInsertedMoveLine;
-  badge.style.display = 'block';
+  renderTaskDrafts();   // the From names on move rows follow this
 }
 
 function populateAssignLocSelect(){
   const sel = document.getElementById('assignLoc');
   const prevVal = sel.value;
-  sel.innerHTML = '<option value="">— Select slip/stand —</option>' +
-    '<option value="__yard__">Yard / Land Storage</option>' +
-    DATA.locations.map(l => {
+  const slips = DATA.locations.slice().sort((a, b) => slipDisp_(a.slipId).localeCompare(slipDisp_(b.slipId), undefined, { numeric: true }));
+  sel.innerHTML = '<option value="">— Pick where the boat is —</option>' +
+    '<optgroup label="On land"><option value="__yard__">On land</option>' +
+      Object.keys(LAND_NAME_).map(k => '<option value="'+k+'">'+LAND_NAME_[k]+'</option>').join('') + '</optgroup>' +
+    '<optgroup label="Lift well and Sluethway">' + Object.keys(LOC_NAME_).map(k => '<option value="'+k+'">'+LOC_NAME_[k]+'</option>').join('') + '</optgroup>' +
+    '<optgroup label="Slips">' + slips.map(l => {
       const d = describeLocation(l);
-      return '<option value="'+esc(l.slipId)+'">'+slipLabel(l.slipId)+' — currently '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'')+'</option>';
-    }).join('');
+      return '<option value="'+esc(l.slipId)+'">'+esc(slipDisp_(l.slipId))+(l.boatId ? ' — '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'') : ' — empty')+'</option>';
+    }).join('') + '</optgroup>';
   if (prevVal) sel.value = prevVal;
 }
 
@@ -1031,10 +1583,10 @@ function reviewAssign(){
   const custSel = document.getElementById('assignCustomerSelect').value;
   const boatSel = document.getElementById('assignBoatSelect').value;
   const wo = document.getElementById('assignWO').value.trim();
-  const drafts = collectTaskDrafts();
-  const tasks = autoInsertedMoveLine ? [{ name: autoInsertedMoveLine, billMode: lastBillMode, priority: 2 }].concat(drafts) : drafts;
+  const tasks = collectTaskDrafts();
 
-  if (!locId){ alert('Pick a slip or stand first.'); return; }
+  if (taskDrafts.some(t => t.kind === 'move' && !t.dest)){ alert('Pick where each Move goes.'); return; }
+  if (!locId){ alert('Pick where the boat is now.'); return; }
   if (!custSel){ alert('Pick or add a customer.'); return; }
   if (!boatSel){ alert('Pick or add a boat.'); return; }
   if (!wo){ alert('Work order # is required.'); return; }
@@ -1059,7 +1611,7 @@ function reviewAssign(){
     boatModel = b.model; boatName = b.boatName; boatLoa = b.loa;
   }
 
-  const toYard = locId === '__yard__';
+  const toYard = !isSlipKey_(locId);
   const loc = toYard ? null : DATA.locations.find(l => l.slipId === locId);
   let warnHtml = '';
   if (boatSel !== '__new__'){
@@ -1072,34 +1624,31 @@ function reviewAssign(){
     if (boatSel !== '__new__'){
       const currentSlip = DATA.locations.find(l => l.boatId === boatSel);
       if (currentSlip){
-        warnHtml += '<div class="warn">This boat is currently in ' + slipLabel(currentSlip.slipId) + ' — it will be pulled out of that slip and sent to the yard.</div>';
+        warnHtml += '<div class="warn">The slip chart shows this boat in ' + slipLabel(currentSlip.slipId) + '. Saving takes it out of that slip and marks it ' + esc(placeName_(locId)) + '.</div>';
       }
     }
   } else if (loc.boatId && loc.boatId !== boatSel){
     const bumpedBoat = boatById(loc.boatId);
     const bd = describeBoat(bumpedBoat);
-    warnHtml += '<div class="warn">' + slipLabel(locId) + ' currently has ' + esc(bd.customerName) + ' (' + esc(bd.model) + ') in it — that boat will be moved to the yard to make room.</div>';
+    warnHtml += '<div class="warn">The slip chart shows ' + esc(bd.customerName) + ' (' + esc(bd.model) + ') in ' + slipLabel(locId) + '. Saving marks that boat as on land.</div>';
   }
 
-  const destLabel = toYard ? 'Yard / Land Storage' : slipLabel(loc.slipId);
   document.getElementById('assignReview').innerHTML =
     '<div class="review-box">' + warnHtml +
-    '<p><b>' + destLabel + '</b> will be set to:</p>' +
-    '<p>' + esc(custName) + ' — ' + esc(boatModel) + (boatLoa ? ' (' + esc(boatLoa) + ')' : '') + (boatName ? ' "' + esc(boatName) + '"' : '') + ' (' + esc(wo) + ')</p>' +
-    '<p>' + tasks.length + ' task(s):</p>' +
-    '<ul>' + tasks.map(t => '<li>' + esc(t.name) + ' <span style="color:var(--slate);">— ' +
-      (t.billMode==='timed'?'Timed':'Completion') + ', Priority ' + t.priority + '</span></li>').join('') + '</ul>' +
-    '<button class="btn primary big" onclick="confirmAssign()">Yes — Post this Work Order</button>' +
-    '<button class="btn" style="width:100%;margin-top:8px;" onclick="cancelAssign()">Cancel, Go Back</button>' +
+    '<p><b>' + esc(custName) + '</b> — ' + esc(boatModel) + (boatLoa ? ' (' + esc(boatLoa) + ')' : '') + (boatName ? ' "' + esc(boatName) + '"' : '') + ' · ' + esc(wo) + '</p>' +
+    '<p>Now at <span class="pin">' + esc(placeName_(locId)) + '</span></p>' +
+    '<ol>' + tasks.map(t => '<li>' + (t.kind && t.kind !== 'task' ? '<span class="move-tag">MOVE</span> ' : '') + esc(t.name) + '</li>').join('') + '</ol>' +
+    '<button class="btn primary big" onclick="confirmAssign()">Send to techs</button>' +
+    '<button class="btn" style="width:100%;margin-top:8px;" onclick="cancelAssign()">Back</button>' +
     '</div>';
 }
 
 async function confirmAssign(){
   const rawLoc = document.getElementById('assignLoc').value;
-  const locationId = rawLoc === '__yard__' ? '' : rawLoc;
+  const locationId = isSlipKey_(rawLoc) ? rawLoc : '';
   const workOrder = document.getElementById('assignWO').value.trim();
-  const drafts = collectTaskDrafts();
-  const tasks = autoInsertedMoveLine ? [{ name: autoInsertedMoveLine, billMode: lastBillMode, priority: 2 }].concat(drafts) : drafts;
+  const tasks = collectTaskDrafts().map(t => ({ name: t.name, billMode: t.billMode, priority: t.priority }));
+  const fromLoc = boatOriginalLocation;
 
   // Previously nothing here was wrapped in error handling -- if any step
   // failed (a thrown server error, a stale reference, anything), the
@@ -1138,6 +1687,15 @@ async function confirmAssign(){
       return;
     }
 
+    // Where the boat is: a slip is set by the call above; a spot on land or
+    // in the lift well lives on the boat (locType), as Mobile keeps it.
+    const boatNow = boatById(boatId);
+    const wantType = locationId ? '' : (rawLoc === '__yard__' ? '' : rawLoc);
+    if ((boatNow ? (boatNow.locType || '') : '') !== wantType || !boatNow){
+      await run('adminUpdateBoat', { id: boatId, locType: wantType });
+    }
+    if (fromLoc !== rawLoc) logOfficeMove_(boatId, rawLoc);
+
     ['newCustName','newCustPhone','newCustPhoneType','newCustEmail','newCustAddress','newBoatModel','newBoatName','newBoatLoa','assignWO','assignCustomerSearch'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('assignCustomerSearch').placeholder = 'Search customers…';
     boatOriginalLocation = null;
@@ -1154,7 +1712,7 @@ async function confirmAssign(){
       pendingQBImportId = null;
     }
     await loadAll();
-    alert(locationId ? 'Saved — the slip is set up with the new work order.' : 'Saved — the boat is set up in the yard with the new work order.');
+    alert('Saved. The techs can see the new work order.');
   } catch (err) {
     alert('Something went wrong posting this work order: ' + (err && err.message ? err.message : err));
   }
@@ -1217,54 +1775,6 @@ async function deleteEntry(id){
 }
 
 // ================== BOATS & SLIPS ==================
-
-function renderBoats(){
-  const wrap = document.getElementById('boatsWrap');
-  // currentWorkOrder is a label stamped on a boat at assignment time --
-  // it's only ever cleared by the explicit "Delete Work Order" action
-  // below, NOT when a boat's tasks simply get finished through the
-  // normal workflow. The old `b.currentWorkOrder ||` half of this filter
-  // meant any boat that had EVER had a work order kept showing up here
-  // forever, long after the work was actually done. Whether it has any
-  // row at all in Active Tasks is what genuinely means there's open work.
-  const active = DATA.boats.filter(b => DATA.tasks.some(t => t.boatId === b.boatId));
-  wrap.innerHTML = active.length === 0 ? '<div class="empty-note">No boats currently have an active work order.</div>' : active.map(boat => {
-    const d = describeBoat(boat);
-    const loc = DATA.locations.find(l => l.boatId === boat.boatId);
-    const locLabel = loc ? slipLabel(loc.slipId) : 'In Yard';
-    const tasks = DATA.tasks.filter(t => t.boatId === boat.boatId).sort((a,b)=> a.order - b.order);
-    const boatPhotos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
-    const gallery = boatPhotos.length === 0 ? '' : '<div class="photo-gallery">' + boatPhotos.map(p =>
-      '<div class="photo-thumb" onclick="openLightbox('+jsArg(p.photoId)+','+jsArg(p.url||'')+')"><img src="'+esc(p.url)+'" alt="Boat photo"></div>'
-    ).join('') + '</div>';
-    return '<div class="loc-card">' +
-      '<div class="loc-head '+(loc ? 'slip' : 'yard')+'">' +
-        '<div><div class="loc-title">'+locLabel+'</div>' +
-        '<div class="loc-sub">'+esc(d.customerName)+(esc(d.model)?' — '+esc(d.model):'')+(esc(d.loa)?' ('+esc(d.loa)+')':'')+(esc(d.boatName)?' "'+esc(d.boatName)+'"':'')+' · '+(esc(boat.currentWorkOrder)||'—')+'</div></div>' +
-        '<button class="btn small danger" onclick="deleteWorkOrder('+jsArg(boat.boatId)+')" title="Permanently delete this work order and all its tasks">Delete Work Order</button>' +
-      '</div>' +
-      gallery +
-      '<div class="loc-body">' +
-        (tasks.length === 0 ? '<div class="empty-note">No tasks assigned yet.</div>' : '') +
-        tasks.map(t => {
-          const taskPhotos = (DATA.photos || []).filter(p => p.taskId === t.taskId);
-          const photoBtn = taskPhotos.length === 0 ? '' : '<button class="task-photo-btn" onclick="showTaskPhotos('+jsArg(t.taskId)+')" title="View attached photos">&#128247; '+taskPhotos.length+'</button>';
-          return '<div class="task-line">' +
-          '<span class="name">'+esc(t.name)+'<span class="status-tag '+esc(t.status)+'">'+esc(t.status)+'</span>' +
-            '<span style="color:var(--slate);font-size:11px;margin-left:6px;">'+(t.billMode==='timed'?'⏱ Timed':'✅ Completion')+'</span>' + photoBtn + '</span>' +
-          '<span>' +
-            '<select class="task-draft-priority p'+(t.priority||2)+'" style="margin-bottom:0;" onchange="updateTaskPriority('+jsArg(t.taskId)+', this)">' +
-              '<option value="1"'+(t.priority===1?' selected':'')+'>1 — High</option>' +
-              '<option value="2"'+((t.priority||2)===2?' selected':'')+'>2 — Normal</option>' +
-              '<option value="3"'+(t.priority===3?' selected':'')+'>3 — Low</option>' +
-            '</select>' +
-            '<button class="btn small" onclick="editTask('+jsArg(t.taskId)+')">Edit</button>' +
-            '<button class="btn small danger" onclick="deleteTask('+jsArg(t.taskId)+')">Delete</button>' +
-          '</span></div>';
-        }).join('') +
-      '</div></div>';
-  }).join('');
-}
 
 // ---- Photo viewing: a single full-size view, or (for a task with more
 // than one attached photo-note) a small gallery of thumbnails that each
@@ -1372,6 +1882,7 @@ async function loadQBImportsTab(){
 function renderQBImportsTab(){
   const wrap = document.getElementById('qbImportsList');
   const imports = DATA.qbPendingImports || [];
+  document.getElementById('qbBadge').textContent = imports.length ? String(imports.length) : '';
   if (imports.length === 0){
     wrap.innerHTML = '<div class="empty-note">Nothing waiting to be imported right now.</div>';
     return;
@@ -1686,10 +2197,7 @@ function useQBImport(importId){
   if (!imp) return;
   pendingQBImportId = importId;
 
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
-  document.querySelector('.tab-btn[data-tab="assign"]').classList.add('active');
-  document.getElementById('panel-assign').classList.add('show');
+  showTab('assign');
 
   // Try an exact-text match against existing customers first -- anything
   // less than exact is exactly the kind of mismatch a human needs to
@@ -1709,12 +2217,8 @@ function useQBImport(importId){
 
   document.getElementById('assignWO').value = imp.qbNum ? ('WO #' + imp.qbNum) : '';
 
-  taskDrafts = (imp.lineItems || []).map(li => ({
-    name: li.name,
-    billMode: li.billModeGuess === 'complete' ? 'complete' : 'timed',
-    priority: 2
-  }));
-  if (taskDrafts.length === 0) taskDrafts = [{ name:'', billMode:lastBillMode, priority:2 }];
+  taskDrafts = (imp.lineItems || []).map(li => ({ kind: 'task', name: li.name, dest: '' }));
+  if (taskDrafts.length === 0) taskDrafts = [{ kind:'task', name:'', dest:'' }];
   renderTaskDrafts();
 
   closeQBImportDetail();
@@ -2155,10 +2659,7 @@ async function copyBillingSummary(boatId, workOrder){
 function slipNumOf(l){
   return parseInt((l.slipId.match(/\d+/) || ['0'])[0], 10);
 }
-function slipLabel(slipId){
-  const n = (slipId.match(/\d+/) || ['?'])[0];
-  return 'Slip ' + n;
-}
+function slipLabel(slipId){ return slipDisp_(slipId); }
 function emptySlipsSorted(){
   return DATA.locations.filter(l => !l.boatId).sort((a,b)=>slipNumOf(a)-slipNumOf(b));
 }
@@ -2168,19 +2669,33 @@ function yardBoats(){
   return DATA.boats.filter(b => !slipBoatIds.has(b.boatId));
 }
 async function moveBoatUI(fromLocId, toLocId){
+  const from = DATA.locations.find(l => l.slipId === fromLocId), boatId = from && from.boatId;
   const res = await run('adminMoveBoat', { fromLocationId: fromLocId, toLocationId: toLocId });
   if (res && res.error){ alert(res.error); return; }
+  if (boatId) logOfficeMove_(boatId, toLocId);
   await loadAll();
 }
 async function clearSlipUI(locId){
+  const from = DATA.locations.find(l => l.slipId === locId), boatId = from && from.boatId;
   const res = await run('adminClearSlip', { locationId: locId });
   if (res && res.error){ alert(res.error); return; }
+  if (boatId) logOfficeMove_(boatId, '__yard__');
   await loadAll();
 }
 async function placeBoatInSlipUI(boatId, toLocId){
   const res = await run('adminPlaceBoatInSlip', { boatId: boatId, toLocationId: toLocId });
   if (res && res.error){ alert(res.error); return; }
+  // A boat in a slip is no longer on stands or in the lift well.
+  const b = boatById(boatId);
+  if (b && b.locType) await run('adminUpdateBoat', { id: boatId, locType: '' });
+  logOfficeMove_(boatId, toLocId);
   await loadAll();
+}
+// A typed slip: its crew name (B4) or its number in the Sheet.
+function findEmptySlip_(typed){
+  const t = String(typed || '').trim().toLowerCase();
+  return emptySlipsSorted().find(l => slipDisp_(l.slipId).toLowerCase() === t) ||
+    (/^\d+$/.test(t) ? emptySlipsSorted().find(l => slipNumOf(l) === parseInt(t, 10)) : null);
 }
 function onSlipDragStart(ev, locId){
   ev.dataTransfer.setData('text/plain', 'loc:' + locId);
@@ -2229,17 +2744,14 @@ async function onSlipClick(locId){
   const loc = DATA.locations.find(l => l.slipId === locId);
   if (!loc || !loc.boatId) return; // nothing occupies an empty slot to move
   const d = describeLocation(loc);
-  const emptySlips = emptySlipsSorted();
-  const emptyNums = emptySlips.map(slipNumOf).join(', ');
+  const emptyNames = emptySlipsSorted().map(l => slipDisp_(l.slipId)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ');
 
   const pick = prompt('Move '+(d.model||'this boat')+(d.boatName?' "'+d.boatName+'"':'')+
-    ' to which slip? Enter 0 for yard/land storage, or a slip number.\n\nEmpty slips: '+(emptyNums||'none')+'\n\nEnter a number:');
-  if (pick === null) return;
-  const num = parseInt(pick, 10);
-  if (isNaN(num)){ alert('Not a valid choice.'); return; }
-  if (num === 0){ await clearSlipUI(locId); return; }
-  const target = emptySlips.find(l => slipNumOf(l) === num);
-  if (!target){ alert('Slip '+num+' isn\'t empty (or doesn\'t exist).'); return; }
+    ' to which slip? Type land to take it out of the water.\n\nEmpty slips: '+(emptyNames||'none')+'\n\nSlip:');
+  if (pick === null || !pick.trim()) return;
+  if (/^(0|land|yard)$/i.test(pick.trim())){ await clearSlipUI(locId); return; }
+  const target = findEmptySlip_(pick);
+  if (!target){ alert(pick.trim()+' isn\'t an empty slip.'); return; }
   await moveBoatUI(locId, target.slipId);
 }
 async function onYardCardClick(boatId){
@@ -2247,15 +2759,13 @@ async function onYardCardClick(boatId){
   const d = describeBoat(boat);
   const emptySlips = emptySlipsSorted();
   if (emptySlips.length === 0){ alert('No empty slips available to move it to.'); return; }
-  const emptyNums = emptySlips.map(slipNumOf).join(', ');
+  const emptyNames = emptySlips.map(l => slipDisp_(l.slipId)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ');
 
   const pick = prompt('Move '+(d.model||'this boat')+(d.boatName?' "'+d.boatName+'"':'')+
-    ' to which slip?\n\nEmpty slips: '+emptyNums+'\n\nEnter a slip number:');
-  if (pick === null) return;
-  const num = parseInt(pick, 10);
-  if (isNaN(num)){ alert('Not a valid choice.'); return; }
-  const target = emptySlips.find(l => slipNumOf(l) === num);
-  if (!target){ alert('Slip '+num+' isn\'t empty (or doesn\'t exist).'); return; }
+    ' to which slip?\n\nEmpty slips: '+emptyNames+'\n\nSlip:');
+  if (pick === null || !pick.trim()) return;
+  const target = findEmptySlip_(pick);
+  if (!target){ alert(pick.trim()+' isn\'t an empty slip.'); return; }
   await placeBoatInSlipUI(boatId, target.slipId);
 }
 function slipBoxHtml(loc){
@@ -2276,14 +2786,14 @@ function yardCardHtml(boat){
   return '<div class="slip-box" draggable="true" ondragstart="onYardCardDragStart(event,'+jsArg(boat.boatId)+')"'+
     ' onclick="onYardCardClick('+jsArg(boat.boatId)+')" title="Click to move into a slip, or drag onto an empty slip">' +
     '<div class="slip-label">'+(esc(d.model)||'—')+(esc(d.boatName)?' "'+esc(d.boatName)+'"':'')+'</div>' +
-    '<div class="slip-owner">'+esc(d.customerName)+'</div>' +
+    '<div class="slip-owner">'+esc(d.customerName)+' · '+esc(boatWhere_(boat.boatId))+'</div>' +
     '</div>';
 }
 function renderChart(){
   const slips = DATA.locations;
   // sort by the number in the id/label (slip1, slip2, ... slip10) rather
   // than plain string order (which would put slip10 before slip2)
-  slips.sort((a,b) => slipNumOf(a) - slipNumOf(b));
+  slips.sort((a,b) => slipDisp_(a.slipId).localeCompare(slipDisp_(b.slipId), undefined, { numeric: true }));
 
   const chartWrap = document.getElementById('chartWrap');
   chartWrap.innerHTML = slips.length === 0
@@ -2345,6 +2855,7 @@ async function updateTaskPriority(id, selectEl){
   selectEl.className = 'task-draft-priority p' + priority;
   const task = DATA.tasks.find(t => t.taskId === id);
   if (task) task.priority = priority;
+  renderBoatPage();
 }
 
 // ================== CUSTOMERS & BOATS ==================
@@ -2485,8 +2996,8 @@ function userIsEditing_(){
   return formDirtySince && (Date.now() - formDirtySince) < DIRTY_HOLD_MS;
 }
 function activeTab_(){
-  const b = document.querySelector('.tab-btn.active');
-  return b ? b.dataset.tab : '';
+  const p = document.querySelector('.panel.show');
+  return p ? p.id.replace('panel-', '') : '';
 }
 // Connection strip, same states and wording as the phone page:
 // Connecting… (grey) until the first load, Online (green) while loads
@@ -2519,6 +3030,7 @@ async function refreshNow_(manual){
   try {
     const changed = await loadAll();
     const tab = activeTab_();
+    if (manual && (tab === 'boat' || tab === 'moves')){ await loadBoatLocations_(true); renderBoatHistory_(); renderMoves(); }
     if (changed && tab === 'billing') await loadBillingData();
     else if (changed && tab === 'qbimports') await loadQBImportsTab();
     lastUpdatedAt = Date.now();
