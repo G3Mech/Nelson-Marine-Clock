@@ -533,6 +533,7 @@
 <!-- QUICKBOOKS IMPORTS -->
 <div class="panel show" id="panel-qbimports">
   <h2>QuickBooks inbox</h2>
+  <p class="subtext" style="font-weight:600;color:var(--navy);font-size:15px;margin-top:-2px;">Temporary until QuickBooks is phased out. Try &ldquo;New Work Order&rdquo; to post work to the app manually. (It takes less than 5 minutes!)</p>
   <p class="subtext">Click an estimate to open it. Edit to fix the name or tasks. Post Work Order to pick the boat and slip and send it to the techs. Delete to remove it from this list.</p>
   <div id="qbImportDetail"></div>
   <div id="qbImportsList" class="loading">Loading…</div>
@@ -1293,7 +1294,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201605';
+const BUILD_VERSION = '202612201615';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
