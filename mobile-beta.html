@@ -609,7 +609,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200545';
+const BUILD_VERSION = '202612200549';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2804,6 +2804,9 @@ setTimeout(function demoYard_(){
   pool.forEach((b, i) => { b.locType = ['stands', 'stands', 'trailer', 'left'][i % 4]; });
   const b2 = DATA.boats.find(b => b.boatId === 'b2'); if (b2) b2.locType = 'trailer';
 }, 800);
+
+// Opened from another page's menu as mobile-beta.html#slipchart: show the chart once the yard data is in.
+(function(){ if (location.hash !== '#slipchart') return; let n = 0; (function go(){ if (typeof DATA !== 'undefined' && DATA && DATA.boats && DATA.boats.length){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} openSlipChart_(); } else if (n++ < 80) setTimeout(go, 300); })(); })();
 
 (function(){ const n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar'); if (!n || !av) return; const sync = () => { const t = (n.textContent || '').trim(); av.textContent = t && t !== '—' ? t.charAt(0).toUpperCase() : '?'; }; new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true }); sync(); })();
 

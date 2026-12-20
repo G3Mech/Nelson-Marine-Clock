@@ -37,18 +37,19 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function ico(p){ return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   var chev = '<svg class="nm-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  var MAP = '<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>';
   var LIST = '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
       CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
       SHOP = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
   function item(href, icon, label, extra){
-    var here = href === cur;
+    var here = href === cur && href.indexOf('#') < 0;
     return '<a class="nm-item' + (here ? ' cur' : '') + '" href="' + href + '"' + (extra || '') + '><span class="nm-ico">' + ico(icon) + '</span><span class="nm-lbl">' + label + '</span>' + (here ? '<span class="nm-here">You are here</span>' : chev) + '</a>';
   }
   var html = '<div class="nm-in"><div class="nm-top"><span class="nm-title">Menu</span><button class="nm-close" id="menuCloseBtn" aria-label="Close menu">&times;</button></div>' +
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
     '<div class="nm-sec">Yard</div><nav class="nm-list">' +
-      item('view.html', LIST, 'View Work / Parts') + item('task-history.html', CLOCK, 'Task History') +
+      item('mobile-beta.html#slipchart', MAP, 'Slip Chart') + item('view.html', LIST, 'View Work / Parts') + item('task-history.html', CLOCK, 'Task History') +
     '</nav><div class="nm-sec">Modes</div><nav class="nm-list">' +
       item('index.html', PHONE, 'Mobile (classic)') + item('mobile-beta.html', PHONE, 'Mobile <span class="tag">BETA</span>') +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
