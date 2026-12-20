@@ -154,6 +154,14 @@
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
   .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .land-box{ margin-top:12px; background:#fff; border:2px solid #c9d9ea; border-radius:18px; padding:10px 16px 12px; }
+  .land-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin-bottom:8px; }
+  .land-row{ display:flex; flex-wrap:wrap; gap:10px; max-height:112px; overflow:auto; }
+  .land-chip{ touch-action:none; user-select:none; -webkit-user-select:none; display:flex; align-items:center; gap:10px; border:2px solid var(--navy); background:var(--tint); color:var(--navy); border-radius:12px; padding:6px 14px; min-height:52px; font-weight:700; font-size:16px; cursor:grab; }
+  .land-chip small{ display:block; font-size:12px; font-weight:600; color:#5b6b7e; } .land-chip .locico{ width:26px; height:26px; }
+  .land-empty{ color:#5b6b7e; font-size:15px; }
+  .land-ghost{ position:fixed; z-index:9999; pointer-events:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; padding:8px 16px; font-weight:700; font-size:16px; box-shadow:0 8px 24px rgba(11,26,43,.35); transform:translate(-50%,-120%); }
+  .mm-slip.dropok{ background:var(--brass-tint); border-color:var(--brass); box-shadow:0 0 0 3px var(--brass); }
   .map-vp.on{ display:flex; overflow:auto; touch-action:none; border-radius:18px; -webkit-overflow-scrolling:touch; }
   .map-vp.on .slip-chart-canvas.marina{ margin:auto; flex:none; }
   .sbp.mv-wide{ width:98vw; height:96vh; max-height:96vh; }
@@ -635,6 +643,7 @@
   <p class="slip-chart-hint" id="slipChartHint">Tap an unassigned square to place a real slip there. Tap an occupied slip to jump to that boat. The small pencil on an already-placed slip lets you move it if it's in the wrong spot.</p>
   <p class="slip-chart-hint" id="editLayoutHint" style="display:none;">Drag a pier to reposition it. Tap the pencil on a pier to rename it, resize it, or delete it. New piers start in the bottom-left corner — drag them into place.</p>
   <div class="map-vp" id="slipVp"><div class="slip-chart-canvas" id="slipChartCanvas"></div></div>
+  <div class="land-box" id="landBox" style="display:none"></div>
 </div>
 
 <div class="parts-view" id="partsView" style="display:none;">
@@ -965,7 +974,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200021';
+const BUILD_VERSION = '202612200035';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2587,21 +2596,60 @@ function marinaHtml_(pick){
       const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
       const rs0 = pr.dir === 'h' ? 2 : 1, cs0 = pr.dir === 'v' ? 2 : 1;
       const g = T(r0, c0, rs0, cs0);
-      let cls = 'mm-slip', click = '';
+      let cls = 'mm-slip', click = '', extra = '';
       if (pick) {
         const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
         cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '');
         if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
       } else {
         cls += boat ? ' occ' : '';
+        if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
         if (boat) click = ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
-      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
     return out;
   }).join('');
   return decor + slips;
 }
+function landBoats_(){
+  return (DATA.boats || []).filter(b => (b.locType === 'stands' || b.locType === 'trailer') && !slipForBoat(b.boatId));
+}
+function renderLandBox_(){
+  const box = document.getElementById('landBox'); if (!box) return;
+  const list = landBoats_();
+  box.style.display = '';
+  box.innerHTML = '<div class="land-h">Land storage' + (list.length ? ' &middot; drag a boat into a slip' : '') + '</div><div class="land-row">' +
+    (list.length ? list.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><i class="locico ' + (b.locType === 'trailer' ? 'trailer' : 'stand') + '"></i><div>' + esc(b.boatName || b.model || 'Boat') + '<small>' + (b.locType === 'trailer' ? 'Trailer' : 'On stands') + '</small></div></div>').join('') : '<div class="land-empty">No boats on land</div>') + '</div>';
+}
+(function(){
+  let st = null;
+  const slipAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip]') : null; };
+  document.addEventListener('pointerdown', e => {
+    const chip = e.target.closest && e.target.closest('.land-chip'); if (!chip) return;
+    st = { boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: chip.firstElementChild.nextElementSibling.firstChild.textContent };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    if (!st.ghost){
+      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost);
+    }
+    st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
+    const t = slipAt(e.clientX, e.clientY);
+    if (st.hot && st.hot !== t) st.hot.classList.remove('dropok');
+    if (t) t.classList.add('dropok'); st.hot = t;
+  });
+  const end = e => {
+    if (!st) return; const s = st; st = null;
+    if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok');
+    if (e.type === 'pointerup' && s.ghost){
+      const t = slipAt(e.clientX, e.clientY);
+      if (t){ applyDest_(s.boatId, 'slip:' + t.dataset.slip); renderSlipChartTab(); if (typeof render === 'function') render(); }
+    }
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
 function renderMarinaMap_(){
   const canvas = document.getElementById('slipChartCanvas');
   canvas.className = 'slip-chart-canvas marina';
@@ -2610,9 +2658,10 @@ function renderMarinaMap_(){
   const vp = document.getElementById('slipVp');
   canvas.style.zoom = '';
   const w = canvas.offsetWidth, h = canvas.offsetHeight;
-  vp.classList.add('on'); vp.style.height = Math.max(300, window.innerHeight - vp.getBoundingClientRect().top - 16) + 'px';
+  renderLandBox_();
+  { const lb = document.getElementById('landBox'); vp.classList.add('on'); vp.style.height = Math.max(260, window.innerHeight - vp.getBoundingClientRect().top - 16 - (lb ? lb.offsetHeight + 12 : 0)) + 'px'; }
   const availW = vp.clientWidth - 24;
-  const fit = (w && h) ? Math.max(0.45, Math.min(1, availW / w, (vp.clientHeight - 24) / h)) : 1;
+  const fit = (w && h) ? Math.max(0.25, Math.min(1, availW / w, (vp.clientHeight - 24) / h)) : 1;
   canvas.style.zoom = String(tabZoomKeep_ || fit);
   mapZoomInit_(vp, canvas, () => fit, z => { tabZoomKeep_ = z; });
 }
@@ -2620,7 +2669,7 @@ function renderSlipChartTab(){
   const canvas = document.getElementById('slipChartCanvas');
   if (marinaPreset_() && !editMode){ renderMarinaMap_(); return; }
   if (canvas){ canvas.className = 'slip-chart-canvas'; canvas.style.zoom = ''; }
-  { const vp = document.getElementById('slipVp'); if (vp){ vp.classList.remove('on'); vp.style.height = ''; } }
+  { const vp = document.getElementById('slipVp'); if (vp){ vp.classList.remove('on'); vp.style.height = ''; } const lb = document.getElementById('landBox'); if (lb) lb.style.display = 'none'; }
   const eb = document.getElementById('editLayoutBtn'); if (eb) eb.style.display = '';
   const hint = document.getElementById('slipChartHint'); if (hint) hint.style.display = editMode ? 'none' : 'block';
   if (editMode) renderPierEditor(); else renderSlipChart();
