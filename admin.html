@@ -518,7 +518,7 @@
   <div id="taskBuilder"></div>
   <datalist id="taskNameSuggestions"></datalist>
   <div class="td-add">
-    <button type="button" class="btn navy" onclick="addTaskDraft('task')">+ Task</button>
+    <button type="button" class="btn navy" onclick="addTaskDraft('task')">+ Service</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('move')">+ Move</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('haul')">+ Haul</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('launch')">+ Launch</button>
@@ -1292,7 +1292,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201300';
+const BUILD_VERSION = '202612201330';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1669,7 +1669,7 @@ function renderTaskDrafts(){
   const route = draftRoute_();
   const dests = moveDestOptions_();
   wrap.innerHTML = taskDrafts.map((t, i) => {
-    const kinds = [['task','Task'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) =>
+    const kinds = [['task','Service'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) =>
       '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'">'+l+'</button>').join('');
     let main;
     const from = route.before[i];
