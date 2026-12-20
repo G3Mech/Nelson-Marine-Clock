@@ -651,7 +651,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200700';
+const BUILD_VERSION = '202612200704';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1128,7 +1128,20 @@ function findTaskById(taskId){ return DATA.tasks.find(t => t.taskId === taskId);
 function liveMs(task){
   const accumulated = Number(task.accumulatedMs) || 0;
   const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
-  return accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+  const base = accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+  // With per-person clocks the segments are the record. If the task's own
+  // running total is behind them (stale copy, or several people working),
+  // trust the segments: everyone's closed time plus every open clock.
+  if (typeof clocksOn_ === 'function' && clocksOn_()){
+    let segs = 0, any = false;
+    DATA.timeSegments.forEach(s => {
+      if (s.taskId !== task.taskId) return;
+      any = true;
+      segs += s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt) - new Date(s.startedAt))) : Math.max(0, Date.now() - new Date(s.startedAt).getTime());
+    });
+    if (any && segs > base) return segs;
+  }
+  return base;
 }
 function fmtElapsed(ms){
   const total = Math.max(0, Math.floor(ms / 1000));
