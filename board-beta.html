@@ -953,7 +953,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200004';
+const BUILD_VERSION = '202612200006';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2913,7 +2913,7 @@ function destOptions_(boatId){
 function pickDest_(key){ if (doneRev_){ doneRev_.dest = key; renderDoneReview_(); } }
 function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
-  return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Where is the boat now?</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
+  return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Where did you leave the boat?</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
 }
 function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
@@ -2922,7 +2922,7 @@ function moveScreenHtml_(t, boat, who, mine){
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
-  return '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Where is the boat now?</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; now: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
+  return '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Where did you leave the boat?</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
     (marinaPreset_() ? '<div class="mv-h">Slips</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
     '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
@@ -3029,7 +3029,7 @@ function sbDoneConfirm_(){
   const waiting = t2 && t2.status !== 'done' ? Object.keys(crew).filter(n => n !== r.who && !DATA.timeSegments.filter(s => s.taskId === r.taskId && s.employee === n).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished) : [];
   const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
   ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
-    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (destLabel ? '<div class="dr-dest">Boat is now: ' + esc(destLabel) + '</div>' : '') + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
+    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (destLabel ? '<div class="dr-dest">Left at: ' + esc(destLabel) + '</div>' : '') + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
     '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
