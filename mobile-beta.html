@@ -151,6 +151,10 @@
   .overlay, .sheet, .menu{ overscroll-behavior:contain; }
   .sheet > *{ flex-shrink:0; }
   .sheet.full{ height:calc(100vh - 32px); height:calc(100dvh - 32px - env(safe-area-inset-top)); max-height:none; }
+  .sheet.full{ overflow:hidden; }
+  .sheet.full > .pad{ flex:1 1 0; min-height:96px; display:flex; flex-direction:column; }
+  .sheet.full .pad-top{ flex-shrink:0; }
+  .sheet.full .pad-body{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background-attachment:local; }
   html:has(.overlay.show), body:has(.overlay.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
@@ -575,7 +579,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200513';
+const BUILD_VERSION = '202612200515';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
