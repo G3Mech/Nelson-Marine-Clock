@@ -271,6 +271,42 @@
   #setupOverlay .sheet-head{ display:flex; align-items:center; justify-content:space-between; }
   .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; flex:none; }
 
+
+  .dn-ov{ position:fixed; inset:0; z-index:90; background:#f3f5f7; overflow-y:auto; display:none; padding:32px 16px 32px; }
+  .dn-ov.show{ display:block; }
+  .dn-wrap{ max-width:480px; margin:0 auto; }
+  .dn-mark{ width:88px; height:88px; margin:8px auto 16px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; background:transparent; color:var(--brass-ink); transition:background .35s ease, box-shadow .35s ease; }
+  .dn-mark svg{ position:absolute; inset:0; width:88px; height:88px; }
+  .dn-ring{ transform-origin:44px 44px; animation:dnSpin 1s linear infinite; }
+  .dn-track{ stroke:rgba(217,164,65,.25); }
+  .dn-mark .dn-tick{ position:relative; width:44px; height:44px; opacity:0; }
+  .dn-tick path{ stroke-dasharray:24; stroke-dashoffset:24; }
+  .dn-mark.ok{ background:var(--brass); box-shadow:0 8px 24px rgba(217,164,65,.4); animation:drPop .5s ease-out; }
+  .dn-mark.ok svg.dn-spin{ opacity:0; transition:opacity .2s; }
+  .dn-mark.ok .dn-tick{ opacity:1; }
+  .dn-mark.ok .dn-tick path{ stroke-dashoffset:0; transition:stroke-dashoffset .4s ease-out .15s; }
+  .dn-mark.slow .dn-ring{ animation-duration:2s; }
+  @keyframes dnSpin{ to{ transform:rotate(360deg); } }
+  @keyframes drPop{ 0%{ transform:scale(.6); } 60%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
+  .dn-name{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:600; color:var(--nav); text-align:center; margin:0; }
+  .dn-sub{ font-size:16px; color:#5b6675; text-align:center; margin:4px 0 8px; }
+  .dn-state{ font-size:16px; font-weight:600; text-align:center; color:var(--brass-dark); margin:0 0 24px; min-height:24px; }
+  .dn-card{ background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(22,54,92,.08); }
+  .dn-lab{ font-size:16px; color:#5b6675; }
+  .dn-time{ font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:600; color:var(--nav); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .dn-hr{ height:1px; background:#e3e8ee; margin:16px 0; }
+  .dn-row{ display:flex; justify-content:space-between; font-size:16px; padding:4px 0; color:var(--nav); }
+  .dn-row .run{ color:var(--blue); font-weight:600; }
+  .dn-row .dim{ color:#5b6675; }
+  .dn-bar{ height:8px; border-radius:4px; background:#e3e8ee; margin-top:16px; overflow:hidden; }
+  .dn-bar i{ display:block; height:100%; background:var(--blue); border-radius:4px; }
+  .dn-cap{ font-size:16px; color:#5b6675; margin-top:8px; }
+  .dn-next-l{ font-size:16px; font-weight:600; letter-spacing:.08em; color:#4a5768; margin:24px 0 8px; }
+  .dn-next{ background:#fff; border-radius:16px; padding:16px 24px; }
+  .dn-next b{ display:block; font-size:16px; color:var(--nav); }
+  .dn-next span{ font-size:16px; color:#5b6675; }
+  .dn-back{ display:block; width:100%; margin-top:24px; height:56px; border:0; border-radius:16px; background:var(--brass); color:var(--brass-ink); font-size:18px; font-weight:600; font-family:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(22,54,92,.25); }
+  @media (prefers-reduced-motion: reduce){ .dn-ring{ animation-duration:3s; } .dn-mark.ok{ animation:none; } .dn-tick path{ transition:none !important; } }
   .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:100; background:var(--panel); color:var(--white); border-radius:999px; padding:12px 24px; font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(11,26,43,.3); display:none; align-items:center; gap:8px; max-width:calc(100% - 32px); }
   .toast.show{ display:flex; }
   .toast svg{ color:var(--brass); }
@@ -487,6 +523,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   <div class="viewer-btns" id="photoViewBtns"></div>
 </div>
 
+<div class="dn-ov" id="doneOv" role="dialog" aria-label="Done"></div>
 <div class="toast" id="toast"></div>
 
 <input type="file" accept="image/*" capture="environment" id="cameraInput" style="display:none">
@@ -659,7 +696,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200743';
+const BUILD_VERSION = '202612200833';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1635,6 +1672,7 @@ function clockInLocal_(t){
 }
 function clockOutLocal_(t, done){
   const at = new Date().toISOString();
+  window.lastClockOutAt_ = at;
   closeMySeg_(t, at);
   const othersOpen = openSegs_(t.taskId).length;
   if (done) t.doneRequested = 'yes';
@@ -1691,15 +1729,91 @@ function finishTaskBeta(taskId){
   if (!task) return;
   if (clocksOn_() && isTimed_(task) && isMine_(task)){
     const mine = personMs_(task.taskId, currentUser);
-    const others = clockOutLocal_(task, true);
+    clockOutLocal_(task, true);
+    const snap = { at: window.lastClockOutAt_, mine: personMs_(task.taskId, currentUser), crew: [] };
+    const names = []; (DATA.timeSegments || []).forEach(g => { if (g.taskId === task.taskId && g.employee && names.indexOf(g.employee) < 0) names.push(g.employee); });
+    names.sort((a, b) => (a === currentUser ? -1 : b === currentUser ? 1 : 0)).forEach(n => {
+      const running = openSegs_(task.taskId).some(g => g.employee === n);
+      snap.crew.push({ name: n, me: n === currentUser, ms: personMs_(task.taskId, n), state: n === currentUser || task.status === 'done' ? 'done' : running ? 'running' : 'paused' });
+    });
     closeSheet_(); renderBoatProfile();
-    toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(task.name) + ' · ' + fmtShortTime(mine) + (others ? ' · others still working' : '') + '</span>');
+    openDoneScreen_(task, snap);
     return;
   }
   const ms = liveMs(task);
   if (isTimed_(task)) completeTimedTask(task); else completeSimpleTask(task);
   closeSheet_();
   toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(task.name) + (isTimed_(task) ? ' · ' + fmtShortTime(ms) : '') + '</span>');
+}
+
+// ----- After Done screen -----
+// Shows a brass ring until the Sheet itself has this person's closed
+// segment, then morphs into the check. Polls the raw server data, never
+// the local copy, so a queued tap can't fake a success.
+let doneVerify_ = null;
+function doneRowsHtml_(t, snap){
+  return snap.crew.map(c => '<div class="dn-row"><span>' + esc(c.name) + (c.me ? ' (you)' : '') + '</span><span class="' + (c.state === 'running' ? 'run' : 'dim') + '">' +
+    fmtShortTime(c.ms) + ' · ' + (c.state === 'running' ? 'still running' : c.state === 'paused' ? 'paused' : 'done') + '</span></div>').join('');
+}
+function openDoneScreen_(t, snap){
+  const boat = boatById(t.boatId);
+  const next = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.taskId !== t.taskId && (x.status === 'pending' || x.status === 'paused'))
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))[0];
+  const est = Number(t.estimateMin) || 0;
+  const crewMs = snap.crew.reduce((n, c) => n + c.ms, 0);
+  const pct = est > 0 ? Math.min(100, Math.round(crewMs / (est * 60000) * 100)) : 0;
+  const el = document.getElementById('doneOv');
+  el.innerHTML = '<div class="dn-wrap">' +
+    '<div class="dn-mark" id="dnMark"><svg class="dn-spin" viewBox="0 0 88 88" aria-hidden="true"><circle class="dn-track" cx="44" cy="44" r="40" fill="none" stroke-width="6"/><circle class="dn-ring" cx="44" cy="44" r="40" fill="none" stroke="#d9a441" stroke-width="6" stroke-linecap="round" stroke-dasharray="70 182"/></svg>' +
+    '<svg class="dn-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+    '<h1 class="dn-name">' + esc(t.name) + '</h1>' +
+    '<p class="dn-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + '</p>' +
+    '<p class="dn-state" id="dnState" role="status">Saving…</p>' +
+    '<div class="dn-card"><div class="dn-lab">Your time</div><div class="dn-time">' + fmtElapsed(snap.mine) + '</div>' +
+    (snap.crew.length > 1 || est > 0 ? '<div class="dn-hr"></div>' : '') +
+    (snap.crew.length > 1 ? doneRowsHtml_(t, snap) : '') +
+    (est > 0 ? '<div class="dn-bar"><i style="width:' + pct + '%"></i></div><div class="dn-cap">Crew so far ' + fmtShortTime(crewMs) + ' of ' + esc(fmtEstimate_(est)) + '</div>' : '') +
+    '</div>' +
+    (next ? '<div class="dn-next-l">NEXT ON THIS BOAT</div><div class="dn-next"><b>' + esc(next.name) + '</b><span>' + (Number(next.estimateMin) > 0 ? 'est ' + esc(fmtEstimate_(next.estimateMin)) : 'No estimate') + '</span></div>' : '') +
+    '<button class="dn-back" onclick="closeDoneScreen_()">Back to boat</button></div>';
+  el.classList.add('show'); el.scrollTop = 0;
+  verifyDone_(t.taskId, currentUser, snap.at);
+}
+function closeDoneScreen_(){
+  if (doneVerify_) doneVerify_.stop = true;
+  doneVerify_ = null;
+  document.getElementById('doneOv').classList.remove('show');
+  try { if (currentProfileBoatId) renderBoatProfile(); } catch (_) {}
+}
+function segSaved_(d, taskId, who, atMs){
+  const near = (v) => { const x = Date.parse(v); return !isNaN(x) && Math.abs(x - atMs) < 3000; };
+  if ((d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
+  if ((d.entries || []).some(e => e.taskId === taskId && e.employee === who && e.segEnd && near(e.segEnd))) return true;
+  // finished tasks leave Active Tasks, so their segments vanish from getAll
+  return (d.completedTasks || []).some(c => c.taskId === taskId);
+}
+async function verifyDone_(taskId, who, at){
+  const job = doneVerify_ = { stop: false };
+  const atMs = Date.parse(at), t0 = Date.now();
+  const mark = () => document.getElementById('dnMark'), state = () => document.getElementById('dnState');
+  while (!job.stop){
+    await new Promise(r => setTimeout(r, Date.now() - t0 < 30000 ? 1500 : 5000));
+    if (job.stop) return;
+    try {
+      const d = await fetchAllData();
+      if (job.stop) return;
+      if (segSaved_(d, taskId, who, atMs)){
+        if (mark()) mark().classList.add('ok');
+        if (state()) state().textContent = 'Saved';
+        try { playDoneSound(); } catch (_) {}
+        return;
+      }
+    } catch (_) {}
+    if (Date.now() - t0 > 20000){
+      if (mark()) mark().classList.add('slow');
+      if (state()) state().textContent = 'Still saving…';
+    }
+  }
 }
 
 // ======================= sheet plumbing =======================
