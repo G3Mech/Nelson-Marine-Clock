@@ -699,7 +699,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200917';
+const BUILD_VERSION = '202612200952';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1037,7 +1037,7 @@ function updateConnBadge(){
   dot.className = 'dot ' + (!isOnline ? 'off' : live ? 'on' : 'connecting');
   netlabel.textContent = !isOnline ? ('Offline' + (q.length ? ' — ' + q.length + ' change(s) waiting' : '')) : !live ? 'Connecting…' : (q.length ? 'Syncing…' : 'Online');
 }
-window.addEventListener('online', ()=>{ isOnline = true; updateConnBadge(); flushQueue(); });
+window.addEventListener('online', ()=>{ isOnline = true; updateConnBadge(); flushQueue(); refreshData(); });
 window.addEventListener('offline', ()=>{ isOnline = false; updateConnBadge(); });
 
 // ======================= stale-override watchdog =======================
@@ -1231,7 +1231,21 @@ function applyQueuedClocks_(d){
       });
     }
   });
+  // Make each touched task's own row agree with its segments, so a running
+  // clock still shows as running (status / who / since).
+  const touched = {};
+  loadQueue().forEach(item => { if ((item.action === 'clockIn' || item.action === 'clockOut') && item.body && item.body.taskId) touched[item.body.taskId] = true; });
+  (d.tasks || []).forEach(t => {
+    if (!touched[t.taskId] || t.status === 'done') return;
+    const open = d.timeSegments.filter(g => g.taskId === t.taskId && !g.endedAt);
+    if (open.length){
+      t.status = 'active';
+      t.activeSince = new Date(Math.min.apply(null, open.map(g => new Date(g.startedAt).getTime()))).toISOString();
+      t.activeEmployee = open.map(g => g.employee).join(', ');
+    } else if (t.status === 'active'){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
+  });
 }
+
 let refreshing_ = null;
 function refreshData(){
   // One refresh at a time. The server can take several seconds to answer; piling a
@@ -1251,8 +1265,9 @@ async function refreshData_(){
   } catch(e){
     console.warn('Could not reach the marina system, using last cached data:', e);
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
-    const cached = loadCachedData();
-    if (cached){ DATA = cached; }
+    // Keep what's already on screen: it holds this phone's own waiting
+    // clock taps, which the saved copy from the last good refresh doesn't.
+    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
