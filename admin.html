@@ -378,6 +378,10 @@
   .mm-slip.dropok{ background:var(--brass-tint); border-color:var(--brass); box-shadow:0 0 0 3px var(--brass); }
   .map-vp.on{ display:flex; overflow:auto; touch-action:none; border-radius:18px; -webkit-overflow-scrolling:touch; }
   .map-vp.on .slip-chart-canvas.marina{ margin:auto; flex:none; }
+  .mini-box{ margin-top:12px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px; }
+  .mini-h{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); margin:0 2px 6px; }
+  .mini-vp{ height:210px; border-radius:10px !important; background:#d3e3f3; border:1px solid #9fbbd8; }
+  .mini-vp .mm-slip, .mini-vp .mm-sec{ cursor:default; }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
   .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:start; margin-top:4px; } .mm-dock.thin.top{ justify-self:end; } .mm-dock.thin.bottom{ justify-self:start; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
@@ -517,6 +521,10 @@
 
   <label>Boat is now at</label>
   <select id="assignLoc" onchange="onSlipSelectionChange()"></select>
+  <div id="assignMini" class="mini-box" style="display:none;">
+    <div class="mini-h">Where it is now</div>
+    <div class="map-vp on mini-vp" id="assignMiniVp"><div class="slip-chart-canvas marina" id="assignMiniCv"></div></div>
+  </div>
 
   <div id="woRoute" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
     <label style="margin-top:0;">Where it goes, step by step</label>
@@ -822,6 +830,7 @@ function showTab(tab){
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
   document.getElementById('panel-' + tab).classList.add('show');
   window.scrollTo(0, 0);
+  if (tab === 'assign') renderAssignMini_();
   if (tab === 'billing') loadBillingData();
   if (tab === 'photos') loadPhotosTab();
   if (tab === 'qbimports') loadQBImportsTab();
@@ -1306,7 +1315,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201845';
+const BUILD_VERSION = '202612201900';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1892,6 +1901,7 @@ function onBoatChange(){
     document.getElementById('assignLoc').value = '';
   }
   resetTaskDraftsIfEmpty_();
+  renderAssignMini_();
 }
 function locDisplayLabel(id){ return placeName_(id); }
 function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); }
@@ -1900,6 +1910,25 @@ function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); 
 // automatically. It's shown as its own read-only line rather than typed
 // into the textarea, so there's no risk of it getting edited or deleted
 // by hand and drifting out of sync with the notice above it.
+// A small map under "Boat is now at", zoomed in on the boat's slip (the same
+// view the techs get on Mobile). Hidden when the boat isn't in a slip.
+function renderAssignMini_(){
+  const box = document.getElementById('assignMini'); if (!box) return;
+  const boatId = document.getElementById('assignBoatSelect').value;
+  const cur = boatId && boatId !== '__new__' ? slipForBoat(boatId) : null;
+  if (!cur || !marinaPreset_()){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const vp = document.getElementById('assignMiniVp'), cv = document.getElementById('assignMiniCv');
+  cv.innerHTML = marinaHtml_({ me: boatId, sel: '', tgt: '' }).replace(/\sonclick="[^"]*"/g, '');
+  cv.style.zoom = '1';
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur'); if (!a) return;
+  const cr = cv.getBoundingClientRect(), r = a.getBoundingClientRect();
+  const L = r.left - cr.left - 170, T = r.top - cr.top - 130, R = r.right - cr.left + 170, B = r.bottom - cr.top + 130;
+  const fit = Math.max(0.3, Math.min(1.2, vp.clientWidth / (R - L), vp.clientHeight / (B - T)));
+  cv.style.zoom = String(fit);
+  try { mapZoomInit_(vp, cv, () => fit, null); } catch (_) {}
+  vp.scrollLeft = (L + R) / 2 * fit - vp.clientWidth / 2; vp.scrollTop = (T + B) / 2 * fit - vp.clientHeight / 2;
+}
 function onSlipSelectionChange(){
   const boatSel = document.getElementById('assignBoatSelect').value;
   const newLoc = document.getElementById('assignLoc').value;
