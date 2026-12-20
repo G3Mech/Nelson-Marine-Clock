@@ -1021,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200135';
+const BUILD_VERSION = '202612200137';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3244,7 +3244,6 @@ function drawMvArrow_(c){
   // How far to go, in slips: 50px across a slip, 60px down one.
   const hx = Math.round(Math.abs(q.x - p.x) / 50), vy = Math.round(Math.abs(q.y - p.y) / 60), parts = [];
   if (hx) parts.push(hx + (hx === 1 ? ' Slip' : ' Slips') + ' to the ' + (q.x > p.x ? 'Right' : 'Left'));
-  if (vy) parts.push(vy + (vy === 1 ? ' Slip ' : ' Slips ') + (q.y > p.y ? 'Down' : 'Up'));
   // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
   let lab = '';
   if (parts.length){
