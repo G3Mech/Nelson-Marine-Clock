@@ -710,7 +710,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612201024';
+const BUILD_VERSION = '202612201026';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1886,6 +1886,23 @@ function finishTaskBeta(taskId){
   toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(task.name) + (isTimed_(task) ? ' · ' + fmtShortTime(ms) : '') + '</span>');
 }
 
+// A short buzz. Android phones can vibrate from the page. iPhones can't
+// (Safari has no vibrate), but a native switch control gives a small tick
+// when it flips, so this flips a hidden one. Best effort: iPhone Safari
+// only does it for some taps, not for something the page starts by itself.
+function haptic_(pattern){
+  try { if (navigator.vibrate && navigator.vibrate(pattern)) return; } catch (_) {}
+  try {
+    let l = document.getElementById('hapticSw_');
+    if (!l){
+      l = document.createElement('label'); l.id = 'hapticSw_';
+      l.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      l.innerHTML = '<input type="checkbox" switch tabindex="-1" aria-hidden="true">';
+      document.body.appendChild(l);
+    }
+    l.click();
+  } catch (_) {}
+}
 // ----- After Done screen -----
 // Shows a brass ring until the Sheet itself has this person's closed
 // segment, then morphs into the check. Polls the raw server data, never
@@ -1946,6 +1963,7 @@ async function verifyDone_(taskId, who, at){
         if (mark()) mark().classList.add('ok');
         if (state()) state().textContent = 'Saved';
         try { playDoneSound(); } catch (_) {}
+        haptic_([40, 50, 90]);
         return;
       }
     } catch (_) {}
