@@ -342,15 +342,23 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .sc-peek-on #scPeekX{ display:flex; }
 @media (orientation:landscape) and (max-height:600px){
   .sc-peek-on .app{ top:0; width:min(100%,900px); border-radius:0; overflow:hidden; padding-bottom:0; max-width:none; }
-  .sc-peek-on #profileContent{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); height:100%; box-sizing:border-box; padding-top:60px; }
-  .sc-peek-on .app::before{ content:'Boat Profile'; position:absolute; left:0; right:0; top:0; height:56px; z-index:2; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; font-size:24px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+  .sc-peek-on #profileContent{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); height:100%; box-sizing:border-box; padding-top:44px; }
+  .sc-peek-on .app::before{ content:'Boat Profile'; position:absolute; left:0; right:0; top:0; height:40px; z-index:2; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; font-size:20px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
   .sc-peek-on .pf-left, .sc-peek-on .pf-right{ display:block; height:100%; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-  .sc-peek-on .pf-right{ padding-bottom:260px; }
-  .sc-peek-on .hero{ height:96px; }
+  
+  .sc-peek-on .hero:not(:has(img)){ display:none; } .sc-peek-on .hero{ height:88px; }
+  .sc-peek-on .title-card{ margin:12px 12px 0; padding:14px 16px; }
+  .sc-peek-on .boat-name{ font-size:24px; line-height:28px; } .sc-peek-on .boat-sub, .sc-peek-on .boat-owner{ font-size:15px; margin-top:2px; } .sc-peek-on .pill-row{ margin-top:10px; }
+  .sc-peek-on .clock{ margin:0 8px 6px; padding:8px 10px; display:flex; align-items:center; gap:10px; border-radius:16px; }
+  .sc-peek-on .clock-top{ flex:1; min-width:0; } .sc-peek-on .clock-label{ font-size:11px; } .sc-peek-on .clock-task{ font-size:13px; margin-top:2px; }
+  .sc-peek-on .clock-time{ font-size:24px; line-height:28px; }
+  .sc-peek-on .clock-btns{ margin-top:0; gap:8px; width:176px; flex:none; } .sc-peek-on .big{ height:44px; font-size:16px; border-radius:12px; }
+  .sc-peek-on .tabbar{ padding:0 8px 4px; } .sc-peek-on .tab{ height:44px; transform:none; font-size:12px; gap:0; }
+  .sc-peek-on .pf-right{ padding-bottom:140px; } .sc-peek-on .pf-left{ padding-bottom:24px; }
   .sc-peek-on #dockSpacer{ height:24px !important; }
   .sc-peek-on .dock{ left:calc(50% - min(50vw,450px) + min(100vw,900px) * 5 / 11); right:auto; width:calc(min(100vw,900px) * 6 / 11); }
   .sc-peek-on .dock-inner{ max-width:none; margin:0; }
-  #scPeekX{ top:6px; right:max(12px, calc(50% - 450px + 12px)); width:44px; height:44px; background:var(--navy); box-shadow:none; z-index:130; }
+  #scPeekX{ top:2px; right:max(10px, calc(50% - 450px + 10px)); width:36px; height:36px; font-size:24px; background:var(--navy); box-shadow:none; z-index:130; }
 }
 .sc-btns{ display:flex; gap:8px; }
 .sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 136px repeat(32,46px); }
@@ -621,7 +629,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200603';
+const BUILD_VERSION = '202612200607';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
