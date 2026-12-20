@@ -433,9 +433,10 @@
   .wo-completed .sb-head, .wo-completed .sb-row{ border-bottom-color:#ecc979; }
   .wo-completed .sb-pill:not(.loc){ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
   .wo-completed .sb-act{ background:var(--brass); color:var(--brass-ink); }
-  .wo-completed .sb-card.wip{ background:#fff; border-color:#9fb6cf; }
+  .wo-completed .sb-card.wip{ background:#fff; border:2px dashed #5f7fa3; }
   .wo-completed .sb-card.wip .sb-head, .wo-completed .sb-card.wip .sb-row{ border-bottom-color:var(--line); }
   .wo-completed .sb-card.wip .sb-pill:not(.loc){ background:var(--tint); border-color:#9fb6cf; color:var(--navy); }
+  .wo-completed .sb-card.wip .sb-pill.inprog{ background:var(--blue); border-color:var(--blue); color:#fff; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
   .wo-completed .sb-card.wip .sb-dot.done{ background:var(--blue); border-color:var(--blue); }
   .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
@@ -952,7 +953,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612192359';
+const BUILD_VERSION = '202612200000';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3375,7 +3376,7 @@ renderWorkOrders = function(){
     return '<div class="sb-card' + (wip ? ' wip' : '') + '"><div class="sb-head"><div class="grow">' +
       '<div class="sb-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub">' + [boat.boatName ? esc(boat.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
-      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (wo ? '<span class="sb-pill">WO ' + esc(wo) + '</span>' : '') + (wip ? '<span class="sb-pill">In progress &middot; ' + open + ' open</span>' : (last ? '<span class="sb-pill">Done ' + day(last) + '</span>' : '')) + '</div></div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (wo ? '<span class="sb-pill">WO ' + esc(wo) + '</span>' : '') + (wip ? '<span class="sb-pill inprog">Not finished &middot; ' + open + ' open</span>' : (last ? '<span class="sb-pill">Done ' + day(last) + '</span>' : '')) + '</div></div>' +
       '<button class="sb-btn" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">Boat profile</button></div>' +
       sorted.map(t => '<div class="sb-row"><span class="sb-dot done"></span><div class="sb-task" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">' + esc(t.name) +
         '<small>' + [day(t.completedAt), 'Crew ' + shortTime_(completedMs_(t)), esc(t.employee || '')].filter(Boolean).join(' · ') + '</small></div>' +
