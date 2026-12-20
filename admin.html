@@ -1322,7 +1322,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202000';
+const BUILD_VERSION = '202612202015';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1682,7 +1682,7 @@ function draftRoute_(){
   taskDrafts.forEach(t => {
     before.push(at);
     if (t.kind === 'haul') at = haulSpot_(t) || 'On land';
-    else if (t.kind === 'launch') at = 'L1';
+    else if (t.kind === 'launch') at = placeName_(launchDest_(t));
     else if (t.kind === 'move' && t.dest) at = placeName_(t.dest);
     else return;
     stops.push(at);
@@ -1690,6 +1690,18 @@ function draftRoute_(){
   return { before, stops, end: at };
 }
 // A boat can only be launched from land. An unknown spot doesn't block it.
+// A Launch puts the boat back in its assigned slip by default: the slip it is in
+// now, or else the last slip in its location history. The office can change it
+// (the lift well, or any other slip). Falls back to the lift well, L1.
+function assignedSlip_(){
+  const boatId = document.getElementById('assignBoatSelect').value;
+  if (!boatId || boatId === '__new__') return '';
+  if (boatOriginalLocation && isSlipKey_(boatOriginalLocation)) return boatOriginalLocation;
+  const hist = (BOAT_LOCS || []).filter(r => r.boatId === boatId && r.slipId && isSlipKey_(r.slipId))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  return hist.length ? hist[0].slipId : '';
+}
+function launchDest_(t){ return (t && t.dest) || assignedSlip_() || 'liftwell1'; }
 // A Haul can optionally say where the boat ends up on land: stands or trailer.
 function haulSpot_(t){ return t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
 // ---- where each job can be done (land / water), checked against the route ----
@@ -1706,6 +1718,9 @@ function rowProblem_(t, from){
   if (t.kind === 'task'){
     if (t.where === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
     if (t.where === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
+  } else if (t.kind === 'launch'){
+    const d = launchDest_(t), occ = DATA.locations.find(l => l.slipId === d && l.boatId && l.boatId !== document.getElementById('assignBoatSelect').value);
+    if (occ){ const ob = boatById(occ.boatId); return slipDisp_(d) + ' has ' + (ob ? (ob.boatName || ob.model || 'another boat') : 'another boat') + ' in it right now. Pick another spot.'; }
   } else if (t.kind === 'haul' && land) return 'The boat is already on land at this point.';
   else if (t.kind === 'move' && t.dest && land && (LOC_NAME_[t.dest] || DATA.locations.some(l => l.slipId === t.dest))) return 'The boat is on land. Add a Launch before moving it to the water.';
   return '';
@@ -1751,7 +1766,7 @@ function assignInputProblem_(custSel, boatSel){
 }
 function draftName_(t, from){
   if (t.kind === 'haul') return 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
-  if (t.kind === 'launch') return 'Launch';
+  if (t.kind === 'launch') return launchDest_(t) === 'liftwell1' ? 'Launch' : 'Launch to ' + placeName_(launchDest_(t));
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
   return cleanText_(t.name, LIM_.task);
 }
@@ -1786,7 +1801,9 @@ function renderTaskDrafts(){
       main = '<b>Haul and block</b> '+fromPin+' <span class="muted">to</span> <select class="td-haul-dest" aria-label="Where on land (optional)">' +
         '<option value="">On land (decide later)</option><option value="stands"'+(t.dest === 'stands' ? ' selected' : '')+'>On stands</option><option value="trailer"'+(t.dest === 'trailer' ? ' selected' : '')+'>Trailer</option></select>';
     } else {
-      main = '<b>Launch</b> '+fromPin+' <span class="muted">to</span> '+pinHtml_('L1');
+      const ld = launchDest_(t), asg = assignedSlip_();
+      main = '<b>Launch</b> '+fromPin+' <span class="muted">to</span> <select class="td-launch-dest" aria-label="Launch to">' +
+        dests.map(o => '<option value="'+esc(o.key)+'"'+(ld === o.key ? ' selected' : '')+'>'+esc(o.n)+(o.key === asg ? ' (its slip)' : o.key === 'liftwell1' ? ' (lift well)' : '')+'</option>').join('') + '</select>';
     }
     const prob = rowProblem_(t, route.before[i]);
     return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+(prob ? ' bad' : '')+'" data-idx="'+i+'">' +
@@ -1824,6 +1841,8 @@ function renderTaskDrafts(){
     if (wsel) wsel.addEventListener('change', () => { t.where = wsel.value; t.whereSet = true; renderTaskDrafts(); });
     const nin = row.querySelector('.task-draft-name');
     if (nin) nin.addEventListener('change', () => { if (!t.whereSet){ const w = suggestWhere_(nin.value); if (w !== (t.where || '')){ t.name = nin.value; t.where = w; renderTaskDrafts(); } } });
+    const lsel = row.querySelector('.td-launch-dest');
+    if (lsel) lsel.addEventListener('change', () => { t.dest = lsel.value; renderTaskDrafts(); });
     const hsel = row.querySelector('.td-haul-dest');
     if (hsel) hsel.addEventListener('change', () => { t.dest = hsel.value; renderTaskDrafts(); });
     const sel = row.querySelector('.td-dest');
@@ -1936,6 +1955,7 @@ function onBoatChange(){
   }
   resetTaskDraftsIfEmpty_();
   renderAssignMini_();
+  if (val && val !== '__new__' && !BOAT_LOCS) loadBoatLocations_(false).then(() => renderTaskDrafts());
 }
 function locDisplayLabel(id){ return placeName_(id); }
 function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); }
