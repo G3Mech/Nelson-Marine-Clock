@@ -403,7 +403,7 @@
   .mm-lbl.office{ background:#f3e6c4; border:2px solid var(--brass); color:var(--brass-ink); }
   .mm-sec + .mm-sec{ border-top-color:var(--navy); } .mm-ttl{ border-bottom-color:rgba(22,54,92,.45); }
   .locico{ display:inline-block; width:18px; height:18px; flex:none; }
-  .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5v6.5a1 1 0 0 1-1 1H9.6a1 1 0 0 1-1-1V12c0-3.3 1.1-6.1 3.4-8.5z'/%3E%3Cpath d='M3.5 21.5V11'/%3E%3Cpath d='M3.5 11L2 7.5'/%3E%3Cpath d='M3.5 11L5 7.5'/%3E%3Cpath d='M20.5 21.5V11'/%3E%3Cpath d='M20.5 11L19 7.5'/%3E%3Cpath d='M20.5 11L22 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c2.1 2.2 3 4.7 3 7.7v4.3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4.3c0-3 .9-5.5 3-7.7z'/%3E%3Cpath d='M3 4v16.5h18V4'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -1292,7 +1292,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201440';
+const BUILD_VERSION = '202612201450';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
