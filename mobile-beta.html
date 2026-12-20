@@ -696,7 +696,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200833';
+const BUILD_VERSION = '202612200842';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -788,7 +788,7 @@ const netlabel = document.getElementById('netlabel');
 document.querySelector('.statusbar').addEventListener('click', () => {
   const ago = t => t ? Math.round((Date.now() - t) / 1000) + ' s ago' : 'never';
   const q = loadQueue().length;
-  toast_('<span>Last good refresh: ' + ago(netLog_.okAt) + (netLog_.ms ? ' (' + (netLog_.ms / 1000).toFixed(1) + ' s)' : '') + ' · ' + q + ' waiting' + (netLog_.err ? ' · Last problem: ' + esc(netLog_.err) + ' ' + ago(netLog_.errAt) : '') + '</span>');
+  toast_('<span>Last good refresh: ' + ago(netLog_.okAt) + (netLog_.getMs ? ' (' + (netLog_.getMs / 1000).toFixed(1) + ' s, ' + netLog_.kb + ' KB)' : '') + (netLog_.postMs ? ' · last save ' + (netLog_.postMs / 1000).toFixed(1) + ' s' : '') + ' · ' + q + ' waiting' + (netLog_.err ? ' · Last problem: ' + esc(netLog_.err) + ' ' + ago(netLog_.errAt) : '') + '</span>');
   const el = document.getElementById('toast'); clearTimeout(toastTimer_); toastTimer_ = setTimeout(() => el.classList.remove('show'), 9000);
 });
 const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -835,10 +835,10 @@ function enqueue(action, body){
 }
 // A request that never answers (weak signal, phone woke from sleep) must not
 // hang forever: it would block the whole sync queue with "Syncing…" stuck on.
-const netLog_ = { okAt: 0, ms: 0, err: '', errAt: 0 };
+const netLog_ = { okAt: 0, ms: 0, err: '', errAt: 0, getMs: 0, kb: 0, postMs: 0 };
 async function fetchT_(url, opts, limitMs){
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), limitMs || 30000), t0 = Date.now();
-  try { const r = await fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })); netLog_.ms = Date.now() - t0; return r; }
+  try { const r = await fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })); netLog_.ms = Date.now() - t0; if (opts && opts.method === 'POST') netLog_.postMs = netLog_.ms; return r; }
   catch (e){ const m = ctl.signal.aborted ? 'no answer after ' + Math.round((limitMs || 30000) / 1000) + ' s' : (e && e.message) || 'network error'; netLog_.err = m; netLog_.errAt = Date.now(); throw new Error(m); }
   finally { clearTimeout(timer); }
 }
@@ -999,8 +999,11 @@ function reconcileTempTaskId(tempId, realId){
 }
 function updateConnBadge(){
   const q = loadQueue();
-  dot.className = 'dot ' + (isOnline ? 'on' : 'off');
-  netlabel.textContent = isOnline ? (q.length ? 'Syncing…' : 'Online') : ('Offline' + (q.length ? ' — ' + q.length + ' change(s) waiting' : ''));
+  // "Online" means the server really answered (not just that the phone has
+  // signal), and a slow save in the queue never holds the label back.
+  const live = !!netLog_.okAt;
+  dot.className = 'dot ' + (!isOnline ? 'off' : live ? 'on' : 'connecting');
+  netlabel.textContent = !isOnline ? ('Offline' + (q.length ? ' — ' + q.length + ' change(s) waiting' : '')) : !live ? 'Connecting…' : (q.length ? 'Syncing…' : 'Online');
 }
 window.addEventListener('online', ()=>{ isOnline = true; updateConnBadge(); flushQueue(); });
 window.addEventListener('offline', ()=>{ isOnline = false; updateConnBadge(); });
@@ -1107,8 +1110,11 @@ function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14)
 
 // ======================= fetching =======================
 async function fetchAllData(){
-  const res = await fetchT_(crewUrl_('getAll'), null, 30000);
-  const json = await res.json();
+  const t0 = Date.now();
+  const res = await fetchT_(crewUrl_('getAll'), null, 60000);
+  const txt = await res.text();
+  netLog_.getMs = Date.now() - t0; netLog_.kb = Math.round(txt.length / 1024);
+  const json = JSON.parse(txt);
   if (json.authRequired) crewKeyRejected_();
   if (json.error) throw new Error(json.error);
   return json;
