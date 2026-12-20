@@ -400,10 +400,9 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
       <a class="menu-item" href="#" id="menuSlipChart">Slip Chart</a>
       <a class="menu-item" href="index.html">Mobile (classic)</a>
       <a class="menu-item" href="mobile-beta.html">Mobile <span class="tag">BETA</span></a>
-      <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode</a>
-      <a class="menu-item" href="board-beta.html">Shop <span class="tag">BETA</span></a>
       <a class="menu-item" href="view.html">View Work / Parts</a>
       <a class="menu-item" href="task-history.html">Task History</a>
+      <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode (Tablet or PC Only)</a>
     </nav>
   </div>
 </div>
@@ -587,7 +586,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200525';
+const BUILD_VERSION = '202612200535';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
