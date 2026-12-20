@@ -142,7 +142,7 @@
   .parts-tab-row .p-meta{ color:var(--slate); font-size:12px; text-align:right; flex-shrink:0; line-height:1.5; }
   .slip-chart-hint{ color:var(--slate); font-size:13px; max-width:640px; margin:0 0 18px; line-height:1.5; }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
-  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 80px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 120px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
   .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
   .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
@@ -977,7 +977,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200037';
+const BUILD_VERSION = '202612200040';
 const REFRESH_MS = 15000;
 
 let DATA = null;
