@@ -710,7 +710,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612201005';
+const BUILD_VERSION = '202612201024';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -781,6 +781,40 @@ let pendingStatusOverride = {};
 // Every write to pendingStatusOverride should go through this rather
 // than assigning the object literal directly, so _setAt is never
 // accidentally left off one call site while present on the others.
+// Finished / reopened tasks move between two sheets on the server (Completed
+// Tasks and Active Tasks). A refresh that lands before the server has moved
+// the row would put the task back where it was, so it flickered. These keep
+// our own copy in place until the server's data agrees.
+const pendingDone_ = {}, pendingReopen_ = {};
+const PENDING_MOVE_MS = 3 * 60 * 1000;
+function markDoneLocal_(task, totalMs){
+  delete pendingReopen_[task.taskId];
+  const row = { taskId: task.taskId, boatId: task.boatId, name: task.name, status: 'done', note: task.note || '', billMode: task.billMode || 'timed',
+    priority: task.priority, workOrder: task.workOrder || '', source: task.source || '', completedAt: new Date().toISOString(),
+    accumulatedMs: totalMs, '': String(totalMs), employee: currentUser || '' };
+  DATA.completedTasks = (DATA.completedTasks || []).filter(x => x.taskId !== task.taskId);
+  DATA.completedTasks.push(row);
+  pendingDone_[task.taskId] = { row, at: Date.now() };
+}
+function reconcilePendingMoves_(json){
+  const now = Date.now();
+  json.completedTasks = json.completedTasks || [];
+  Object.keys(pendingDone_).forEach(id => {
+    const p = pendingDone_[id];
+    if (json.completedTasks.some(x => x.taskId === id)){ delete pendingDone_[id]; delete pendingStatusOverride[id]; return; }
+    if (now - p.at > PENDING_MOVE_MS){ delete pendingDone_[id]; return; }
+    json.completedTasks.push(p.row);
+    json.tasks = (json.tasks || []).filter(x => x.taskId !== id);
+  });
+  Object.keys(pendingReopen_).forEach(id => {
+    const p = pendingReopen_[id];
+    const srv = (json.tasks || []).find(x => x.taskId === id);
+    if ((srv && srv.status !== 'done') || now - p.at > PENDING_MOVE_MS){ delete pendingReopen_[id]; return; }
+    json.completedTasks = json.completedTasks.filter(x => x.taskId !== id);
+    json.tasks = (json.tasks || []).filter(x => x.taskId !== id);
+    json.tasks.push(Object.assign({}, p.row));
+  });
+}
 function setPendingOverride_(taskId, override){
   pendingStatusOverride[taskId] = Object.assign({}, override, { _setAt: Date.now() });
 }
@@ -1138,7 +1172,22 @@ setInterval(checkForStaleBuild_, 5 * 60000);
 
 // ======================= sounds (same as the rest of the site) =======================
 let audioCtx = null;
-function getCtx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state==='suspended'){ audioCtx.resume(); } return audioCtx; }
+function getCtx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state!=='running'){ try { audioCtx.resume(); } catch(_){} } return audioCtx; }
+// Phones only let a page make sound after a tap, and quietly stop the sound
+// again when the page is backgrounded or the phone locks, which is why the
+// effects sometimes went silent. Wake the audio on every tap until it is
+// running, ask iPhones to play through the silent switch, and wake it again
+// whenever the page comes back.
+function unlockAudio_(){
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    const c = getCtx();
+    if (c.state === 'running') return;
+    const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
+  } catch(_){}
+}
+['touchstart','touchend','pointerdown','click','keydown'].forEach(ev => document.addEventListener(ev, unlockAudio_, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && audioCtx && audioCtx.state !== 'running'){ try { audioCtx.resume(); } catch(_){} } });
 function tone(ctx, freq, startAt, dur){
   const o = ctx.createOscillator(); const g = ctx.createGain();
   o.type='sine'; o.frequency.value=freq;
@@ -1269,6 +1318,7 @@ async function refreshData_(){
   try{
     const json = await fetchAllData();
     json.tasks = mergeFetchedTasks(json.tasks);
+    reconcilePendingMoves_(json);
     applyQueuedClocks_(json);
     DATA = json;
     cacheData();
@@ -1528,6 +1578,7 @@ function completeSimpleTask(task){
   task.status = 'done';
   const employee = currentUser || '';
   setPendingOverride_(task.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(task.accumulatedMs) || 0 });
+  markDoneLocal_(task, Number(task.accumulatedMs) || 0);
   enqueue('updateTask', { taskId: task.taskId, status: 'done', employee });
   playDoneSound();
   renderBoatProfile();
@@ -1551,6 +1602,7 @@ function completeTimedTask(task){
   task.activeEmployee = '';
   task.accumulatedMs = finalAccumulated;
   setPendingOverride_(task.taskId, { status: 'done', activeSince: '', accumulatedMs: finalAccumulated, activeEmployee: '' });
+  markDoneLocal_(task, finalAccumulated);
   // ONE action, not two -- Code.gs's updateTask_ computes the true total
   // itself and writes the Recorded Times entry as part of handling this
   // same status change (see logFinalDuration_ in Code.gs). There used to
@@ -1766,6 +1818,7 @@ function clockOutLocal_(t, done){
   if (!othersOpen && (done || t.doneRequested)){
     t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
+    markDoneLocal_(t, liveMs(t));
   } else syncTaskFromSegs_(t);
   enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done });
   if (done) playDoneSound(); else playPauseSound();
@@ -2225,7 +2278,11 @@ function reopenTask_(taskId){
   if (!confirm('Reopen "' + t.name + '"? It goes back on the to-do list with its time so far.')) return;
   const existing = DATA.tasks.filter(x => x.boatId === t.boatId);
   DATA.completedTasks = DATA.completedTasks.filter(x => x.taskId !== taskId);
-  DATA.tasks.push({ taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '' });
+  const row = { taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '' };
+  DATA.tasks = DATA.tasks.filter(x => x.taskId !== taskId);
+  DATA.tasks.push(row);
+  delete pendingDone_[taskId]; delete pendingStatusOverride[taskId];
+  pendingReopen_[taskId] = { row, at: Date.now() };
   enqueue('updateTask', { taskId, status: 'pending' });
   closeSheet_();
   renderBoatProfile();
