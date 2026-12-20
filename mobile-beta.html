@@ -699,7 +699,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200900';
+const BUILD_VERSION = '202612200917';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2902,13 +2902,16 @@ function boot(){
   renderBoatProfile();
   const cached = loadCachedData();
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
-  if (cached){ applyQueuedClocks_(cached); DATA = cached; restoreSearchProfileIfAny(false); renderBoatProfile(); }
-  refreshData().then(() => { restoreSearchProfileIfAny(true); renderBoatProfile(); });
+  // Ask the server and start the timers first, so a drawing problem with
+  // the saved copy can never stop the page from connecting.
+  if (cached){ applyQueuedClocks_(cached); DATA = cached; }
+  refreshData().then(() => { try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); } });
   setInterval(refreshData, 15000);
   setInterval(tickTimers, 1000);
   flushQueue();
+  if (cached){ try { restoreSearchProfileIfAny(false); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); } }
 }
-boot();
+window.addEventListener('error', (e) => { try { trace_('error: ' + e.message); } catch (_) {} });
 // ---- marina map: the yard's real shape (from Gordon's plan). Used until a custom Pier Layout is saved. ----
 // Grid is 14 columns x 47 rows. Slips are numbered 1..67 along each pier in the order listed here.
 const MM_PIERS_ = [
@@ -3152,6 +3155,8 @@ setTimeout(function demoYard_(){
 (function(){ if (location.hash !== '#slipchart') return; let n = 0; (function go(){ if (typeof DATA !== 'undefined' && DATA && DATA.boats && DATA.boats.length){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} openSlipChart_(); } else if (n++ < 80) setTimeout(go, 300); })(); })();
 
 (function(){ const n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar'); if (!n || !av) return; const sync = () => { const t = (n.textContent || '').trim(); av.textContent = t && t !== '—' ? t.charAt(0).toUpperCase() : '?'; }; new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true }); sync(); })();
+
+boot();
 
 </script>
 </body>
