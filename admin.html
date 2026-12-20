@@ -1322,7 +1322,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202015';
+const BUILD_VERSION = '202612202030';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1703,7 +1703,9 @@ function assignedSlip_(){
 }
 function launchDest_(t){ return (t && t.dest) || assignedSlip_() || 'liftwell1'; }
 // A Haul can optionally say where the boat ends up on land: stands or trailer.
-function haulSpot_(t){ return t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
+function haulSpot_(t){ return t && t.dest === 'slings' ? 'In the slings' : t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
+// The lift holds one boat. While another boat hangs in it, nothing can be hauled or launched.
+function liftBlocker_(){ const me = document.getElementById('assignBoatSelect').value; return zoneBoats_('liftwell1').find(b => b.boatId !== me) || null; }
 // ---- where each job can be done (land / water), checked against the route ----
 // Each Service row has a "Where" choice. The office can set it, and a few
 // words (sand, paint, shaft...) pick one automatically. Then every row is
@@ -1711,8 +1713,12 @@ function haulSpot_(t){ return t && t.dest === 'stands' ? 'On stands' : t && t.de
 const NEEDS_LAND_ = /\b(sand(ing)?|paint(ing)?|bottom|antifoul(ing)?|anti-foul|barrier|gel ?coat|fiberglass|fibreglass|blister|strut|shaft|rudder|prop(eller)?s?|zincs?|anodes?|thru-?hulls?|seacocks?|keel|trim tabs?|hull (repair|work)|pressure wash|power wash|bottom job)\b/i;
 const NEEDS_WATER_ = /\b(sea trial|sea-trial|splash test|float test)\b/i;
 function suggestWhere_(name){ return NEEDS_LAND_.test(name || '') ? 'land' : NEEDS_WATER_.test(name || '') ? 'water' : ''; }
-function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
+function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land' || spot === 'In the slings'; }
 function rowProblem_(t, from){
+  if (t.kind === 'haul' || t.kind === 'launch'){
+    const bl = liftBlocker_();
+    if (bl) return 'The lift is full: ' + (bl.boatName || bl.model || 'another boat') + ' is in it. Block it on stands or a trailer first.';
+  }
   if (!from || from === 'Left the yard') return '';
   const land = isLandSpot_(from);
   if (t.kind === 'task'){
@@ -1725,7 +1731,7 @@ function rowProblem_(t, from){
   else if (t.kind === 'move' && t.dest && land && (LOC_NAME_[t.dest] || DATA.locations.some(l => l.slipId === t.dest))) return 'The boat is on land. Add a Launch before moving it to the water.';
   return '';
 }
-function canLaunchFrom_(spot){ return !spot || spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
+function canLaunchFrom_(spot){ return !spot || isLandSpot_(spot); }
 
 // ---------- input checks for New work order ----------
 // Everything typed here ends up in a Google Sheet and on the techs' phones, so
@@ -1765,7 +1771,7 @@ function assignInputProblem_(custSel, boatSel){
   return '';
 }
 function draftName_(t, from){
-  if (t.kind === 'haul') return 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
+  if (t.kind === 'haul') return t.dest === 'slings' ? 'Haul and hold in slings' : 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
   if (t.kind === 'launch') return launchDest_(t) === 'liftwell1' ? 'Launch' : 'Launch to ' + placeName_(launchDest_(t));
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
   return cleanText_(t.name, LIM_.task);
@@ -1798,8 +1804,8 @@ function renderTaskDrafts(){
       main = '<b>Move</b> '+fromPin+' <span class="muted">to</span> <select class="td-dest" aria-label="Move to"><option value="">Pick a spot…</option>' +
         dests.map(o => '<option value="'+esc(o.key)+'"'+(t.dest === o.key ? ' selected' : '')+'>'+esc(o.n)+'</option>').join('') + '</select>';
     } else if (t.kind === 'haul'){
-      main = '<b>Haul and block</b> '+fromPin+' <span class="muted">to</span> <select class="td-haul-dest" aria-label="Where on land (optional)">' +
-        '<option value="">On land (decide later)</option><option value="stands"'+(t.dest === 'stands' ? ' selected' : '')+'>On stands</option><option value="trailer"'+(t.dest === 'trailer' ? ' selected' : '')+'>Trailer</option></select>';
+      main = '<b>Haul and block</b> '+fromPin+' <span class="muted">to</span> <select class="td-haul-dest" aria-label="Where the boat goes after the haul">' +
+        '<option value="">Pick where it goes…</option><option value="slings"'+(t.dest === 'slings' ? ' selected' : '')+'>Stays in the slings</option><option value="stands"'+(t.dest === 'stands' ? ' selected' : '')+'>On stands</option><option value="trailer"'+(t.dest === 'trailer' ? ' selected' : '')+'>Trailer</option></select>';
     } else {
       const ld = launchDest_(t), asg = assignedSlip_();
       main = '<b>Launch</b> '+fromPin+' <span class="muted">to</span> <select class="td-launch-dest" aria-label="Launch to">' +
@@ -2046,6 +2052,7 @@ function reviewAssign(){
 
   { const prob = assignInputProblem_(custSel, boatSel); if (prob){ alert(prob); return; } }
   if (taskDrafts.some(t => t.kind === 'move' && !t.dest)){ alert('Pick where each Move goes.'); return; }
+  if (taskDrafts.some(t => t.kind === 'haul' && !haulSpot_(t))){ alert('Pick where each Haul puts the boat: in the slings, on stands, or on its trailer.'); return; }
   { const r = draftRoute_(); const bad = taskDrafts.findIndex((t, i) => t.kind === 'launch' && !canLaunchFrom_(r.before[i])); if (bad >= 0){ alert('Launch (task ' + (bad + 1) + ') only works for a boat that is on land. The boat would be at ' + r.before[bad] + ' by then.'); return; } }
   { const r2 = draftRoute_(); const i2 = taskDrafts.findIndex((t, i) => rowProblem_(t, r2.before[i])); if (i2 >= 0){ alert('Task ' + (i2 + 1) + ': ' + rowProblem_(taskDrafts[i2], r2.before[i2])); return; } }
   if (!locId){ alert('Pick where the boat is now.'); return; }
