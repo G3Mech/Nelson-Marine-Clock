@@ -1003,7 +1003,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200058';
+const BUILD_VERSION = '202612200101';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3494,8 +3494,7 @@ function sbTaskForParts_(boatId){
 }
 function sbAddPart(boatId){
   const t = sbTaskForParts_(boatId);
-  if (!t){ alert('Add a task first.'); return; }
-  openParts(t);
+  openPartsSheet_(boatId, t ? t.taskId : '');
 }
 function sbAddAgain(partId){
   const p = (DATA.parts || []).find(x => x.partId === partId); if (!p) return;
@@ -3712,7 +3711,7 @@ function sbpSaveNew(){
 }
 function sbpRenderAdded(){
   const t = findTaskById(sbp.taskId);
-  const items = (DATA.parts || []).filter(p => p.boatId === sbp.boatId && p.taskId === sbp.taskId && sbp.taskId);
+  const items = (DATA.parts || []).filter(p => p.boatId === sbp.boatId && (p.taskId || '') === (sbp.taskId || ''));
   document.getElementById('sbpAdded').innerHTML = items.length ? '<div class="sbp-addedbox"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Added to ' + esc(t ? t.name : 'this task') + '<b>' + items.length + '</b></div>' +
     items.map(p => '<div class="sbp-row"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b>' +
       (String(p.partId).indexOf('temp_') === 0 ? '' : '<button class="sbp-del" aria-label="Remove" onclick="sbpRemove(' + esc(JSON.stringify(p.partId)) + ')">&times;</button>') + '</div>').join('') + '</div>' : '';
@@ -3724,8 +3723,6 @@ async function sbpRemove(partId){
   try{ await postToSheet('deletePart', { partId }); } catch(e){ enqueue('deletePart', { partId }); }
 }
 sbAddPart = function(boatId){
-  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
-  if (!open.length){ alert('Add a task first.'); return; }
   const t = sbTaskForParts_(boatId);
   openPartsSheet_(boatId, t ? t.taskId : '');
 };
