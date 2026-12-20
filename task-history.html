@@ -107,12 +107,8 @@
 
 </div>
 
-<div class="menu-overlay" id="menuOverlay">
-  <button class="menu-close" id="menuCloseBtn" aria-label="Close menu">&times;</button>
-  <a class="menu-item" href="index.html">Mobile Mode</a>
-  <a class="menu-item" href="view.html">View Work / Parts</a>
-  <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode (Tablet or PC Only)</a>
-</div>
+<div class="menu-overlay" id="menuOverlay"></div>
+<script src="nm-menu.js" data-current="task-history.html"></script>
 
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
@@ -229,7 +225,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612200540';
+const BUILD_VERSION = '202612200545';
 
 // ======================= build-staleness check =======================
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';

@@ -294,20 +294,8 @@
 
 </div>
 
-<div class="menu-overlay" id="menuOverlay">
-  <button class="menu-close" id="menuCloseBtn" aria-label="Close menu">&times;</button>
-  <div class="menu-whoami">
-    <div class="menu-whoami-label">Logged in as</div>
-    <div class="menu-whoami-name" id="menuWhoName">—</div>
-    <button class="menu-switch-btn" id="menuSwitchUser">Not you? Switch user</button>
-  </div>
-  <nav class="menu-nav">
-    <a class="menu-item" href="mobile-beta.html">Mobile (BETA)</a>
-    <a class="menu-item" href="view.html">View Work / Parts</a>
-  <a class="menu-item" href="task-history.html">Task History</a>
-    <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode (Tablet or PC Only)</a>
-  </nav>
-</div>
+<div class="menu-overlay" id="menuOverlay"></div>
+<script src="nm-menu.js" data-current="index.html" data-who="1"></script>
 
 <div class="overlay" id="setupOverlay" style="display:none;">
   <div class="sheet">
@@ -556,7 +544,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200540';
+const BUILD_VERSION = '202612200545';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode

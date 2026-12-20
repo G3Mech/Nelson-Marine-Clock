@@ -1,0 +1,59 @@
+/* Shared waffle menu (Navy & Brass). Replaces the contents of #menuOverlay on
+ * pages that have the old hamburger menu. The page keeps its own open/close
+ * code: it just adds/removes the "show" class on #menuOverlay and uses the
+ * ids menuCloseBtn, menuWhoName and menuSwitchUser, which are kept here.
+ * Load this right after the #menuOverlay element:
+ *   <script src="nm-menu.js" data-current="view.html" data-who="1"></script>
+ * data-current marks the page's own row "You are here"; data-who="1" shows the
+ * signed-in card (only pages that have a signed-in user). */
+(function(){
+  var sc = document.currentScript, ov = document.getElementById('menuOverlay');
+  if (!sc || !ov) return;
+  var cur = sc.getAttribute('data-current') || '', who = sc.getAttribute('data-who') === '1';
+  var css = '' +
+  '.nm-menu{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;overflow-y:auto;background:#0b1a2b;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}' +
+  '.nm-menu.show{display:flex}' +
+  '.nm-in{width:100%;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}' +
+  '.nm-top{display:flex;align-items:center;justify-content:space-between;height:56px}' +
+  '.nm-title{font-size:24px;font-weight:700}' +
+  '.nm-close{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}' +
+  '.nm-who{display:flex;align-items:center;gap:16px;margin:8px 0 24px;padding:16px;border-radius:20px;background:#16365c}' +
+  '.nm-av{width:48px;height:48px;flex:none;border-radius:50%;background:#d9a441;color:#2b1d00;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}' +
+  '.nm-wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}' +
+  '.nm-lab{font-size:13px;color:#b8cde6}' +
+  '.nm-name{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.nm-sw{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid #b8cde6;background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}' +
+  '.nm-sec{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b8cde6;margin:8px 8px}' +
+  '.nm-list{display:flex;flex-direction:column;border-radius:20px;background:#16365c;overflow:hidden;margin-bottom:24px}' +
+  '.nm-item{display:flex;align-items:center;gap:16px;min-height:64px;padding:0 16px;color:#fff;text-decoration:none;font-size:17px;font-weight:600}' +
+  '.nm-item+.nm-item{border-top:1px solid rgba(255,255,255,.1)}' +
+  '.nm-item:active{background:rgba(255,255,255,.08)}' +
+  '.nm-ico{width:40px;height:40px;flex:none;border-radius:12px;background:rgba(217,164,65,.16);color:#d9a441;display:flex;align-items:center;justify-content:center}' +
+  '.nm-lbl{flex:1;min-width:0}' +
+  '.nm-lbl .tag{margin-left:8px;font-size:11px;color:#2b1d00;background:#d9a441;border-radius:999px;padding:2px 8px;vertical-align:middle}' +
+  '.nm-chev{flex:none;color:#b8cde6}' +
+  '.nm-here{flex:none;font-size:13px;font-weight:600;color:#d9a441}' +
+  '.nm-item.cur{background:rgba(217,164,65,.1)}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  function ico(p){ return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  var chev = '<svg class="nm-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  var LIST = '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+      CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+      SHOP = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
+  function item(href, icon, label, extra){
+    var here = href === cur;
+    return '<a class="nm-item' + (here ? ' cur' : '') + '" href="' + href + '"' + (extra || '') + '><span class="nm-ico">' + ico(icon) + '</span><span class="nm-lbl">' + label + '</span>' + (here ? '<span class="nm-here">You are here</span>' : chev) + '</a>';
+  }
+  var html = '<div class="nm-in"><div class="nm-top"><span class="nm-title">Menu</span><button class="nm-close" id="menuCloseBtn" aria-label="Close menu">&times;</button></div>' +
+    (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
+    '<div class="nm-sec">Yard</div><nav class="nm-list">' +
+      item('view.html', LIST, 'View Work / Parts') + item('task-history.html', CLOCK, 'Task History') +
+    '</nav><div class="nm-sec">Modes</div><nav class="nm-list">' +
+      item('index.html', PHONE, 'Mobile (classic)') + item('mobile-beta.html', PHONE, 'Mobile <span class="tag">BETA</span>') +
+      item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
+    '</nav></div>';
+  ov.className = 'nm-menu'; ov.innerHTML = html;
+  var n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar');
+  if (n && av){ var sync = function(){ var t = (n.textContent || '').trim(); av.textContent = t && t !== '\u2014' ? t.charAt(0).toUpperCase() : '?'; }; new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true }); sync(); }
+})();
