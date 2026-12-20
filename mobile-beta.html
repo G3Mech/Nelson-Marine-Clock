@@ -149,6 +149,9 @@
   .overlay{ position:fixed; inset:0; background:rgba(11,26,43,.55); z-index:60; display:none; align-items:flex-end; justify-content:center; }
   .overlay.show{ display:flex; }
   .overlay, .sheet, .menu{ overscroll-behavior:contain; }
+  .sheet > *{ flex-shrink:0; }
+  .sheet.full{ height:100vh; height:100dvh; max-height:none; border-radius:0; padding-top:calc(12px + env(safe-area-inset-top)); }
+  html:has(.overlay.show), body:has(.overlay.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
   .sheet-head{ display:flex; align-items:center; gap:8px; }
@@ -572,7 +575,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200505';
+const BUILD_VERSION = '202612200511';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1186,9 +1189,9 @@ document.getElementById('boatSearch').addEventListener('blur', () => {
   setTimeout(() => { document.getElementById('searchSuggestions').classList.remove('show'); }, 150);
 });
 
-// Page behind a pop-up: overscroll-behavior:contain in the stylesheet keeps a
-// pop-up's scrolling from chaining into the page (no touch listeners or body
-// lock -- those can stop pop-ups scrolling on iPhones).
+// Page behind a pop-up: locked by the :has() overflow rule and
+// overscroll-behavior in the stylesheet (no touch listeners -- a document-level
+// touchmove handler can stop pop-up scrolling on iPhones).
 function openBoatProfile(boatId){
   currentProfileBoatId = boatId;
   saveSearchProfileBoatId(boatId);
@@ -1550,6 +1553,7 @@ const sheetOverlay_ = document.getElementById('sheetOverlay');
 const sheetEl_ = document.getElementById('sheet');
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
+  sheetEl_.classList.toggle('full', kind === 'notes');
   renderSheet_();
   sheetOverlay_.classList.add('show');
   sheetEl_.scrollTop = 0;
