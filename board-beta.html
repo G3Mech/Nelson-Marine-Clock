@@ -1017,7 +1017,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200118';
+const BUILD_VERSION = '202612200120';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3146,7 +3146,7 @@ function openMoveBrief_(t){
     '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
   ov.style.display = 'flex'; scrollMvMap_();
 }
-function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov) ov.style.display = 'none'; }
+function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; } }
 // Finds a path over open water from slip a to slip b that never crosses another slip, dock, pad or building.
 function mvRoute_(cv, cr, z, a, b, p, q){
   const CS = 12, W = Math.ceil(cv.offsetWidth / CS), H = Math.ceil(cv.offsetHeight / CS);
