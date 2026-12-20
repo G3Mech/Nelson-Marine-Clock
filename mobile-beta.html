@@ -710,7 +710,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612201023';
+const BUILD_VERSION = '202612201024';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1172,7 +1172,22 @@ setInterval(checkForStaleBuild_, 5 * 60000);
 
 // ======================= sounds (same as the rest of the site) =======================
 let audioCtx = null;
-function getCtx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state==='suspended'){ audioCtx.resume(); } return audioCtx; }
+function getCtx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state!=='running'){ try { audioCtx.resume(); } catch(_){} } return audioCtx; }
+// Phones only let a page make sound after a tap, and quietly stop the sound
+// again when the page is backgrounded or the phone locks, which is why the
+// effects sometimes went silent. Wake the audio on every tap until it is
+// running, ask iPhones to play through the silent switch, and wake it again
+// whenever the page comes back.
+function unlockAudio_(){
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    const c = getCtx();
+    if (c.state === 'running') return;
+    const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
+  } catch(_){}
+}
+['touchstart','touchend','pointerdown','click','keydown'].forEach(ev => document.addEventListener(ev, unlockAudio_, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && audioCtx && audioCtx.state !== 'running'){ try { audioCtx.resume(); } catch(_){} } });
 function tone(ctx, freq, startAt, dur){
   const o = ctx.createOscillator(); const g = ctx.createGain();
   o.type='sine'; o.frequency.value=freq;
