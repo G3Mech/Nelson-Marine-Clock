@@ -154,6 +154,10 @@
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
   .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .tab-btn .count.alert{ background:#c2492b; color:#fff; }
+  .unas-notice{ background:#fde8e2; border:2px solid #c2492b; color:#7a2410; border-radius:14px; padding:10px 16px; font-weight:700; font-size:15px; margin-bottom:12px; cursor:pointer; }
+  .land-unas{ grid-column:1 / -1; background:#fde8e2; border:2px solid #c2492b; border-radius:18px; padding:10px 16px 12px; }
+  .land-unas .land-h{ color:#7a2410; } .land-unas .land-chip{ background:#fff; border-color:#c2492b; color:#7a2410; }
   .land-box{ margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   .land-zone{ background:#fff; border:2px solid #c9d9ea; border-radius:18px; padding:10px 16px 12px; min-height:96px; }
   .land-zone.dropok{ background:var(--brass-tint); border-color:var(--brass); }
@@ -636,7 +640,7 @@
 
 <div class="tab-bar">
   <button class="tab-btn active" id="tabWorkOrdersBtn" onclick="showTab('workorders')">Shop <span class="count" id="tabWoCount">0</span></button>
-  <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart</button>
+  <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart <span class="count alert" id="slipAlert" style="display:none">0</span></button>
   <button class="tab-btn" id="tabPartsBtn" onclick="showTab('parts')">Parts</button>
 </div>
 
@@ -659,6 +663,7 @@
 </div>
 
 <div class="slip-chart-view" id="slipChartView" style="display:none;">
+  <div class="unas-notice" id="unasNotice" style="display:none" onclick="const b=document.getElementById('unasBox'); if (b) b.scrollIntoView({behavior:'smooth',block:'center'});"></div>
   <div class="slip-chart-toolbar">
     <button class="edit-layout-btn" id="editLayoutBtn" onclick="toggleEditMode()">Edit Layout</button>
     <button class="add-pier-btn" id="addPierBtn" onclick="openPierEdit(null)" style="display:none;">+ Add Pier</button>
@@ -997,7 +1002,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200051';
+const BUILD_VERSION = '202612200055';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2647,6 +2652,15 @@ function marinaHtml_(pick){
   }).join('');
   return decor + slips;
 }
+function unassignedBoats_(){
+  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType]));
+}
+function updateUnassigned_(){
+  if (!DATA) return;
+  const n = unassignedBoats_().length, bd = document.getElementById('slipAlert'), nt = document.getElementById('unasNotice');
+  if (bd){ bd.style.display = n ? '' : 'none'; bd.textContent = n; }
+  if (nt){ nt.style.display = n ? '' : 'none'; nt.textContent = n + (n === 1 ? ' boat has' : ' boats have') + ' no location assigned. Tap to see which.'; }
+}
 function landBoats_(type){
   return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId));
 }
@@ -2658,7 +2672,9 @@ function renderLandBox_(){
     return '<div class="land-zone" data-dest="' + type + '"><div class="land-h"><i class="locico ' + icon + '"></i>' + label + '</div><div class="land-row">' +
       (list.length ? list.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') : '<div class="land-empty">Drop a boat here</div>') + '</div></div>';
   };
-  box.innerHTML = col('stands', 'On stands', 'stand') + col('trailer', 'Trailer', 'trailer') + col('left', 'Left the yard', 'yard');
+  const un = unassignedBoats_();
+  box.innerHTML = col('stands', 'On stands', 'stand') + col('trailer', 'Trailer', 'trailer') + col('left', 'Left the yard', 'yard') +
+    (un.length ? '<div class="land-unas" id="unasBox"><div class="land-h">Unassigned &middot; ' + un.length + (un.length === 1 ? ' boat' : ' boats') + ' &middot; drag into a slip or a spot above</div><div class="land-row">' + un.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') + '</div></div>' : '');
 }
 (function(){
   let st = null, justDragged = false;
@@ -2704,13 +2720,14 @@ function renderMarinaMap_(){
   canvas.style.zoom = '';
   const w = canvas.offsetWidth, h = canvas.offsetHeight;
   renderLandBox_();
-  { const lb = document.getElementById('landBox'); vp.classList.add('on'); vp.style.height = Math.max(260, window.innerHeight - vp.getBoundingClientRect().top - 16 - (lb ? lb.offsetHeight + 12 : 0)) + 'px'; }
+  { const lb = document.getElementById('landBox'); vp.classList.add('on'); vp.style.height = Math.max(520, window.innerHeight - vp.getBoundingClientRect().top - 16 - (lb ? lb.offsetHeight + 12 : 0)) + 'px'; }
   const availW = vp.clientWidth - 24;
   const fit = (w && h) ? Math.max(0.25, Math.min(1, availW / w, (vp.clientHeight - 24) / h)) : 1;
   canvas.style.zoom = String(tabZoomKeep_ || fit);
   mapZoomInit_(vp, canvas, () => fit, z => { tabZoomKeep_ = z; });
 }
 function renderSlipChartTab(){
+  updateUnassigned_();
   const canvas = document.getElementById('slipChartCanvas');
   if (marinaPreset_() && !editMode){ renderMarinaMap_(); return; }
   if (canvas){ canvas.className = 'slip-chart-canvas'; canvas.style.zoom = ''; }
@@ -2744,6 +2761,7 @@ function toggleEditMode(){
 function render(){
   if (!DATA) return;
   saveLocalState();
+  updateUnassigned_();
   if (currentProfileBoatId){
     renderBoatProfile();
   } else if (activeTab === 'slipchart'){
