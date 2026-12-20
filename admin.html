@@ -1340,7 +1340,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202355';
+const BUILD_VERSION = '202612210005';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1758,9 +1758,20 @@ const NEEDS_WATER_ = /\b(sea trial|sea-trial|splash test|float test)\b/i;
 function suggestWhere_(name){ return NEEDS_LAND_.test(name || '') ? 'land' : NEEDS_WATER_.test(name || '') ? 'water' : ''; }
 function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land' || spot === 'In the slings'; }
 function rowProblem_(t, from){
-  if (t.kind === 'carry') return '';
   if (!from || from === 'Left the yard') return '';
   const land = isLandSpot_(from);
+  if (t.kind === 'carry'){
+    // A task carried over from an earlier work order follows the same rules,
+    // read from its name the way Mobile reads it.
+    const n = String(t.name || ''), end = carryEnd_(t);
+    if (/^\s*launch\b/i.test(n)) return land ? '' : 'A Launch only works for a boat that is on land.';
+    if (/^\s*haul\b/i.test(n)) return land ? 'The boat is already on land at this point.' : '';
+    if (/^\s*move\b/i.test(n)) return (land && end && !isLandSpot_(end) && end !== 'Left the yard') ? 'The boat is on land at this point. Add a Launch before moving it to the water.' : '';
+    const w = suggestWhere_(n);
+    if (w === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
+    if (w === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
+    return '';
+  }
   if (t.kind === 'task'){
     if (t.where === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
     if (t.where === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
@@ -1828,11 +1839,13 @@ function renderTaskDrafts(){
   wrap.innerHTML = taskDrafts.map((t, i) => {
     if (t.kind === 'carry'){
       const st = t.status === 'active' || t.status === 'running' ? 'In progress' : t.status === 'paused' ? 'Paused' : 'Not started';
-      return '<div class="td-row carry" data-idx="'+i+'" title="Unfinished from before. It keeps its own work order # for billing.">' +
+      const cprob = rowProblem_(t, route.before[i]);
+      return '<div class="td-row carry'+(cprob ? ' bad' : '')+'" data-idx="'+i+'" title="Unfinished from before. It keeps its own work order # for billing.">' +
         '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
         '<span class="task-draft-num">'+(i+1)+'</span>' +
         '<div class="td-main">'+(t.wo ? '<span class="td-wo">'+esc(t.wo)+'</span>' : '<span class="td-wo none">No WO yet</span>')+'<b>'+esc(t.name)+'</b><span class="td-stat">'+st+'</span></div>' +
         '<button type="button" class="td-del" aria-label="Remove task '+(i+1)+'" title="Take off the list (it moves to Completed Tasks)">&times;</button>' +
+        (cprob ? '<div class="td-warn">&#9888; '+esc(cprob)+'</div>' : '') +
       '</div>';
     }
     const launchOk = canLaunchFrom_(route.before[i]);
