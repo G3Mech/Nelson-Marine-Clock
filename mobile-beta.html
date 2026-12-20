@@ -149,6 +149,12 @@
   .overlay{ position:fixed; inset:0; background:rgba(11,26,43,.55); z-index:60; display:none; align-items:flex-end; justify-content:center; }
   .overlay.show{ display:flex; }
   .overlay, .sheet, .menu{ overscroll-behavior:contain; }
+  /* No text selection or copy menu anywhere except: the boat header text, entered notes, and part names/info. */
+  body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  input, textarea{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+  .title-card .boat-name, .title-card .boat-sub, .title-card .boat-owner,
+  .pad-note ul, .note-card ul,
+  #sheet .list-row .name, #sheet .list-row .sub, #sheet .result .name, #sheet .result .sub{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
   .sheet > *{ flex-shrink:0; }
   .sheet.full{ height:calc(100vh - 32px); height:calc(100dvh - 32px - env(safe-area-inset-top)); max-height:none; }
   .sheet.full{ overflow:hidden; }
@@ -581,7 +587,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200522';
+const BUILD_VERSION = '202612200525';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
