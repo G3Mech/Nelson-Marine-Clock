@@ -1050,7 +1050,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200630';
+const BUILD_VERSION = '202612200704';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3357,14 +3357,16 @@ function moveScreenHtml_(t, boat, who, mine){
 function applyDest_(boatId, key){
   const opt = destOptions_(boatId).find(o => o.key === key); if (!opt) return '';
   const boat = boatById(boatId), cur = slipForBoat(boatId);
+  const hadLoc = !!(boat && boat.locType);
   if (cur) cur.boatId = '';
   if (opt.type === 'slip'){ const l = (DATA.locations || []).find(x => x.slipId === opt.slipId); if (l) l.boatId = boatId; }
   if (boat) boat.locType = opt.type === 'slip' ? '' : opt.type;
   (DATA.boatLocations = DATA.boatLocations || []).push({ boatId, where: opt.label, type: opt.type, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() });
   try{
-    if (opt.type === 'slip') postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: opt.slipId } : { boatId, toLocationId: opt.slipId }).catch(()=>{});
+    if (opt.type === 'slip') postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: opt.slipId } : { boatId, toLocationId: opt.slipId }).then(() => { if (hadLoc) return postToSheet('updateBoat', { id: boatId, locType: '' }); }).catch(()=>{});
     else { if (cur) postToSheet('clearSlip', { locationId: cur.slipId }).catch(()=>{}); postToSheet('updateBoat', { id: boatId, locType: opt.type }).catch(()=>{}); }
   }catch(e){}
+  postToSheet('logBoatLocation', { boatId, where: opt.label, type: opt.type, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() }).catch(()=>{});
   return opt.label;
 }
 function sbDone(taskId, who){

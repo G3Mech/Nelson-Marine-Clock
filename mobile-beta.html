@@ -262,6 +262,12 @@
 
   .name-btn{ width:100%; height:56px; text-align:left; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--white); font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px; }
   .name-btn:active{ background:var(--soft); }
+  #nameButtons{ display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:8px; }
+  #nameButtons .name-btn{ height:auto; min-height:136px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px 8px; border:2px solid var(--line); border-radius:20px; font-size:20px; font-weight:700; margin:0; text-align:center; }
+  #nameButtons .name-btn::before{ content:attr(data-initial); width:56px; height:56px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:26px; flex:none; }
+  #nameButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
+  #setupOverlay .sheet-head{ display:flex; align-items:center; justify-content:space-between; }
+  .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; flex:none; }
 
   .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:100; background:var(--panel); color:var(--white); border-radius:999px; padding:12px 24px; font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(11,26,43,.3); display:none; align-items:center; gap:8px; max-width:calc(100% - 32px); }
   .toast.show{ display:flex; }
@@ -468,7 +474,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 
 <div class="overlay" id="setupOverlay"><div class="sheet">
   <div class="grab"></div>
-  <div class="sheet-head"><h2>Who's working?</h2></div>
+  <div class="sheet-head"><h2>Who's working?</h2><button class="who-x" id="setupCloseBtn" aria-label="Close">&times;</button></div>
   <div id="nameButtons"></div>
 </div></div>
 
@@ -645,7 +651,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200630';
+const BUILD_VERSION = '202612200704';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1122,7 +1128,20 @@ function findTaskById(taskId){ return DATA.tasks.find(t => t.taskId === taskId);
 function liveMs(task){
   const accumulated = Number(task.accumulatedMs) || 0;
   const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
-  return accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+  const base = accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+  // With per-person clocks the segments are the record. If the task's own
+  // running total is behind them (stale copy, or several people working),
+  // trust the segments: everyone's closed time plus every open clock.
+  if (typeof clocksOn_ === 'function' && clocksOn_()){
+    let segs = 0, any = false;
+    DATA.timeSegments.forEach(s => {
+      if (s.taskId !== task.taskId) return;
+      any = true;
+      segs += s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt) - new Date(s.startedAt))) : Math.max(0, Date.now() - new Date(s.startedAt).getTime());
+    });
+    if (any && segs > base) return segs;
+  }
+  return base;
 }
 function fmtElapsed(ms){
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -1135,12 +1154,16 @@ function fmtElapsed(ms){
 let pendingAfterSignIn = null;
 function openSetup(){
   nameButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
-    '<button class="name-btn" data-name="'+esc(n)+'">'+esc(n)+'</button>').join('');
+    '<button class="name-btn" data-name="'+esc(n)+'" data-initial="'+esc(String(n).charAt(0).toUpperCase())+'">'+esc(n)+'</button>').join('');
+  const sx = document.getElementById('setupCloseBtn'); sx.style.display = currentUser ? '' : 'none'; sx.onclick = () => { overlay.style.display = 'none'; pendingAfterSignIn = null; };
   nameButtons.querySelectorAll('.name-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       saveCurrentUser(btn.dataset.name);
       whoName.textContent = currentUser;
       overlay.style.display='none';
+      // Re-draw the clock and the boat page for the new person, so the
+      // previous person's running timer doesn't stay on screen.
+      try { if (currentProfileBoatId) renderBoatProfile(); else renderDock_(null); } catch (_) {}
       if (pendingAfterSignIn){ const fn = pendingAfterSignIn; pendingAfterSignIn = null; fn(); }
     });
   });
@@ -1777,7 +1800,7 @@ function taskRowBeta_(t){
         : '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
       right = badges + mineHtml;
     } else {
-      right = badges + '<button class="row-btn" onclick="joinTask_('+id+')">Start</button>';
+      right = badges + '<button class="row-btn" onclick="joinTask_('+id+')">'+(clocksOn_() && t.status === 'active' ? 'Join' : 'Start')+'</button>';
     }
   } else if (!isTimed_(t)){
     right = '<button class="row-btn brass" onclick="finishTaskBeta('+id+')">Done</button>';
@@ -2818,14 +2841,16 @@ function openSlipPicker_(boatId){ openSlipChart_(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
   const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
+  const hadLoc = boat && boat.locType, whereName = scDestName_(key);
   closeSlipChart_();
   if (cur) cur.boatId = '';
   if (key.indexOf('slip:') === 0){ const id = key.slice(5), l = (DATA.locations || []).find(x => x.slipId === id); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
   else if (boat) boat.locType = key;
   if (currentProfileBoatId === boatId) renderBoatProfile();
   try {
-    if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); }
+    if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' }); }
     else { if (cur) await postToSheet('clearSlip', { locationId: cur.slipId }); await postToSheet('updateBoat', { id: boatId, locType: key }); }
+    try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: key.indexOf('slip:') === 0 ? 'slip' : key, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
