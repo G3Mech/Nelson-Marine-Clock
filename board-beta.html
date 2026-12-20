@@ -142,7 +142,7 @@
   .parts-tab-row .p-meta{ color:var(--slate); font-size:12px; text-align:right; flex-shrink:0; line-height:1.5; }
   .slip-chart-hint{ color:var(--slate); font-size:13px; max-width:640px; margin:0 0 18px; line-height:1.5; }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
-  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(17,46px) 80px repeat(32,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 80px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
   .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
   .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
@@ -154,7 +154,7 @@
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
-  .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:end; margin-bottom:4px; } .mm-dock.thin.top{ justify-self:start; } .mm-dock.thin.bottom{ justify-self:end; }
+  .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:start; margin-top:4px; } .mm-dock.thin.top{ justify-self:end; } .mm-dock.thin.bottom{ justify-self:start; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
@@ -953,7 +953,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200012';
+const BUILD_VERSION = '202612200013';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2556,12 +2556,12 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
-const MM_COLS_ = 21;
+const MM_ROWS_ = 50;
 function marinaHtml_(pick){
   const byNum = {};
   (DATA.locations || []).forEach(l => { byNum[parseInt(slipNum_(l), 10)] = l; });
-  // Landscape: the plan is turned a quarter turn (old top is now the left edge).
-  const T = (r, c, rs, cs) => ({ r: MM_COLS_ - c - cs + 2, c: r, rs: cs, cs: rs });
+  // Landscape: the plan is turned a quarter turn (old top is now the right edge).
+  const T = (r, c, rs, cs) => ({ r: c, c: MM_ROWS_ - r - rs + 2, rs: cs, cs: rs });
   const decor = MM_DECOR_.map(d => {
     const g = T(d.row, d.col, d.h, d.w);
     let cls = d.cls.replace(/\s+v\b/, '');
