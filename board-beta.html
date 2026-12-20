@@ -155,7 +155,7 @@
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
   .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   .tab-btn .count.alert{ background:#c2492b; color:#fff; }
-  .unas-notice{ background:#fde8e2; border:2px solid #c2492b; color:#7a2410; border-radius:14px; padding:10px 16px; font-weight:700; font-size:15px; margin-bottom:12px; cursor:pointer; }
+  .unas-notice{ background:#fde8e2; border:2px solid #c2492b; color:#7a2410; border-radius:14px; padding:10px 16px; font-weight:700; font-size:15px; margin-bottom:12px; }
   .land-unas{ grid-column:1 / -1; background:#fde8e2; border:2px solid #c2492b; border-radius:18px; padding:10px 16px 12px; }
   .land-unas .land-h{ color:#7a2410; } .land-unas .land-chip{ background:#fff; border-color:#c2492b; color:#7a2410; }
   .land-box{ margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
@@ -663,7 +663,7 @@
 </div>
 
 <div class="slip-chart-view" id="slipChartView" style="display:none;">
-  <div class="unas-notice" id="unasNotice" style="display:none" onclick="const b=document.getElementById('unasBox'); if (b) b.scrollIntoView({behavior:'smooth',block:'center'});"></div>
+  <div class="unas-notice" id="unasNotice" style="display:none"></div>
   <div class="slip-chart-toolbar">
     <button class="edit-layout-btn" id="editLayoutBtn" onclick="toggleEditMode()">Edit Layout</button>
     <button class="add-pier-btn" id="addPierBtn" onclick="openPierEdit(null)" style="display:none;">+ Add Pier</button>
@@ -2659,7 +2659,7 @@ function updateUnassigned_(){
   if (!DATA) return;
   const n = unassignedBoats_().length, bd = document.getElementById('slipAlert'), nt = document.getElementById('unasNotice');
   if (bd){ bd.style.display = n ? '' : 'none'; bd.textContent = n; }
-  if (nt){ nt.style.display = n ? '' : 'none'; nt.textContent = n + (n === 1 ? ' boat has' : ' boats have') + ' no location assigned. Tap to see which.'; }
+  if (nt){ nt.style.display = n ? '' : 'none'; nt.textContent = n + (n === 1 ? ' boat has' : ' boats have') + ' no location assigned.'; }
 }
 function landBoats_(type){
   return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId));
