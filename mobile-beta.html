@@ -659,7 +659,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200735';
+const BUILD_VERSION = '202612200743';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1532,10 +1532,13 @@ const I_ = {
 document.getElementById('menuCloseBtn').innerHTML = ic_(I_.x, 20, 2.25);
 
 // ======================= small helpers =======================
+// Task times, spelled so they can't be misread: 37s, 12m 05s, 1h 05m.
 function fmtShortTime(ms){
-  const mins = Math.round(Math.max(0, ms) / 60000);
-  const h = Math.floor(mins / 60), m = mins % 60;
-  return h + ':' + String(m).padStart(2, '0');
+  const total = Math.floor(Math.max(0, ms) / 1000);
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  if (h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+  if (m > 0) return m + 'm ' + String(s).padStart(2, '0') + 's';
+  return s + 's';
 }
 function fmtDay(iso){
   if (!iso) return '';
