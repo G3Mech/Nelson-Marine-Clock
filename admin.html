@@ -1322,7 +1322,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202030';
+const BUILD_VERSION = '202612202045';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1704,8 +1704,8 @@ function assignedSlip_(){
 function launchDest_(t){ return (t && t.dest) || assignedSlip_() || 'liftwell1'; }
 // A Haul can optionally say where the boat ends up on land: stands or trailer.
 function haulSpot_(t){ return t && t.dest === 'slings' ? 'In the slings' : t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
-// The lift holds one boat. While another boat hangs in it, nothing can be hauled or launched.
-function liftBlocker_(){ const me = document.getElementById('assignBoatSelect').value; return zoneBoats_('liftwell1').find(b => b.boatId !== me) || null; }
+// Lift and slip occupancy is NOT checked here: a work order can be created any
+// time. The techs' phones enforce it when a Move, Haul or Launch is started.
 // ---- where each job can be done (land / water), checked against the route ----
 // Each Service row has a "Where" choice. The office can set it, and a few
 // words (sand, paint, shaft...) pick one automatically. Then every row is
@@ -1715,18 +1715,11 @@ const NEEDS_WATER_ = /\b(sea trial|sea-trial|splash test|float test)\b/i;
 function suggestWhere_(name){ return NEEDS_LAND_.test(name || '') ? 'land' : NEEDS_WATER_.test(name || '') ? 'water' : ''; }
 function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land' || spot === 'In the slings'; }
 function rowProblem_(t, from){
-  if (t.kind === 'haul' || t.kind === 'launch'){
-    const bl = liftBlocker_();
-    if (bl) return 'The lift is full: ' + (bl.boatName || bl.model || 'another boat') + ' is in it. Block it on stands or a trailer first.';
-  }
   if (!from || from === 'Left the yard') return '';
   const land = isLandSpot_(from);
   if (t.kind === 'task'){
     if (t.where === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
     if (t.where === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
-  } else if (t.kind === 'launch'){
-    const d = launchDest_(t), occ = DATA.locations.find(l => l.slipId === d && l.boatId && l.boatId !== document.getElementById('assignBoatSelect').value);
-    if (occ){ const ob = boatById(occ.boatId); return slipDisp_(d) + ' has ' + (ob ? (ob.boatName || ob.model || 'another boat') : 'another boat') + ' in it right now. Pick another spot.'; }
   } else if (t.kind === 'haul' && land) return 'The boat is already on land at this point.';
   else if (t.kind === 'move' && t.dest && land && (LOC_NAME_[t.dest] || DATA.locations.some(l => l.slipId === t.dest))) return 'The boat is on land. Add a Launch before moving it to the water.';
   return '';
