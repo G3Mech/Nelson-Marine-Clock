@@ -156,8 +156,6 @@
   .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
   .mv-arrow{ font-size:32px; color:#5b6b7e; }
   #moveBriefOverlay{ z-index:595 !important; }
-  .mv-aw{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px; }
-  .mv-count{ font-size:20px; font-weight:700; color:#14532d; white-space:nowrap; min-height:24px; }
   #destConfirmOverlay{ z-index:700 !important; }
   .mv-brief .mm-slip, .mv-brief .mm-sec{ pointer-events:none; }
   .mv-map .slip-chart-canvas.marina{ position:relative; }
@@ -1023,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200134';
+const BUILD_VERSION = '202612200135';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3170,7 +3168,7 @@ function openMoveBrief_(t){
   let ov = document.getElementById('moveBriefOverlay');
   if (!ov){ ov = document.createElement('div'); ov.id = 'moveBriefOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">Dockside Briefing</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; ' + esc(t.name) + '</div></div></div>' +
-    '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-aw"><div class="mv-count"></div><div class="mv-arrow">&rarr;</div></div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
+    '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
     '<div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div></div>' +
     '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
   ov.style.display = 'flex'; scrollMvMap_();
@@ -3227,6 +3225,7 @@ function mvRoute_(cv, cr, z, a, b, p, q){
   // trim the ends so the dots and arrowhead sit just outside the slip names
   const trim = (list, amt) => { let n = list.length; while (n > 2){ const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y); if (L > amt) break; amt -= L; n--; list = list.slice(0, n - 1).concat([{ x: A.x, y: A.y }]); } n = list.length; const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = Math.min(amt, L * 0.9) / L; list[n - 1] = { x: B.x - (B.x - A.x) * k, y: B.y - (B.y - A.y) * k }; return list; };
   pts = trim(pts.slice(), 40); pts = trim(pts.slice().reverse(), 30).reverse();
+  cv._mvPts = pts;
   let d = 'M' + pts[0].x + ' ' + pts[0].y;
   for (let k = 1; k < pts.length - 1; k++){
     const A = pts[k - 1], B = pts[k], C = pts[k + 1], r = Math.min(24, Math.hypot(B.x - A.x, B.y - A.y) / 2, Math.hypot(C.x - B.x, C.y - B.y) / 2);
@@ -3246,12 +3245,19 @@ function drawMvArrow_(c){
   const hx = Math.round(Math.abs(q.x - p.x) / 50), vy = Math.round(Math.abs(q.y - p.y) / 60), parts = [];
   if (hx) parts.push(hx + (hx === 1 ? ' Slip' : ' Slips') + ' to the ' + (q.x > p.x ? 'Right' : 'Left'));
   if (vy) parts.push(vy + (vy === 1 ? ' Slip ' : ' Slips ') + (q.y > p.y ? 'Down' : 'Up'));
-  const cEl = (c.closest('.sbp') || document).querySelector('.mv-count'); if (cEl) cEl.textContent = parts.join(' \u00b7 ');
+  // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
+  let lab = '';
+  if (parts.length){
+    const pts = cv._mvPts || [p, q]; let best = null;
+    for (let k = 1; k < pts.length; k++){ const A = pts[k - 1], B = pts[k], L = Math.hypot(B.x - A.x, B.y - A.y), hz = Math.abs(B.x - A.x) >= Math.abs(B.y - A.y); if (!best || (hz && !best.hz) || (hz === best.hz && L > best.L)) best = { A, B, L, hz }; }
+    const mx = (best.A.x + best.B.x) / 2, my = (best.A.y + best.B.y) / 2;
+    lab = '<text x="' + (best.hz ? mx : mx + 28) + '" y="' + (best.hz ? my - 24 : my) + '" text-anchor="' + (best.hz ? 'middle' : 'start') + '" font-size="34" font-weight="800" fill="#0b1a2b" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="inherit">' + esc(parts.join(' \u00b7 ')) + '</text>';
+  }
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'mv-arrow-svg'); svg.setAttribute('width', cv.offsetWidth); svg.setAttribute('height', cv.offsetHeight);
   svg.innerHTML = '<defs><marker id="mvAh" markerUnits="userSpaceOnUse" markerWidth="52" markerHeight="52" refX="38" refY="26" orient="auto"><path d="M2 2 L48 26 L2 50 Z" fill="#0b1a2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></marker></defs>' +
     '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/>' +
-    '<path d="' + d + '" fill="none" stroke="#0b1a2b" stroke-width="15" stroke-linecap="round" stroke-dasharray="1 26" marker-end="url(#mvAh)"/>';
+    '<path d="' + d + '" fill="none" stroke="#0b1a2b" stroke-width="15" stroke-linecap="round" stroke-dasharray="1 26" marker-end="url(#mvAh)"/>' + lab;
   cv.appendChild(svg);
 }
 function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); drawMvArrow_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
@@ -3264,7 +3270,7 @@ function moveScreenHtml_(t, boat, who, mine){
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
   return '<div class="sbp' + (marinaPreset_() ? ' mv-wide' : '') + '"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
-    (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-aw"><div class="mv-count"></div><div class="mv-arrow">&rarr;</div></div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
+    (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
     '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
     '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
     '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
