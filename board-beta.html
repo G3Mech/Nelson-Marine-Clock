@@ -1021,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200125';
+const BUILD_VERSION = '202612200127';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2695,6 +2695,13 @@ function renderLandBox_(){
   box.innerHTML = col('stands', 'On stands', 'stand') + col('trailer', 'Trailer', 'trailer') + col('left', 'Left the yard', 'yard') +
     (un.length ? '<div class="land-unas" id="unasBox"><div class="land-h">Unassigned &middot; ' + un.length + (un.length === 1 ? ' boat' : ' boats') + ' &middot; drag into a slip or a spot above</div><div class="land-row">' + un.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') + '</div></div>' : '');
 }
+// Slip chart sounds: lift, drop, select, and a low tone for a refused or unusual choice.
+function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
+  if (kind === 'pick') tone(c, 520, t, 0.07);
+  else if (kind === 'drop'){ tone(c, 660, t, 0.09); tone(c, 880, t + 0.09, 0.13); }
+  else if (kind === 'sel') tone(c, 740, t, 0.08);
+  else if (kind === 'no'){ tone(c, 220, t, 0.14); tone(c, 175, t + 0.12, 0.18); }
+} catch (e) {} }
 (function(){
   let st = null, justDragged = false;
   const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip], [data-dest]') : null; };
@@ -2707,7 +2714,7 @@ function renderLandBox_(){
     if (!st) return;
     if (!st.ghost){
       if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
-      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost);
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick');
     }
     st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
     const t = targetAt(e.clientX, e.clientY);
@@ -2723,8 +2730,8 @@ function renderLandBox_(){
       const t = targetAt(e.clientX, e.clientY);
       if (t && !(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== s.boatId).length >= LOC_CAP_[t.dataset.dest])){
         const key = t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest;
-        applyDest_(s.boatId, key); renderSlipChartTab(); if (typeof render === 'function') render();
-      }
+        applyDest_(s.boatId, key); renderSlipChartTab(); if (typeof render === 'function') render(); mmSnd_('drop');
+      } else if (t) mmSnd_('no');
     }
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
@@ -3080,13 +3087,13 @@ function pickDest_(key){
     let ov = document.getElementById('destConfirmOverlay');
     if (!ov){ ov = document.createElement('div'); ov.id = 'destConfirmOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title" style="font-size:22px">Are you sure you want to select ' + esc(destName_(key)) + '?</div><div class="sbp-sub">The work order said ' + esc(tgt.n) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-cancel" style="flex:1" onclick="destConfirm_(\'\')">Back</button><button class="sbp-save" style="flex:1" onclick="destConfirm_(' + jsArg(key) + ')">Yes, ' + esc(destName_(key)) + '</button></div></div></div>';
-    ov.style.display = 'flex'; return;
+    ov.style.display = 'flex'; mmSnd_('no'); return;
   }
-  doneRev_.dest = key; renderDoneReview_();
+  doneRev_.dest = key; renderDoneReview_(); mmSnd_('sel');
 }
 function destConfirm_(key){
   const ov = document.getElementById('destConfirmOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; }
-  if (key && doneRev_){ doneRev_.dest = key; renderDoneReview_(); }
+  if (key && doneRev_){ doneRev_.dest = key; renderDoneReview_(); mmSnd_('sel'); }
 }
 function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
