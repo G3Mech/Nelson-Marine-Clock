@@ -142,7 +142,7 @@
   .parts-tab-row .p-meta{ color:var(--slate); font-size:12px; text-align:right; flex-shrink:0; line-height:1.5; }
   .slip-chart-hint{ color:var(--slate); font-size:13px; max-width:640px; margin:0 0 18px; line-height:1.5; }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
-  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(21,60px); grid-template-rows:repeat(17,42px) 80px repeat(32,42px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(17,46px) 80px repeat(32,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
   .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
   .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
@@ -152,15 +152,15 @@
   .mm-slip.off{ cursor:not-allowed; opacity:.45; } .mm-slip.occ.off{ opacity:.6; }
   .mm-slip.cur{ border-style:dashed; border-color:var(--brass); } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
-  .mv-map .slip-chart-canvas.marina{ zoom:.7; border:none; border-radius:0; }
+  .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
-  .mm-dock.thin{ height:20px; } .mm-dock.half{ width:30px; justify-self:start; margin-left:4px; } .mm-dock.thin.top{ align-self:start; } .mm-dock.thin.bottom{ align-self:end; }
+  .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:end; margin-bottom:4px; } .mm-dock.thin.top{ justify-self:start; } .mm-dock.thin.bottom{ justify-self:end; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl.other{ background:repeating-linear-gradient(135deg,#dfe5ec,#dfe5ec 10px,#e9eef4 10px,#e9eef4 20px); border:2px dashed #b9c4d1; color:#6d7b8c; }
   .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
-  .mm-lbl.well{ margin:24px 0; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
+  .mm-lbl.well{ margin:0 24px; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
   .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
   .mm-lbl.sluice{ background:#d4e4f4; border:2px dashed #7da3cc; color:#34567d; }
   .mm-lbl.office{ background:#e8dcc4; border:2px solid #b8a67a; color:#4a3f22; }
@@ -953,7 +953,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200009';
+const BUILD_VERSION = '202612200012';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2556,16 +2556,25 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
+const MM_COLS_ = 21;
 function marinaHtml_(pick){
   const byNum = {};
   (DATA.locations || []).forEach(l => { byNum[parseInt(slipNum_(l), 10)] = l; });
-  const decor = MM_DECOR_.map(d => '<div class="' + d.cls + '" style="grid-row:' + d.row + ' / span ' + d.h + '; grid-column:' + d.col + ' / span ' + d.w + '"><span>' + esc(d.label) + '</span></div>').join('');
+  // Landscape: the plan is turned a quarter turn (old top is now the left edge).
+  const T = (r, c, rs, cs) => ({ r: MM_COLS_ - c - cs + 2, c: r, rs: cs, cs: rs });
+  const decor = MM_DECOR_.map(d => {
+    const g = T(d.row, d.col, d.h, d.w);
+    let cls = d.cls.replace(/\s+v\b/, '');
+    if (/mm-dock|channel/.test(cls) && !/thin|half/.test(cls) && g.rs > g.cs) cls += ' v';
+    return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
+  }).join('');
   const slips = MM_PIERS_.map(pr => {
     let out = '';
     pr.labels.forEach((k, i) => {
       const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
       const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
-      const rs = pr.dir === 'h' ? 2 : 1, cs = pr.dir === 'v' ? 2 : 1;
+      const rs0 = pr.dir === 'h' ? 2 : 1, cs0 = pr.dir === 'v' ? 2 : 1;
+      const g = T(r0, c0, rs0, cs0);
       let cls = 'mm-slip', click = '';
       if (pick) {
         const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
@@ -2575,7 +2584,7 @@ function marinaHtml_(pick){
         cls += boat ? ' occ' : '';
         if (boat) click = ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
-      out += '<div class="' + cls + '" style="grid-row:' + r0 + ' / span ' + rs + ';grid-column:' + c0 + ' / span ' + cs + '"' + click + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
     return out;
   }).join('');
@@ -2586,6 +2595,10 @@ function renderMarinaMap_(){
   canvas.className = 'slip-chart-canvas marina';
   ['editLayoutBtn', 'addPierBtn', 'slipChartHint', 'editLayoutHint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
   canvas.innerHTML = marinaHtml_(null);
+  canvas.style.zoom = '';
+  const w = canvas.offsetWidth, h = canvas.offsetHeight, top = canvas.getBoundingClientRect().top;
+  const availW = (canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth) - 24;
+  if (w && h) canvas.style.zoom = String(Math.max(0.45, Math.min(1, availW / w, (window.innerHeight - top - 24) / h)));
 }
 function renderSlipChartTab(){
   const canvas = document.getElementById('slipChartCanvas');
