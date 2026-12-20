@@ -309,6 +309,11 @@
   .mm-lbl.pad{ background:#b3b9c1; border:3px solid #5f6770; color:#22272c; }
   .mm-lbl.office{ background:#f3e6c4; border:2px solid var(--brass); color:var(--brass-ink); }
   .mm-sec + .mm-sec{ border-top-color:var(--navy); } .mm-ttl{ border-bottom-color:rgba(22,54,92,.45); }
+  .mm-slip.cur, .mm-sec.cur{ border:5px solid #c2492b !important; box-shadow:0 0 0 8px rgba(194,73,43,.4) !important; animation:mvpulseR 1.4s ease-in-out infinite; position:relative; z-index:2; }
+  .mm-slip.cur::after, .mm-sec.cur::after{ content:'NOW'; background:#c2492b; color:#fff; font-size:14px; font-weight:800; padding:1px 5px; border-radius:5px; margin-top:2px; }
+  .mm-slip.sel:not(.tgt):not(.cur), .mm-sec.sel:not(.tgt):not(.cur){ box-shadow:0 0 0 6px rgba(217,164,65,.6); position:relative; z-index:2; }
+  .mm-slip.cur.sel{ border-color:var(--brass) !important; } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
+@keyframes mvpulseR{0%,100%{box-shadow:0 0 0 4px rgba(194,73,43,.4)}50%{box-shadow:0 0 0 10px rgba(194,73,43,.15)}}
 :root{ --navy:#16365c; --blue:#1d5fa8; --tint:#e3edf8; }
 .sc-ov{ position:fixed; top:0; bottom:0; left:50%; width:min(100%, 430px); transform:translateX(-50%); box-shadow:0 0 0 100vmax rgba(11,26,43,.55); z-index:95; background:#d3e3f3; display:none; flex-direction:column; }
 .sc-ov.show{ display:flex; }
@@ -373,6 +378,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .sc-chip{ flex:1; min-height:56px; border-radius:14px; border:2px solid var(--tint); background:var(--tint); color:var(--navy); font-size:14px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; }
 .sc-chip b{ font-size:20px; font-weight:700; }
 .sc-chip.un{ border-color:#c2492b; background:#fdeae4; color:#7a2410; }
+.sc-ov.pick .sc-tg{ display:none !important; } .sc-ov.pick .sc-bar{ display:flex !important; }
+.sc-chip.go{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); } .sc-chip.go:disabled{ opacity:.5; }
 .sc-chip.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
 .sc-list{ flex:none; max-height:42%; overflow-y:auto; background:#fff; border-top:1px solid var(--line); padding:8px 24px; }
 .sc-list h3{ margin:8px 0; font-size:14px; font-weight:600; color:var(--muted,#5b6777); }
@@ -629,7 +636,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200607';
+const BUILD_VERSION = '202612200617';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1678,7 +1685,7 @@ function renderBoatProfile(){
 
   const cust = customerById(boat.customerId);
   const loc = slipForBoat(boat.boatId);
-  const locLabel = loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+  const locLabel = loc ? (typeof slipDisp_ === 'function' ? slipDisp_(loc.slipId) : 'Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[boat.locType] || (typeof LOC_NAME_ !== 'undefined' && LOC_NAME_[boat.locType]) || 'Yard');
   const openTasks = DATA.tasks.filter(t => t.boatId === boat.boatId && t.status !== 'done')
     .sort((a,b)=>(a.priority||2)-(b.priority||2) || (a.order||0)-(b.order||0));
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boat.boatId)
@@ -1709,7 +1716,7 @@ function renderBoatProfile(){
       (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
-        '<button class="pill loc" onclick="openLocationSheet('+jsArg(boat.boatId)+')">'+ic_(I_.mapPin, 16)+esc(locLabel)+'</button>' +
+        '<button class="pill loc" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+ic_(I_.mapPin, 16)+esc(locLabel)+'</button>' +
         '<span class="pill wo">'+esc(woPill)+'</span>' +
       '</div>' +
     '</div></div><div class="pf-right">' +
@@ -2763,7 +2770,8 @@ let scZoom_ = null, scList_ = '', scFit_ = 1;
 window.MM_PORTRAIT_ = true; window.scTurn_ = 0; window.scManual_ = 0;
 function scLand_(type){ return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId)); }
 function scUnassigned_(){ return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType])); }
-function openSlipChart_(){
+function openSlipChart_(pickBoatId){
+  window.scPick_ = (typeof pickBoatId === 'string' && pickBoatId) ? { me: pickBoatId, sel: '' } : null;
   menuOverlay.classList.remove('show');
   let ov = document.getElementById('scOverlay');
   if (!ov){
@@ -2775,18 +2783,36 @@ function openSlipChart_(){
     document.getElementById('scRot').addEventListener('click', () => { window.scManual_ = window.scManual_ === 0 ? 1 : (window.scManual_ === 1 ? -1 : 0); applyTurn_(); renderSlipChart_(true); });
   }
   scList_ = '';
+  ov.classList.toggle('pick', !!window.scPick_); ov.classList.remove('collapsed');
   window.scManual_ = 0; applyTurn_();
   try { const de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (_) {}
   ov.classList.add('show');
   renderSlipChart_(true);
 }
 function scNat_(){ return window.innerWidth > window.innerHeight && window.innerHeight <= 600; }
-function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); const nk = (nat ? 'n' : 'm' + window.scManual_); const isTl = nat || window.scTurn_ !== 0; if (ov._key !== nk) { ov.classList.toggle('collapsed', isTl); const tg = document.getElementById('scTg'); if (tg) tg.setAttribute('aria-expanded', String(!isTl)); } ov._key = nk; }
+function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); const nk = (nat ? 'n' : 'm' + window.scManual_); const isTl = nat || window.scTurn_ !== 0; if (ov._key !== nk && !window.scPick_) { ov.classList.toggle('collapsed', isTl); const tg = document.getElementById('scTg'); if (tg) tg.setAttribute('aria-expanded', String(!isTl)); } ov._key = nk; }
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
-function closeSlipChart_(){ closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
+function scDestName_(k){ return k.indexOf('slip:') === 0 ? slipDisp_(k.slice(5)) : (LOC_NAME_[k] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[k] || k); }
+function pickDest_(k){ if (!window.scPick_) return; window.scPick_.sel = window.scPick_.sel === k ? '' : k; renderSlipChart_(false); }
+function openSlipPicker_(boatId){ openSlipChart_(boatId); }
+async function scPickConfirm_(){
+  const pk = window.scPick_; if (!pk || !pk.sel) return;
+  const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
+  closeSlipChart_();
+  if (cur) cur.boatId = '';
+  if (key.indexOf('slip:') === 0){ const id = key.slice(5), l = (DATA.locations || []).find(x => x.slipId === id); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
+  else if (boat) boat.locType = key;
+  if (currentProfileBoatId === boatId) renderBoatProfile();
+  try {
+    if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); }
+    else { if (cur) await postToSheet('clearSlip', { locationId: cur.slipId }); await postToSheet('updateBoat', { id: boatId, locType: key }); }
+    await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
+  } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
+}
+function closeSlipChart_(){ window.scPick_ = null; const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
   const vp = document.getElementById('scVp'), cv = document.getElementById('scCanvas');
-  cv.innerHTML = marinaHtml_(null);
+  cv.innerHTML = marinaHtml_(window.scPick_ ? { me: window.scPick_.me, sel: window.scPick_.sel, tgt: '' } : null);
   cv.classList.toggle('port', !!window.MM_PORTRAIT_); document.getElementById('scOverlay').classList.toggle('port', !!window.MM_PORTRAIT_);
   if (first){
     cv.style.zoom = '';
@@ -2795,7 +2821,12 @@ function renderSlipChart_(first){
     scZoom_ = window.MM_PORTRAIT_ ? Math.max((vp.clientWidth - 8) / w, 0.5) : Math.max(scFit_, 0.45);
     cv.style.zoom = String(scZoom_);
     mapZoomInit_(vp, cv, () => scFit_, z => { scZoom_ = z; });
-    vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) * (window.MM_PORTRAIT_ ? 0.5 : 0.62)); vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) * (window.MM_PORTRAIT_ ? 0.62 : 0.55));
+    vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) * (window.MM_PORTRAIT_ ? 0.5 : 0.62)); vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) * (window.MM_PORTRAIT_ ? 0.62 : 0.55)); if (window.scPick_){ const cu = cv.querySelector('.mm-slip.cur, .mm-sec.cur'); if (cu) cu.scrollIntoView({ block: 'center', inline: 'center' }); }
+  }
+  if (window.scPick_){
+    const pk = window.scPick_, pc = (k, label) => '<button class="sc-chip' + (pk.sel === k ? ' on' : '') + '" onclick="pickDest_(\'' + k + '\')">' + label + '</button>';
+    document.getElementById('scBar').innerHTML = pc('stands', 'On stands') + pc('trailer', 'Trailer') + pc('left', 'Left the yard') + '<button class="sc-chip go" ' + (pk.sel ? '' : 'disabled ') + 'onclick="scPickConfirm_()">' + (pk.sel ? 'Move to ' + esc(scDestName_(pk.sel)) : 'Pick a spot') + '</button>';
+    document.getElementById('scListBox').style.display = 'none'; return;
   }
   const chip = (key, label, n, cls) => '<button class="sc-chip ' + (cls || '') + (scList_ === key ? ' on' : '') + '" onclick="scToggleList_(\'' + key + '\')"><b>' + n + '</b>' + label + '</button>';
   document.getElementById('scBar').innerHTML = chip('stands', 'Stands', scLand_('stands').length) + chip('trailer', 'Trailer', scLand_('trailer').length) + chip('left', 'Left', scLand_('left').length) + chip('un', 'Unassigned', scUnassigned_().length, 'un');
