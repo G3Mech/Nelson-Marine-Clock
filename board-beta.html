@@ -1023,7 +1023,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200206';
+const BUILD_VERSION = '202612200209';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3207,9 +3207,11 @@ function openMoveBrief_(t){
     '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
     '<div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div></div>' +
     '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
+  ov._fromProfile = document.getElementById('profileView').style.display === 'block';
   ov.style.display = 'flex'; scrollMvMap_();
 }
-function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; } }
+// "Got it" closes the briefing, and the boat profile too when the task was started from it.
+function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov){ const fromProfile = ov._fromProfile; ov._fromProfile = false; ov.style.display = 'none'; ov.innerHTML = ''; if (fromProfile && currentProfileBoatId) closeBoatProfile(); } }
 // Finds a path over open water from slip a to slip b that never crosses another slip, dock, pad or building.
 function mvRoute_(cv, cr, z, a, b, p, q){
   const CS = 12, W = Math.ceil(cv.offsetWidth / CS), H = Math.ceil(cv.offsetHeight / CS);
