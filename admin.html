@@ -1293,7 +1293,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201540';
+const BUILD_VERSION = '202612201555';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -2814,7 +2814,20 @@ function renderMissingWoDetail(boatId){
       (rows || '<tr><td colspan="3">Nothing here.</td></tr>') +
       '</tbody></table>' +
       '<div class="billing-total">Total hours so far: '+totalHours.toFixed(2)+'</div>' +
+      '<div style="margin-top:10px;"><button class="btn primary" onclick="createWoFromMissing('+jsArg(boatId)+')">Create Work Order</button></div>' +
     '</div>';
+}
+// Opens New work order for this boat with its finished, unbilled tasks as the
+// first items in the list (a blank row follows for anything else to add).
+function createWoFromMissing(boatId){
+  const boat = boatById(boatId);
+  if (!boat) return;
+  const done = (DATA.completedTasks || []).filter(t => t.boatId === boatId && !t.workOrder);
+  showTab('assign');
+  selectCustomerAndBoat(boat.customerId, boatId);
+  document.getElementById('assignWO').value = '';
+  taskDrafts = done.map(t => ({ kind:'task', name: t.name || '', dest:'' })).concat([{ kind:'task', name:'', dest:'' }]);
+  renderTaskDrafts();
 }
 // ---- Flagged as Incompletable: tasks the phone crew marked as unable to
 // complete as-is. These live in Active Tasks (status: 'flagged') rather
