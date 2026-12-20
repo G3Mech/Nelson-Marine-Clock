@@ -148,6 +148,8 @@
   /* sheets */
   .overlay{ position:fixed; inset:0; background:rgba(11,26,43,.55); z-index:60; display:none; align-items:flex-end; justify-content:center; }
   .overlay.show{ display:flex; }
+  .overlay, .sheet, .menu{ overscroll-behavior:contain; }
+  html:has(.overlay.show), body:has(.overlay.show), html:has(.menu.show), body:has(.menu.show), html:has(.viewer.show), body:has(.viewer.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
   .sheet-head{ display:flex; align-items:center; gap:8px; }
@@ -296,6 +298,7 @@
 .sc-ov{ position:fixed; top:0; bottom:0; left:50%; width:min(100%, 430px); transform:translateX(-50%); box-shadow:0 0 0 100vmax rgba(11,26,43,.55); z-index:95; background:#d3e3f3; display:none; flex-direction:column; }
 .sc-ov.show{ display:flex; }
 .sc-ov.turn{ top:50%; bottom:auto; left:50%; width:100vh; width:100dvh; height:min(100vw,430px); transform:translate(-50%,-50%) rotate(90deg); }
+.sc-vp .mm-dock.half{ height:auto; align-self:stretch; margin-top:0; }
 .port .mm-dock.thin{ width:auto; height:20px; justify-self:stretch; } .port .mm-dock.thin.top{ align-self:start; } .port .mm-dock.thin.bottom{ align-self:end; }
 .port .mm-lbl.well{ margin:22px 12px; } .port .mm-dock.thin{ margin:0 12px; }
 .sc-ov.tl.show{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto minmax(0,1fr) auto; }
@@ -570,7 +573,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200452';
+const BUILD_VERSION = '202612200459';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1183,6 +1186,11 @@ document.getElementById('boatSearch').addEventListener('focus', renderSearchSugg
 document.getElementById('boatSearch').addEventListener('blur', () => {
   setTimeout(() => { document.getElementById('searchSuggestions').classList.remove('show'); }, 150);
 });
+
+// Keep the page behind a pop-up from scrolling: a drag that starts on the
+// dimmed backdrop (not inside the sheet) is ignored, and the :has() rule
+// above locks the page itself while any pop-up is showing.
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.classList && (t.classList.contains('overlay') || t.classList.contains('viewer')) && t.classList.contains('show')) e.preventDefault(); }, { passive: false });
 
 function openBoatProfile(boatId){
   currentProfileBoatId = boatId;
