@@ -645,7 +645,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200639';
+const BUILD_VERSION = '202612200659';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1141,6 +1141,9 @@ function openSetup(){
       saveCurrentUser(btn.dataset.name);
       whoName.textContent = currentUser;
       overlay.style.display='none';
+      // Re-draw the clock and the boat page for the new person, so the
+      // previous person's running timer doesn't stay on screen.
+      try { if (currentProfileBoatId) renderBoatProfile(); else renderDock_(null); } catch (_) {}
       if (pendingAfterSignIn){ const fn = pendingAfterSignIn; pendingAfterSignIn = null; fn(); }
     });
   });
@@ -1777,7 +1780,7 @@ function taskRowBeta_(t){
         : '<span class="timing-tag" data-task="'+esc(t.taskId)+'" data-short="1">'+fmtShortTime(ms)+'</span>';
       right = badges + mineHtml;
     } else {
-      right = badges + '<button class="row-btn" onclick="joinTask_('+id+')">Start</button>';
+      right = badges + '<button class="row-btn" onclick="joinTask_('+id+')">'+(clocksOn_() && t.status === 'active' ? 'Join' : 'Start')+'</button>';
     }
   } else if (!isTimed_(t)){
     right = '<button class="row-btn brass" onclick="finishTaskBeta('+id+')">Done</button>';
