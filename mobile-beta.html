@@ -150,7 +150,7 @@
   .overlay.show{ display:flex; }
   .overlay, .sheet, .menu{ overscroll-behavior:contain; }
   .sheet > *{ flex-shrink:0; }
-  .sheet.full{ height:100vh; height:100dvh; max-height:none; border-radius:0; padding-top:calc(12px + env(safe-area-inset-top)); }
+  .sheet.full{ height:calc(100vh - 32px); height:calc(100dvh - 32px - env(safe-area-inset-top)); max-height:none; }
   html:has(.overlay.show), body:has(.overlay.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
@@ -575,7 +575,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200511';
+const BUILD_VERSION = '202612200513';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
