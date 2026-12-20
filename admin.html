@@ -405,7 +405,6 @@
   .locico{ display:inline-block; width:18px; height:18px; flex:none; }
   .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c2.1 2.2 3 4.7 3 7.7v4.3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4.3c0-3 .9-5.5 3-7.7z'/%3E%3Cpath d='M3 4v16.5h18V4'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.hook{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M3 10.5L12.5 1' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 12L19.5 0.5' stroke='black' stroke-width='1.8'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='%23d9a441' d='M7.5 1.5h9L20 4.5l-3 7H7l-3-7z'/%3E%3Cpath d='M12 11V13A4.4 4.4 0 1 0 16.4 17.4V16' fill='none' stroke='%23d9a441' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .locico.lift{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 3.5h19'/%3E%3Cpath d='M4.5 3.5v14.5'/%3E%3Cpath d='M19.5 3.5v14.5'/%3E%3Crect x='2.5' y='18' width='4' height='3.5' rx='1'/%3E%3Crect x='17.5' y='18' width='4' height='3.5' rx='1'/%3E%3Cpath d='M9 3.5v6.5'/%3E%3Cpath d='M15 3.5v6.5'/%3E%3Cpath d='M9 10c0 4.2 6 4.2 6 0'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -785,7 +784,7 @@ function placeName_(key){
 // Place tag with the same icon Shop uses: boat in water for slips and the lift well,
 // stands, trailer, and a map pin for "left the yard" / on land.
 function placeIcon_(name){
-  return { 'On stands': 'stand', 'Trailer': 'trailer', 'Left the yard': 'yard', 'On land': 'yard', 'Crane Well': 'hook', 'L1': 'lift', 'L2': 'lift' }[name] || 'slip';
+  return { 'On stands': 'stand', 'Trailer': 'trailer', 'Left the yard': 'yard', 'On land': 'yard', 'Crane Well': 'hook' }[name] || 'slip';
 }
 function pinHtml_(name){ return '<span class="pin"><i class="locico ' + placeIcon_(name) + '"></i>' + esc(name) + '</span>'; }
 function isMoveName_(name){ return /^\s*(launch|haul|move)/i.test(name || ''); }
@@ -1294,7 +1293,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201530';
+const BUILD_VERSION = '202612201540';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
