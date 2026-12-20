@@ -53,7 +53,7 @@
   .stale-strip button, .build-stale-strip button{ border:0; border-radius:999px; padding:8px 16px; font-size:13px; font-weight:600; background:var(--white); color:var(--ink); flex-shrink:0; }
 
   /* top search */
-  .topbar{ display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--white); position:relative; z-index:30; }
+  .topbar{ display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--white); position:sticky; top:var(--sbh, 33px); z-index:30; }
   .search-wrap{ flex:1; position:relative; }
   .search-box{ display:flex; align-items:center; gap:8px; height:48px; padding:0 16px; border-radius:16px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
   .search-box input{ flex:1; min-width:0; border:0; background:transparent; font-size:15px; color:var(--text); outline:none; }
@@ -623,6 +623,7 @@ function showCrewLogin_(wasRejected){
         const json = await res.json();
         if (json && json.ok){
           saveCrewKey_(typed);
+          try { input.blur(); window.scrollTo(0, 0); } catch (_) {}
           location.reload();
           return;
         }
@@ -640,6 +641,11 @@ function showCrewLogin_(wasRejected){
   ov.style.display = 'flex';
   setTimeout(() => { const i = document.getElementById('crewLoginInput'); if (i) i.focus(); }, 50);
 }
+// Always open at the top, with the search bar and menu in view (after typing
+// the passcode the keyboard leaves the page scrolled down).
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch (_) {}
+function setSbh_(){ const s = document.querySelector('.statusbar'); if (s) document.documentElement.style.setProperty('--sbh', s.offsetHeight + 'px'); }
+window.addEventListener('load', setSbh_); window.addEventListener('resize', setSbh_); setTimeout(setSbh_, 300);
 if (!getCrewKey()) showCrewLogin_(false);
 // BUILD_VERSION is stamped by hand each time this file is shipped -- must
 // match version.json's "build" value at ship time. See checkForStaleBuild_
@@ -653,7 +659,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200725';
+const BUILD_VERSION = '202612200730';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
