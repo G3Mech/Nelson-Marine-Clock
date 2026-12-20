@@ -214,7 +214,7 @@
   .side{ width:220px; flex-shrink:0; background:var(--navy); color:var(--navy-label); display:flex; flex-direction:column; gap:2px; padding:18px 10px 14px; position:sticky; top:0; height:calc(100vh / 1.15); overflow-y:auto; } /* body has zoom:1.15, which also scales vh */
   .side-brand{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; font-size:18px; color:#fff; padding:0 12px; }
   .side-sub{ font-size:12px; color:#9fbbd8; padding:0 12px 10px; }
-  .side-group{ font-size:12px; font-weight:700; letter-spacing:.1em; color:#d9a441; padding:16px 12px 5px; text-transform:uppercase; }
+  .side-group{ font-size:12px; font-weight:700; letter-spacing:.1em; color:#d9a441; padding:16px 12px 5px; text-transform:uppercase; text-decoration:underline; text-decoration-color:#d9a441; text-underline-offset:4px; text-decoration-thickness:2px; }
   .tabs{ display:contents; }
   .tab-btn{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:9px 12px; border:none; border-radius:8px; background:none; color:var(--navy-label); font-family:inherit; font-size:13.5px; font-weight:400; text-align:left; cursor:pointer; min-width:0; flex:0 0 auto; }
   .tab-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
@@ -1292,7 +1292,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201345';
+const BUILD_VERSION = '202612201400';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
