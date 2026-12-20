@@ -153,11 +153,13 @@
   .mm-slip.cur{ border-style:dashed; border-color:var(--brass); } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
+  .map-vp.on{ display:flex; overflow:auto; touch-action:none; border-radius:18px; -webkit-overflow-scrolling:touch; }
+  .map-vp.on .slip-chart-canvas.marina{ margin:auto; flex:none; }
   .sbp.mv-wide{ width:98vw; height:96vh; max-height:96vh; }
   .sbp.mv-wide .sbp-body{ flex:1; min-height:0; display:flex; flex-direction:column; padding:12px 20px 16px; overflow:hidden; }
   .sbp.mv-wide .dr-move{ flex:1; min-height:0; display:flex; flex-direction:column; }
-  .sbp.mv-wide .mv-map{ flex:1; min-height:0; max-height:none; margin-bottom:8px; display:flex; align-items:center; justify-content:center; overflow:auto; }
-  .sbp.mv-wide .mv-map .slip-chart-canvas.marina{ zoom:1; flex:none; }
+  .sbp.mv-wide .mv-map{ flex:1; min-height:0; max-height:none; margin-bottom:8px; display:flex; overflow:auto; touch-action:none; }
+  .sbp.mv-wide .mv-map .slip-chart-canvas.marina{ zoom:1; flex:none; margin:auto; }
   .sbp.mv-wide .mv-h{ margin:2px 0 6px; }
   .sbp.mv-wide .dr-move > .mv-grid{ flex:none; grid-template-columns:repeat(3,1fr); margin-bottom:6px; }
   .sbp.mv-wide .mv-tile.big{ min-height:60px; flex-direction:row; gap:12px; }
@@ -631,7 +633,7 @@
   </div>
   <p class="slip-chart-hint" id="slipChartHint">Tap an unassigned square to place a real slip there. Tap an occupied slip to jump to that boat. The small pencil on an already-placed slip lets you move it if it's in the wrong spot.</p>
   <p class="slip-chart-hint" id="editLayoutHint" style="display:none;">Drag a pier to reposition it. Tap the pencil on a pier to rename it, resize it, or delete it. New piers start in the bottom-left corner — drag them into place.</p>
-  <div class="slip-chart-canvas" id="slipChartCanvas"></div>
+  <div class="map-vp" id="slipVp"><div class="slip-chart-canvas" id="slipChartCanvas"></div></div>
 </div>
 
 <div class="parts-view" id="partsView" style="display:none;">
@@ -962,7 +964,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200017';
+const BUILD_VERSION = '202612200019';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2604,15 +2606,20 @@ function renderMarinaMap_(){
   canvas.className = 'slip-chart-canvas marina';
   ['editLayoutBtn', 'addPierBtn', 'slipChartHint', 'editLayoutHint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
   canvas.innerHTML = marinaHtml_(null);
+  const vp = document.getElementById('slipVp');
   canvas.style.zoom = '';
-  const w = canvas.offsetWidth, h = canvas.offsetHeight, top = canvas.getBoundingClientRect().top;
-  const availW = (canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth) - 24;
-  if (w && h) canvas.style.zoom = String(Math.max(0.45, Math.min(1, availW / w, (window.innerHeight - top - 24) / h)));
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  vp.classList.add('on'); vp.style.height = Math.max(300, window.innerHeight - vp.getBoundingClientRect().top - 16) + 'px';
+  const availW = vp.clientWidth - 24;
+  const fit = (w && h) ? Math.max(0.45, Math.min(1, availW / w, (vp.clientHeight - 24) / h)) : 1;
+  canvas.style.zoom = String(tabZoomKeep_ || fit);
+  mapZoomInit_(vp, canvas, () => fit, z => { tabZoomKeep_ = z; });
 }
 function renderSlipChartTab(){
   const canvas = document.getElementById('slipChartCanvas');
   if (marinaPreset_() && !editMode){ renderMarinaMap_(); return; }
-  if (canvas) canvas.className = 'slip-chart-canvas';
+  if (canvas){ canvas.className = 'slip-chart-canvas'; canvas.style.zoom = ''; }
+  { const vp = document.getElementById('slipVp'); if (vp){ vp.classList.remove('on'); vp.style.height = ''; } }
   const eb = document.getElementById('editLayoutBtn'); if (eb) eb.style.display = '';
   const hint = document.getElementById('slipChartHint'); if (hint) hint.style.display = editMode ? 'none' : 'block';
   if (editMode) renderPierEditor(); else renderSlipChart();
@@ -2937,11 +2944,53 @@ function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
   return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Confirm boat location</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
 }
+let mvZoomKeep_ = null, tabZoomKeep_ = null;
+function mapZoomInit_(vp, cv, getFit, onZoom){
+  if (vp._mz){ vp._mz.fit = getFit; vp._mz.onZoom = onZoom; return; }
+  const mz = vp._mz = { fit: getFit, onZoom, sup: false };
+  const pts = new Map(); let one = null, two = null, moved = false;
+  const z0 = () => parseFloat(cv.style.zoom) || 1;
+  const setZoom = (z, cx, cy) => {
+    const old = z0(); z = Math.max(mz.fit() * 0.85, Math.min(3, z)); if (Math.abs(z - old) < 0.001) return;
+    const r = vp.getBoundingClientRect(), px = (vp.scrollLeft + cx - r.left) / old, py = (vp.scrollTop + cy - r.top) / old;
+    cv.style.zoom = String(z);
+    vp.scrollLeft = px * z - (cx - r.left); vp.scrollTop = py * z - (cy - r.top);
+    if (mz.onZoom) mz.onZoom(z);
+  };
+  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+  vp.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
+    else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && two){ const m = mid(); setZoom(two.z * dist() / two.d, m.x, m.y); }
+    else if (pts.size === 1 && one){
+      const dx = e.clientX - one.sx, dy = e.clientY - one.sy;
+      if (!moved && Math.hypot(dx, dy) > 8){ moved = true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
+      if (moved){ vp.scrollLeft = one.sl - dx; vp.scrollTop = one.st - dy; }
+    }
+  });
+  const up = e => {
+    pts.delete(e.pointerId);
+    if (moved){ mz.sup = true; setTimeout(() => { mz.sup = false; }, 60); }
+    if (pts.size === 1){ const p = [...pts.values()][0]; one = { sx: p.x, sy: p.y, sl: vp.scrollLeft, st: vp.scrollTop }; two = null; }
+    if (pts.size === 0){ one = null; two = null; moved = false; }
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
+  vp.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, { passive: false });
+}
 function fitMvMap_(c){
   const cv = c.querySelector('.slip-chart-canvas'); if (!cv || !c.closest('.mv-wide')) return;
   cv.style.zoom = '1';
   const w = cv.offsetWidth, h = cv.offsetHeight; if (!w || !h) return;
-  cv.style.zoom = String(Math.max(0.4, Math.min(1.6, (c.clientWidth - 24) / w, (c.clientHeight - 24) / h)));
+  const fit = Math.max(0.4, Math.min(1.6, (c.clientWidth - 24) / w, (c.clientHeight - 24) / h));
+  cv.style.zoom = String(mvZoomKeep_ || fit);
+  mapZoomInit_(c, cv, () => fit, z => { mvZoomKeep_ = z; });
 }
 function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
@@ -2972,7 +3021,7 @@ function applyDest_(boatId, key){
 }
 function sbDone(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
-  doneRev_ = { taskId, who: who || '' };
+  doneRev_ = { taskId, who: who || '' }; mvZoomKeep_ = null;
   renderDoneReview_();
   clearInterval(doneRevTimer_); doneRevTimer_ = setInterval(refreshDoneParts_, 700);
 }
