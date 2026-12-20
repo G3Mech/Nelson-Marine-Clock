@@ -300,7 +300,7 @@
 .port .mm-lbl.well{ margin:22px 12px; } .port .mm-dock.thin{ margin:0 12px; }
 .sc-ov.tl.show{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto minmax(0,1fr) auto; }
 .sc-ov.tl .sc-head{ }
-.sc-ov.tl .sc-bar{ grid-column:1; grid-row:2; align-self:start; justify-self:start; z-index:2; border-bottom-right-radius:14px; border-bottom:0; flex-direction:column; align-items:stretch; gap:6px; padding:8px; border-top:0; border-right:0; overflow-y:auto; }
+.sc-ov.tl .sc-bar{ grid-column:1 / -1; grid-row:2; align-self:start; justify-self:end; margin:calc(env(safe-area-inset-top,0px) + 56px) 8px 0 0; max-height:calc(100% - 64px); z-index:2; border-radius:14px; border-bottom:0; box-shadow:0 2px 8px rgba(11,26,43,.35); flex-direction:column; align-items:stretch; gap:6px; padding:8px; border-top:0; border-right:0; overflow-y:auto; }
 .sc-ov.tl .sc-chip{ flex:none; min-height:44px; padding:0 12px; flex-direction:row; gap:8px; white-space:nowrap; justify-content:flex-start; }
 .sc-ov.tl .sc-vp{ grid-column:1 / -1; grid-row:2; }
 .sc-ov.tl .sc-list{ grid-column:1 / -1; grid-row:3; }
