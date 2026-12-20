@@ -299,7 +299,7 @@
 .port .mm-dock.thin{ width:auto; height:20px; justify-self:stretch; } .port .mm-dock.thin.top{ align-self:start; } .port .mm-dock.thin.bottom{ align-self:end; }
 .port .mm-lbl.well{ margin:22px 12px; } .port .mm-dock.thin{ margin:0 12px; }
 .sc-ov.tl.show{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto minmax(0,1fr) auto; }
-.sc-ov.tl .sc-head{ grid-column:1 / -1; grid-row:1; }
+.sc-ov.tl .sc-head{ }
 .sc-ov.tl .sc-bar{ grid-column:1; grid-row:2; align-self:start; justify-self:start; z-index:2; border-bottom-right-radius:14px; border-bottom:0; flex-direction:column; align-items:stretch; gap:6px; padding:8px; border-top:0; border-right:0; overflow-y:auto; }
 .sc-ov.tl .sc-chip{ flex:none; min-height:44px; padding:0 12px; flex-direction:row; gap:8px; white-space:nowrap; justify-content:flex-start; }
 .sc-ov.tl .sc-vp{ grid-column:1 / -1; grid-row:2; }
@@ -307,10 +307,11 @@
 .sc-ov.land{ left:0; width:100%; transform:none; box-shadow:none; }
 #scOverlay.land #scRot{ display:none; }
 .sc-ov.turn.l{ transform:translate(-50%,-50%) rotate(-90deg); }
-.sc-head{ flex:none; background:var(--nav); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top,0px) + 4px) 8px 4px 16px; }
+.sc-head{ position:absolute; top:0; right:0; z-index:5; background:none; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 0 0; pointer-events:none; }
+.sc-head .sc-btns{ pointer-events:auto; }
 .sc-title{ font-family:"Space Grotesk", Inter, sans-serif; font-size:16px; font-weight:600; }
 .sc-tw{ display:flex; flex-direction:column; align-items:flex-start; }
-.sc-tg{ border:0; background:none; color:#b8cde6; padding:0 12px 0 0; height:24px; display:none; align-items:center; }
+.sc-tg{ border:0; background:var(--nav); color:#fff; width:40px; height:40px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(11,26,43,.35); }
 .sc-ov.tl .sc-tg{ display:flex; }
 .sc-tg svg{ transition:transform .2s; }
 .sc-ov.collapsed .sc-tg svg{ transform:rotate(180deg); }
@@ -321,7 +322,7 @@
 .port .mm-lbl.zones .mm-ttl{ grid-column:1 / -1; grid-row:1; }
 .port .mm-lbl.zones .mm-sec{ grid-row:2; }
 .port .mm-sec + .mm-sec{ border-top:none; border-left:3px dotted var(--navy); }
-.sc-x{ width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.14); color:#fff; font-size:26px; line-height:1; display:flex; align-items:center; justify-content:center; }
+.sc-x{ width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); box-shadow:0 2px 8px rgba(11,26,43,.35); color:#fff; font-size:26px; line-height:1; display:flex; align-items:center; justify-content:center; }
 .sc-vp{ flex:1; min-height:0; overflow:auto; touch-action:none; position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .sc-vp .slip-chart-canvas.marina{ margin:0; border:none; border-radius:0; }
 .sc-bar{ flex:none; display:flex; gap:8px; padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px); background:var(--nav); border-top:0; }
@@ -562,7 +563,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200428';
+const BUILD_VERSION = '202612200345';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2662,7 +2663,7 @@ function openSlipChart_(){
   let ov = document.getElementById('scOverlay');
   if (!ov){
     ov = document.createElement('div'); ov.id = 'scOverlay'; ov.className = 'sc-ov';
-    ov.innerHTML = '<div class="sc-head"><div class="sc-tw"><div class="sc-title">Slip Chart</div><button class="sc-tg" id="scTg" aria-label="Show or hide boats not in the water" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="sc-btns"><button class="sc-x" id="scRot" aria-label="Rotate map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div></div><div class="sc-vp" id="scVp"><div class="slip-chart-canvas marina" id="scCanvas"></div></div><div class="sc-list" id="scListBox" style="display:none"></div><div class="sc-bar" id="scBar"></div>';
+    ov.innerHTML = '<div class="sc-head"><div class="sc-btns"><button class="sc-tg" id="scTg" aria-label="Show or hide boats not in the water" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sc-x" id="scRot" aria-label="Rotate map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div></div><div class="sc-vp" id="scVp"><div class="slip-chart-canvas marina" id="scCanvas"></div></div><div class="sc-list" id="scListBox" style="display:none"></div><div class="sc-bar" id="scBar"></div>';
     document.body.appendChild(ov);
     document.getElementById('scTg').addEventListener('click', () => { const c = ov.classList.toggle('collapsed'); document.getElementById('scTg').setAttribute('aria-expanded', String(!c)); });
     document.getElementById('scClose').addEventListener('click', closeSlipChart_);
@@ -2670,13 +2671,14 @@ function openSlipChart_(){
   }
   scList_ = '';
   window.scManual_ = 0; applyTurn_();
+  try { const de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (_) {}
   ov.classList.add('show');
   renderSlipChart_(true);
 }
 function scNat_(){ return window.innerWidth > window.innerHeight && window.innerHeight <= 600; }
 function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); ov._key = (nat ? 'n' : 'm' + window.scManual_); }
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
-function closeSlipChart_(){ const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
+function closeSlipChart_(){ try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
   const vp = document.getElementById('scVp'), cv = document.getElementById('scCanvas');
   cv.innerHTML = marinaHtml_(null);
