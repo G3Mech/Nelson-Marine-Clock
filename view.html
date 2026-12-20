@@ -116,9 +116,9 @@
 
 <div class="menu-overlay" id="menuOverlay">
   <button class="menu-close" id="menuCloseBtn" aria-label="Close menu">&times;</button>
-  <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode</a>
   <a class="menu-item" href="index.html">Mobile Mode</a>
   <a class="menu-item" href="task-history.html">Task History</a>
+  <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode (Tablet or PC Only)</a>
 </div>
 
 <div class="overlay" id="detailOverlay">
@@ -209,7 +209,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612200525';
+const BUILD_VERSION = '202612200535';
 
 // ======================= build-staleness check =======================
 // Same fix as index.html/board.html (see index.html's checkForStaleBuild_

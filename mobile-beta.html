@@ -400,10 +400,9 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
       <a class="menu-item" href="#" id="menuSlipChart">Slip Chart</a>
       <a class="menu-item" href="index.html">Mobile (classic)</a>
       <a class="menu-item" href="mobile-beta.html">Mobile <span class="tag">BETA</span></a>
-      <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode</a>
-      <a class="menu-item" href="board-beta.html">Shop <span class="tag">BETA</span></a>
       <a class="menu-item" href="view.html">View Work / Parts</a>
       <a class="menu-item" href="task-history.html">Task History</a>
+      <a class="menu-item" href="board.html" onclick="return confirmShopMode()">Shop Mode (Tablet or PC Only)</a>
     </nav>
   </div>
 </div>
@@ -587,7 +586,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200525';
+const BUILD_VERSION = '202612200535';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2702,13 +2701,21 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
 }
 // ---------------- Slip Chart screen (opened from the menu) ----------------
+let scPrevBoat_ = null;
 function jumpToSlipBoat(id){
+  if (!document.body.classList.contains('sc-peek-on')) scPrevBoat_ = currentProfileBoatId || null;
   document.body.classList.add('sc-peek-on'); scPeekX_();
   openBoatProfile(id);
   const app = document.querySelector('.app'); if (app) app.scrollTop = 0;
 }
 function scPeekX_(){ let x = document.getElementById('scPeekX'); if (!x){ x = document.createElement('button'); x.id = 'scPeekX'; x.setAttribute('aria-label', 'Close boat'); x.innerHTML = '&times;'; x.addEventListener('click', closePeek_); document.body.appendChild(x); } return x; }
-function closePeek_(){ document.body.classList.remove('sc-peek-on'); }
+function closePeek_(){
+  if (!document.body.classList.contains('sc-peek-on')) return;
+  document.body.classList.remove('sc-peek-on');
+  // Back to the boat that was open before the chart, not the one peeked at.
+  if (scPrevBoat_ !== currentProfileBoatId){ if (scPrevBoat_) openBoatProfile(scPrevBoat_); else { currentProfileBoatId = null; try { saveSearchProfileBoatId(null); } catch (_) {} renderBoatProfile(); } }
+  scPrevBoat_ = null;
+}
 let scZoom_ = null, scList_ = '', scFit_ = 1;
 window.MM_PORTRAIT_ = true; window.scTurn_ = 0; window.scManual_ = 0;
 function scLand_(type){ return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId)); }

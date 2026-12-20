@@ -142,6 +142,97 @@
   .parts-tab-row .p-meta{ color:var(--slate); font-size:12px; text-align:right; flex-shrink:0; line-height:1.5; }
   .slip-chart-hint{ color:var(--slate); font-size:13px; max-width:640px; margin:0 0 18px; line-height:1.5; }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 136px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
+  .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
+  .mm-slip.occ small{ color:var(--label); }
+  .mm-slip.occ:active{ background:var(--blue); }
+  .mm-slip.pick{ cursor:pointer; } .mm-slip.pick:active{ background:var(--brass-tint); }
+  .mm-slip.off{ cursor:not-allowed; opacity:.45; } .mm-slip.occ.off{ opacity:.6; }
+  .mv-now{ display:flex; align-items:center; gap:14px; margin-bottom:8px; flex:none; }
+  .mv-chip{ border-radius:14px; padding:6px 20px; display:flex; flex-direction:column; line-height:1.1; }
+  .mv-chip small{ font-size:12px; font-weight:800; letter-spacing:.1em; } .mv-chip b{ font-size:28px; }
+  .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
+  .mv-arrow{ font-size:32px; color:#5b6b7e; }
+  #moveBriefOverlay{ z-index:595 !important; }
+  #moveBlockOverlay{ z-index:700 !important; }
+  #destConfirmOverlay{ z-index:700 !important; }
+  .mv-brief .mm-slip, .mv-brief .mm-sec{ pointer-events:none; }
+  .mv-map .slip-chart-canvas.marina{ position:relative; }
+  .mv-arrow-svg{ position:absolute; left:0; top:0; pointer-events:none; z-index:5; overflow:visible; }
+  .mm-slip.cur, .mm-sec.cur{ border:5px solid #c2492b !important; box-shadow:0 0 0 8px rgba(194,73,43,.4) !important; animation:mvpulseR 1.4s ease-in-out infinite; position:relative; z-index:2; }
+  .mm-slip.cur::after, .mm-sec.cur::after{ content:'NOW'; background:#c2492b; color:#fff; font-size:14px; font-weight:800; padding:1px 5px; border-radius:5px; margin-top:2px; }
+  .mm-slip.tgt, .mm-sec.tgt{ border:5px solid #2f8f4e !important; background:#dcf2e3 !important; color:#14532d !important; box-shadow:0 0 0 8px rgba(47,143,78,.45); animation:mvpulseG 1.4s ease-in-out infinite; position:relative; z-index:2; }
+  @keyframes mvpulseR{ 50%{ box-shadow:0 0 0 14px rgba(194,73,43,.15); } } @keyframes mvpulseG{ 50%{ box-shadow:0 0 0 14px rgba(47,143,78,.15); } }
+  .mm-slip.tgt::after, .mm-sec.tgt::after{ content:'GO'; background:#2f8f4e; color:#fff; font-size:14px; font-weight:800; padding:1px 6px; border-radius:5px; margin-top:2px; }
+  .mm-slip.tgt.sel, .mm-sec.tgt.sel{ background:var(--brass) !important; color:var(--brass-ink) !important; border-color:#2f8f4e !important; animation:none; box-shadow:0 0 0 8px rgba(217,164,65,.55); }
+  .mm-slip.tgt.sel::after, .mm-sec.tgt.sel::after{ content:'\2713'; background:var(--brass-ink); color:#fff; }
+  .mm-slip.sel:not(.tgt):not(.cur), .mm-sec.sel:not(.tgt):not(.cur){ box-shadow:0 0 0 6px rgba(217,164,65,.6); position:relative; z-index:2; }
+  .mm-slip.cur.sel{ border-color:var(--brass) !important; } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
+  .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
+  .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
+  .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .tab-btn .count.alert{ background:#c2492b; color:#fff; }
+  .unas-notice{ background:#fde8e2; border:2px solid #c2492b; color:#7a2410; border-radius:14px; padding:10px 16px; font-weight:700; font-size:15px; margin-bottom:12px; }
+  .land-unas{ grid-column:1 / -1; background:#fde8e2; border:2px solid #c2492b; border-radius:18px; padding:10px 16px 12px; }
+  .land-unas .land-h{ color:#7a2410; } .land-unas .land-chip{ background:#fff; border-color:#c2492b; color:#7a2410; }
+  .land-box{ margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .land-zone{ background:#fff; border:2px solid #c9d9ea; border-radius:18px; padding:10px 16px 12px; min-height:96px; }
+  .land-zone.dropok{ background:var(--brass-tint); border-color:var(--brass); }
+  .land-h{ display:flex; align-items:center; gap:8px; } .land-h .locico{ width:22px; height:22px; }
+  .land-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin-bottom:8px; }
+  .land-row{ display:flex; flex-wrap:wrap; gap:8px; max-height:100px; overflow:auto; }
+  .land-chip{ touch-action:none; user-select:none; -webkit-user-select:none; display:flex; align-items:center; gap:10px; border:2px solid var(--navy); background:var(--tint); color:var(--navy); border-radius:12px; padding:6px 14px; min-height:52px; font-weight:700; font-size:16px; cursor:grab; }
+  .land-chip small{ display:block; font-size:12px; font-weight:600; color:#5b6b7e; } .land-chip .locico{ width:26px; height:26px; }
+  .land-empty{ color:#5b6b7e; font-size:15px; }
+  .land-ghost{ position:fixed; z-index:9999; pointer-events:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; padding:8px 16px; font-weight:700; font-size:16px; box-shadow:0 8px 24px rgba(11,26,43,.35); transform:translate(-50%,-120%); }
+  .mm-slip.dropok{ background:var(--brass-tint); border-color:var(--brass); box-shadow:0 0 0 3px var(--brass); }
+  .map-vp.on{ display:flex; overflow:auto; touch-action:none; border-radius:18px; -webkit-overflow-scrolling:touch; }
+  .map-vp.on .slip-chart-canvas.marina{ margin:auto; flex:none; }
+  .sbp.mv-wide{ width:98vw; height:96vh; max-height:96vh; }
+  .sbp.mv-wide .sbp-body{ flex:1; min-height:0; display:flex; flex-direction:column; padding:12px 20px 16px; overflow:hidden; }
+  .sbp.mv-wide .dr-move{ flex:1; min-height:0; display:flex; flex-direction:column; }
+  .sbp.mv-wide .mv-map{ flex:1; min-height:0; max-height:none; margin-bottom:8px; display:flex; overflow:auto; touch-action:none; }
+  .sbp.mv-wide .mv-map .slip-chart-canvas.marina{ zoom:1; flex:none; margin:auto; }
+  .sbp.mv-wide .mv-h{ margin:2px 0 6px; }
+  .sbp.mv-wide .dr-move > .mv-grid{ flex:none; grid-template-columns:repeat(3,1fr); margin-bottom:6px; }
+  .sbp.mv-wide .mv-tile.big{ min-height:60px; flex-direction:row; gap:12px; }
+  .sbp.mv-wide .mv-time{ margin-top:0; } .sbp.mv-wide .sbp-actions{ margin-top:8px !important; }
+  .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
+  .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:start; margin-top:4px; } .mm-dock.thin.top{ justify-self:end; } .mm-dock.thin.bottom{ justify-self:start; }
+  .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
+  .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
+  .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
+  .mm-lbl.other{ background:repeating-linear-gradient(135deg,#dfe5ec,#dfe5ec 10px,#e9eef4 10px,#e9eef4 20px); border:2px dashed #b9c4d1; color:#6d7b8c; }
+  .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
+  .mm-lbl.zones{ flex-direction:column; align-items:stretch; justify-content:stretch; padding:0; overflow:hidden; }
+  .mm-sec{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px; min-height:0; }
+  .mm-ttl{ flex:none; padding:4px; font-size:11px; font-weight:800; text-align:center; border-bottom:2px dashed rgba(0,0,0,.25); }
+  .mm-sec + .mm-sec{ border-top:3px dotted #8a97a6; }
+  .mm-sec span{ font-size:13px; font-weight:800; opacity:1; }
+  .mm-boat{ background:var(--navy); color:#fff; border-radius:8px; padding:6px 8px; font-size:12px; font-weight:700; text-transform:none; letter-spacing:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; max-width:100%; }
+  .mm-sec.dropok{ background:var(--brass-tint); box-shadow:inset 0 0 0 3px var(--brass); } .mm-sec.dropno{ box-shadow:inset 0 0 0 3px #c2492b; }
+  .mm-sec.pick{ cursor:pointer; } .mm-sec.off{ opacity:.5; cursor:not-allowed; } .mm-sec.cur{ box-shadow:inset 0 0 0 3px var(--brass); } .mm-sec.sel{ background:var(--brass); color:var(--brass-ink); }
+  .mm-lbl.well{ margin:0 24px; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
+  .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
+  .mm-lbl.sluice{ background:#d4e4f4; border:2px dashed #7da3cc; color:#34567d; }
+  .mm-lbl.office{ background:#e8dcc4; border:2px solid #b8a67a; color:#4a3f22; }
+  .mm-lbl.crane{ background:#f1dbe5; border:2px solid #c07a9b; color:#6b2b48; }
+  .mm-lbl.bay{ border:2px dashed #c07a9b; color:#6b2b48; background:transparent; font-style:italic; }
+  /* Slip chart palette: water blues, brass-wood docks, navy boats */
+  .slip-chart-canvas.marina{ background:#d3e3f3; border-color:#9fbbd8; } .mv-map{ background:#d3e3f3; border-color:#9fbbd8; }
+  .mm-dock{ background:#b08d57; color:#fff; box-shadow:inset 0 -2px 0 rgba(43,29,0,.2); }
+  .mm-slip{ border-color:#1d5fa8; background:#fff; }
+  .mm-slip.occ{ border-color:var(--navy); }
+  .mm-lbl.channel{ color:#1d5fa8; }
+  .mm-slip.crane-well{ background:#d5efdc; border-color:#2f8f4e; color:#14532d; } .mm-slip.crane-well.occ{ background:var(--navy); color:#fff; border-color:#2f8f4e; }
+  .mm-lbl.well{ background:#e3d4f3; border:2px dashed #7b4fb0; color:#3d1f66; }
+  .mm-lbl.sluice{ background:#a9c8e8; border:2px dashed #1d5fa8; color:var(--navy); }
+  .mm-lbl.crane{ background:#c5d0dd; border:2px solid var(--navy); color:var(--navy); }
+  .mm-lbl.pad{ background:#b3b9c1; border:3px solid #5f6770; color:#22272c; }
+  .mm-lbl.office{ background:#f3e6c4; border:2px solid var(--brass); color:var(--brass-ink); }
+  .mm-sec + .mm-sec{ border-top-color:var(--navy); } .mm-ttl{ border-bottom-color:rgba(22,54,92,.45); }
   .slip-chart-toolbar{ display:flex; gap:10px; margin-bottom:12px; }
   .edit-layout-btn, .add-pier-btn{
     padding:9px 16px; border-radius:20px; font-size:13px; font-weight:700; cursor:pointer;
@@ -281,13 +372,299 @@
   .parts-list-item .part-info span{color:var(--slate);font-size:12px;}
   .parts-list-item .part-del{background:none;border:none;color:var(--stop);font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0;}
 </style>
+<style id="shopBeta">
+  :root{ --nav:#0b1a2b; --navy:#16365c; --label:#b8cde6; --blue:#1d5fa8; --tint:#e3edf8; --brass:#d9a441; --brass-ink:#2b1d00; --brass-tint:#f8ecd2; --line:#dde3ea; --ink:#0b1a2b; --muted:#5b6777; --bg:#f7f5f1; }
+  body{ background:var(--bg); font-family:Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); }
+  header{ background:var(--nav) !important; }
+  .brand .sub{ color:var(--brass) !important; font-weight:600; }
+  .whoami-btn{ background:var(--navy) !important; color:#fff !important; border:none !important; border-radius:999px !important; }
+  .whoami-btn #whoamiName{ color:var(--brass) !important; }
+  .tab-bar{ background:#fff; border-bottom:1px solid var(--line); padding:8px 24px; gap:8px; }
+  .tab-btn{ border-radius:999px !important; padding:10px 18px !important; font-weight:600; background:transparent; color:var(--muted); border:none !important; }
+  .tab-btn.active{ background:var(--navy) !important; color:#fff !important; }
+  .body{ background:var(--bg); }
+  .right{ background:var(--bg); border-left:1px solid var(--line); }
+  .wo-grid{ display:block !important; columns:320px; column-gap:16px; }
+  .left{ padding:16px !important; }
+  .right{ flex:0 0 320px !important; min-width:0 !important; max-width:320px !important; }
+  .sb-card{ padding:14px; }
+  .sb-btn{ padding:10px 12px; white-space:nowrap; }
+  @media (max-width:900px){ .right{ flex-basis:280px !important; max-width:280px !important; } .tc-time{ font-size:34px; } }
+  .sb-card{ break-inside:avoid; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin:0 0 16px; }
+  .sb-head{ display:flex; gap:12px; align-items:flex-start; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .sb-head .grow{ flex:1; min-width:0; }
+  .sb-name{ font-size:18px; font-weight:700; }
+  .sb-sub{ font-size:13px; color:var(--muted); margin-top:2px; }
+  .sb-pills{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .sb-pill{ border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; border:2px solid var(--navy); color:var(--navy); background:#fff; }
+  .sb-pill.loc{ background:var(--navy); color:#fff; display:inline-flex; align-items:center; gap:6px; }
+  .mv-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-bottom:16px; }
+  .mv-tile{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:14px; min-height:72px; padding:8px; font-size:16px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; }
+  .mv-tile small{ font-size:12px; font-weight:600; color:#5b6b7e; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mv-tile.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .mv-tile.full{ background:#eef1f5; color:#8a97a6; cursor:not-allowed; }
+  .mv-tile .locico{ width:26px; height:26px; } .mv-tile.big{ min-height:88px; font-size:18px; } .mv-tile.big .locico{ width:32px; height:32px; }
+  .mv-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin:4px 0 8px; }
+  .mv-time{ text-align:center; color:#5b6b7e; font-size:14px; margin-top:4px; }
+  .dr-move{ margin-top:20px; } .dr-move .bp-h{ margin-bottom:8px; } .dr-move .sbp-chips{ margin-bottom:8px; } .dr-dest{ background:var(--brass-tint); border:2px solid var(--brass); color:var(--brass-ink); border-radius:12px; padding:10px 14px; font-weight:700; margin:0 0 20px; display:flex; align-items:center; gap:8px; justify-content:center; }
+  .dr-move.need{ border:2px solid var(--brass); background:var(--brass-tint); border-radius:14px; padding:12px; animation:drNeed .5s; } @keyframes drNeed{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+  .locico{ display:inline-block; width:18px; height:18px; flex:none; }
+  .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v11'/%3E%3Cpath d='M12 4l6 9h-6z'/%3E%3Cpath d='M4 15h16l-2.5 3.5h-11z'/%3E%3Cpath d='M2 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .sb-btn{ border-radius:12px; padding:10px 16px; font-weight:600; font-size:15px; cursor:pointer; border:2px solid var(--navy); background:#fff; color:var(--navy); }
+  .sb-row{ display:flex; align-items:center; gap:10px; min-height:56px; border-bottom:1px solid var(--line); }
+  .sb-row:last-child{ border-bottom:none; }
+  .sb-dot{ width:10px; height:10px; border-radius:50%; border:2px solid #8a94a3; flex:none; }
+  .sb-dot.run{ background:var(--blue); border-color:var(--blue); }
+  .sb-dot.paused{ border-color:var(--brass); }
+  .sb-task{ flex:1; font-weight:600; font-size:15px; min-width:0; cursor:pointer; }
+  .sb-task small{ display:block; font-weight:400; color:var(--muted); font-size:12px; }
+  .sb-time{ font-variant-numeric:tabular-nums; color:var(--muted); font-size:14px; }
+  .sb-time.run{ color:var(--blue); font-weight:700; font-size:16px; }
+  .sb-avs{ display:flex; }
+  .sb-av{ width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid #fff; margin-left:-6px; }
+  .sb-av.n1{ background:var(--navy); }
+  .sb-act{ border:none; border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; background:var(--blue); color:#fff; min-width:72px; box-shadow:0 2px 0 rgba(11,26,43,.25); }
+  .sb-act:active{ background:var(--navy); transform:translateY(1px); box-shadow:none; }
+  .sb-act.done{ background:var(--brass); color:var(--brass-ink); }
+  .sb-add{ margin-top:8px; width:100%; border:2px dashed var(--line); background:transparent; border-radius:12px; padding:8px; color:var(--muted); font-weight:600; cursor:pointer; }
+  .panel-title{ color:var(--muted); font-weight:600; }
+  .tc{ border-radius:16px; padding:16px; margin-bottom:12px; background:var(--navy); color:#fff; }
+  .tc.paused{ background:var(--brass-tint); color:var(--brass-ink); }
+  .tc-top{ display:flex; align-items:center; gap:10px; }
+  .tc-av{ width:32px; height:32px; border-radius:50%; background:var(--brass); color:var(--brass-ink); font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .tc-who{ flex:1; font-weight:600; font-size:16px; }
+  .tc-time{ font-family:"Space Grotesk", Inter, sans-serif; font-size:40px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .tc-task{ font-weight:600; margin-top:8px; }
+  .tc-meta{ font-size:13px; opacity:.8; }
+  .tc-btns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .tc-btns button{ border:none; border-radius:12px; height:48px; font-weight:600; font-size:16px; cursor:pointer; }
+  .tc-pause{ background:#fff; color:var(--ink); }
+  .tc-done{ background:var(--brass); color:var(--brass-ink); }
+  .tc-av{ flex:none; min-width:32px; aspect-ratio:1 / 1; }
+  .tc-who{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tc-time{ flex:none; white-space:nowrap; }
+  #doneReviewOverlay{ z-index:590 !important; }
+  .dr-check{ width:88px; height:88px; margin:4px auto 20px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(217,164,65,.4); }
+  .dr-check.play{ animation:drPop .5s ease-out; }
+  @keyframes drPop{ 0%{ transform:scale(.6); } 60%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
+  @media (prefers-reduced-motion: reduce){ .dr-check.play{ animation:none; } }
+  .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .dr-time span{ color:var(--muted); font-size:15px; }
+  .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .sbp-addedbox{ background:var(--brass-tint); border:2px solid var(--brass); border-radius:16px; padding:6px 16px 2px; margin:0 0 16px; }
+  .sbp-added-h{ display:flex; align-items:center; gap:10px; font-size:17px; font-weight:700; color:var(--brass-ink); padding:8px 0; }
+  .sbp-added-h b{ margin-left:auto; background:var(--brass); border-radius:999px; padding:2px 12px; font-size:15px; }
+  .sbp-check{ width:28px; height:28px; border-radius:50%; background:var(--brass); display:flex; align-items:center; justify-content:center; font-size:16px; flex:none; }
+  .sbp-addedbox .sbp-row{ border-bottom-color:#ecc979; }
+  .sbp-addedbox .sbp-row:last-child{ border-bottom:none; }
+  .sbp-addedbox .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
+  .pt-wide{ width:min(920px, 96vw) !important; }
+  .pt-wogrid{ columns:2 300px; column-gap:16px; }
+  .pt-wo{ cursor:default; padding:14px; margin-bottom:16px; }
+  .pt-wo.open{ border-color:var(--brass); }
+  .pt-chev{ color:var(--muted); font-size:18px; padding:8px; }
+  .pt-jobs{ margin-top:10px; border-top:1px solid var(--line); }
+  .pt-card.flash{ border-color:#2e9e5b; box-shadow:0 0 0 3px rgba(46,158,91,.25); }
+  .pt-toast{ position:fixed; left:50%; bottom:32px; transform:translate(-50%,20px); background:var(--nav); color:#fff; padding:16px 24px; border-radius:16px; font-size:17px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:900; box-shadow:0 8px 32px rgba(11,26,43,.4); border-left:6px solid var(--brass); }
+  .pt-toast.show{ opacity:1; transform:translate(-50%,0); }
+  .pt{ display:flex; gap:24px; padding:20px; align-items:flex-start; }
+  .pt-main{ flex:1; min-width:0; }
+  .pt-side{ flex:0 0 360px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .pt-search input{ background:#fff !important; color:var(--ink) !important; border:2px solid var(--line); border-radius:14px; padding:14px 18px; box-sizing:border-box; width:100%; font-size:18px !important; min-height:60px; margin-bottom:12px; }
+  .pt-card{ background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden; }
+  .pt-card.open{ border-color:var(--brass); }
+  .pt-row{ display:flex; align-items:center; gap:14px; padding:12px 16px; min-height:76px; cursor:pointer; }
+  .pt-row .grow{ flex:1; min-width:0; font-size:17px; }
+  .pt-row small, .pt-order small, .pt-use{ display:block; color:var(--muted); font-size:14px; }
+  .pt-stock{ text-align:center; min-width:64px; } .pt-stock b{ font-size:22px; display:block; }
+  .pt-badge{ background:var(--brass-tint); color:var(--brass-ink); border-radius:999px; padding:6px 12px; font-size:14px; font-weight:700; }
+  .pt-detail{ padding:0 16px 14px; background:#fbfaf7; border-top:1px solid var(--line); }
+  .pt-use{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; color:var(--ink); }
+  .pt-order{ border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; }
+  .pt-ohead{ display:flex; justify-content:space-between; font-size:17px; margin-bottom:2px; }
+  .pt-q{ font-weight:700; color:var(--blue); }
+  .pt-obtns{ display:flex; gap:8px; margin-top:12px; }
+  .pt-obtns button{ flex:1; min-height:52px; font-size:16px; }
+  .dr-bar{ position:relative; display:flex; height:18px; border-radius:9px; background:#e3e8ee; overflow:hidden; }
+  .dr-bar i{ display:block; height:100%; border-right:2px solid #fff; }
+  .dr-bar i:last-of-type{ border-right:none; }
+  .dr-tick{ position:absolute; top:0; bottom:0; width:3px; background:var(--ink); margin-left:-1px; }
+  .dr-estline{ display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin:6px 0 12px; }
+  .dr-estline b{ color:var(--ink); }
+  .dr-legend{ display:flex; flex-direction:column; gap:6px; padding-bottom:8px; }
+  .dr-bar + .dr-legend{ margin-top:16px; }
+  .dr-leg{ display:flex; align-items:center; gap:10px; font-size:17px; }
+  .dr-leg .grow{ flex:1; min-width:0; }
+  .dr-leg b{ font-variant-numeric:tabular-nums; }
+  .dr-leg small{ color:var(--muted); font-size:13px; min-width:76px; text-align:right; }
+  .dr-total{ border-top:2px solid var(--line); padding-top:10px; margin-top:4px; font-weight:700; font-size:19px; }
+  .dr-wait{ background:var(--brass-tint); border:2px solid var(--brass); color:var(--brass-ink); border-radius:12px; padding:10px 14px; font-weight:700; margin:0 0 20px; }
+  .dr-dot{ width:28px; height:28px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:700; }
+  .dr-who{ display:flex; align-items:center; gap:12px; font-size:19px; font-weight:700; color:var(--ink); }
+  .dr-who small{ display:block; font-size:13px; font-weight:600; color:var(--muted); }
+  .dr-av{ width:48px; height:48px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; flex:none; }
+  .dr-sub{ font-size:15px; font-weight:700; color:var(--brass-ink); margin:8px 0 2px; }
+  #drParts .sbp-row{ border-bottom-color:#ecc979; }
+  #drParts .sbp-row:last-child{ border-bottom:none; }
+  #drParts .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
+  #drParts .sbp-row small, #drParts .sb-sub{ color:#6b5420; }
+  .dr-crew{ display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding:14px 0; font-size:17px; }
+  .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
+  .tc-group{ border:4px solid var(--brass); border-right:none; border-radius:20px 0 0 20px; padding:10px 0 0 10px; margin:0 0 12px; }
+  .tc-group .tc{ border-radius:16px 0 0 16px; margin-bottom:10px; }
+  .tc-group-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px 8px 4px; font-size:13px; font-weight:700; color:var(--brass-ink); }
+  .tc-group-h span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sub-tab-bar{ flex-shrink:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; border-bottom:1px solid var(--line); padding:6px 24px; }
+  .sub-seg{ display:inline-flex; gap:2px; padding:3px; background:var(--tint); border:1px solid var(--line); border-radius:999px; }
+  .sub-tab-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-width:120px; border:none; background:transparent; color:var(--navy); border-radius:999px; padding:4px 16px; font-size:14px; font-weight:600; cursor:pointer; min-height:36px; transition:background .15s, color .15s; }
+  .sub-tab-btn.on{ background:var(--navy); color:#fff; }
+  .sub-tab-btn .count{ background:#fff; color:var(--navy); font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:20px; }
+  .sub-tab-btn.on .count{ background:var(--brass); color:var(--brass-ink); }
+  .sb-dot.done{ background:var(--brass); border-color:var(--brass); }
+  .wo-completed .sb-card{ background:var(--brass-tint); border-color:var(--brass); }
+  .wo-completed .sb-head, .wo-completed .sb-row{ border-bottom-color:#ecc979; }
+  .wo-completed .sb-pill:not(.loc){ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
+  .wo-completed .sb-act{ background:var(--brass); color:var(--brass-ink); }
+  .wo-completed .sb-card.wip{ background:#fff; border:2px dashed #d98a73; }
+  .wo-completed .sb-card.wip .sb-head, .wo-completed .sb-card.wip .sb-row{ border-bottom-color:var(--line); }
+  .wo-completed .sb-card.wip .sb-pill:not(.loc){ background:var(--tint); border-color:#9fb6cf; color:var(--navy); }
+  .wo-completed .sb-card.wip .sb-pill.inprog{ background:#c2492b; border-color:#c2492b; color:#fff; font-weight:800; }
+  .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
+  .sub-sep{ width:1px; align-self:stretch; background:var(--line); margin:4px 4px; }
+  .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
+  .sub-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .tc-resume{ grid-column:1 / -1; background:var(--blue); color:#fff; }
+  .run-empty{ color:var(--muted); }
+  /* boat pop-up */
+  #whoamiOverlay .who-sheet{ width:min(640px, 92vw); max-width:640px; padding:28px; border-radius:24px; background:#fff; box-shadow:0 24px 64px rgba(11,26,43,.35); }
+  .who-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .who-head h3{ margin:0; font-size:26px; font-weight:700; color:var(--ink); }
+  .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; cursor:pointer; }
+  #whoamiButtons{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:16px; }
+  #whoamiButtons .name-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:150px; padding:20px 12px; border:2px solid var(--line); border-radius:20px; font-size:22px; font-weight:700; margin:0; text-align:center; }
+  #whoamiButtons .name-btn::before{ content:attr(data-initial); width:64px; height:64px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:28px; flex:none; }
+  #whoamiButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
+  /* boat profile: full-size, larger type and touch targets for the shared tablet */
+  .profile-view{ padding:16px !important; overflow:hidden !important; }
+  #profileContent{ max-width:1500px !important; width:100%; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; padding:32px !important; gap:32px !important; grid-template-columns:minmax(380px, 440px) 1fr !important; align-content:start; font-size:17px; }
+  #profileContent .bp-photo{ height:260px; border-radius:20px; }
+  #profileContent .bp-name{ font-size:34px; margin-top:20px; }
+  #profileContent .sb-sub{ font-size:17px !important; }
+  #profileContent .sb-pill{ font-size:16px; padding:8px 16px; }
+  #profileContent .bp-h{ font-size:15px; margin:24px 0 8px; letter-spacing:.04em; }
+  #profileContent .bp-title{ font-size:28px; }
+  #profileContent .bp-close{ padding:14px 26px; font-size:17px; min-height:52px; }
+  #profileContent .sb-row{ min-height:72px; gap:14px; }
+  #profileContent .sb-task{ font-size:18px; }
+  #profileContent .sb-task small{ font-size:14px; }
+  #profileContent .sb-time.run{ font-size:20px; }
+  #profileContent .sb-act{ min-height:52px; min-width:96px; font-size:17px; padding:12px 20px; }
+  #profileContent .sb-add{ min-height:52px; font-size:16px; }
+  #profileContent .bp-cols{ gap:32px; grid-template-columns:1fr 1fr; align-content:start; }
+  #profileContent .bp-note{ padding:14px 0; gap:14px; font-size:17px; }
+  #profileContent .bp-note .sb-av{ width:36px; height:36px; font-size:15px; flex:none; }
+  #profileContent .bp-pin{ font-size:17px; padding:14px 18px; }
+  #profileContent .bp-pinbtn{ font-size:14px; padding:8px 12px; min-height:40px; }
+  #profileContent .bp-dash{ min-height:56px; font-size:17px; }
+  #profileContent .bp-composer textarea{ font-size:17px; min-height:120px; }
+  #profileContent .bp-item{ padding:14px 0; font-size:17px; }
+  #profileContent .bp-item small, #profileContent .bp-note small{ font-size:14px; }
+  #profileContent .bp-plus{ width:56px; height:56px; font-size:28px; }
+  #profileContent .bp-done{ padding:18px; font-size:17px; }
+  #profileContent .bp-reopen{ height:56px; font-size:17px; }
+  #profileContent .bp-photos img, #profileContent .bp-photos .add{ width:128px; height:128px; border-radius:16px; }
+  @media (max-width:900px){ #profileContent{ grid-template-columns:1fr !important; } #profileContent .bp-cols{ grid-template-columns:1fr; } }
+  .bp-pin{ display:flex !important; align-items:center; gap:12px; }
+  #profileContent .bp-pinbtn{ width:48px; height:48px; min-height:48px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; background:transparent; color:var(--muted); border:2px solid var(--line); }
+  #profileContent .bp-pinbtn.on{ background:var(--brass); color:var(--brass-ink); border-color:var(--brass); }
+  .bp-header{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; margin:-32px -32px 0; padding:16px 24px 16px 32px; background:var(--nav); border-bottom:4px solid var(--brass); border-radius:24px 24px 0 0; }
+  .bp-header-title{ font-size:28px; font-weight:700; color:#fff; }
+  #profileContent .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
+  #profileContent .bp-x:active{ background:var(--brass); color:var(--brass-ink); }
+  :root{ color-scheme: light; }
+  .overlay input, .overlay select, .overlay textarea, #profileContent input, #profileContent textarea{ background:#fff !important; color:var(--ink) !important; border:2px solid var(--line); border-radius:12px; font-size:16px; padding:12px 14px; box-sizing:border-box; }
+  .overlay input:focus, .overlay select:focus, .overlay textarea:focus{ outline:none; border-color:var(--brass); background:#fdf8ec !important; }
+  .overlay input::placeholder, .overlay textarea::placeholder{ color:#7b8696; }
+  .sbp{ width:min(760px, 94vw); max-height:92vh; background:#fff; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 64px rgba(11,26,43,.35); font-size:17px; color:var(--ink); }
+  .sbp-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px 16px 32px; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; flex:none; }
+  .sbp-h2{ font-size:17px; font-weight:700; color:var(--navy); margin:0 0 8px; }
+  .sbp-title{ font-size:28px; font-weight:700; }
+  .sbp-sub{ font-size:15px; color:var(--label); margin-top:2px; }
+  .sbp-head .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
+  .sbp-body{ padding:20px 32px 28px; overflow-y:auto; }
+  .sbp-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .sbp-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:10px 18px; font-size:16px; font-weight:600; cursor:pointer; min-height:48px; }
+  .sbp-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .sbp-search input{ width:100%; font-size:18px !important; padding:16px 18px !important; min-height:60px; margin-bottom:8px; }
+  .sbp-row{ display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); min-height:72px; }
+  .sbp-row .grow{ flex:1; min-width:0; }
+  .sbp-row small{ display:block; color:var(--muted); font-size:14px; }
+  .sbp-step{ display:flex; align-items:center; gap:4px; background:var(--tint); border-radius:14px; }
+  .sbp-step button{ width:48px; height:48px; border:none; background:transparent; color:var(--blue); font-size:26px; cursor:pointer; }
+  .sbp-step span{ min-width:44px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+  .sbp-step.big button{ width:56px; height:56px; } .sbp-step.big span{ font-size:22px; min-width:56px; }
+  .sbp-add{ border:none; border-radius:14px; background:var(--brass); color:var(--brass-ink); font-weight:700; font-size:17px; min-height:52px; padding:0 24px; cursor:pointer; }
+  .sbp-new{ width:100%; margin-top:12px; border:2px dashed var(--blue); background:var(--tint); color:var(--blue); border-radius:14px; min-height:56px; font-size:17px; font-weight:600; cursor:pointer; }
+  .sbp-form{ display:flex; flex-direction:column; gap:12px; }
+  .sbp-form input{ width:100%; font-size:18px !important; min-height:56px; }
+  .sbp-qrow{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .sbp-qrow .sbp-chips{ margin:0; }
+  .sbp-actions{ display:flex; gap:12px; margin-top:6px; }
+  .sbp-cancel{ flex:1; min-height:56px; border-radius:14px; border:2px solid var(--navy); background:#fff; color:var(--navy); font-size:17px; font-weight:700; cursor:pointer; }
+  .sbp-save{ flex:2; min-height:56px; border-radius:14px; border:none; background:var(--brass); color:var(--brass-ink); font-size:17px; font-weight:700; cursor:pointer; }
+  .sbp-del{ width:48px; height:48px; border:none; border-radius:12px; background:transparent; color:#a33; font-size:28px; cursor:pointer; }
+  #sbPartsOverlay .bp-h{ font-size:15px; font-weight:600; color:var(--muted); margin:20px 0 6px; }
+  .bp-donewrap{ grid-column:1 / -1; border-top:2px solid var(--line); padding-top:4px; min-width:0; }
+  .bp-donestrip{ touch-action:pan-x pan-y; cursor:grab; user-select:none; -webkit-user-select:none; display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 2px 16px; -webkit-overflow-scrolling:touch; }
+  .bp-donestrip .bp-done{ flex:0 0 340px; margin-top:0; scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; }
+  .bp-donestrip .bp-done{ touch-action:pan-x pan-y; }
+  .bp-donestrip .bp-reopen{ margin-top:auto; cursor:pointer; }
+  .bp-donestrip .bp-done small{ white-space:nowrap; }
+  #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
+  .overlay{ z-index:600 !important; }
+  .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
+  .btn-secondary{ background:#fff; color:var(--navy); border:2px solid var(--navy); }
+  .profile-view{ position:fixed !important; inset:0; background:rgba(11,26,43,.55); z-index:500; overflow:auto; padding:24px; }
+  #profileContent{ max-width:1140px; margin:0 auto; background:#fff; border-radius:24px; padding:24px; display:grid; grid-template-columns:360px 1fr; gap:24px; }
+  .bp-photo{ width:100%; height:170px; border-radius:16px; background:var(--navy); color:var(--label); display:flex; align-items:center; justify-content:center; object-fit:cover; cursor:pointer; font-weight:600; }
+  .bp-name{ font-size:28px; font-weight:700; margin-top:16px; }
+  .bp-h{ font-size:13px; font-weight:600; color:var(--muted); margin:16px 0 4px; }
+  .bp-cols{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .bp-top{ display:flex; justify-content:space-between; align-items:center; grid-column:1/-1; }
+  .bp-title{ font-size:22px; font-weight:700; }
+  .bp-close{ border:none; background:var(--tint); color:var(--blue); border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; }
+  .bp-pin{ background:#fdf6d4; border:1px solid #ecd98a; border-radius:12px; padding:10px 14px; margin-bottom:6px; }
+  .bp-pin small, .bp-note small{ color:var(--muted); }
+  .bp-note{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .bp-note .bp-nbody{ flex:1; white-space:pre-wrap; background:none; }
+  .bp-pinbtn{ border:none; background:none; cursor:pointer; color:var(--muted); font-size:12px; font-weight:600; }
+  .bp-pinbtn.on{ background:var(--brass); color:var(--brass-ink); border-radius:999px; padding:2px 8px; }
+  .bp-dash{ width:100%; border:2px dashed var(--blue); background:var(--tint); color:var(--blue); border-radius:12px; padding:10px; font-weight:600; cursor:pointer; margin-top:8px; }
+  .bp-item{ display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .bp-item .grow{ flex:1; min-width:0; }
+  .bp-item small{ display:block; color:var(--muted); }
+  .bp-plus{ border:none; background:var(--tint); color:var(--blue); width:44px; height:44px; border-radius:12px; font-size:22px; cursor:pointer; }
+  .bp-done{ background:var(--brass-tint); border:1px solid #ecc979; border-radius:16px; padding:14px; margin-top:8px; }
+  .bp-bar{ height:6px; background:#fff; border-radius:3px; margin:8px 0; overflow:hidden; }
+  .bp-bar i{ display:block; height:100%; background:var(--brass); }
+  .bp-reopen{ width:100%; border:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; height:44px; font-weight:600; font-size:15px; cursor:pointer; margin-top:8px; }
+  .bp-photos{ display:flex; gap:12px; flex-wrap:wrap; }
+  .bp-photos img, .bp-photos .add{ width:84px; height:84px; border-radius:12px; object-fit:cover; cursor:pointer; background:#dde3ea; }
+  .bp-photos .add{ border:2px dashed var(--blue); background:var(--tint); color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:600; }
+  .bp-composer textarea{ width:100%; min-height:72px; border:2px solid var(--brass); background:#fdf8ec; border-radius:12px; padding:10px; font:inherit; font-size:16px; box-sizing:border-box; }
+  .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
+  @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
+</style>
 </head>
 <body>
 
 <header>
   <div class="header-left">
     <button class="back-arrow" id="backArrowBtn" style="display:none;" title="Back to Work Orders">&#8592;</button>
-    <div class="brand">Nelson Marine Databasin <span class="sub">SHOP MODE</span></div>
+    <div class="brand">Nelson Marine Databasin <span class="sub">Shop Mode</span></div>
   </div>
   <div class="header-search">
     <span class="search-icon">&#128269;</span>
@@ -310,9 +687,17 @@
 </div>
 
 <div class="tab-bar">
-  <button class="tab-btn active" id="tabWorkOrdersBtn" onclick="showTab('workorders')">Work Orders <span class="count" id="tabWoCount">0</span></button>
-  <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart</button>
+  <button class="tab-btn active" id="tabWorkOrdersBtn" onclick="showTab('workorders')">Shop <span class="count" id="tabWoCount">0</span></button>
+  <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart <span class="count alert" id="slipAlert" style="display:none">0</span></button>
   <button class="tab-btn" id="tabPartsBtn" onclick="showTab('parts')">Parts</button>
+</div>
+
+<div class="sub-tab-bar" id="shopSubBar">
+  <div class="sub-seg" role="tablist">
+  <button class="sub-tab-btn on" id="subActiveBtn" onclick="setShopView('active')">Active <span class="count" id="subActiveCount">0</span></button>
+  <button class="sub-tab-btn" id="subDoneBtn" onclick="setShopView('completed')">Completed <span class="count" id="subDoneCount">0</span></button>
+  </div>
+  <div class="sub-seasons" id="shopSeasons"></div>
 </div>
 
 <div class="body" id="mainView">
@@ -320,19 +705,21 @@
     <div id="woGrid" class="wo-grid"></div>
   </div>
   <div class="right">
-    <div class="panel-title">Now Running <span class="count" id="runCount">0</span></div>
+    <div class="panel-title">Now timing <span class="count" id="runCount">0</span></div>
     <div id="runList"></div>
   </div>
 </div>
 
 <div class="slip-chart-view" id="slipChartView" style="display:none;">
+  <div class="unas-notice" id="unasNotice" style="display:none"></div>
   <div class="slip-chart-toolbar">
     <button class="edit-layout-btn" id="editLayoutBtn" onclick="toggleEditMode()">Edit Layout</button>
     <button class="add-pier-btn" id="addPierBtn" onclick="openPierEdit(null)" style="display:none;">+ Add Pier</button>
   </div>
   <p class="slip-chart-hint" id="slipChartHint">Tap an unassigned square to place a real slip there. Tap an occupied slip to jump to that boat. The small pencil on an already-placed slip lets you move it if it's in the wrong spot.</p>
   <p class="slip-chart-hint" id="editLayoutHint" style="display:none;">Drag a pier to reposition it. Tap the pencil on a pier to rename it, resize it, or delete it. New piers start in the bottom-left corner — drag them into place.</p>
-  <div class="slip-chart-canvas" id="slipChartCanvas"></div>
+  <div class="map-vp" id="slipVp"><div class="slip-chart-canvas" id="slipChartCanvas"></div></div>
+  <div class="land-box" id="landBox" style="display:none"></div>
 </div>
 
 <div class="parts-view" id="partsView" style="display:none;">
@@ -379,9 +766,8 @@
 </div>
 
 <div class="overlay" id="whoamiOverlay" style="display:none;">
-  <div class="sheet">
-    <h3>Who's working?</h3>
-    <p>Whoever starts or resumes a job gets credited for the time logged on it.</p>
+  <div class="sheet who-sheet">
+    <div class="who-head"><h3>Who's working?</h3><button class="who-x" id="whoamiCloseBtn" aria-label="Close">&times;</button></div>
     <div id="whoamiButtons"></div>
   </div>
 </div>
@@ -664,7 +1050,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200525';
+const BUILD_VERSION = '202612200535';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -985,7 +1371,7 @@ function fmtElapsed(ms){
 let pendingWhoamiAction = null;
 function openWhoami(){
   whoamiButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
-    '<button class="name-btn" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('');
+    '<button class="name-btn" data-name="' + esc(n) + '" data-initial="' + esc(String(n).charAt(0).toUpperCase()) + '">' + esc(n) + '</button>').join('');
   whoamiButtons.querySelectorAll('.name-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       currentEmployee = btn.dataset.name;
@@ -1535,7 +1921,7 @@ function renderWorkOrders(){
     const cust = customerById(boat.customerId);
     const slip = slipForBoat(boat.boatId);
     const locType = slip ? 'slip' : 'yard';
-    const locLabel = slip ? ('Slip ' + (slip.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+    const locLabel = slip ? slipDisp_(slip.slipId) : 'Yard';
     const sortedTasks = tasks.slice().sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
     const custLabel = (cust ? cust.name : '—') + ' — ' + (boat.model || '');
 
@@ -1602,7 +1988,7 @@ function renderSearchSuggestions(){
     box.innerHTML = matches.map(b => {
       const cust = customerById(b.customerId);
       const loc = slipForBoat(b.boatId);
-      const locLabel = loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+      const locLabel = loc ? slipDisp_(loc.slipId) : 'Yard';
       return '<div class="search-suggestion-item" data-boat="' + esc(b.boatId) + '">' +
         '<div class="s-main">' + (cust ? esc(cust.name) : '—') + ' — ' + (esc(b.model) || '') + (esc(b.boatName) ? ' "' + esc(b.boatName) + '"' : '') + '</div>' +
         '<div class="s-sub">' + locLabel + (esc(b.currentWorkOrder) ? ' · WO ' + esc(b.currentWorkOrder) : ' · No active work order') + '</div>' +
@@ -1644,7 +2030,7 @@ function renderBoatProfile(){
   const cust = customerById(boat.customerId);
   const loc = slipForBoat(boat.boatId);
   const locType = loc ? 'slip' : 'yard';
-  const locLabel = loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : 'Yard';
+  const locLabel = loc ? slipDisp_(loc.slipId) : 'Yard';
   const activeTasks = DATA.tasks.filter(t => t.boatId === boat.boatId && t.status !== 'done')
     .sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boat.boatId)
@@ -2008,12 +2394,12 @@ function openSlipAssign(row, col){
   });
   document.getElementById('slipAssignTitle').textContent = current ? 'Reassign this spot' : 'Assign a slip here';
   document.getElementById('slipAssignSub').textContent = current
-    ? ('Currently placed here: Slip ' + (current.slipId.match(/\d+/) || ['?'])[0])
+    ? ('Currently placed here: ' + slipDisp_(current.slipId))
     : 'Pick which real slip belongs at this spot on the chart.';
   const list = document.getElementById('slipAssignList');
   list.innerHTML = eligible.length === 0
     ? '<p style="color:var(--slate);font-size:13px;">Every slip is already placed somewhere on the chart.</p>'
-    : eligible.map(l => '<button class="name-btn" onclick="assignSlipToCell('+jsArg(l.slipId)+')">Slip ' + (l.slipId.match(/\d+/) || ['?'])[0] + '</button>').join('');
+    : eligible.map(l => '<button class="name-btn" onclick="assignSlipToCell('+jsArg(l.slipId)+')">' + slipDisp_(l.slipId) + '</button>').join('');
   document.getElementById('slipAssignOverlay').style.display = 'flex';
 }
 document.getElementById('slipAssignCancelBtn').addEventListener('click', () => {
@@ -2241,7 +2627,172 @@ document.getElementById('partsTabDeleteBtn').addEventListener('click', async () 
   }
 });
 
-function renderSlipChartTab(){ if (editMode) renderPierEditor(); else renderSlipChart(); }
+// ---- marina map: the yard's real shape (from Gordon's plan). Used until a custom Pier Layout is saved. ----
+// Grid is 14 columns x 47 rows. Slips are numbered 1..67 along each pier in the order listed here.
+const MM_PIERS_ = [
+  // pier letter, labels in drawing order, and the slip number each one maps to in the Slips sheet (placeholder order until the real mapping is confirmed)
+  { pier: 'A', labels: [1, 2, 3, 4, 5, 6], base: 0, dir: 'h', row: 2, col: 3, ext: 'down' },
+  { pier: 'B', labels: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], base: 6, dir: 'v', row: 2, col: 13, ext: 'left' },
+  { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 12, ext: 'left' },
+  { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], base: 26, dir: 'v', row: 29, col: 17, ext: 'left' },
+  { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 32, col: 4, ext: 'right' },
+  { pier: 'F', labels: [6, 1, 2, 3, 4, 5], base: 59, dir: 'h', row: 49, col: 7, ext: 'up' },
+  { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 14, ext: 'left' },
+  { pier: 'H', labels: [1], base: 66, dir: 'v', row: 47, col: 16, ext: 'right', rs: 3, cs: 2 }
+];
+const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'B23', 'F4': 'B24', 'F3': 'B25', 'F2': 'B26', 'F1': 'B27', 'F6': 'B28', 'E15': 'B29', 'E14': 'B30', 'E13': 'B31', 'E12': 'B32', 'E11': 'B33', 'E10': 'B34', 'E9': 'B35', 'E8': 'B36', 'E7': 'B37', 'E6': 'B38', 'E5': 'B39', 'E4': 'B40', 'E3': 'B41', 'E2': 'B42', 'E1': 'B43'};
+const MM_DECOR_ = [
+  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
+  { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
+  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-lbl pad', label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
+  { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
+{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
+];
+function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
+const MM_ROWS_ = 50;
+const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' };
+function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
+function marinaHtml_(pick){
+  const byNum = {};
+  (DATA.locations || []).forEach(l => { byNum[parseInt(slipNum_(l), 10)] = l; });
+  // Landscape: the plan is turned a quarter turn (old top is now the right edge).
+  const T = (r, c, rs, cs) => ({ r: c, c: MM_ROWS_ - r - rs + 2, rs: cs, cs: rs });
+  const decor = MM_DECOR_.map(d => {
+    const g = T(d.row, d.col, d.h, d.w);
+    let cls = d.cls.replace(/\s+v\b/, '');
+    if (/mm-dock|channel/.test(cls) && !/thin|half/.test(cls) && g.rs > g.cs) cls += ' v';
+    if (d.secs){
+      const secs = d.secs.map(k => {
+        const inz = zoneBoats_(k), full = inz.length >= LOC_CAP_[k], mine = inz.some(b => pick && b.boatId === pick.me);
+        let sc = 'mm-sec', sattr = ' data-dest="' + k + '"';
+        if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : '') + (pick.tgt === k ? ' tgt' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
+        return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
+      }).join('');
+      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
+    }
+    return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
+  }).join('');
+  const slips = MM_PIERS_.map(pr => {
+    let out = '';
+    pr.labels.forEach((k, i) => {
+      const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
+      const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
+      const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
+      const g = T(r0, c0, rs0, cs0);
+      let cls = 'mm-slip' + (pr.pier === 'H' ? ' crane-well' : ''), click = '', extra = '';
+      if (pick) {
+        const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
+        cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '') + (l && pick.tgt === 'slip:' + l.slipId ? ' tgt' : '');
+        if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
+      } else {
+        cls += boat ? ' occ' : '';
+        if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
+        if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
+      }
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+    });
+    return out;
+  }).join('');
+  return decor + slips;
+}
+function unassignedBoats_(){
+  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType]));
+}
+function updateUnassigned_(){
+  if (!DATA) return;
+  const n = unassignedBoats_().length, bd = document.getElementById('slipAlert'), nt = document.getElementById('unasNotice');
+  if (bd){ bd.style.display = n ? '' : 'none'; bd.textContent = n; }
+  if (nt){ nt.style.display = n ? '' : 'none'; nt.textContent = n + (n === 1 ? ' boat has' : ' boats have') + ' no location assigned.'; }
+}
+function landBoats_(type){
+  return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId));
+}
+function renderLandBox_(){
+  const box = document.getElementById('landBox'); if (!box) return;
+  box.style.display = '';
+  const col = (type, label, icon) => {
+    const list = landBoats_(type);
+    return '<div class="land-zone" data-dest="' + type + '"><div class="land-h"><i class="locico ' + icon + '"></i>' + label + '</div><div class="land-row">' +
+      (list.length ? list.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') : '<div class="land-empty">Drop a boat here</div>') + '</div></div>';
+  };
+  const un = unassignedBoats_();
+  box.innerHTML = col('stands', 'On stands', 'stand') + col('trailer', 'Trailer', 'trailer') + col('left', 'Left the yard', 'yard') +
+    (un.length ? '<div class="land-unas" id="unasBox"><div class="land-h">Unassigned &middot; ' + un.length + (un.length === 1 ? ' boat' : ' boats') + ' &middot; drag into a slip or a spot above</div><div class="land-row">' + un.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') + '</div></div>' : '');
+}
+// Slip chart sounds: lift, drop, select, and a low tone for a refused or unusual choice.
+function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
+  if (kind === 'pick') tone(c, 520, t, 0.07);
+  else if (kind === 'drop'){ tone(c, 660, t, 0.09); tone(c, 880, t + 0.09, 0.13); }
+  else if (kind === 'sel') tone(c, 740, t, 0.08);
+  else if (kind === 'no'){ tone(c, 220, t, 0.14); tone(c, 175, t + 0.12, 0.18); }
+} catch (e) {} }
+(function(){
+  let st = null, justDragged = false;
+  const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip], [data-dest]') : null; };
+  document.addEventListener('pointerdown', e => {
+    const chip = e.target.closest && e.target.closest('.land-chip, .mm-slip[data-boat], .mm-boat'); if (!chip) return;
+    const boat = boatById(chip.dataset.boat); if (!boat) return;
+    st = { boatId: chip.dataset.boat, open: !!chip.closest('#slipChartView'), x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    if (!st.ghost){
+      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick');
+    }
+    st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
+    const t = targetAt(e.clientX, e.clientY);
+    if (st.hot && st.hot !== t) st.hot.classList.remove('dropok', 'dropno');
+    if (t){ const full = t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== st.boatId).length >= LOC_CAP_[t.dataset.dest]; t.classList.toggle('dropok', !full); t.classList.toggle('dropno', !!full); }
+    st.hot = t;
+  });
+  const end = e => {
+    if (!st) return; const s = st; st = null;
+    if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok', 'dropno');
+    if (s.ghost){ justDragged = true; setTimeout(() => { justDragged = false; }, 80); }
+    // A plain tap on a boat opens its profile (don't rely on the click event alone).
+    if (e.type === 'pointerup' && !s.ghost && s.open){ openBoatProfile(s.boatId); return; }
+    if (e.type === 'pointerup' && s.ghost){
+      const t = targetAt(e.clientX, e.clientY);
+      if (t && !(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== s.boatId).length >= LOC_CAP_[t.dataset.dest])){
+        const key = t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest;
+        applyDest_(s.boatId, key); renderSlipChartTab(); if (typeof render === 'function') render(); mmSnd_('drop');
+      } else if (t) mmSnd_('no');
+    }
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+function renderMarinaMap_(){
+  const canvas = document.getElementById('slipChartCanvas');
+  canvas.className = 'slip-chart-canvas marina';
+  ['editLayoutBtn', 'addPierBtn', 'slipChartHint', 'editLayoutHint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  canvas.innerHTML = marinaHtml_(null);
+  const vp = document.getElementById('slipVp');
+  canvas.style.zoom = '';
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  renderLandBox_();
+  { const lb = document.getElementById('landBox'); vp.classList.add('on'); vp.style.height = Math.max(520, window.innerHeight - vp.getBoundingClientRect().top - 16 - (lb ? lb.offsetHeight + 12 : 0)) + 'px'; }
+  const availW = vp.clientWidth - 24;
+  const fit = (w && h) ? Math.max(0.25, Math.min(1, availW / w, (vp.clientHeight - 24) / h)) : 1;
+  canvas.style.zoom = String(tabZoomKeep_ || fit);
+  mapZoomInit_(vp, canvas, () => fit, z => { tabZoomKeep_ = z; });
+}
+function renderSlipChartTab(){
+  updateUnassigned_();
+  const canvas = document.getElementById('slipChartCanvas');
+  if (marinaPreset_() && !editMode){ renderMarinaMap_(); return; }
+  if (canvas){ canvas.className = 'slip-chart-canvas'; canvas.style.zoom = ''; }
+  { const vp = document.getElementById('slipVp'); if (vp){ vp.classList.remove('on'); vp.style.height = ''; } const lb = document.getElementById('landBox'); if (lb) lb.style.display = 'none'; }
+  const eb = document.getElementById('editLayoutBtn'); if (eb) eb.style.display = '';
+  const hint = document.getElementById('slipChartHint'); if (hint) hint.style.display = editMode ? 'none' : 'block';
+  if (editMode) renderPierEditor(); else renderSlipChart();
+}
 function showTab(tabName){
   activeTab = tabName;
   document.getElementById('tabWorkOrdersBtn').classList.toggle('active', tabName === 'workorders');
@@ -2267,6 +2818,7 @@ function toggleEditMode(){
 function render(){
   if (!DATA) return;
   saveLocalState();
+  updateUnassigned_();
   if (currentProfileBoatId){
     renderBoatProfile();
   } else if (activeTab === 'slipchart'){
@@ -2442,7 +2994,1120 @@ function boot(){
   setInterval(() => { tickTimers(); updateStatusBar(); }, 1000);
   flushQueue();
 }
+// ======================= SHOP (BETA) =======================
+// Redesigned board on top of the unchanged board.html core. Uses the
+// per-person clocks from Code.gs (timeSegments) when the server sends
+// them, and the old single clock otherwise.
+function clocksOn_(){ return !!(DATA && Array.isArray(DATA.timeSegments)); }
+function namesOn_(t){ return String(t.activeEmployee || '').split(',').map(x => x.trim()).filter(Boolean); }
+function openSegs_(taskId){ return clocksOn_() ? DATA.timeSegments.filter(s => s.taskId === taskId && !s.endedAt) : []; }
+function personMs_(taskId, who){
+  if (!clocksOn_()) return 0;
+  return DATA.timeSegments.filter(s => s.taskId === taskId && s.employee === who).reduce((sum, s) =>
+    sum + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
+}
+const liveMsClassic_ = liveMs;
+liveMs = function(task){
+  const open = openSegs_(task.taskId);
+  if (!open.length) return liveMsClassic_(task);
+  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, Date.now() - new Date(s.startedAt).getTime()), 0);
+};
+function completedMs_(t){ return Number(t.accumulatedMs) || Number(t['']) || 0; }
+function isTimed_(t){ return true; } // every job is timed; no check-off-only tasks
+function shortTime_(ms){ const m = Math.floor(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function pausedFmt_(ms){
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return s + '<small class="tc-unit">sec</small>';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + '<small class="tc-unit">min</small>';
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + '<small class="tc-unit">hrs</small>';
+}
+function initial_(n){ return esc(String(n || '?').trim().charAt(0).toUpperCase()); }
+function syncTaskFromSegs_(t){
+  const open = openSegs_(t.taskId);
+  if (open.length){
+    t.status = 'active';
+    t.activeSince = new Date(Math.min.apply(null, open.map(s => new Date(s.startedAt).getTime()))).toISOString();
+    t.activeEmployee = open.map(s => s.employee).join(', ');
+  } else if (t.status === 'active'){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
+  setPendingOverride_(t.taskId, { status: t.status, activeSince: t.activeSince || '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: t.activeEmployee || '' });
+}
+function personOn_(t, who){ return t.status === 'active' && namesOn_(t).indexOf(who) !== -1; }
+function closeSegFor_(t, who, atIso){
+  let added = 0;
+  DATA.timeSegments.forEach(s => {
+    if (s.taskId === t.taskId && s.employee === who && !s.endedAt){
+      s.endedAt = atIso; s.ms = Math.max(0, new Date(atIso).getTime() - new Date(s.startedAt).getTime()); added += s.ms;
+    }
+  });
+  if (!added && personOn_(t, who) && t.activeSince && !openSegs_(t.taskId).length) added = Math.max(0, new Date(atIso).getTime() - new Date(t.activeSince).getTime());
+  t.accumulatedMs = (Number(t.accumulatedMs) || 0) + added;
+  if (!openSegs_(t.taskId).length && personOn_(t, who)){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
+}
+function clockIn_(t, who){
+  const at = new Date().toISOString();
+  (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && personOn_(o, who)){ closeSegFor_(o, who, at); syncTaskFromSegs_(o); } });
+  if (t.status === 'active' && t.activeSince && !openSegs_(t.taskId).length){
+    namesOn_(t).forEach(n => DATA.timeSegments.push({ taskId: t.taskId, employee: n, startedAt: t.activeSince, endedAt: '' }));
+  }
+  if (!openSegs_(t.taskId).some(s => s.employee === who)) DATA.timeSegments.push({ taskId: t.taskId, boatId: t.boatId, employee: who, startedAt: at, endedAt: '' });
+  syncTaskFromSegs_(t);
+  touchActivity();
+  enqueue('clockIn', { taskId: t.taskId, employee: who, at });
+  playStartSound();
+}
+function clockOut_(t, who, done){
+  const at = new Date().toISOString();
+  closeSegFor_(t, who, at);
+  const othersOpen = openSegs_(t.taskId).length;
+  if (done) DATA.timeSegments.forEach(s => { if (s.taskId === t.taskId && s.employee === who) s.finished = true; });
+  const pend_ = Array.from(new Set(DATA.timeSegments.filter(s => s.taskId === t.taskId).map(s => s.employee))).filter(p => !DATA.timeSegments.filter(s => s.taskId === t.taskId && s.employee === p).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished);
+  if (!othersOpen && done && !pend_.length){
+    t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
+    setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
+  } else syncTaskFromSegs_(t);
+  enqueue('clockOut', { taskId: t.taskId, employee: who, at, done: !!done });
+  if (done) playDoneSound(); else playPauseSound();
+}
+
+// ---- actions ----
+// Shared tablet: always ask who is starting, every time.
+let whoExclude_ = [];
+const openWhoamiOrig_ = openWhoami;
+openWhoami = function(){
+  const ex = whoExclude_; whoExclude_ = [];
+  openWhoamiOrig_();
+  whoamiButtons.querySelectorAll('.name-btn').forEach(b => { if (ex.indexOf(b.dataset.name) !== -1) b.remove(); });
+};
+function askWho_(action, exclude){ whoExclude_ = exclude || []; pendingWhoamiAction = () => { lastStatusChangeAt = Date.now(); action(); }; openWhoami(); }
+function sbStart(taskId){
+  const t = findTaskById(taskId); if (!t) return;
+  const blk = moveBlock_(t); if (blk){ showMoveBlock_(blk); return; }
+  askWho_(() => {
+    if (clocksOn_()){ clockIn_(t, currentEmployee); render(); openMoveBrief_(t); return; }
+    if (t.status === 'active' && t.activeEmployee && t.activeEmployee !== currentEmployee && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
+    (DATA.tasks || []).forEach(o => { if (o.taskId !== taskId && o.status === 'active' && o.activeEmployee === currentEmployee) pauseTask(o); });
+    startTask(t); openMoveBrief_(t);
+  }, t.status === 'active' ? namesOn_(t) : []);
+}
+function sbPause(taskId, who){
+  const t = findTaskById(taskId); if (!t) return;
+  if (clocksOn_() && who){ clockOut_(t, who, false); render(); return; }
+  pauseTask(t);
+}
+// ---- Done review: final look at the work (time, parts, notes) before it is submitted ----
+let doneRev_ = null, doneRevTimer_ = null;
+// A move task changes where the boat is (launch, haul and block, haul to trailer). Set t.moveType, or name it Launch / Haul ...
+function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul|move)/i.test(t.name || ''))); }
+function slipDisp_(slipId){
+  const n = parseInt((String(slipId).match(/\d+/) || ['0'])[0], 10);
+  if (marinaPreset_()) for (const pr of MM_PIERS_) for (const k of pr.labels) if (pr.base + k === n) return MM_NAMES_[pr.pier + k] || (pr.pier + k);
+  return 'Slip ' + n;
+}
+function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
+function destOptions_(boatId){
+  const slips = (DATA.locations || []).filter(l => !l.boatId || l.boatId === boatId).sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
+  return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: slipDisp_(l.slipId), icon: 'slip' }))
+    .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== boatId).length < LOC_CAP_[k]).map(k => ({ key: k, type: k, label: LOC_NAME_[k], icon: 'slip' }))));
+}
+function destName_(key){ return key.indexOf('slip:') === 0 ? slipDisp_(key.slice(5)) : (LOC_NAME_[key] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[key] || key); }
+function pickDest_(key){
+  if (!doneRev_) return;
+  const t = findTaskById(doneRev_.taskId), tgt = t && moveTarget_(t);
+  // The work order named a different place: make them confirm before choosing it.
+  if (tgt && tgt.key !== key && doneRev_.dest !== key){
+    let ov = document.getElementById('destConfirmOverlay');
+    if (!ov){ ov = document.createElement('div'); ov.id = 'destConfirmOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title" style="font-size:22px">Are you sure you want to select ' + esc(destName_(key)) + '?</div><div class="sbp-sub">The work order said ' + esc(tgt.n) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-cancel" style="flex:1" onclick="destConfirm_(\'\')">Back</button><button class="sbp-save" style="flex:1" onclick="destConfirm_(' + jsArg(key) + ')">Yes, ' + esc(destName_(key)) + '</button></div></div></div>';
+    ov.style.display = 'flex'; mmSnd_('no'); return;
+  }
+  doneRev_.dest = key; renderDoneReview_(); mmSnd_('sel');
+}
+function destConfirm_(key){
+  const ov = document.getElementById('destConfirmOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; }
+  if (key && doneRev_){ doneRev_.dest = key; renderDoneReview_(); mmSnd_('sel'); }
+}
+function destHtml_(t){
+  const r = doneRev_, opts = destOptions_(t.boatId);
+  return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Confirm boat location</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
+}
+let mvZoomKeep_ = null, tabZoomKeep_ = null;
+function mapZoomInit_(vp, cv, getFit, onZoom){
+  if (vp._mz){ vp._mz.fit = getFit; vp._mz.onZoom = onZoom; return; }
+  const mz = vp._mz = { fit: getFit, onZoom, sup: false };
+  const pts = new Map(); let one = null, two = null, moved = false;
+  const z0 = () => parseFloat(cv.style.zoom) || 1;
+  const setZoom = (z, cx, cy) => {
+    const old = z0(); z = Math.max(mz.fit() * 0.85, Math.min(3, z)); if (Math.abs(z - old) < 0.001) return;
+    const r = vp.getBoundingClientRect(), px = (vp.scrollLeft + cx - r.left) / old, py = (vp.scrollTop + cy - r.top) / old;
+    cv.style.zoom = String(z);
+    vp.scrollLeft = px * z - (cx - r.left); vp.scrollTop = py * z - (cy - r.top);
+    if (mz.onZoom) mz.onZoom(z);
+  };
+  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
+    else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && two){ const m = mid(); setZoom(two.z * dist() / two.d, m.x, m.y); }
+    else if (pts.size === 1 && one){
+      const dx = e.clientX - one.sx, dy = e.clientY - one.sy;
+      if (!moved && Math.hypot(dx, dy) > 8){ moved = true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
+      if (moved){ vp.scrollLeft = one.sl - dx; vp.scrollTop = one.st - dy; }
+    }
+  });
+  const up = e => {
+    pts.delete(e.pointerId);
+    if (moved){ mz.sup = true; setTimeout(() => { mz.sup = false; }, 60); }
+    if (pts.size === 1){ const p = [...pts.values()][0]; one = { sx: p.x, sy: p.y, sl: vp.scrollLeft, st: vp.scrollTop }; two = null; }
+    if (pts.size === 0){ one = null; two = null; moved = false; }
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
+  vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
+}
+function fitMvMap_(c){
+  const cv = c.querySelector('.slip-chart-canvas'); if (!cv || !c.closest('.mv-wide')) return;
+  cv.style.zoom = '1';
+  const w = cv.offsetWidth, h = cv.offsetHeight; if (!w || !h) return;
+  const fit = Math.max(0.4, Math.min(1.6, (c.clientWidth - 24) / w, (c.clientHeight - 24) / h));
+  cv.style.zoom = String(mvZoomKeep_ || fit);
+  mapZoomInit_(c, cv, () => fit, z => { mvZoomKeep_ = z; });
+}
+function moveTarget_(t){
+  const full = String((t && t.name) || ''), tm = full.match(/\bto\b(?![\s\S]*\bto\b)([\s\S]*)$/i), name = tm ? tm[1] : full, esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hit = n => new RegExp('(^|[^A-Za-z0-9])' + esc2(n) + '([^A-Za-z0-9]|$)', 'i').test(name);
+  let best = null;
+  (DATA.locations || []).forEach(l => { const n = slipDisp_(l.slipId); if (hit(n) && (!best || n.length > best.n.length)) best = { key: 'slip:' + l.slipId, n }; });
+  Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
+  // Hauls and launches go through the lift well: L1 unless the task names somewhere else.
+  if (!best && /^(haul|launch)$/.test(moveKind_(t))) best = { key: 'liftwell1', n: 'L1' };
+  return best;
+}
+function moveKind_(t){ const m = String((t && t.moveType) || '').toLowerCase(), n = String((t && t.name) || ''); return /^\s*launch/i.test(n) || m === 'launch' ? 'launch' : /^\s*haul/i.test(n) || m === 'haul' ? 'haul' : 'move'; }
+const inWater_ = b => !!(b && (slipForBoat(b.boatId) || /^(liftwell|sluice)/.test(String(b.locType || ''))));
+let mvFromPad_ = false;
+// Lift well rules (it is one boat wide, L1 at the lift, L2 between L1 and open water). Returns why a move can't start, or ''.
+function moveBlock_(t){
+  if (!isMoveTask_(t) || t.status === 'active') return '';
+  const boat = boatById(t.boatId); if (!boat) return '';
+  const kind = moveKind_(t), tgt = moveTarget_(t), nm = b => b.boatName || b.model || 'A boat';
+  const other = k => zoneBoats_(k).filter(b => b.boatId !== boat.boatId)[0], l1 = other('liftwell1'), l2 = other('liftwell2');
+  const atL1 = boat.locType === 'liftwell1' && !slipForBoat(boat.boatId);
+  if (kind === 'launch' && inWater_(boat)) return nm(boat) + ' is already in the water.';
+  if (kind === 'haul' && !inWater_(boat)) return nm(boat) + ' is already out of the water.';
+  if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer') return nm(boat) + ' is on land. It has to be launched first.';
+  if (tgt && tgt.key === 'liftwell1' && !atL1){
+    if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
+    if (kind !== 'launch' && l2) return 'Lift Well Blocked by ' + nm(l2);
+  }
+  if (atL1 && kind === 'move' && l2) return 'Lift Well Blocked by ' + nm(l2);
+  return '';
+}
+function showMoveBlock_(msg){
+  let ov = document.getElementById('moveBlockOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'moveBlockOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title">Can\'t start yet</div><div class="sbp-sub">' + esc(msg) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-save" style="flex:1" onclick="document.getElementById(\'moveBlockOverlay\').style.display=\'none\'">OK</button></div></div></div>';
+  ov.style.display = 'flex'; try { mmSnd_('no'); } catch (e) {}
+}
+function curLabel_(boat){
+  const cur = boat && slipForBoat(boat.boatId);
+  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
+}
+// Shown when a move task starts: where the boat is, where it is going, and an arrow between them.
+function openMoveBrief_(t){
+  const boat = boatById(t.boatId), tgt = moveTarget_(t); if (!boat || !tgt || !isMoveTask_(t) || !marinaPreset_()) return;
+  // Slip to slip only: boats on stands, on a trailer or out of the yard must be launched first.
+  // Launch: from land into L1. Haul: from the water into L1. Move: water to a slip.
+  const kind = moveKind_(t);
+  if (kind === 'launch' ? inWater_(boat) : kind === 'haul' ? !inWater_(boat) : (!inWater_(boat) || String(tgt.key).indexOf('slip:') !== 0)) return;
+  mvFromPad_ = kind === 'launch';
+  let ov = document.getElementById('moveBriefOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'moveBriefOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">Dockside Briefing</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; ' + esc(t.name) + '</div></div></div>' +
+    '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
+    '<div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div></div>' +
+    '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
+  ov._fromProfile = document.getElementById('profileView').style.display === 'block';
+  ov.style.display = 'flex'; scrollMvMap_();
+}
+// "Got it" closes the briefing, and the boat profile too when the task was started from it.
+function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov){ const fromProfile = ov._fromProfile; ov._fromProfile = false; ov.style.display = 'none'; ov.innerHTML = ''; if (fromProfile && currentProfileBoatId) closeBoatProfile(); } }
+// Finds a path over open water from slip a to slip b that never crosses another slip, dock, pad or building.
+function mvRoute_(cv, cr, z, a, b, p, q){
+  const CS = 12, W = Math.ceil(cv.offsetWidth / CS), H = Math.ceil(cv.offsetHeight / CS);
+  const keep = new Set([a, b, a.closest('.zones'), b.closest('.zones')].filter(Boolean));
+  const rects = [], free = [];
+  Array.prototype.forEach.call(cv.children, e => {
+    if (e.tagName === 'svg' || /channel/.test(e.className)) return;
+    const r = e.getBoundingClientRect(), rc = { l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z };
+    (keep.has(e) ? free : rects).push(rc);
+  });
+  [a, b].forEach(e => { const r = e.getBoundingClientRect(); free.push({ l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z }); });
+  const inR = (x, y, rc) => x >= rc.l && x <= rc.r && y >= rc.t && y <= rc.b;
+  const blocked = new Uint8Array(W * H);
+  for (let gy = 0; gy < H; gy++) for (let gx = 0; gx < W; gx++){
+    const x = gx * CS + CS / 2, y = gy * CS + CS / 2;
+    if (rects.some(rc => inR(x, y, rc)) && !free.some(rc => inR(x, y, rc))) blocked[gy * W + gx] = 1;
+  }
+  const cell = pt => ({ x: Math.max(0, Math.min(W - 1, Math.floor(pt.x / CS))), y: Math.max(0, Math.min(H - 1, Math.floor(pt.y / CS))) });
+  const s0 = cell(p), t0 = cell(q), idx = c => c.y * W + c.x;
+  const dist = new Float32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), dir = new Int8Array(W * H).fill(-1);
+  const open = [[0, idx(s0)]]; dist[idx(s0)] = 0;
+  const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
+  let found = false;
+  while (open.length){
+    let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k;
+    const [, cur] = open.splice(bi, 1)[0];
+    if (cur === idx(t0)){ found = true; break; }
+    const cx = cur % W, cy = (cur - cx) / W;
+    for (let k = 0; k < 4; k++){
+      const nx = cx + DX[k], ny = cy + DY[k]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const ni = ny * W + nx; if (blocked[ni]) continue;
+      const nd = dist[cur] + 1 + (dir[cur] !== -1 && dir[cur] !== k ? 2 : 0);
+      if (nd < dist[ni]){ dist[ni] = nd; prev[ni] = cur; dir[ni] = k; open.push([nd + Math.abs(nx - t0.x) + Math.abs(ny - t0.y), ni]); }
+    }
+  }
+  let pts;
+  if (!found){ pts = [p, q]; }
+  else {
+    const cells = []; for (let c = idx(t0); c !== -1; c = prev[c]) cells.push({ x: (c % W) * CS + CS / 2, y: Math.floor(c / W) * CS + CS / 2 });
+    cells.reverse(); pts = [p];
+    for (let k = 1; k < cells.length - 1; k++){
+      const u = cells[k - 1], v = cells[k], w = cells[k + 1];
+      if ((v.x - u.x) * (w.y - v.y) - (v.y - u.y) * (w.x - v.x) !== 0) pts.push(v);
+    }
+    pts.push(q);
+    // square the first and last legs to the slip centers
+    if (pts.length > 2){ const f = pts[1]; if (Math.abs(f.x - p.x) > Math.abs(f.y - p.y)) pts[1] = { x: f.x, y: p.y }; else pts[1] = { x: p.x, y: f.y }; const l = pts[pts.length - 2]; if (Math.abs(l.x - q.x) > Math.abs(l.y - q.y)) pts[pts.length - 2] = { x: l.x, y: q.y }; else pts[pts.length - 2] = { x: q.x, y: l.y }; }
+  }
+  cv._mvLen = 0; for (let k = 1; k < pts.length; k++) cv._mvLen += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
+  // trim the ends so the dots and arrowhead sit just outside the slip names
+  const trim = (list, amt) => { let n = list.length; while (n > 2){ const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y); if (L > amt) break; amt -= L; n--; list = list.slice(0, n - 1).concat([{ x: A.x, y: A.y }]); } n = list.length; const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = Math.min(amt, L * 0.9) / L; list[n - 1] = { x: B.x - (B.x - A.x) * k, y: B.y - (B.y - A.y) * k }; return list; };
+  pts = trim(pts.slice(), 40); pts = trim(pts.slice().reverse(), 30).reverse();
+  cv._mvPts = pts;
+  let d = 'M' + pts[0].x + ' ' + pts[0].y;
+  for (let k = 1; k < pts.length - 1; k++){
+    const A = pts[k - 1], B = pts[k], C = pts[k + 1], r = Math.min(24, Math.hypot(B.x - A.x, B.y - A.y) / 2, Math.hypot(C.x - B.x, C.y - B.y) / 2);
+    const l1 = Math.hypot(B.x - A.x, B.y - A.y) || 1, l2 = Math.hypot(C.x - B.x, C.y - B.y) || 1;
+    d += ' L' + (B.x - (B.x - A.x) / l1 * r) + ' ' + (B.y - (B.y - A.y) / l1 * r) + ' Q' + B.x + ' ' + B.y + ' ' + (B.x + (C.x - B.x) / l2 * r) + ' ' + (B.y + (C.y - B.y) / l2 * r);
+  }
+  return d + ' L' + pts[pts.length - 1].x + ' ' + pts[pts.length - 1].y;
+}
+function drawMvArrow_(c){
+  const cv = c.querySelector('.slip-chart-canvas'); if (!cv) return;
+  const old = cv.querySelector('.mv-arrow-svg'); if (old) old.remove();
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur') || (mvFromPad_ ? cv.querySelector('.mm-lbl.pad') : null), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt'); if (!a || !b || a === b) return;
+  const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
+  const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
+  const p = ctr(a), q = ctr(b), d = mvRoute_(cv, cr, z, a, b, p, q);
+  // How many slips along the same dock, as seen standing on that dock facing the boats.
+  const rc = e => { const r = e.getBoundingClientRect(); return { l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z }; };
+  const ra = rc(a), rb = rc(b), parts = [], docks = Array.prototype.filter.call(cv.children, e => /mm-dock/.test(e.className)).map(e => Object.assign(rc(e), { e }));
+  const gapTo = (r, d) => Math.max(0, d.l - r.r, r.l - d.r) + Math.max(0, d.t - r.b, r.t - d.b);
+  const dockOf = r => { let best = null, bg = 1e9; docks.forEach(d => { const g = gapTo(r, d) - 0.01 * (Math.max(0, Math.min(d.r, r.r) - Math.max(d.l, r.l)) + Math.max(0, Math.min(d.b, r.b) - Math.max(d.t, r.t))); if (g < bg){ bg = g; best = d; } }); return bg < 24 ? best : null; };
+  const bothSlips = a.classList.contains('mm-slip') && b.classList.contains('mm-slip');
+  // Both boats must sit along one dock: take a's dock, and if b isn't on it try b's dock.
+  let da = bothSlips ? dockOf(ra) : null;
+  if (da && gapTo(rb, da) >= 24) da = dockOf(rb) && gapTo(ra, dockOf(rb)) < 24 ? dockOf(rb) : null;
+  if (da){
+    const f = da.t >= ra.b - 6 ? [0, -1] : da.b <= ra.t + 6 ? [0, 1] : da.l >= ra.r - 6 ? [-1, 0] : [1, 0];
+    const horiz = f[1] !== 0, ax = horiz ? 'x' : 'y', cross = horiz ? 'y' : 'x', sgn = Math.sign(q[ax] - p[ax]);
+    const n = Array.prototype.filter.call(cv.querySelectorAll('.mm-slip'), e => { const c2 = rc(e), m = { x: (c2.l + c2.r) / 2, y: (c2.t + c2.b) / 2 }; return Math.abs(m[cross] - p[cross]) < 14 && (m[ax] - p[ax]) * sgn > 4 && (q[ax] - m[ax]) * sgn > -4; }).length;
+    const mv = horiz ? [sgn, 0] : [0, sgn], right = [-f[1], f[0]], dot = mv[0] * right[0] + mv[1] * right[1];
+    if (n) parts.push(n + (n === 1 ? ' Slip' : ' Slips') + ' to the ' + (dot > 0 ? 'Right' : 'Left'));
+  }
+  // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
+  let lab = '';
+  if (parts.length){
+    const pts = cv._mvPts || [p, q]; let best = null;
+    for (let k = 1; k < pts.length; k++){ const A = pts[k - 1], B = pts[k], L = Math.hypot(B.x - A.x, B.y - A.y), hz = Math.abs(B.x - A.x) >= Math.abs(B.y - A.y); if (!best || (hz && !best.hz) || (hz === best.hz && L > best.L)) best = { A, B, L, hz }; }
+    const mx = (best.A.x + best.B.x) / 2, my = (best.A.y + best.B.y) / 2;
+    lab = '<text x="' + (best.hz ? mx : mx + 28) + '" y="' + (best.hz ? my - 24 : my) + '" text-anchor="' + (best.hz ? 'middle' : 'start') + '" font-size="34" font-weight="800" fill="#0b1a2b" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="inherit">' + esc(parts.join(' \u00b7 ')) + '</text>';
+  }
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'mv-arrow-svg'); svg.setAttribute('width', cv.offsetWidth); svg.setAttribute('height', cv.offsetHeight);
+  svg.innerHTML = '<defs><marker id="mvAh" markerUnits="userSpaceOnUse" markerWidth="52" markerHeight="52" refX="38" refY="26" orient="auto"><path d="M2 2 L48 26 L2 50 Z" fill="#0b1a2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></marker></defs>' +
+    '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="#0b1a2b" stroke-width="15" stroke-linecap="round" stroke-dasharray="1 26" marker-end="url(#mvAh)"/>' + lab;
+  cv.appendChild(svg);
+}
+function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); drawMvArrow_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
+function moveScreenHtml_(t, boat, who, mine){
+  const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
+  mvFromPad_ = moveKind_(t) === 'launch' && !inWater_(boatById(me));
+  const tgtD = moveTarget_(t);
+  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
+  const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
+  const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+  const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
+  return '<div class="sbp' + (marinaPreset_() ? ' mv-wide' : '') + '"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
+    (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
+    '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
+    '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
+    '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
+}
+function applyDest_(boatId, key){
+  const opt = destOptions_(boatId).find(o => o.key === key); if (!opt) return '';
+  const boat = boatById(boatId), cur = slipForBoat(boatId);
+  if (cur) cur.boatId = '';
+  if (opt.type === 'slip'){ const l = (DATA.locations || []).find(x => x.slipId === opt.slipId); if (l) l.boatId = boatId; }
+  if (boat) boat.locType = opt.type === 'slip' ? '' : opt.type;
+  (DATA.boatLocations = DATA.boatLocations || []).push({ boatId, where: opt.label, type: opt.type, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() });
+  try{
+    if (opt.type === 'slip') postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: opt.slipId } : { boatId, toLocationId: opt.slipId }).catch(()=>{});
+    else { if (cur) postToSheet('clearSlip', { locationId: cur.slipId }).catch(()=>{}); postToSheet('updateBoat', { id: boatId, locType: opt.type }).catch(()=>{}); }
+  }catch(e){}
+  return opt.label;
+}
+function sbDone(taskId, who){
+  const t = findTaskById(taskId); if (!t) return;
+  doneRev_ = { taskId, who: who || '' }; mvZoomKeep_ = null;
+  renderDoneReview_();
+  clearInterval(doneRevTimer_); doneRevTimer_ = setInterval(refreshDoneParts_, 700);
+}
+function closeDoneReview_(){
+  clearInterval(doneRevTimer_); if (doneRev_ && doneRev_.auto) clearTimeout(doneRev_.auto); doneRev_ = null;
+  const ov = document.getElementById('doneReviewOverlay'); if (ov) ov.style.display = 'none';
+}
+function drColor_(i){ return DR_COLORS_[((i % DR_COLORS_.length) + DR_COLORS_.length) % DR_COLORS_.length]; }
+function drInk_(c){ return c === '#d9a441' ? '#2b1d00' : '#fff'; }
+function drWho_(who, names){
+  const i = (names || []).indexOf(who), c = i >= 0 ? drColor_(i) : '#d9a441';
+  return '<span class="dr-who">' + (who ? '<span class="dr-av" style="background:' + c + ';color:' + drInk_(c) + '">' + initial_(who) + '</span><span><small>Logged time</small>' + esc(who) + '</span>' : '<span>Logged time</span>') + '</span>';
+}
+const DR_COLORS_ = ['#1d5fa8', '#d9a441', '#2a9d8f', '#8e5ea2', '#c4605a'];
+function drCrewHtml_(crew, names, who, est, total){
+  if (!names.length) return est > 0 ? '<div class="dr-bar"><i style="width:' + Math.min(100, total / est * 100) + '%;background:#1d5fa8"></i></div><div class="sb-sub">Crew so far ' + shortTime_(total) + ' of ' + shortTime_(est) + '</div>' : '';
+  const span = Math.max(est, total) || 1, over = est > 0 && total > est;
+  const segs = names.map((n, i) => '<i style="width:' + (crew[n].ms / span * 100) + '%;background:' + DR_COLORS_[i % DR_COLORS_.length] + '"></i>').join('');
+  const tick = over ? '<span class="dr-tick" style="left:' + (est / span * 100) + '%"></span>' : '';
+  const legend = names.map((n, i) => '<div class="dr-leg"><span class="dr-dot" style="background:' + drColor_(i) + ';color:' + drInk_(drColor_(i)) + '">' + initial_(n) + '</span><span class="grow">' + esc(n) + (n === who ? ' (finishing)' : crew[n].open ? ' \u00b7 still running' : '') + '</span><b>' + fmtElapsed(crew[n].ms) + '</b>' + (est > 0 ? '<small>' + Math.round(crew[n].ms / est * 100) + '% of est</small>' : '') + '</div>').join('');
+  return '<div class="dr-bar">' + segs + tick + '</div>' +
+    (est > 0 ? '<div class="dr-estline"><span>Crew ' + shortTime_(total) + ' of ' + shortTime_(est) + ' est</span>' + (over ? '<b>' + shortTime_(total - est) + ' over</b>' : '<b>' + Math.round(total / est * 100) + '%</b>') + '</div>' : '') +
+    '<div class="dr-legend">' + legend + '<div class="dr-leg dr-total"><span class="grow">Total</span><b>' + fmtElapsed(total) + '</b>' + (est > 0 ? '<small>' + Math.round(total / est * 100) + '% of est</small>' : '') + '</div></div>';
+}
+function drPartsHtml_(t){
+  const all = DATA.parts || [];
+  const row = (p, label) => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), label ? esc(label) : ''].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>';
+  const mine = all.filter(p => p.taskId === t.taskId);
+  const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
+  const other = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
+  return '<div class="dr-sub">On this job · ' + mine.length + '</div>' + (mine.length ? mine.map(p => row(p)).join('') : '<div class="sb-sub" style="padding:8px 0">No parts on this job yet.</div>') +
+    (other.length ? '<div class="dr-sub">Also on this work order · ' + other.length + '</div>' + other.map(p => row(p, p.taskId ? taskName_(p.taskId) : 'No job')).join('') : '');
+}
+function refreshDoneParts_(){
+  if (!doneRev_) return;
+  const t = findTaskById(doneRev_.taskId), el = document.getElementById('drParts'); if (!t || !el) return;
+  const h = drPartsHtml_(t); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+}
+function renderDoneReview_(){
+  const r = doneRev_, t = findTaskById(r.taskId); if (!t){ closeDoneReview_(); return; }
+  const boat = boatById(t.boatId);
+  let ov = document.getElementById('doneReviewOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'doneReviewOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  const crew = {};
+  if (clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => {
+    const c = crew[s.employee] || (crew[s.employee] = { ms: 0, open: false });
+    if (s.endedAt) c.ms += Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0; else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(s.startedAt).getTime()); }
+  });
+  const prior = Number(t.accumulatedMs) || 0;
+  const names = Object.keys(crew);
+  const mine = clocksOn_() && r.who ? (crew[r.who] ? crew[r.who].ms : 0) : liveMs(t);
+  const total = clocksOn_() && names.length ? names.reduce((s, n) => s + crew[n].ms, 0) : liveMs(t);
+  const est = (Number(t.estimateMin) * 60000) || 0;
+  const pct = est > 0 ? Math.min(100, Math.round(total / est * 100)) : 0;
+  const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId);
+  const rows = names.length ? names.map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + (n === r.who ? ' (finishing)' : '') + '</span><span style="font-variant-numeric:tabular-nums;' + (crew[n].open && n !== r.who ? 'color:var(--blue);font-weight:600' : '') + '">' + fmtElapsed(crew[n].ms) + (n === r.who ? '' : crew[n].open ? ' · still running' : ' · stopped') + '</span></div>').join('') : '';
+  if (isMoveTask_(t)){ ov.innerHTML = moveScreenHtml_(t, boat, r.who, mine); ov.style.display = 'flex'; scrollMvMap_(); return; }
+  ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body">' +
+    '<div class="dr-time">' + drWho_(r.who, names) + '<b>' + fmtElapsed(mine) + '</b></div>' +
+    drCrewHtml_(crew, names, r.who, est, total) +
+    (isMoveTask_(t) ? destHtml_(t) : '') +
+    '<div class="sbp-addedbox" style="margin-top:20px"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div></div>' +
+    '<button class="sbp-new" onclick="openPartsSheet_(' + jsArg(t.boatId) + ',' + jsArg(t.taskId) + ')">+ Add part</button>' +
+    '<div class="bp-h">Notes</div>' + (notes.length ? notes.slice(0, 4).map(n => '<div class="bp-note"><div class="bp-nbody">' + esc(n.text) + '<br><small>' + esc(n.employee || '') + '</small></div></div>').join('') : '<div class="sb-sub" style="padding:8px 0">No notes on this job.</div>') +
+    '<div class="sbp-actions" style="margin-top:20px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div>' +
+    '</div></div>';
+  ov.style.display = 'flex';
+}
+function sbDoneConfirm_(){
+  const r = doneRev_; if (!r || r.busy) return;
+  { const tt = findTaskById(r.taskId); if (isMoveTask_(tt) && !r.dest){ r.need = true; renderDoneReview_(); const m = document.querySelector('#doneReviewOverlay .dr-move'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
+  r.busy = true;
+  clearInterval(doneRevTimer_);
+  const t = findTaskById(r.taskId), boat = t ? boatById(t.boatId) : null;
+  const crew = {};
+  if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
+  const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
+  const destLabel = (t && isMoveTask_(t) && r.dest) ? applyDest_(t.boatId, r.dest) : '';
+  sbDoneNow_(r.taskId, r.who);
+  const t2 = findTaskById(r.taskId);
+  const waiting = t2 && t2.status !== 'done' ? Object.keys(crew).filter(n => n !== r.who && !DATA.timeSegments.filter(s => s.taskId === r.taskId && s.employee === n).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished) : [];
+  const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
+  ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (destLabel ? '<div class="dr-dest">Location updated: ' + esc(destLabel) + '</div>' : '') + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
+    '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
+    '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
+  ov.style.display = 'flex';
+}
+function sbDoneNow_(taskId, who){
+  const t = findTaskById(taskId); if (!t) return;
+  if (!isTimed_(t)){ completeSimpleTask(t); return; }
+  if (clocksOn_() && who && personOn_(t, who)){ clockOut_(t, who, true); render(); return; }
+  if (clocksOn_() && openSegs_(t.taskId).length){ alert(namesOn_(t).join(', ') + ' still timing this. Each person taps Done on their own clock.'); return; }
+  completeTimedTask(t);
+}
+function sbResume(taskId, who){
+  const t = findTaskById(taskId); if (!t) return;
+  if (clocksOn_() && who){ clockIn_(t, who); render(); return; }
+  sbStart(taskId);
+}
+function sbReopen(taskId){
+  const t = (DATA.completedTasks || []).find(x => x.taskId === taskId);
+  if (!t) return;
+  const existing = DATA.tasks.filter(x => x.boatId === t.boatId);
+  DATA.completedTasks = DATA.completedTasks.filter(x => x.taskId !== taskId);
+  DATA.tasks.push({ taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '', estimateMin: t.estimateMin || '' });
+  enqueue('updateTask', { taskId, status: 'pending' });
+  render();
+}
+
+// ---- board cards ----
+function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>' + slipDisp_(s.slipId); const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; if (LOC_NAME_[t]) return '<i class="locico slip"></i>' + LOC_NAME_[t]; return '<i class="locico yard"></i>Yard'; }
+function sbTaskRow_(t){
+  const id = jsArg(t.taskId);
+  const people = t.status === 'active' ? namesOn_(t) : [];
+  const avs = people.length ? '<span class="sb-avs">' + people.map((n, i) => '<span class="sb-av n' + (i % 2) + '" title="' + esc(n) + '">' + initial_(n) + '</span>').join('') + '</span>' : '';
+  let dot = 'sb-dot', right = '';
+  if (!isTimed_(t)){
+    right = '<button class="sb-act done" onclick="sbDone(' + id + ')">Done</button>';
+  } else if (t.status === 'active'){
+    dot += ' run';
+    right = '<span class="sb-time run" data-sbtask="' + esc(t.taskId) + '">' + fmtElapsed(liveMs(t)) + '</span>' + avs +
+      '<button class="sb-act" onclick="sbStart(' + id + ')">Join</button>';
+  } else if (t.status === 'paused' || Number(t.accumulatedMs) > 0){
+    dot += ' paused';
+    right = '<span class="sb-time">' + shortTime_(liveMs(t)) + '</span><button class="sb-act" onclick="sbStart(' + id + ')">Resume</button>';
+  } else {
+    right = '<button class="sb-act" onclick="sbStart(' + id + ')">Start</button>';
+  }
+  const est = Number(t.estimateMin) > 0 ? '<small>est ' + shortTime_(Number(t.estimateMin) * 60000) + '</small>' : '';
+  return '<div class="sb-row"><span class="' + dot + '"></span><div class="sb-task" onclick="openBoatProfile(' + jsArg(t.boatId) + ')">' + esc(t.name) + est + '</div>' + right + '</div>';
+}
+renderWorkOrders = function(){
+  const term = (document.getElementById('boardSearch').value || '').trim().toLowerCase();
+  let cards = DATA.boats.filter(b => b.currentWorkOrder)
+    .map(b => ({ boat: b, tasks: DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done') }))
+    .filter(c => c.tasks.length > 0)
+    .sort((a, b) => workOrderSortKey(a.boat.currentWorkOrder) - workOrderSortKey(b.boat.currentWorkOrder));
+  if (term) cards = cards.filter(({ boat }) => { const c = customerById(boat.customerId); return [c ? c.name : '', boat.model, boat.boatName, boat.currentWorkOrder].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; });
+  document.getElementById('tabWoCount').textContent = cards.length;
+  if (!cards.length){ woGrid.innerHTML = '<div class="empty-note">' + (term ? 'No work orders match that search.' : 'No open work orders right now.') + '</div>'; return; }
+  woGrid.innerHTML = cards.map(({ boat, tasks }) => {
+    const cust = customerById(boat.customerId);
+    const sorted = tasks.slice().sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
+    const custLabel = (cust ? cust.name : '—') + ' — ' + (boat.model || '');
+    return '<div class="sb-card"><div class="sb-head"><div class="grow">' +
+      '<div class="sb-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
+      '<div class="sb-sub">' + [boat.boatName ? esc(boat.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span><span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span></div></div>' +
+      '<button class="sb-btn" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">Boat profile</button></div>' +
+      sorted.map(sbTaskRow_).join('') +
+      '<button class="sb-add" onclick="openAddTask(' + jsArg(boat.boatId) + ', ' + jsArg(custLabel) + ')">+ Task</button></div>';
+  }).join('');
+};
+
+// ---- now timing column: one card per person ----
+function timerCards_(){
+  const cards = [];
+  const tasks = DATA.tasks || [];
+  if (clocksOn_()){
+    const openBy = {}, openKey = {};
+    DATA.timeSegments.filter(s => !s.endedAt).forEach(s => { const t = findTaskById(s.taskId); if (t && t.status !== 'done') { openBy[s.employee] = 1; openKey[s.employee + '|' + s.taskId] = 1; cards.push({ who: s.employee, t, running: true }); } });
+    // Paused today: every job a person stopped (and has not finished) keeps a paused card, even while they time something else.
+    const today = new Date().toDateString(), last = {};
+    DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today && !openKey[s.employee + '|' + s.taskId]).forEach(s => {
+      const k = s.employee + '|' + s.taskId;
+      if (!last[k] || s.endedAt > last[k].endedAt) last[k] = s;
+    });
+    Object.keys(last).forEach(k => { const sg = last[k], t = findTaskById(sg.taskId); if (t && t.status !== 'done' && !sg.finished) cards.push({ who: sg.employee, t, running: false }); });
+    // Also keep a paused card for any job someone left while others are still timing it, so the group stays together.
+    const seen_ = {}; cards.forEach(c => { seen_[c.who + '|' + c.t.taskId] = 1; });
+    DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today).forEach(s => {
+      const k = s.employee + '|' + s.taskId; if (seen_[k]) return;
+      const lat = DATA.timeSegments.filter(x => x.taskId === s.taskId && x.employee === s.employee).reduce((m, x) => String(x.startedAt) > String(m.startedAt) ? x : m);
+      if (lat.finished) return;
+      const t = findTaskById(s.taskId);
+      if (t && t.status === 'active' && !personOn_(t, s.employee)){ seen_[k] = 1; cards.push({ who: s.employee, t, running: false }); }
+    });
+  } else {
+    tasks.filter(t => t.status === 'active').forEach(t => cards.push({ who: t.activeEmployee || '—', t, running: true }));
+  }
+  return cards;
+}
+renderRunning = function(){
+  const cards = timerCards_();
+  runCount.textContent = cards.filter(c => c.running).length;
+  if (!cards.length){ runList.innerHTML = '<div class="run-empty">Nothing running right now.</div>'; return; }
+  const segMin_ = (taskId, who) => { const ss = (DATA.timeSegments || []).filter(s => s.taskId === taskId && (!who || s.employee === who)).map(s => new Date(s.startedAt).getTime()); return ss.length ? Math.min.apply(null, ss) : 0; };
+  cards.sort((a, b) => (a.running === b.running ? 0 : (a.running ? -1 : 1)) || segMin_(a.t.taskId) - segMin_(b.t.taskId) || String(a.t.taskId).localeCompare(String(b.t.taskId)) || segMin_(a.t.taskId, a.who) - segMin_(b.t.taskId, b.who) || String(a.who).localeCompare(String(b.who)));
+  const cardHtml_ = ({ who, t, running }) => {
+    const boat = boatById(t.boatId);
+    const others = namesOn_(t).filter(n => n !== who);
+    const meta = (running ? '' : 'Paused · ') + esc(boat ? (boat.boatName || boat.model || '') : '') + (others.length && running ? ' · with ' + others.map(esc).join(', ') : '') + (!running && boat && boat.currentWorkOrder ? ' · WO ' + esc(boat.currentWorkOrder) : '');
+    const ms = clocksOn_() ? personMs_(t.taskId, who) : liveMs(t);
+    const id = jsArg(t.taskId), w = jsArg(who);
+    return '<div class="tc' + (running ? '' : ' paused') + '"><div class="tc-top"><span class="tc-av">' + initial_(who) + '</span><span class="tc-who">' + esc(who) + '</span>' +
+      '<span class="tc-time" data-sbtask="' + esc(t.taskId) + '" data-person="' + esc(clocksOn_() ? who : '') + '" data-short="' + (running ? '' : '1') + '">' + (running ? fmtElapsed(ms) : pausedFmt_(ms)) + '</span></div>' +
+      '<div class="tc-task">' + esc(t.name) + '</div><div class="tc-meta">' + meta + '</div>' +
+      '<div class="tc-btns">' + (running
+        ? '<button class="tc-pause" onclick="sbPause(' + id + ',' + w + ')">Pause</button><button class="tc-done" onclick="sbDone(' + id + ',' + w + ')">Done</button>'
+        : '<button class="tc-resume" onclick="sbResume(' + id + ',' + w + ')">Resume</button>') + '</div></div>';
+  };
+  const groups = [];
+  const liveTasks = {}; cards.forEach(c => { if (c.running) liveTasks[c.t.taskId] = 1; });
+  cards.forEach(c => { const g = groups.find(x => x.t.taskId === c.t.taskId); if (g) g.items.push(c); else groups.push({ running: c.running, t: c.t, items: [c] }); });
+  runList.innerHTML = groups.map(g => g.items.length > 1
+    ? '<div class="tc-group"><div class="tc-group-h"><span>' + esc(g.t.name) + '</span></div>' + g.items.map(cardHtml_).join('') + '</div>'
+    : cardHtml_(g.items[0])).join('');
+};
+tickTimers = function(){
+  if (!DATA) return;
+  document.querySelectorAll('[data-sbtask]').forEach(el => {
+    const t = findTaskById(el.dataset.sbtask); if (!t) return;
+    const ms = el.dataset.person ? personMs_(t.taskId, el.dataset.person) : liveMs(t);
+    if (el.dataset.short) el.innerHTML = pausedFmt_(ms); else el.textContent = fmtElapsed(ms);
+  });
+};
+
+// ---- boat profile pop-up ----
+openBoatProfile = function(boatId){
+  currentProfileBoatId = boatId;
+  document.getElementById('boardSearch').value = '';
+  document.getElementById('searchSuggestions').classList.remove('show');
+  document.getElementById('profileView').style.display = 'block';
+  renderBoatProfile();
+};
+closeBoatProfile = function(){
+  currentProfileBoatId = null;
+  document.getElementById('profileView').style.display = 'none';
+  render();
+};
+function closeWho_(){ document.getElementById('whoamiOverlay').style.display = 'none'; pendingWhoamiAction = null; }
+document.getElementById('whoamiCloseBtn').addEventListener('click', closeWho_);
+document.getElementById('whoamiOverlay').addEventListener('click', e => { if (e.target.id === 'whoamiOverlay') closeWho_(); });
+document.getElementById('profileView').addEventListener('click', e => { if (e.target.id === 'profileView') closeBoatProfile(); });
+const renderClassic_ = render;
+render = function(){
+  if (!DATA) return;
+  const keep = currentProfileBoatId; currentProfileBoatId = null;
+  renderClassic_();
+  currentProfileBoatId = keep;
+  if (keep) renderBoatProfile();
+};
+function isPinned_(n){ return String(n.pinned || '').toLowerCase() === 'yes' || n.pinned === true || n.pinned === 'TRUE'; }
+let sbNoteDraft_ = null;
+function fmtWhen_(iso){ if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function taskName_(id){ const t = findTaskById(id) || (DATA.completedTasks || []).find(x => x.taskId === id); return t ? t.name : ''; }
+const PIN_SVG_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>';
+function pinBtn_(n){ return clocksOn_() ? '<button class="bp-pinbtn' + (isPinned_(n) ? ' on' : '') + '" title="' + (isPinned_(n) ? 'Unpin' : 'Pin to top') + '" aria-label="Pin" onclick="sbTogglePin(' + jsArg(n.noteId) + ')">' + PIN_SVG_ + '</button>' : ''; }
+renderBoatProfile = function(){
+  const boat = boatById(currentProfileBoatId);
+  const wrap = document.getElementById('profileContent');
+  if (!boat){ wrap.innerHTML = '<div class="empty-note">That boat wasn\'t found.</div><button class="bp-close" onclick="closeBoatProfile()">Close</button>'; return; }
+  const bid = jsArg(boat.boatId);
+  const cust = customerById(boat.customerId);
+  const open = DATA.tasks.filter(t => t.boatId === boat.boatId && t.status !== 'done').sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
+  const done = (DATA.completedTasks || []).filter(t => t.boatId === boat.boatId).sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
+  const notes = (DATA.boatNotes || []).filter(n => n.boatId === boat.boatId).sort((a, b) => String(b.loggedAt || '').localeCompare(String(a.loggedAt || '')));
+  const pinned = notes.filter(isPinned_);
+  const parts = (DATA.parts || []).filter(p => p.boatId === boat.boatId);
+  const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId);
+  const hero = boat.thumbnailPhotoId ? photos.find(p => p.photoId === boat.thumbnailPhotoId) : null;
+  const running = open.find(t => t.status === 'active' && personOn_(t, currentEmployee)) || open.find(t => t.status === 'active');
+  const linkId = running ? running.taskId : '';
+  // parts already on this boat from earlier jobs, one line per part
+  const openIds = open.map(t => t.taskId);
+  const used = parts.filter(p => openIds.indexOf(p.taskId) !== -1 || (!p.taskId && boat.currentWorkOrder && String(p.workOrder || '') === String(boat.currentWorkOrder)));
+  const seen = {}, before = [];
+  parts.filter(p => used.indexOf(p) === -1).forEach(p => { const k = (p.partNumber || p.partName || '').toLowerCase(); if (k && !seen[k]){ seen[k] = 1; before.push(p); } });
+
+  const taskRows = open.map(t => {
+    const people = t.status === 'active' ? namesOn_(t) : [];
+    const per = clocksOn_() ? Array.from(new Set(DATA.timeSegments.filter(s => s.taskId === t.taskId).map(s => s.employee))).map(n => esc(n) + ' ' + shortTime_(personMs_(t.taskId, n))).join(' · ') : '';
+    const sub = [per, Number(t.estimateMin) > 0 ? 'est ' + shortTime_(Number(t.estimateMin) * 60000) : ''].filter(Boolean).join(' · ');
+    const right = people.length ? '<span class="sb-time run" data-sbtask="' + esc(t.taskId) + '">' + fmtElapsed(liveMs(t)) + '</span>'
+      : (isTimed_(t) ? '<button class="sb-act" onclick="sbStart(' + jsArg(t.taskId) + ')">' + (Number(t.accumulatedMs) > 0 ? 'Resume' : 'Start') + '</button>' : '<button class="sb-act done" onclick="sbDone(' + jsArg(t.taskId) + ')">Done</button>');
+    return '<div class="sb-row"><span class="sb-dot' + (people.length ? ' run' : '') + '"></span><div class="sb-task" style="cursor:default">' + esc(t.name) + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + right + '</div>';
+  }).join('');
+  const doneRows = done.map(t => {
+    const ms = completedMs_(t), est = Number(t.estimateMin) * 60000;
+    const counts = 'Parts ' + parts.filter(p => p.taskId === t.taskId).length + ' · Photos ' + photos.filter(p => p.taskId === t.taskId).length + ' · Notes ' + notes.filter(n => n.taskId === t.taskId).length;
+    return '<div class="bp-done"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(t.name) + '</b><small>' + (t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + '</small></div>' +
+      '<small>' + (isTimed_(t) ? 'Crew time ' + shortTime_(ms) + (est ? ' of ' + shortTime_(est) + ' estimate' : '') : 'Checked off') + '</small>' +
+      (est ? '<div class="bp-bar"><i style="width:' + Math.min(100, Math.round(ms / est * 100)) + '%"></i></div>' : '') +
+      '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
+  }).join('');
+  const noteRow = n => '<div class="bp-note"><span class="sb-av" style="margin:0">' + initial_(n.employee) + '</span><div class="bp-nbody"><b>' + esc(n.employee || '') + '</b> <small>' + fmtWhen_(n.loggedAt) + '</small><div>' + esc(n.text) + '</div>' +
+    (n.taskId && taskName_(n.taskId) ? '<small>On: ' + esc(taskName_(n.taskId)) + '</small>' : '') + '</div>' +
+    pinBtn_(n) + '</div>';
+  const composer = sbNoteDraft_ !== null
+    ? '<div class="bp-composer"><textarea id="sbNoteText" placeholder="Note">' + esc(sbNoteDraft_) + '</textarea><div class="row">' +
+      (linkId && clocksOn_() ? '<small>On: ' + esc(running.name) + '</small>' : '') + '<span style="flex:1"></span>' +
+      '<button class="bp-close" onclick="sbNoteDraft_=null;renderBoatProfile()">Cancel</button><button class="bp-reopen" style="width:auto;padding:0 20px;margin:0" onclick="sbSaveNote(' + bid + ',' + jsArg(linkId) + ')">Save</button></div></div>'
+    : '<button class="bp-dash" onclick="sbNoteDraft_=\'\';renderBoatProfile();setTimeout(()=>{const e=document.getElementById(\'sbNoteText\');if(e)e.focus();},0)">+ Add note</button>';
+
+  wrap.innerHTML =
+    '<div class="bp-header"><span class="bp-header-title">Boat Profile</span><button class="bp-x" onclick="closeBoatProfile()" aria-label="Close">&times;</button></div>' +
+    '<div class="bp-left">' +
+      (hero ? '<img class="bp-photo" src="' + esc(hero.url) + '" alt="" onclick="openPhotoView(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
+      '<div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
+      '<div class="sb-sub" style="font-size:15px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
+      '<div style="font-size:15px">' + (cust ? esc(cust.name) : '') + '</div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (boat.currentWorkOrder ? '<span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span>' : '') + '</div>' +
+      '<div class="bp-h">Open tasks · ' + open.length + '</div>' + (taskRows || '<div class="sb-sub">Nothing open.</div>') +
+      '<button class="sb-add" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Task</button>' +
+    '</div>' +
+    '<div class="bp-cols">' +
+      '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
+        pinned.map(n => '<div class="bp-pin"><div style="flex:1"><b>' + esc(n.text) + '</b><br><small>' + esc(n.employee || '') + ' · ' + fmtWhen_(n.loggedAt) + '</small></div>' + pinBtn_(n) + '</div>').join('') +
+        notes.filter(n => !isPinned_(n)).map(noteRow).join('') + composer + '</div>' +
+      '<div><div class="bp-h">Parts</div>' +
+        '<button class="bp-dash" onclick="sbAddPart(' + bid + ')">+ Add part</button>' +
+        (used.length ? '<div class="bp-h">On this work order · ' + used.length + '</div>' + used.map(p => '<div class="bp-item"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + (p.taskId && taskName_(p.taskId) ? ' · ' + esc(taskName_(p.taskId)) : '') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>').join('') : '') +
+        (before.length ? '<div class="bp-h">Used on this boat before</div>' + before.slice(0, 6).map(p => '<div class="bp-item"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.quantity)].filter(Boolean).join(' · ') + '</small></div><button class="bp-plus" title="Add" onclick="sbAddAgain(' + jsArg(p.partId) + ')">+</button></div>').join('') : '') +
+      '</div>' +
+      '<div style="grid-column:1/-1"><div class="bp-h">Photos · ' + photos.length + '</div><div class="bp-photos">' +
+        photos.slice(-12).reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') +
+        '<div class="add" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add</div></div></div>' +
+    '</div>' +
+    (done.length ? '<div class="bp-donewrap"><div class="bp-h">Completed · ' + done.length + '</div><div class="bp-donestrip">' + doneRows + '</div></div>' : '');
+  const ta = document.getElementById('sbNoteText');
+  if (ta) ta.addEventListener('input', () => { sbNoteDraft_ = ta.value; });
+};
+async function sbSaveNote(boatId, taskId){
+  const text = (sbNoteDraft_ || '').trim();
+  if (!text) return;
+  requireEmployee(async () => {
+    const tempId = 'temp_' + Date.now();
+    DATA.boatNotes = DATA.boatNotes || [];
+    const tid = clocksOn_() ? taskId : '';
+    DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentEmployee || '', loggedAt: new Date().toISOString(), taskId: tid, pinned: '' });
+    sbNoteDraft_ = null; renderBoatProfile();
+    try{
+      const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentEmployee || '' }, tid ? { taskId: tid } : {}));
+      const n = DATA.boatNotes.find(x => x.noteId === tempId); if (n && res && res.noteId) n.noteId = res.noteId;
+    } catch(err){
+      DATA.boatNotes = DATA.boatNotes.filter(x => x.noteId !== tempId); sbNoteDraft_ = text;
+      alert('Could not save that note: ' + (err && err.message ? err.message : err));
+    }
+    renderBoatProfile();
+  });
+}
+async function sbTogglePin(noteId){
+  const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  if (!n || String(noteId).indexOf('temp_') === 0) return;
+  const now = !isPinned_(n);
+  n.pinned = now ? 'yes' : ''; renderBoatProfile();
+  try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
+  catch(err){ n.pinned = now ? '' : 'yes'; renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+}
+function sbTaskForParts_(boatId){
+  const open = partTasks_(boatId);
+  return open.find(t => t.status === 'active' && personOn_(t, currentEmployee)) || open.find(t => t.status === 'active') || open[0] || null;
+}
+function sbAddPart(boatId){
+  const t = sbTaskForParts_(boatId);
+  openPartsSheet_(boatId, t ? t.taskId : '');
+}
+function sbAddAgain(partId){
+  const p = (DATA.parts || []).find(x => x.partId === partId); if (!p) return;
+  const t = sbTaskForParts_(p.boatId);
+  const taskId = t ? t.taskId : '';
+  const body = { taskId, boatId: p.boatId, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', quantity: p.quantity || '1', listPrice: p.listPrice || '', employee: currentEmployee || '' };
+  DATA.parts.push(Object.assign({ partId: 'temp_' + Date.now() }, body));
+  enqueue('addPart', body);
+  renderBoatProfile();
+}
+function sbAddPhotos(boatId, taskId){
+  openPhotoChoice({ boatId, taskId: taskId || '', onDone: () => renderBoatProfile(), onEach: () => renderBoatProfile() });
+}
+// keep the pop-up current when the parts / add-task windows close
+// ---- Shop sub-tabs: Active / Completed work orders ----
+// A work order counts as completed once it has finished jobs and no open ones left.
+let shopView_ = 'active', shopSeason_ = 'all', shopKind_ = 'all';
+function completedWOs_(){
+  const groups = {};
+  (DATA.completedTasks || []).forEach(t => {
+    const boat = boatById(t.boatId); if (!boat) return;
+    const wo = String(t.workOrder || boat.currentWorkOrder || '');
+    const key = t.boatId + '|' + wo;
+    (groups[key] = groups[key] || { boat, wo, tasks: [] }).tasks.push(t);
+  });
+  return Object.values(groups)
+    .map(g => Object.assign(g, { open: (DATA.tasks || []).filter(t => t.boatId === g.boat.boatId && t.status !== 'done' && String(t.workOrder || g.boat.currentWorkOrder || '') === g.wo).length }))
+    .map(g => Object.assign(g, { wip: g.open > 0 }))
+    .map(g => Object.assign(g, { last: g.tasks.reduce((m, t) => String(t.completedAt || '') > m ? String(t.completedAt || '') : m, '') }))
+    .sort((a, b) => b.last.localeCompare(a.last));
+}
+function seasonOf_(iso){
+  const d = new Date(iso); if (!iso || isNaN(d)) return { key: 'none', label: 'Undated', sort: 0 };
+  const m = d.getMonth(), y = d.getFullYear();
+  let name, ord, label, ys = y;
+  if (m === 11){ name = 'Winter'; ord = 0; label = 'Winter ' + String(y).slice(2) + '/' + String(y + 1).slice(2); }
+  else if (m <= 1){ name = 'Winter'; ord = 0; ys = y - 1; label = 'Winter ' + String(y - 1).slice(2) + '/' + String(y).slice(2); }
+  else if (m <= 4){ name = 'Spring'; ord = 1; label = 'Spring ' + y; }
+  else if (m <= 7){ name = 'Summer'; ord = 2; label = 'Summer ' + y; }
+  else { name = 'Fall'; ord = 3; label = 'Fall ' + y; }
+  return { key: name + ys, label, sort: ys * 10 + ord };
+}
+function renderSeasons_(all){
+  const box = document.getElementById('shopSeasons'); if (!box) return;
+  box.style.display = shopView_ === 'completed' ? 'flex' : 'none';
+  const seen = {}; all.forEach(g => { const s = seasonOf_(g.last); seen[s.key] = s; });
+  const list = Object.keys(seen).map(k => seen[k]).sort((a, b) => b.sort - a.sort);
+  if (shopSeason_ !== 'all' && !seen[shopSeason_]) shopSeason_ = 'all';
+  const kinds = [['all', 'All'], ['wip', 'WIP'], ['done', 'Done']].map(k => '<button class="sub-chip' + (shopKind_ === k[0] ? ' on' : '') + '" onclick="setKind_(\'' + k[0] + '\')">' + k[1] + '</button>').join('');
+  box.innerHTML = kinds + '<span class="sub-sep"></span><button class="sub-chip' + (shopSeason_ === 'all' ? ' on' : '') + '" onclick="setSeason_(\'all\')">All seasons</button>' +
+    list.map(s => '<button class="sub-chip' + (shopSeason_ === s.key ? ' on' : '') + '" onclick="setSeason_(' + esc(JSON.stringify(s.key)) + ')">' + esc(s.label) + '</button>').join('');
+}
+function setKind_(k){ shopKind_ = k; if (DATA) renderWorkOrders(); }
+function setSeason_(k){ shopSeason_ = k; if (DATA) renderWorkOrders(); }
+const renderActiveWOs_ = renderWorkOrders;
+renderWorkOrders = function(){
+  renderActiveWOs_();
+  document.getElementById('subActiveCount').textContent = document.getElementById('tabWoCount').textContent;
+  const term = (document.getElementById('boardSearch').value || '').trim().toLowerCase();
+  let done = completedWOs_();
+  if (shopKind_ === 'wip') done = done.filter(g => g.wip); else if (shopKind_ === 'done') done = done.filter(g => !g.wip);
+  renderSeasons_(done);
+  if (shopSeason_ !== 'all') done = done.filter(g => seasonOf_(g.last).key === shopSeason_);
+  if (term) done = done.filter(({ boat, wo }) => { const c = customerById(boat.customerId); return [c ? c.name : '', boat.model, boat.boatName, wo].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; });
+  document.getElementById('subDoneCount').textContent = done.length;
+  woGrid.classList.toggle('wo-completed', shopView_ === 'completed');
+  if (shopView_ !== 'completed') return;
+  if (!done.length){ woGrid.innerHTML = '<div class="empty-note">' + (term ? 'No completed work orders match that search.' : 'No completed work orders yet.') + '</div>'; return; }
+  const day = iso => iso ? new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+  woGrid.innerHTML = done.map(({ boat, wo, tasks, last, wip, open }) => {
+    const cust = customerById(boat.customerId);
+    const sorted = tasks.slice().sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
+    return '<div class="sb-card' + (wip ? ' wip' : '') + '"><div class="sb-head"><div class="grow">' +
+      '<div class="sb-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
+      '<div class="sb-sub">' + [boat.boatName ? esc(boat.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (wo ? '<span class="sb-pill">WO ' + esc(wo) + '</span>' : '') + (wip ? '<span class="sb-pill inprog">WIP: ' + open + (open === 1 ? ' task' : ' tasks') + ' remaining</span>' : (last ? '<span class="sb-pill">Done ' + day(last) + '</span>' : '')) + '</div></div>' +
+      '<button class="sb-btn" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">Boat profile</button></div>' +
+      sorted.map(t => '<div class="sb-row"><span class="sb-dot done"></span><div class="sb-task" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">' + esc(t.name) +
+        '<small>' + [day(t.completedAt), 'Crew ' + shortTime_(completedMs_(t)), esc(t.employee || '')].filter(Boolean).join(' · ') + '</small></div>' +
+        '<button class="sb-act" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen</button></div>').join('') +
+    '</div>';
+  }).join('');
+};
+function setShopView(v){
+  shopView_ = v;
+  document.getElementById('subActiveBtn').classList.toggle('on', v === 'active');
+  document.getElementById('subDoneBtn').classList.toggle('on', v === 'completed');
+  if (DATA) renderWorkOrders();
+}
+function syncShopSubBar_(){ document.getElementById('shopSubBar').style.display = (activeTab === 'workorders' || !activeTab) ? 'flex' : 'none'; }
+const showTabBase_ = showTab;
+showTab = function(name){ showTabBase_(name); syncShopSubBar_(); };
+const renderBaseSub_ = render;
+render = function(){ renderBaseSub_(); syncShopSubBar_(); };
+
+['partsOverlay'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { if (el.style.display === 'none' && currentProfileBoatId) renderBoatProfile(); }).observe(el, { attributes: true, attributeFilter: ['style'] }); });
+
+
+// ======================= Parts sheet (shop beta) =======================
+const sbp = { boatId: '', taskId: '', q: '', form: null, qty: {} };
+const UNITS_ = ['ea', 'qt', 'gal', 'ft', 'in'];
+// Jobs that never need parts (until job types exist with a "uses parts" setting).
+function noParts_(t){ return /\b(wash|wash[- ]?down|clean|cleaning|polish|wax|detail|buff)/i.test(String(t.name || '')); }
+function partTasks_(boatId){
+  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  const ok = open.filter(t => !noParts_(t));
+  return ok.length ? ok : open;
+}
+function sbpEnsureDom_(){
+  if (document.getElementById('sbPartsOverlay')) return;
+  const d = document.createElement('div');
+  d.className = 'overlay'; d.id = 'sbPartsOverlay'; d.style.display = 'none';
+  d.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Parts</div><div class="sbp-sub" id="sbpSub"></div></div><button class="bp-x" id="sbpClose" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body"><div id="sbpGoes"></div><div id="sbpAdded"></div><div class="sbp-search"><input id="sbpSearch" type="search" placeholder="Search parts or add a new one" autocomplete="off"></div>' +
+    '<div id="sbpResults"></div></div></div>';
+  document.body.appendChild(d);
+  document.getElementById('sbpClose').addEventListener('click', sbpClose);
+  d.addEventListener('click', e => { if (e.target === d) sbpClose(); });
+  document.getElementById('sbpSearch').addEventListener('input', e => { sbp.q = e.target.value; sbp.form = null; sbpRenderResults(); });
+}
+function sbpClose(){ document.getElementById('sbPartsOverlay').style.display = 'none'; if (currentProfileBoatId) renderBoatProfile(); }
+function sbpCatalog_(){
+  const seen = {}, out = [];
+  (DATA.parts || []).slice().sort((a, b) => String(b.loggedAt || '').localeCompare(String(a.loggedAt || ''))).forEach(p => {
+    const k = String(p.partNumber || p.partName || '').trim().toLowerCase();
+    if (!k || seen[k]) return; seen[k] = 1; out.push(p);
+  });
+  return out;
+}
+function sbpQtySplit_(q){ const m = String(q || '').trim().match(/^([\d.]+)\s*([a-zA-Z]*)$/); return m ? { n: Number(m[1]) || 1, u: (m[2] || 'ea').toLowerCase() } : { n: 1, u: 'ea' }; }
+function sbpFmtQty_(n, u){ return String(n) + (u && u !== 'ea' ? ' ' + u : ''); }
+function openPartsSheet_(boatId, taskId){
+  sbpEnsureDom_();
+  const boat = boatById(boatId);
+  const open = partTasks_(boatId);
+  sbp.boatId = boatId;
+  sbp.taskId = taskId && open.some(t => t.taskId === taskId) ? taskId : ((open.find(t => t.status === 'active') || open[0] || {}).taskId || '');
+  sbp.q = ''; sbp.form = null; sbp.qty = {};
+  document.getElementById('sbpSearch').value = '';
+  document.getElementById('sbpSub').textContent = boat ? (boat.boatName || boat.model || '') + (boat.currentWorkOrder ? ' · WO ' + boat.currentWorkOrder : '') : '';
+  sbpRenderGoes(); sbpRenderResults(); sbpRenderAdded();
+  document.getElementById('sbPartsOverlay').style.display = 'flex';
+}
+function sbpRenderGoes(){
+  const open = partTasks_(sbp.boatId);
+  document.getElementById('sbpGoes').innerHTML = open.length ? '<div class="sbp-h2">Select Job</div><div class="sbp-chips">' + open.map(t =>
+    '<button class="sbp-chip' + (t.taskId === sbp.taskId ? ' on' : '') + '" onclick="sbp.taskId=' + esc(JSON.stringify(t.taskId)) + ';sbpRenderGoes();sbpRenderAdded()">' + esc(t.name) + '</button>').join('') + '</div>' : '';
+}
+function sbpStep(key, d){ const cur = sbp.qty[key] || { n: 1, u: 'ea' }; cur.n = Math.max(1, cur.n + d); sbp.qty[key] = cur; sbpRenderResults(); }
+function sbpRow_(p, key){
+  const q = sbp.qty[key] || (sbp.qty[key] = sbpQtySplit_(p.quantity));
+  return '<div class="sbp-row"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier)].filter(Boolean).join(' · ') + '</small></div>' +
+    '<div class="sbp-step"><button onclick="sbpStep(' + esc(JSON.stringify(key)) + ',-1)" aria-label="Less">&minus;</button><span>' + q.n + (q.u !== 'ea' ? ' ' + esc(q.u) : '') + '</span><button onclick="sbpStep(' + esc(JSON.stringify(key)) + ',1)" aria-label="More">+</button></div>' +
+    '<button class="sbp-add" onclick="sbpAddCatalog(' + esc(JSON.stringify(key)) + ')">Add</button></div>';
+}
+function sbpRenderResults(){
+  const box = document.getElementById('sbpResults');
+  if (sbp.form){ box.innerHTML = sbpFormHtml_(); return; }
+  const cat = sbpCatalog_(), term = sbp.q.trim().toLowerCase();
+  let list, head;
+  if (term){
+    list = cat.filter(p => [p.partName, p.partNumber, p.supplier].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1).slice(0, 8);
+    head = '';
+  } else {
+    const onBoat = {}; (DATA.parts || []).filter(p => p.boatId === sbp.boatId).forEach(p => { onBoat[String(p.partNumber || p.partName).toLowerCase()] = 1; });
+    list = cat.filter(p => onBoat[String(p.partNumber || p.partName).toLowerCase()]).slice(0, 6);
+    head = list.length ? '<div class="bp-h">Used on this boat before</div>' : '';
+  }
+  box.innerHTML = head + list.map(p => sbpRow_(p, String(p.partNumber || p.partName).toLowerCase())).join('') +
+    (term ? '<button class="sbp-new" onclick="sbpNewForm()">+ New part &ldquo;' + esc(sbp.q.trim()) + '&rdquo;</button>' : '<button class="sbp-new" onclick="sbpNewForm()">+ New part</button>');
+  window.__sbpList = list;
+}
+function sbpNewForm(){ sbp.form = { name: sbp.q.trim(), number: '', supplier: '', n: 1, u: 'ea', price: '' }; sbpRenderResults(); }
+function sbpFormHtml_(){
+  const f = sbp.form;
+  const sups = Array.from(new Set((DATA.parts || []).map(p => p.supplier).filter(Boolean))).slice(0, 8);
+  return '<div class="bp-h">New part</div><div class="sbp-form">' +
+    '<input id="sbfName" placeholder="Part name" value="' + esc(f.name) + '" oninput="sbp.form.name=this.value">' +
+    '<input id="sbfNum" placeholder="Part number" value="' + esc(f.number) + '" oninput="sbp.form.number=this.value">' +
+    '<div class="sbp-chips">' + sups.map(s => '<button class="sbp-chip' + (f.supplier === s ? ' on' : '') + '" onclick="sbp.form.supplier=' + esc(JSON.stringify(s)) + ';sbpRenderResults()">' + esc(s) + '</button>').join('') + '</div>' +
+    '<input id="sbfSup" placeholder="Supplier" value="' + esc(f.supplier) + '" oninput="sbp.form.supplier=this.value">' +
+    '<div class="sbp-qrow"><div class="sbp-step big"><button onclick="sbp.form.n=Math.max(1,sbp.form.n-1);sbpRenderResults()" aria-label="Less">&minus;</button><span>' + f.n + '</span><button onclick="sbp.form.n++;sbpRenderResults()" aria-label="More">+</button></div>' +
+    '<div class="sbp-chips">' + UNITS_.map(u => '<button class="sbp-chip' + (f.u === u ? ' on' : '') + '" onclick="sbp.form.u=' + esc(JSON.stringify(u)) + ';sbpRenderResults()">' + u + '</button>').join('') + '</div></div>' +
+    '<input id="sbfPrice" placeholder="Price (optional)" inputmode="decimal" value="' + esc(f.price) + '" oninput="sbp.form.price=this.value">' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="sbp.form=null;sbpRenderResults()">Cancel</button><button class="sbp-save" onclick="sbpSaveNew()">Add part</button></div></div>';
+}
+function sbpWho_(){
+  const t = findTaskById(sbp.taskId), names = t && t.status === 'active' ? namesOn_(t) : [];
+  return names.length === 1 ? names[0] : (currentEmployee || '');
+}
+async function sbpPost_(body){
+  const tempId = 'temp_' + Date.now() + Math.random().toString(36).slice(2, 5);
+  DATA.parts = DATA.parts || [];
+  DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
+  sbpRenderAdded();
+  try{
+    const res = await postToSheet('addPart', body);
+    const p = DATA.parts.find(x => x.partId === tempId); if (p && res && res.partId) p.partId = res.partId;
+  } catch(e){ enqueue('addPart', body); }
+  sbpRenderAdded();
+}
+function sbpAddCatalog(key){
+  const p = (window.__sbpList || []).find(x => String(x.partNumber || x.partName).toLowerCase() === key);
+  if (!p) return;
+  const q = sbp.qty[key] || { n: 1, u: 'ea' };
+  sbpPost_({ taskId: sbp.taskId, boatId: sbp.boatId, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', quantity: sbpFmtQty_(q.n, q.u), listPrice: p.listPrice || '', employee: sbpWho_() });
+  sbp.qty[key] = { n: 1, u: q.u };
+  sbpRenderResults();
+}
+function sbpSaveNew(){
+  const f = sbp.form; if (!f || !f.name.trim()) { const e = document.getElementById('sbfName'); if (e) e.focus(); return; }
+  sbpPost_({ taskId: sbp.taskId, boatId: sbp.boatId, partName: f.name.trim(), partNumber: f.number.trim(), supplier: f.supplier.trim(), quantity: sbpFmtQty_(f.n, f.u), listPrice: String(f.price || '').trim(), employee: sbpWho_() });
+  sbp.form = null; sbp.q = ''; document.getElementById('sbpSearch').value = ''; sbpRenderResults();
+}
+function sbpRenderAdded(){
+  const t = findTaskById(sbp.taskId);
+  const items = (DATA.parts || []).filter(p => p.boatId === sbp.boatId && (p.taskId || '') === (sbp.taskId || ''));
+  document.getElementById('sbpAdded').innerHTML = items.length ? '<div class="sbp-addedbox"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Added to ' + esc(t ? t.name : 'this task') + '<b>' + items.length + '</b></div>' +
+    items.map(p => '<div class="sbp-row"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b>' +
+      (String(p.partId).indexOf('temp_') === 0 ? '' : '<button class="sbp-del" aria-label="Remove" onclick="sbpRemove(' + esc(JSON.stringify(p.partId)) + ')">&times;</button>') + '</div>').join('') + '</div>' : '';
+}
+async function sbpRemove(partId){
+  if (!confirm('Remove this part?')) return;
+  DATA.parts = (DATA.parts || []).filter(p => p.partId !== partId);
+  sbpRenderAdded();
+  try{ await postToSheet('deletePart', { partId }); } catch(e){ enqueue('deletePart', { partId }); }
+}
+sbAddPart = function(boatId){
+  const t = sbTaskForParts_(boatId);
+  openPartsSheet_(boatId, t ? t.taskId : '');
+};
+
+// ---- button sounds: every button has a voice (timer actions keep their own) ----
+(function(){
+  function seq(notes, vol){ try{ const ctx = getCtx(); let t = ctx.currentTime; notes.forEach(([f, d]) => { tone(ctx, f, t, d); t += d * 0.8; }); }catch(e){} }
+  const SOUNDS = {
+    tap:     () => seq([[740, 0.05]]),
+    open:    () => seq([[520, 0.07], [700, 0.09]]),
+    close:   () => seq([[640, 0.07], [440, 0.09]]),
+    confirm: () => seq([[660, 0.08], [880, 0.12]]),
+    pin:     () => seq([[988, 0.06], [1319, 0.12]]),
+    add:     () => seq([[784, 0.06], [988, 0.06], [1175, 0.1]]),
+    remove:  () => seq([[300, 0.14]]),
+    pick:    () => seq([[587, 0.06], [784, 0.1]]),
+    reopen:  () => seq([[440, 0.07], [587, 0.07], [740, 0.1]])
+  };
+  function kind(b){
+    const c = b.classList, txt = (b.textContent || '').trim().toLowerCase();
+    if (c.contains('tc-done')) return 'open';                                                                    // Done now opens the review; the finish sound plays on submit
+    if (c.contains('tc-pause') || c.contains('tc-resume')) return null;               // timer cards: own sounds
+    if (c.contains('sb-act')) return /^reopen/.test(txt) ? 'reopen' : null;                                                                       // Start / Resume / Join / Done: own sounds
+    if (c.contains('name-btn')) return 'pick';
+    if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt) || b.id === 'whoamiCloseBtn') return 'close';
+    if (c.contains('bp-pinbtn')) return 'pin';
+    if (c.contains('bp-plus') || c.contains('sbp-add')) return 'add';
+    if (c.contains('sbp-save')) return 'confirm';
+    if (c.contains('sbp-chip')) return 'pick';
+    if (c.contains('sbp-new')) return 'open';
+    if (c.contains('sbp-cancel')) return 'close';
+    if (c.contains('bp-reopen')) return 'reopen';
+    if (c.contains('part-del') || c.contains('delete-task-btn') || txt === '×') return 'remove';
+    if (c.contains('btn-primary') || /^(save|add task|\+ add part|add & start)/.test(txt) || b.id === 'partAddBtn') return 'confirm';
+    if (c.contains('tab-btn') || c.contains('sb-btn') || c.contains('sb-add') || c.contains('bp-dash') || c.contains('wo-addtask')) return 'open';
+    return 'tap';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button, .search-suggestion-item');
+    if (!b) return;
+    const k = b.classList.contains('search-suggestion-item') ? 'open' : kind(b);
+    if (k) SOUNDS[k]();
+  }, true);
+})();
+
+// ======================= Parts tab: catalogue + ordered column  =======================
+const PT_KEY_ = 'nmb_parts_orders_v1';
+const PT = Object.assign({ q: '', open: '', filter: 'all', flash: '', orders: [], stock: {}, orderSheet: null, usedSheet: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] }, (function(){ try { return JSON.parse(localStorage.getItem(PT_KEY_) || '{}') || {}; } catch (e) { return {}; } })());
+PT.orders = PT.orders || []; PT.stock = PT.stock || {}; PT.q = ''; PT.open = ''; PT.filter = 'all'; PT.flash = ''; PT.orderSheet = null; PT.usedSheet = null; PT.SUPPLIERS = ['Mesco', 'Defender', 'West Marine', 'Other'];
+// Orders and stock are kept on this device until the Sheet has a place for them.
+function ptSave_(){ try { localStorage.setItem(PT_KEY_, JSON.stringify({ orders: PT.orders, stock: PT.stock })); } catch (e) {} }
+function ptCatalog_(){
+  const map = {};
+  (DATA.parts || []).slice().sort((a, b) => String(a.loggedAt || '').localeCompare(String(b.loggedAt || ''))).forEach(p => {
+    const k = String(p.partNumber || p.partName).trim().toLowerCase(); if (!k) return;
+    const e = map[k] || (map[k] = { key: k, name: p.partName, number: p.partNumber || '', supplier: p.supplier || '', price: '', uses: [] });
+    e.name = p.partName; if (p.supplier) e.supplier = p.supplier; if (p.listPrice) e.price = p.listPrice;
+    e.uses.push(p);
+  });
+  PT.orders.forEach(o => { const k = String(o.number || o.name).toLowerCase(); if (!map[k]) map[k] = { key: k, name: o.name, number: o.number, supplier: o.supplier, price: '', uses: [] }; });
+  return Object.keys(map).map(k => map[k]).sort((a, b) => a.name.localeCompare(b.name));
+}
+function ptAgo_(t){ const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+function ptJobName_(p){ const t = findTaskById(p.taskId) || (DATA.completedTasks || []).find(x => x.taskId === p.taskId); const b = boatById(p.boatId); return (b ? (b.boatName || b.model) : '') + (t ? ' · ' + t.name : ''); }
+function ptRender(){
+  const v = document.getElementById('partsView');
+  if (!v.dataset.pt){ v.dataset.pt = '1'; v.innerHTML = '<div class="pt"><div class="pt-main"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search the catalogue" autocomplete="off"></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div></div><div class="pt-side"><div class="panel-title">Ordered <span class="count" id="ptCount">0</span></div><div id="ptOrders"></div></div></div><div class="overlay" id="ptOverlay" style="display:none"></div>'; document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); }); }
+  ptRenderCat(); ptRenderOrders();
+}
+function ptRenderCat(){
+  const term = PT.q.trim().toLowerCase();
+  const ordQty = c => PT.orders.filter(o => String(o.number || o.name).toLowerCase() === c.key).length;
+  const all = ptCatalog_();
+  const counts = { all: all.length, stock: all.filter(c => (PT.stock[c.key] || 0) > 0).length, ordered: all.filter(c => ordQty(c) > 0).length };
+  document.getElementById('ptFilters').innerHTML = [['all', 'All parts'], ['stock', 'In stock'], ['ordered', 'On order']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=' + esc(JSON.stringify(f[0])) + ';ptRenderCat()">' + f[1] + ' · ' + counts[f[0]] + '</button>').join('');
+  const list = all.filter(c => (PT.filter === 'all' || (PT.filter === 'stock' && (PT.stock[c.key] || 0) > 0) || (PT.filter === 'ordered' && ordQty(c) > 0)) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1));
+  document.getElementById('ptCat').innerHTML = list.map(c => {
+    const open = PT.open === c.key, stock = PT.stock[c.key] || 0, ord = PT.orders.filter(o => String(o.number || o.name).toLowerCase() === c.key).reduce((s, o) => s + o.qty, 0);
+    return '<div class="pt-card' + (open ? ' open' : '') + (PT.flash === c.key ? ' flash' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : esc(JSON.stringify(c.key))) + ';ptRenderCat()">' +
+      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier)].filter(Boolean).join(' · ') + '</small></div>' +
+      '<div class="pt-stock"><b>' + stock + '</b><small>in stock</small></div>' + (ord ? '<span class="pt-badge">' + ord + ' ordered</span>' : '') +
+      '<button class="sbp-add" onclick="event.stopPropagation();ptOrder(' + esc(JSON.stringify(c.key)) + ')">Order</button></div>' +
+      (open ? '<div class="pt-detail"><div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') + '</div>' : '') + '</div>';
+  }).join('') || '<div class="empty-note">No parts match.</div>';
+}
+function ptRenderOrders(){
+  document.getElementById('ptCount').textContent = PT.orders.length;
+  document.getElementById('ptOrders').innerHTML = PT.orders.length ? PT.orders.map(o => '<div class="pt-order"><div class="pt-ohead"><b>' + esc(o.name) + '</b><span class="pt-q">' + o.qty + (o.unit !== 'ea' ? ' ' + esc(o.unit) : '') + '</span></div>' +
+    '<small>' + [esc(o.number), esc(o.supplier), 'ordered ' + ptAgo_(o.at) + (o.by ? ' by ' + esc(o.by) : '')].filter(Boolean).join(' · ') + '</small>' +
+    '<div class="pt-obtns"><button class="sbp-cancel" onclick="ptReceived(' + esc(JSON.stringify(o.id)) + ')">Received</button><button class="sbp-save" onclick="ptUsedPick(' + esc(JSON.stringify(o.id)) + ')">Received and used</button></div></div>').join('') : '<div class="run-empty">Nothing on order.</div>';
+}
+function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
+function ptCloseOv(){ document.getElementById('ptOverlay').style.display = 'none'; }
+function ptOrder(key){
+  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
+  PT.orderSheet = { key, name: c.name, number: c.number, supplier: c.supplier || PT.SUPPLIERS[0], qty: 1, unit: 'ea' }; ptRenderOrderSheet();
+}
+function ptRenderOrderSheet(){
+  const s = PT.orderSheet;
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Order</div><div class="sbp-sub">' + esc(s.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+    '<div class="bp-h">Supplier</div><div class="sbp-chips">' + PT.SUPPLIERS.map(x => '<button class="sbp-chip' + (s.supplier === x ? ' on' : '') + '" onclick="PT.orderSheet.supplier=' + esc(JSON.stringify(x)) + ';ptRenderOrderSheet()">' + esc(x) + '</button>').join('') + '</div>' +
+    '<div class="sbp-qrow"><div class="sbp-step big"><button onclick="PT.orderSheet.qty=Math.max(1,PT.orderSheet.qty-1);ptRenderOrderSheet()" aria-label="Less">&minus;</button><span>' + s.qty + '</span><button onclick="PT.orderSheet.qty++;ptRenderOrderSheet()" aria-label="More">+</button></div>' +
+    '<div class="sbp-chips">' + UNITS_.map(u => '<button class="sbp-chip' + (s.unit === u ? ' on' : '') + '" onclick="PT.orderSheet.unit=' + esc(JSON.stringify(u)) + ';ptRenderOrderSheet()">' + u + '</button>').join('') + '</div></div>' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="ptPlaceOrder()">I ordered it</button></div></div></div>');
+}
+function ptPlaceOrder(){
+  const s = PT.orderSheet;
+  PT.orders.unshift({ id: 'o' + Date.now(), name: s.name, number: s.number, supplier: s.supplier, qty: s.qty, unit: s.unit, by: currentEmployee || '', at: Date.now() });
+  PT.orderSheet = null; ptSave_(); ptCloseOv(); ptRender();
+}
+function ptReceived(id){
+  const o = PT.orders.find(x => x.id === id); if (!o) return;
+  const k = String(o.number || o.name).toLowerCase(); PT.stock[k] = (PT.stock[k] || 0) + o.qty;
+  PT.orders = PT.orders.filter(x => x.id !== id); ptSave_(); PT.flash = k; PT.open = k; ptRender();
+  ptToast_('Added ' + o.qty + (o.unit !== 'ea' ? ' ' + o.unit : '') + ' ' + o.name + ' to inventory · now ' + PT.stock[k] + ' in stock');
+  setTimeout(() => { if (PT.flash === k){ PT.flash = ''; ptRenderCat(); } }, 2500);
+}
+function ptToast_(msg){
+  let t = document.getElementById('ptToast');
+  if (!t){ t = document.createElement('div'); t.id = 'ptToast'; t.className = 'pt-toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(ptToast_.h); ptToast_.h = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function ptUsedPick(id){ PT.usedSheet = id; PT.usedBoat = ''; ptRenderUsed(); }
+function ptRenderUsed(){
+  const o = PT.orders.find(x => x.id === PT.usedSheet); if (!o) return;
+  const boats = DATA.boats.filter(b => b.currentWorkOrder && DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t)))
+    .sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
+  const cards = boats.map(b => {
+    const cust = customerById(b.customerId), open = PT.usedBoat === b.boatId;
+    const jobs = DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t));
+    return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.usedBoat=' + (open ? "''" : esc(JSON.stringify(b.boatId))) + ';ptRenderUsed()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model) + '</div><div class="sb-sub">' + [b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(b) + '</span><span class="sb-pill">WO ' + esc(b.currentWorkOrder) + '</span></div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
+      (open ? '<div class="pt-jobs">' + jobs.map(t => '<div class="sbp-row"><div class="grow"><b>' + esc(t.name) + '</b></div><button class="sbp-add" onclick="ptUsedOn(' + esc(JSON.stringify(t.taskId)) + ')">Used here</button></div>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+  ptOv_('<div class="sbp pt-wide"><div class="sbp-head"><div><div class="sbp-title">Where was it used?</div><div class="sbp-sub">' + esc(o.name) + ' &middot; ' + o.qty + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body"><div class="pt-wogrid">' + cards + '</div></div></div>');
+}
+function ptUsedOn(taskId){
+  const o = PT.orders.find(x => x.id === PT.usedSheet), t = findTaskById(taskId); if (!o || !t) return;
+  // Log it on the job for real (saved to the Sheet like any other part).
+  sbpEnsureDom_(); sbp.boatId = t.boatId; sbp.taskId = taskId;
+  sbpPost_({ taskId, boatId: t.boatId, partName: o.name, partNumber: o.number || '', supplier: o.supplier || '', quantity: sbpFmtQty_(o.qty, o.unit), listPrice: '', employee: currentEmployee || '' });
+  PT.orders = PT.orders.filter(x => x.id !== o.id); ptSave_(); PT.usedSheet = null; ptCloseOv(); ptRender();
+}
+renderPartsTab = function(){ ptRender(); };
+
 boot();
+
+(function(){ var d=null;
+  document.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse')return; var s=e.target.closest&&e.target.closest('.bp-donestrip'); if(!s||e.target.closest('.bp-reopen'))return; d={s:s,x:e.clientX,l:s.scrollLeft}; });
+  document.addEventListener('pointermove',function(e){ if(d){ d.s.scrollLeft=d.l-(e.clientX-d.x); } });
+  document.addEventListener('pointerup',function(){ d=null; });
+})();
 </script>
 </body>
 </html>
