@@ -1293,7 +1293,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201555';
+const BUILD_VERSION = '202612201605';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -2784,7 +2784,11 @@ function renderMissingWoList(){
     '</div>';
   }).join('');
 }
+let missingWoOpen_ = '';
 function renderMissingWoDetail(boatId){
+  const host = document.getElementById('missingWoDetail');
+  if (missingWoOpen_ === boatId && host.innerHTML){ host.innerHTML = ''; missingWoOpen_ = ''; return; }
+  missingWoOpen_ = boatId;
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boatId && !t.workOrder);
@@ -2807,7 +2811,7 @@ function renderMissingWoDetail(boatId){
 
   document.getElementById('missingWoDetail').innerHTML =
     '<div class="billing-detail" style="border-color:var(--danger);background:var(--danger-bg);">' +
-      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
+      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\'; missingWoOpen_=\'\';" title="Close">&times;</button>' +
       '<h3>No work order yet</h3>' +
       '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
