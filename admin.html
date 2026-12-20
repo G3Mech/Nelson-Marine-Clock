@@ -520,7 +520,11 @@
     <input type="text" id="assignWO" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="4471" oninput="this.value=this.value.replace(/\D/g,'')" onblur="onWorkOrderBlur()" onfocus="this.select();"></div>
 
   <label>Boat is now at</label>
-  <select id="assignLoc" onchange="onSlipSelectionChange()"></select>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <select id="assignLoc" onchange="onSlipSelectionChange()" style="flex:1;min-width:0;"></select>
+    <button type="button" class="btn" id="assignLocChange" style="display:none;flex:none;" onclick="unlockAssignLoc_()">Change</button>
+  </div>
+  <div id="assignLocHint" class="subtext" style="display:none;margin:4px 0 0;font-size:12.5px;">Location is locked so a stray click can't move the boat. Press Change to move it with this work order, or use the Slip chart.</div>
   <div id="assignMini" class="mini-box" style="display:none;">
     <div class="mini-h">Where it is now</div>
     <div class="map-vp on mini-vp" id="assignMiniVp"><div class="slip-chart-canvas marina" id="assignMiniCv"></div></div>
@@ -1315,7 +1319,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201930';
+const BUILD_VERSION = '202612201945';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1876,6 +1880,7 @@ function cancelNewBoat(){
   resetMoveTracking();
 }
 function onBoatChange(){
+  assignLocUnlocked_ = false;
   const val = document.getElementById('assignBoatSelect').value;
   document.getElementById('newBoatFields').style.display = (val === '__new__') ? 'block' : 'none';
   resetMoveTracking();
@@ -1912,7 +1917,21 @@ function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); 
 // by hand and drifting out of sync with the notice above it.
 // A small map under "Boat is now at", zoomed in on the boat's slip (the same
 // view the techs get on Mobile). Hidden when the boat isn't in a slip.
+// Where a boat already is comes from the Slip chart and Move tasks. On this form the
+// spot is locked for a boat that has one, so a misclick can't move it; "Change"
+// unlocks it. A new boat, or one with no spot yet, can always be set.
+let assignLocUnlocked_ = false;
+function syncAssignLocLock_(){
+  const sel = document.getElementById('assignLoc'); if (!sel) return;
+  const boatSel = document.getElementById('assignBoatSelect').value;
+  const locked = !!boatSel && boatSel !== '__new__' && !!boatOriginalLocation && !assignLocUnlocked_;
+  sel.disabled = locked;
+  document.getElementById('assignLocChange').style.display = locked ? '' : 'none';
+  document.getElementById('assignLocHint').style.display = locked ? '' : 'none';
+}
+function unlockAssignLoc_(){ assignLocUnlocked_ = true; syncAssignLocLock_(); document.getElementById('assignLoc').focus(); }
 function renderAssignMini_(){
+  syncAssignLocLock_();
   const box = document.getElementById('assignMini'); if (!box) return;
   const boatId = document.getElementById('assignBoatSelect').value;
   const cur = boatId && boatId !== '__new__' ? slipForBoat(boatId) : null;
@@ -2092,8 +2111,10 @@ async function confirmAssign(){
     ['newCustName','newCustPhone','newCustPhoneType','newCustEmail','newCustAddress','newBoatModel','newBoatName','newBoatLoa','assignWO','assignCustomerSearch'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('assignCustomerSearch').placeholder = 'Search customers…';
     boatOriginalLocation = null;
+    assignLocUnlocked_ = false;
     resetMoveTracking();
     resetTaskDrafts();
+    syncAssignLocLock_();
     document.getElementById('newCustomerFields').style.display = 'none';
     document.getElementById('newBoatFields').style.display = 'none';
     document.getElementById('assignReview').innerHTML = '';
