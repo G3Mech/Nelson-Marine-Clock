@@ -153,6 +153,15 @@
   .mm-slip.cur{ border-style:dashed; border-color:var(--brass); } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
+  .sbp.mv-wide{ width:98vw; height:96vh; max-height:96vh; }
+  .sbp.mv-wide .sbp-body{ flex:1; min-height:0; display:flex; flex-direction:column; padding:12px 20px 16px; overflow:hidden; }
+  .sbp.mv-wide .dr-move{ flex:1; min-height:0; display:flex; flex-direction:column; }
+  .sbp.mv-wide .mv-map{ flex:1; min-height:0; max-height:none; margin-bottom:8px; display:flex; align-items:center; justify-content:center; overflow:auto; }
+  .sbp.mv-wide .mv-map .slip-chart-canvas.marina{ zoom:1; flex:none; }
+  .sbp.mv-wide .mv-h{ margin:2px 0 6px; }
+  .sbp.mv-wide .dr-move > .mv-grid{ flex:none; grid-template-columns:repeat(3,1fr); margin-bottom:6px; }
+  .sbp.mv-wide .mv-tile.big{ min-height:60px; flex-direction:row; gap:12px; }
+  .sbp.mv-wide .mv-time{ margin-top:0; } .sbp.mv-wide .sbp-actions{ margin-top:8px !important; }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
   .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:start; margin-top:4px; } .mm-dock.thin.top{ justify-self:end; } .mm-dock.thin.bottom{ justify-self:start; }
   .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
@@ -953,7 +962,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200013';
+const BUILD_VERSION = '202612200017';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2928,14 +2937,20 @@ function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
   return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Confirm boat location</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
 }
-function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
+function fitMvMap_(c){
+  const cv = c.querySelector('.slip-chart-canvas'); if (!cv || !c.closest('.mv-wide')) return;
+  cv.style.zoom = '1';
+  const w = cv.offsetWidth, h = cv.offsetHeight; if (!w || !h) return;
+  cv.style.zoom = String(Math.max(0.4, Math.min(1.6, (c.clientWidth - 24) / w, (c.clientHeight - 24) / h)));
+}
+function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
   const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[String((boat && boat.locType) || '')] || 'Yard');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
-  return '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
+  return '<div class="sbp' + (marinaPreset_() ? ' mv-wide' : '') + '"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
     (marinaPreset_() ? '<div class="mv-h">Slips</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
     '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('left', 'Left the yard', 'yard', ' big') + '</div></div>' +
