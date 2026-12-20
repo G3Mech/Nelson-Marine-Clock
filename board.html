@@ -451,6 +451,19 @@
   .dr-check.play{ animation:drPop .5s ease-out; }
   @keyframes drPop{ 0%{ transform:scale(.6); } 60%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
   @media (prefers-reduced-motion: reduce){ .dr-check.play{ animation:none; } }
+  /* saving ring: spins until the Sheet has the time, then becomes the check */
+  .dr-check.pending{ background:transparent; box-shadow:none; position:relative; }
+  .dr-check .dr-spin{ position:absolute; inset:0; width:88px; height:88px; transition:opacity .2s; }
+  .dr-check:not(.pending) .dr-spin{ opacity:0; }
+  .dr-ringc{ transform-origin:44px 44px; animation:drSpin 1s linear infinite; }
+  .dr-check.slow .dr-ringc{ animation-duration:2s; }
+  @keyframes drSpin{ to{ transform:rotate(360deg); } }
+  .dr-check .dr-tk{ opacity:0; }
+  .dr-check.pending .dr-tk path{ stroke-dasharray:24; stroke-dashoffset:24; }
+  .dr-check:not(.pending) .dr-tk{ opacity:1; }
+  .dr-check:not(.pending) .dr-tk path{ stroke-dasharray:24; stroke-dashoffset:0; transition:stroke-dashoffset .4s ease-out .15s; }
+  .dr-state{ font-size:16px; font-weight:700; color:var(--brass-dark,#6b4a00); margin:-8px 0 16px; min-height:22px; }
+  @media (prefers-reduced-motion: reduce){ .dr-ringc{ animation-duration:3s; } .dr-check:not(.pending) .dr-tk path{ transition:none; } }
   .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
   .dr-time span{ color:var(--muted); font-size:15px; }
   .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
@@ -1050,7 +1063,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612201026';
+const BUILD_VERSION = '202612201035';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3073,6 +3086,7 @@ function clockIn_(t, who){
 }
 function clockOut_(t, who, done){
   const at = new Date().toISOString();
+  window.lastClockOutAt_ = at;
   closeSegFor_(t, who, at);
   const othersOpen = openSegs_(t.taskId).length;
   if (done) DATA.timeSegments.forEach(s => { if (s.taskId === t.taskId && s.employee === who) s.finished = true; });
@@ -3391,6 +3405,7 @@ function sbDone(taskId, who){
   clearInterval(doneRevTimer_); doneRevTimer_ = setInterval(refreshDoneParts_, 700);
 }
 function closeDoneReview_(){
+  if (window.drVerify_) window.drVerify_.stop = true;
   clearInterval(doneRevTimer_); if (doneRev_ && doneRev_.auto) clearTimeout(doneRev_.auto); doneRev_ = null;
   const ov = document.getElementById('doneReviewOverlay'); if (ov) ov.style.display = 'none';
 }
@@ -3466,15 +3481,48 @@ function sbDoneConfirm_(){
   if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())); });
   const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
   const destLabel = (t && isMoveTask_(t) && r.dest) ? applyDest_(t.boatId, r.dest) : '';
+  window.lastClockOutAt_ = '';
   sbDoneNow_(r.taskId, r.who);
+  const doneAt_ = window.lastClockOutAt_;
   const t2 = findTaskById(r.taskId);
+  const verify = !!(t2 && (doneAt_ || t2.status === 'done'));
   const waiting = t2 && t2.status !== 'done' ? Object.keys(crew).filter(n => n !== r.who && !DATA.timeSegments.filter(s => s.taskId === r.taskId && s.employee === n).reduce((m, s) => String(s.startedAt) > String(m.startedAt) ? s : m).finished) : [];
   const ov = document.getElementById('doneReviewOverlay'); if (!ov){ doneRev_ = null; return; }
-  ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check play"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
-    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:20px">' + esc(sum.boat) + '</div>' + (destLabel ? '<div class="dr-dest">Location updated: ' + esc(destLabel) + '</div>' : '') + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
+  ov.innerHTML = '<div class="sbp"><div class="sbp-body" style="text-align:center;padding:40px 32px 32px"><div class="dr-check' + (verify ? ' pending' : ' play') + '" id="drMark"><svg class="dr-spin" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="40" fill="none" stroke="rgba(217,164,65,.25)" stroke-width="6"/><circle class="dr-ringc" cx="44" cy="44" r="40" fill="none" stroke="#d9a441" stroke-width="6" stroke-linecap="round" stroke-dasharray="70 182"/></svg><svg class="dr-tk" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+    '<div class="sbp-title" style="color:var(--ink)">' + esc(sum.name) + '</div><div class="sb-sub" style="margin-bottom:' + (verify ? '8' : '20') + 'px">' + esc(sum.boat) + '</div>' + (verify ? '<div class="dr-state" id="drState" role="status">Saving\u2026</div>' : '') + (destLabel ? '<div class="dr-dest">Location updated: ' + esc(destLabel) + '</div>' : '') + (waiting.length ? '<div class="dr-wait">Job stays open for ' + waiting.map(esc).join(', ') + '</div>' : '') +
     '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
+  if (verify) verifyShopDone_(r.taskId, r.who, doneAt_);
+}
+// The ring spins until the Sheet itself has this person's closed segment
+// (or the task is in Completed Tasks), then turns into the check. Reads the
+// raw server answer, not the screen's own copy, so a waiting tap can't fake it.
+function shopDoneSaved_(d, taskId, who, atMs){
+  const near = v => { const x = Date.parse(v); return !isNaN(x) && Math.abs(x - atMs) < 3000; };
+  if ((d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
+  if ((d.entries || []).some(e => e.taskId === taskId && e.employee === who && e.segEnd && near(e.segEnd))) return true;
+  return (d.completedTasks || []).some(c => c.taskId === taskId);
+}
+async function verifyShopDone_(taskId, who, at){
+  if (window.drVerify_) window.drVerify_.stop = true;
+  const job = window.drVerify_ = { stop: false }, atMs = Date.parse(at), t0 = Date.now();
+  const mark = () => document.getElementById('drMark'), st = () => document.getElementById('drState');
+  while (!job.stop){
+    await new Promise(r => setTimeout(r, Date.now() - t0 < 30000 ? 1500 : 5000));
+    if (job.stop) return;
+    try {
+      const res = await fetch(crewUrl_('getAll') + '&n=' + Date.now());
+      const d = await res.json();
+      if (job.stop) return;
+      if (!d.error && shopDoneSaved_(d, taskId, who, atMs)){
+        const m = mark(); if (m){ m.classList.remove('pending', 'slow'); m.classList.add('play'); }
+        if (st()) st().textContent = 'Saved';
+        return;
+      }
+    } catch (_){}
+    if (Date.now() - t0 > 20000){ if (mark()) mark().classList.add('slow'); if (st()) st().textContent = 'Still saving\u2026'; }
+  }
 }
 function sbDoneNow_(taskId, who){
   const t = findTaskById(taskId); if (!t) return;
