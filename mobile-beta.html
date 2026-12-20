@@ -163,7 +163,7 @@
   .sheet.full > .pad{ flex:1 1 0; min-height:96px; display:flex; flex-direction:column; }
   .sheet.full .pad-top{ flex-shrink:0; }
   .sheet.full .pad-body{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background-attachment:local; }
-  html:has(.overlay.show), body:has(.overlay.show){ overflow:hidden; }
+  html:has(.overlay.show), body:has(.overlay.show), html:has(.dn-ov.show), body:has(.dn-ov.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab, .sheet-head{ touch-action:none; cursor:grab; }
   .grab{ position:relative; width:100%; height:44px; margin:-12px 0 -28px; flex-shrink:0; }
@@ -277,9 +277,27 @@
   .conn-tbl > div{ display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid #e3e8ee; font-size:15px; }
   .conn-tbl b{ text-align:right; font-weight:600; color:var(--nav); overflow-wrap:anywhere; }
   .conn-log{ margin:16px 0; padding:12px; background:#f3f5f7; border-radius:12px; font:13px/1.5 ui-monospace,Menlo,monospace; color:#4a5768; max-height:220px; overflow:auto; }
-  .dn-ov{ position:fixed; inset:0; z-index:90; background:#f3f5f7; overflow-y:auto; display:none; padding:32px 16px 32px; }
-  .dn-ov.show{ display:block; }
-  .dn-wrap{ max-width:480px; margin:0 auto; }
+  .dr-sub1{ font-size:15px; color:var(--muted); margin:-8px 0 0; overflow-wrap:anywhere; }
+  .dr-time{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .dr-time > b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:40px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .dr-who{ display:flex; align-items:center; gap:12px; font-size:16px; font-weight:600; color:var(--ink); }
+  .dr-who small{ display:block; font-size:13px; font-weight:400; color:var(--muted); }
+  .dr-av{ width:48px; height:48px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; flex:none; }
+  .dr-bar{ position:relative; display:flex; height:16px; border-radius:8px; background:#e3e8ee; overflow:hidden; flex:none; }
+  .dr-bar i{ display:block; height:100%; border-right:2px solid #fff; }
+  .dr-bar i:last-of-type{ border-right:none; }
+  .dr-tick{ position:absolute; top:0; bottom:0; width:3px; background:var(--ink); margin-left:-1px; }
+  .dr-estline{ display:flex; justify-content:space-between; font-size:15px; color:var(--muted); margin-top:-8px; }
+  .dr-estline b{ color:var(--ink); }
+  .dr-legend{ display:flex; flex-direction:column; gap:8px; }
+  .dr-leg{ display:flex; align-items:center; gap:12px; font-size:15px; }
+  .dr-leg .grow{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .dr-leg b{ font-variant-numeric:tabular-nums; }
+  .dr-dot{ width:28px; height:28px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; }
+  .dr-total{ border-top:1px solid var(--line); padding-top:8px; font-weight:600; }
+  .dn-ov{ position:fixed; inset:0; z-index:90; background:rgba(11,26,43,.55); display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; overscroll-behavior:contain; }
+  .dn-ov.show{ display:flex; }
+  .dn-wrap{ width:100%; max-width:440px; max-height:calc(100dvh - 32px); max-height:calc(100vh - 32px); overflow-y:auto; background:#f3f5f7; border-radius:24px; padding:24px 16px 16px; box-shadow:0 24px 64px rgba(11,26,43,.35); box-sizing:border-box; }
   .dn-mark{ width:88px; height:88px; margin:8px auto 16px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; background:transparent; color:var(--brass-ink); transition:background .35s ease, box-shadow .35s ease; }
   .dn-mark svg{ position:absolute; inset:0; width:88px; height:88px; }
   .dn-ring{ transform-origin:44px 44px; animation:dnSpin 1s linear infinite; }
@@ -710,7 +728,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612201026';
+const BUILD_VERSION = '202612201041';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1933,7 +1951,7 @@ function openDoneScreen_(t, snap){
     '</div>' +
     (next ? '<div class="dn-next-l">NEXT ON THIS BOAT</div><div class="dn-next"><b>' + esc(next.name) + '</b><span>' + (Number(next.estimateMin) > 0 ? 'est ' + esc(fmtEstimate_(next.estimateMin)) : 'No estimate') + '</span></div>' : '') +
     '<button class="dn-back" onclick="closeDoneScreen_()">Back to boat</button></div>';
-  el.classList.add('show'); el.scrollTop = 0;
+  el.classList.add('show'); el.scrollTop = 0; const dw = el.querySelector('.dn-wrap'); if (dw) dw.scrollTop = 0;
   verifyDone_(t.taskId, currentUser, snap.at);
 }
 function closeDoneScreen_(){
@@ -2255,14 +2273,59 @@ function taskActionsSheetHtml_(){
     btns.join('');
 }
 function openConfirmDone(taskId){ showSheet_('confirmDone', { taskId }); }
+const DR_COLORS_ = ['#1d5fa8', '#d9a441', '#2a9d8f', '#8e5ea2', '#c4605a'];
+function drInk_(c){ return c === '#d9a441' ? '#2b1d00' : '#fff'; }
+// The review before finishing a job: your time, everyone's share against the
+// estimate, parts and notes on the job, then Back / Done.
 function confirmDoneSheetHtml_(){
   const t = findTaskById(currentSheet_.taskId);
   if (!t) return sheetHead_('Done');
-  return sheetHead_(esc(t.name)) +
-    '<div class="summary"><div class="muted">Total time</div><div class="summary-time" data-task="'+esc(t.taskId)+'">'+fmtElapsed(liveMs(t))+'</div></div>' +
-    '<div class="btn-grid"><button class="btn secondary" onclick="closeSheet_()">Not yet</button>' +
-    '<button class="btn primary" onclick="finishTaskBeta('+jsArg(t.taskId)+')">Done</button></div>';
+  const boat = boatById(t.boatId);
+  const who = currentUser;
+  const crew = {};
+  if (clocksOn_()) DATA.timeSegments.filter(g => g.taskId === t.taskId).forEach(g => {
+    const c = crew[g.employee] || (crew[g.employee] = { ms: 0, open: false });
+    if (g.endedAt) c.ms += Number(g.ms) || Math.max(0, new Date(g.endedAt).getTime() - new Date(g.startedAt).getTime()) || 0;
+    else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(g.startedAt).getTime()); }
+  });
+  const names = Object.keys(crew).sort((x, y) => (x === who ? -1 : y === who ? 1 : 0));
+  const mine = names.length && crew[who] ? crew[who].ms : liveMs(t);
+  const total = names.length ? names.reduce((n, k) => n + crew[k].ms, 0) : liveMs(t);
+  const est = (Number(t.estimateMin) || 0) * 60000;
+  const span = Math.max(est, total) || 1, over = est > 0 && total > est;
+  const color = i => DR_COLORS_[i % DR_COLORS_.length];
+  let crewHtml = '';
+  if (names.length){
+    crewHtml = '<div class="dr-bar">' + names.map((n, i) => '<i style="width:' + (crew[n].ms / span * 100) + '%;background:' + color(i) + '"></i>').join('') +
+      (over ? '<span class="dr-tick" style="left:' + (est / span * 100) + '%"></span>' : '') + '</div>' +
+      (est > 0 ? '<div class="dr-estline"><span>Crew ' + fmtShortTime(total) + ' of ' + esc(fmtEstimate_(t.estimateMin)) + ' est</span>' + (over ? '<b>' + fmtShortTime(total - est) + ' over</b>' : '<b>' + Math.round(total / est * 100) + '%</b>') + '</div>' : '') +
+      '<div class="dr-legend">' + names.map((n, i) => '<div class="dr-leg"><span class="dr-dot" style="background:' + color(i) + ';color:' + drInk_(color(i)) + '">' + esc(String(n).charAt(0).toUpperCase()) + '</span><span class="grow">' + esc(n) + (n === who ? ' (finishing)' : crew[n].open ? ' · still running' : '') + '</span><b>' + fmtElapsed(crew[n].ms) + '</b></div>').join('') +
+      '<div class="dr-leg dr-total"><span class="grow">Total</span><b>' + fmtElapsed(total) + '</b></div></div>';
+  } else if (est > 0){
+    crewHtml = '<div class="dr-bar"><i style="width:' + Math.min(100, total / est * 100) + '%;background:#1d5fa8"></i></div><div class="dr-estline"><span>Crew ' + fmtShortTime(total) + ' of ' + esc(fmtEstimate_(t.estimateMin)) + ' est</span></div>';
+  }
+  const all = DATA.parts || [];
+  const partRow = (p, label) => { const q = parseQty_(p.quantity); return '<div class="list-row"><div class="grow"><div class="name">' + esc(p.partName) + '</div><div class="sub">' + [partSub_(p), label ? esc(label) : ''].filter(Boolean).join(' · ') + '</div></div><b>' + (p.quantity ? esc(qtyStr_(q.n, q.unit)) : '') + '</b></div>'; };
+  const minePts = all.filter(p => p.taskId === t.taskId);
+  const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
+  const otherPts = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
+  const taskNm = id => { const x = (DATA.tasks || []).find(y => y.taskId === id); return x ? x.name : ''; };
+  const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId).sort((x, y) => (y.loggedAt || '').localeCompare(x.loggedAt || '')).slice(0, 4);
+  return sheetHead_('Review and finish') +
+    '<div class="dr-sub1">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div>' +
+    '<div class="dr-time"><span class="dr-who"><span class="dr-av">' + esc(String(who || '?').charAt(0).toUpperCase()) + '</span><span><small>Logged time</small>' + esc(who || '') + '</span></span><b>' + fmtElapsed(mine) + '</b></div>' +
+    crewHtml +
+    '<div class="boxed"><span class="label">On this job · ' + minePts.length + '</span>' +
+      (minePts.length ? minePts.map(p => partRow(p)).join('') : '<div class="empty">No parts on this job yet.</div>') +
+      (otherPts.length ? '<span class="label" style="margin-top:16px;display:block">Also on this work order · ' + otherPts.length + '</span>' + otherPts.map(p => partRow(p, p.taskId ? taskNm(p.taskId) : 'No job')).join('') : '') +
+    '</div>' +
+    '<button class="btn secondary" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 18, 2.5) + ' Add part</button>' +
+    '<div><span class="label">Notes</span>' + (notes.length ? notes.map(n => '<div class="list-row"><div class="grow"><div class="name">' + esc(n.text || '') + '</div><div class="sub">' + esc(n.employee || '') + '</div></div></div>').join('') : '<div class="empty">No notes on this job.</div>') + '</div>' +
+    '<div class="btn-grid"><button class="btn secondary" onclick="closeSheet_()">Back</button>' +
+    '<button class="btn primary" onclick="finishTaskBeta(' + jsArg(t.taskId) + ')">Done</button></div>';
 }
+// Add a part from the review, then come back to it.
+function reviewAddPart_(taskId){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null, ret: taskId }); }
 // The classic page's flag confirm uses its own overlay; the beta asks
 // with a plain confirm instead.
 function openFlagConfirm(task){
@@ -2580,7 +2643,7 @@ function partsSheetHtml_(){
     seen.add(k); return true;
   }).slice(0, 10);
   const heading = linkTask ? ic_(I_.clock, 14, 2.25) + esc(linkTask.name) + ' · ' + current.length : 'Added today · ' + current.length;
-  return sheetHead_('Parts · ' + boatParts.length) +
+  return sheetHead_('Parts · ' + boatParts.length, s.ret ? { back: 'openConfirmDone(' + jsArg(s.ret) + ')' } : null) +
     partsSearchBar_(false) +
     '<div><span class="label">'+heading+'</span>' +
       (current.length ? current.map(partRowEditable_).join('') : '<div class="empty">Nothing yet. Search or scan to add a part.</div>') +
