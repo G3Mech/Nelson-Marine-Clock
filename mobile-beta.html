@@ -272,6 +272,9 @@
   .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; flex:none; }
 
 
+  .conn-tbl > div{ display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid #e3e8ee; font-size:15px; }
+  .conn-tbl b{ text-align:right; font-weight:600; color:var(--nav); overflow-wrap:anywhere; }
+  .conn-log{ margin:16px 0; padding:12px; background:#f3f5f7; border-radius:12px; font:13px/1.5 ui-monospace,Menlo,monospace; color:#4a5768; max-height:220px; overflow:auto; }
   .dn-ov{ position:fixed; inset:0; z-index:90; background:#f3f5f7; overflow-y:auto; display:none; padding:32px 16px 32px; }
   .dn-ov.show{ display:block; }
   .dn-wrap{ max-width:480px; margin:0 auto; }
@@ -696,7 +699,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200842';
+const BUILD_VERSION = '202612200900';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -784,13 +787,27 @@ let isOnline = navigator.onLine;
 
 const dot = document.getElementById('dot');
 const netlabel = document.getElementById('netlabel');
-// Tap the status bar to see why it says Syncing or Offline.
-document.querySelector('.statusbar').addEventListener('click', () => {
+// Tap the status bar for the connection check: every request since the
+// page opened and how long each took.
+document.querySelector('.statusbar').addEventListener('click', () => showSheet_('conn'));
+function connSheetHtml_(){
   const ago = t => t ? Math.round((Date.now() - t) / 1000) + ' s ago' : 'never';
-  const q = loadQueue().length;
-  toast_('<span>Last good refresh: ' + ago(netLog_.okAt) + (netLog_.getMs ? ' (' + (netLog_.getMs / 1000).toFixed(1) + ' s, ' + netLog_.kb + ' KB)' : '') + (netLog_.postMs ? ' · last save ' + (netLog_.postMs / 1000).toFixed(1) + ' s' : '') + ' · ' + q + ' waiting' + (netLog_.err ? ' · Last problem: ' + esc(netLog_.err) + ' ' + ago(netLog_.errAt) : '') + '</span>');
-  const el = document.getElementById('toast'); clearTimeout(toastTimer_); toastTimer_ = setTimeout(() => el.classList.remove('show'), 9000);
-});
+  const q = loadQueue();
+  let cacheKb = 0; try { cacheKb = Math.round((localStorage.getItem(CACHE_KEY) || '').length / 1024); } catch (_) {}
+  const rows = [
+    ['Last good refresh', ago(netLog_.okAt)],
+    ['getAll', netLog_.getMs ? (netLog_.getMs / 1000).toFixed(1) + ' s, ' + netLog_.kb + ' KB' : 'no answer yet'],
+    ['Last save', netLog_.postMs ? (netLog_.postMs / 1000).toFixed(1) + ' s' : '—'],
+    ['Waiting to save', q.length ? q.length + ' (' + q.map(i => i.action).join(', ') + ')' : 'none'],
+    ['Saved copy on phone', (cacheKb ? cacheKb + ' KB' : 'none') + (netLog_.cache ? ' · ' + netLog_.cache : '')],
+    ['Phone says', navigator.onLine ? 'has signal' : 'no signal'],
+    ['Last problem', netLog_.err ? netLog_.err + ' (' + ago(netLog_.errAt) + ')' : 'none']
+  ];
+  return sheetHead_('Connection') +
+    '<div class="conn-tbl">' + rows.map(r => '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>').join('') + '</div>' +
+    '<div class="conn-log">' + (netLog_.trace.length ? netLog_.trace.map(esc).join('<br>') : 'No requests yet') + '</div>' +
+    '<div class="btn-grid"><button class="btn secondary" onclick="closeSheet_()">Close</button><button class="btn primary" onclick="refreshData().then(renderSheet_);renderSheet_()">Try now</button></div>';
+}
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const menuOverlay = document.getElementById('menuOverlay');
 const menuCloseBtn = document.getElementById('menuCloseBtn');
@@ -821,7 +838,17 @@ function saveCurrentUser(name){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   } catch(e){}
 }
-function cacheData(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); } catch(e){} }
+// The full copy can be bigger than the phone allows (about 5 MB). If it
+// doesn't fit, keep a slim copy without the history tabs, so boats, slips
+// and open tasks still open with no signal.
+function cacheData(){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); netLog_.cache = 'full'; return; } catch(e){}
+  try{
+    const slim = Object.assign({}, DATA, { entries: [], completedTasks: [], slimCache: true });
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.setItem(CACHE_KEY, JSON.stringify(slim)); netLog_.cache = 'slim';
+  } catch(e){ netLog_.cache = 'failed: ' + ((e && e.name) || 'error'); }
+}
 function loadCachedData(){ try{ const raw = localStorage.getItem(CACHE_KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
 
 // ======================= queue + sync (shared queue with index.html) =======================
@@ -835,11 +862,16 @@ function enqueue(action, body){
 }
 // A request that never answers (weak signal, phone woke from sleep) must not
 // hang forever: it would block the whole sync queue with "Syncing…" stuck on.
-const netLog_ = { okAt: 0, ms: 0, err: '', errAt: 0, getMs: 0, kb: 0, postMs: 0 };
-async function fetchT_(url, opts, limitMs){
+const netLog_ = { okAt: 0, ms: 0, err: '', errAt: 0, getMs: 0, kb: 0, postMs: 0, cache: '', t0: Date.now(), trace: [] };
+// A short record of every request since the page opened, for the
+// connection check (tap the status bar).
+function trace_(what){ netLog_.trace.push(((Date.now() - netLog_.t0) / 1000).toFixed(1) + ' s  ' + what); if (netLog_.trace.length > 40) netLog_.trace.shift(); }
+async function fetchT_(url, opts, limitMs, outerSignal){
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), limitMs || 30000), t0 = Date.now();
-  try { const r = await fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })); netLog_.ms = Date.now() - t0; if (opts && opts.method === 'POST') netLog_.postMs = netLog_.ms; return r; }
-  catch (e){ const m = ctl.signal.aborted ? 'no answer after ' + Math.round((limitMs || 30000) / 1000) + ' s' : (e && e.message) || 'network error'; netLog_.err = m; netLog_.errAt = Date.now(); throw new Error(m); }
+  if (outerSignal) outerSignal.addEventListener('abort', () => ctl.abort());
+  const label = (opts && opts.method === 'POST') ? 'save ' + ((opts.body || '').match(/"action":"([^"]+)"/) || [])[1] : (String(url).match(/action=(\w+)/) || [])[1] || 'request';
+  try { const r = await fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })); netLog_.ms = Date.now() - t0; if (opts && opts.method === 'POST') netLog_.postMs = netLog_.ms; trace_(label + ' answered in ' + (netLog_.ms / 1000).toFixed(1) + ' s (' + r.status + ')'); return r; }
+  catch (e){ const m = ctl.signal.aborted ? (outerSignal && outerSignal.aborted ? 'cancelled (another try answered first)' : 'no answer after ' + Math.round((limitMs || 30000) / 1000) + ' s') : (e && e.message) || 'network error'; trace_(label + ': ' + m + ' after ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'); if (!(outerSignal && outerSignal.aborted)){ netLog_.err = m; netLog_.errAt = Date.now(); } throw new Error(m); }
   finally { clearTimeout(timer); }
 }
 async function postToSheet(action, body){
@@ -1109,15 +1141,33 @@ function playPauseSound(){ tone(getCtx(), 550, getCtx().currentTime, 0.16); }
 function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14); tone(ctx,440,ctx.currentTime+0.13,0.20); }
 
 // ======================= fetching =======================
-async function fetchAllData(){
+async function getAllOnce_(signal){
   const t0 = Date.now();
-  const res = await fetchT_(crewUrl_('getAll'), null, 60000);
+  const res = await fetchT_(crewUrl_('getAll') + '&n=' + t0, null, 60000, signal);
   const txt = await res.text();
   netLog_.getMs = Date.now() - t0; netLog_.kb = Math.round(txt.length / 1024);
+  trace_('getAll data in: ' + netLog_.kb + ' KB, ' + (netLog_.getMs / 1000).toFixed(1) + ' s total');
   const json = JSON.parse(txt);
   if (json.authRequired) crewKeyRejected_();
   if (json.error) throw new Error(json.error);
   return json;
+}
+// A request can stall on a bad connection while a fresh one would answer
+// at once. If the first try hasn't answered in 8 s, start a second (and a
+// third at 20 s); the first to answer wins and the rest are cancelled.
+async function fetchAllData(single){
+  if (single) return getAllOnce_();
+  const ctl = new AbortController();
+  return new Promise((resolve, reject) => {
+    let inFlight = 0, settled = false, timers = [];
+    const finish = (fn, v) => { if (settled) return; settled = true; timers.forEach(clearTimeout); ctl.abort(); fn(v); };
+    const start = () => {
+      inFlight++;
+      getAllOnce_(ctl.signal).then(j => finish(resolve, j), e => { if (--inFlight === 0) finish(reject, e); });
+    };
+    start();
+    timers = [8000, 20000].map(ms => setTimeout(() => { if (!settled){ trace_('getAll still waiting, trying again alongside'); start(); } }, ms));
+  });
 }
 // RESTORED/NEW: this page never actually applied pendingStatusOverride to
 // fetched data at all -- the variable existed and got set on every
@@ -1806,7 +1856,7 @@ async function verifyDone_(taskId, who, at){
     await new Promise(r => setTimeout(r, Date.now() - t0 < 30000 ? 1500 : 5000));
     if (job.stop) return;
     try {
-      const d = await fetchAllData();
+      const d = await fetchAllData(true);
       if (job.stop) return;
       if (segSaved_(d, taskId, who, atMs)){
         if (mark()) mark().classList.add('ok');
@@ -1880,6 +1930,7 @@ function renderSheet_(){
   else if (k === 'notes') html = notesSheetHtml_();
   else if (k === 'parts') html = partsSheetHtml_();
   else if (k === 'location') html = locationSheetHtml_();
+  else if (k === 'conn') html = connSheetHtml_();
   sheetEl_.innerHTML = html;
   const focusEl = sheetEl_.querySelector('[data-autofocus]');
   if (focusEl) setTimeout(() => focusEl.focus(), 60);
@@ -2850,6 +2901,7 @@ function boot(){
   loadSharedState();
   renderBoatProfile();
   const cached = loadCachedData();
+  trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   if (cached){ applyQueuedClocks_(cached); DATA = cached; restoreSearchProfileIfAny(false); renderBoatProfile(); }
   refreshData().then(() => { restoreSearchProfileIfAny(true); renderBoatProfile(); });
   setInterval(refreshData, 15000);
