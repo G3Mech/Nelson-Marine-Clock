@@ -1295,7 +1295,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201630';
+const BUILD_VERSION = '202612201640';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1547,6 +1547,7 @@ function populateAssignCustomerSelect(){
 function renderCustomerSuggestions(){
   const box = document.getElementById('customerSuggestions');
   const term = document.getElementById('assignCustomerSearch').value.trim().toLowerCase();
+  if (!term){ box.innerHTML = ''; box.classList.remove('show'); return; }
   const matches = !term ? [] : DATA.customers.filter(c => c.name.toLowerCase().includes(term)).slice(0, 8);
 
   let html = '';
