@@ -515,6 +515,7 @@
   </div>
 
   <div class="card wo-right">
+  <div id="woAttachNote" style="display:none;margin-bottom:12px;padding:10px 12px;border:1.5px solid var(--brass);background:var(--brass-tint);border-radius:10px;font-size:14px;color:var(--navy);"></div>
   <div class="bp-sec-head"><h3>Tasks, in order</h3><span class="subtext" style="margin:0;font-size:12.5px;">Drag &#8942;&#8942; to reorder</span></div>
   <div id="taskBuilder"></div>
   <datalist id="taskNameSuggestions"></datalist>
@@ -1295,7 +1296,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201640';
+const BUILD_VERSION = '202612201700';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1669,6 +1670,7 @@ function draftName_(t, from){
   return (t.name || '').trim();
 }
 function renderTaskDrafts(){
+  renderAttachNote_();
   const wrap = document.getElementById('taskBuilder');
   const route = draftRoute_();
   const dests = moveDestOptions_();
@@ -1877,7 +1879,9 @@ function reviewAssign(){
   if (!custSel){ alert('Pick or add a customer.'); return; }
   if (!boatSel){ alert('Pick or add a boat.'); return; }
   if (!wo){ alert('Work order # is required.'); return; }
-  if (tasks.length === 0){ alert('Add at least one task.'); return; }
+  const attachOnly = tasks.length === 0 && orphanDone_(boatSel).length > 0 &&
+    !(DATA.tasks || []).some(t => t.boatId === boatSel);
+  if (tasks.length === 0 && !attachOnly){ alert('Add at least one task.'); return; }
 
   let custName;
   if (custSel === '__new__'){
@@ -2833,8 +2837,27 @@ function createWoFromMissing(boatId){
   showTab('assign');
   selectCustomerAndBoat(boat.customerId, boatId);
   document.getElementById('assignWO').value = '';
-  taskDrafts = done.map(t => ({ kind:'task', name: t.name || '', dest:'' })).concat([{ kind:'task', name:'', dest:'' }]);
-  renderTaskDrafts();
+  // The finished work is NOT added as new task rows (that would send it back
+  // to the techs). Saving with a work order # attaches it; see woAttachNote.
+  resetTaskDrafts();
+  document.getElementById('assignWO').focus();
+}
+// Finished tasks on this boat that never got a work order. Saving a work
+// order with a number attaches them (assignWorkOrder_ in Code.gs fills the
+// blank workOrder on that boat's Completed Tasks rows).
+function orphanDone_(boatId){
+  if (!boatId || boatId === '__new__') return [];
+  return ((DATA && DATA.completedTasks) || []).filter(t => t.boatId === boatId && !t.workOrder);
+}
+function renderAttachNote_(){
+  const el = document.getElementById('woAttachNote');
+  if (!el) return;
+  const list = orphanDone_(document.getElementById('assignBoatSelect').value);
+  if (!list.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = 'block';
+  el.innerHTML = '<b>Finished work with no work order (' + list.length + '):</b> ' +
+    list.map(t => esc(t.name || 'Task')).join(', ') +
+    '<br>Saving this work order with a number attaches it for billing. It is not sent back to the techs.';
 }
 // ---- Flagged as Incompletable: tasks the phone crew marked as unable to
 // complete as-is. These live in Active Tasks (status: 'flagged') rather
