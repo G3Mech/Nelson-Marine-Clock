@@ -3079,7 +3079,7 @@ function pickDest_(key){
   if (tgt && tgt.key !== key && doneRev_.dest !== key){
     let ov = document.getElementById('destConfirmOverlay');
     if (!ov){ ov = document.createElement('div'); ov.id = 'destConfirmOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
-    ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title">Select ' + esc(destName_(key)) + '?</div><div class="sbp-sub">The work order said ' + esc(tgt.n) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-cancel" style="flex:1" onclick="destConfirm_(\'\')">Back</button><button class="sbp-save" style="flex:1" onclick="destConfirm_(' + jsArg(key) + ')">Yes, ' + esc(destName_(key)) + '</button></div></div></div>';
+    ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title" style="font-size:22px">Are you sure you want to select ' + esc(destName_(key)) + '?</div><div class="sbp-sub">The work order said ' + esc(tgt.n) + '</div></div></div><div class="sbp-body"><div class="sbp-actions"><button class="sbp-cancel" style="flex:1" onclick="destConfirm_(\'\')">Back</button><button class="sbp-save" style="flex:1" onclick="destConfirm_(' + jsArg(key) + ')">Yes, ' + esc(destName_(key)) + '</button></div></div></div>';
     ov.style.display = 'flex'; return;
   }
   doneRev_.dest = key; renderDoneReview_();
