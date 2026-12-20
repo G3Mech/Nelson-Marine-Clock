@@ -157,6 +157,7 @@
   .sheet.full .pad-body{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background-attachment:local; }
   html:has(.overlay.show), body:has(.overlay.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
+  .grab, .sheet-head{ touch-action:none; cursor:grab; }
   .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
   .sheet-head{ display:flex; align-items:center; gap:8px; }
   .sheet-head h2{ flex:1; margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
@@ -579,7 +580,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200515';
+const BUILD_VERSION = '202612200518';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1568,6 +1569,26 @@ function closeSheet_(){
   sheetEl_.innerHTML = '';
 }
 sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_) closeSheet_(); });
+// Pull a pop-up down by its top bar (the pill and title row) to close it.
+(function(){
+  let y0 = null, dy = 0, pid = null;
+  sheetEl_.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.grab, .sheet-head') || e.target.closest('button')) return;
+    y0 = e.clientY; dy = 0; pid = e.pointerId; sheetEl_.style.transition = 'none';
+    try { sheetEl_.setPointerCapture(pid); } catch (_) {}
+  });
+  sheetEl_.addEventListener('pointermove', e => {
+    if (y0 === null || e.pointerId !== pid) return;
+    dy = Math.max(0, e.clientY - y0); sheetEl_.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+  });
+  const end = e => {
+    if (y0 === null || e.pointerId !== pid) return;
+    y0 = null; sheetEl_.style.transition = 'transform .18s ease-out';
+    if (dy > 90){ sheetEl_.style.transform = 'translateY(100%)'; setTimeout(() => { sheetEl_.style.transform = ''; sheetEl_.style.transition = ''; closeSheet_(); }, 180); }
+    else { sheetEl_.style.transform = ''; }
+  };
+  sheetEl_.addEventListener('pointerup', end); sheetEl_.addEventListener('pointercancel', end);
+})();
 function sheetHead_(title, opts){
   opts = opts || {};
   return '<div class="grab"></div><div class="sheet-head">' +
