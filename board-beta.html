@@ -185,6 +185,7 @@
   .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
   .mm-lbl.zones{ flex-direction:column; align-items:stretch; justify-content:stretch; padding:0; overflow:hidden; }
   .mm-sec{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px; min-height:0; }
+  .mm-ttl{ flex:none; padding:4px; font-size:11px; font-weight:800; text-align:center; border-bottom:2px dashed rgba(0,0,0,.25); }
   .mm-sec + .mm-sec{ border-top:3px dotted #8a97a6; }
   .mm-sec span{ font-size:13px; font-weight:800; opacity:1; }
   .mm-boat{ background:var(--navy); color:#fff; border-radius:8px; padding:6px 8px; font-size:12px; font-weight:700; text-transform:none; letter-spacing:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; max-width:100%; }
@@ -984,7 +985,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200047';
+const BUILD_VERSION = '202612200048';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2607,7 +2608,7 @@ function marinaHtml_(pick){
         if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
         return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
       }).join('');
-      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + secs + '</div>';
+      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
     }
     return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
   }).join('');
