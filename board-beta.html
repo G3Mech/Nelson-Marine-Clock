@@ -461,6 +461,33 @@
   .sbp-addedbox .sbp-row{ border-bottom-color:#ecc979; }
   .sbp-addedbox .sbp-row:last-child{ border-bottom:none; }
   .sbp-addedbox .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
+  .pt-wide{ width:min(920px, 96vw) !important; }
+  .pt-wogrid{ columns:2 300px; column-gap:16px; }
+  .pt-wo{ cursor:default; padding:14px; margin-bottom:16px; }
+  .pt-wo.open{ border-color:var(--brass); }
+  .pt-chev{ color:var(--muted); font-size:18px; padding:8px; }
+  .pt-jobs{ margin-top:10px; border-top:1px solid var(--line); }
+  .pt-card.flash{ border-color:#2e9e5b; box-shadow:0 0 0 3px rgba(46,158,91,.25); }
+  .pt-toast{ position:fixed; left:50%; bottom:32px; transform:translate(-50%,20px); background:var(--nav); color:#fff; padding:16px 24px; border-radius:16px; font-size:17px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:900; box-shadow:0 8px 32px rgba(11,26,43,.4); border-left:6px solid var(--brass); }
+  .pt-toast.show{ opacity:1; transform:translate(-50%,0); }
+  .pt{ display:flex; gap:24px; padding:20px; align-items:flex-start; }
+  .pt-main{ flex:1; min-width:0; }
+  .pt-side{ flex:0 0 360px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .pt-search input{ background:#fff !important; color:var(--ink) !important; border:2px solid var(--line); border-radius:14px; padding:14px 18px; box-sizing:border-box; width:100%; font-size:18px !important; min-height:60px; margin-bottom:12px; }
+  .pt-card{ background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden; }
+  .pt-card.open{ border-color:var(--brass); }
+  .pt-row{ display:flex; align-items:center; gap:14px; padding:12px 16px; min-height:76px; cursor:pointer; }
+  .pt-row .grow{ flex:1; min-width:0; font-size:17px; }
+  .pt-row small, .pt-order small, .pt-use{ display:block; color:var(--muted); font-size:14px; }
+  .pt-stock{ text-align:center; min-width:64px; } .pt-stock b{ font-size:22px; display:block; }
+  .pt-badge{ background:var(--brass-tint); color:var(--brass-ink); border-radius:999px; padding:6px 12px; font-size:14px; font-weight:700; }
+  .pt-detail{ padding:0 16px 14px; background:#fbfaf7; border-top:1px solid var(--line); }
+  .pt-use{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; color:var(--ink); }
+  .pt-order{ border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; }
+  .pt-ohead{ display:flex; justify-content:space-between; font-size:17px; margin-bottom:2px; }
+  .pt-q{ font-weight:700; color:var(--blue); }
+  .pt-obtns{ display:flex; gap:8px; margin-top:12px; }
+  .pt-obtns button{ flex:1; min-height:52px; font-size:16px; }
   .dr-bar{ position:relative; display:flex; height:18px; border-radius:9px; background:#e3e8ee; overflow:hidden; }
   .dr-bar i{ display:block; height:100%; border-right:2px solid #fff; }
   .dr-bar i:last-of-type{ border-right:none; }
@@ -1023,7 +1050,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200209';
+const BUILD_VERSION = '202612200345';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3973,6 +4000,106 @@ sbAddPart = function(boatId){
     if (k) SOUNDS[k]();
   }, true);
 })();
+
+// ======================= Parts tab: catalogue + ordered column  =======================
+const PT_KEY_ = 'nmb_parts_orders_v1';
+const PT = Object.assign({ q: '', open: '', filter: 'all', flash: '', orders: [], stock: {}, orderSheet: null, usedSheet: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] }, (function(){ try { return JSON.parse(localStorage.getItem(PT_KEY_) || '{}') || {}; } catch (e) { return {}; } })());
+PT.orders = PT.orders || []; PT.stock = PT.stock || {}; PT.q = ''; PT.open = ''; PT.filter = 'all'; PT.flash = ''; PT.orderSheet = null; PT.usedSheet = null; PT.SUPPLIERS = ['Mesco', 'Defender', 'West Marine', 'Other'];
+// Orders and stock are kept on this device until the Sheet has a place for them.
+function ptSave_(){ try { localStorage.setItem(PT_KEY_, JSON.stringify({ orders: PT.orders, stock: PT.stock })); } catch (e) {} }
+function ptCatalog_(){
+  const map = {};
+  (DATA.parts || []).slice().sort((a, b) => String(a.loggedAt || '').localeCompare(String(b.loggedAt || ''))).forEach(p => {
+    const k = String(p.partNumber || p.partName).trim().toLowerCase(); if (!k) return;
+    const e = map[k] || (map[k] = { key: k, name: p.partName, number: p.partNumber || '', supplier: p.supplier || '', price: '', uses: [] });
+    e.name = p.partName; if (p.supplier) e.supplier = p.supplier; if (p.listPrice) e.price = p.listPrice;
+    e.uses.push(p);
+  });
+  PT.orders.forEach(o => { const k = String(o.number || o.name).toLowerCase(); if (!map[k]) map[k] = { key: k, name: o.name, number: o.number, supplier: o.supplier, price: '', uses: [] }; });
+  return Object.keys(map).map(k => map[k]).sort((a, b) => a.name.localeCompare(b.name));
+}
+function ptAgo_(t){ const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+function ptJobName_(p){ const t = findTaskById(p.taskId) || (DATA.completedTasks || []).find(x => x.taskId === p.taskId); const b = boatById(p.boatId); return (b ? (b.boatName || b.model) : '') + (t ? ' · ' + t.name : ''); }
+function ptRender(){
+  const v = document.getElementById('partsView');
+  if (!v.dataset.pt){ v.dataset.pt = '1'; v.innerHTML = '<div class="pt"><div class="pt-main"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search the catalogue" autocomplete="off"></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div></div><div class="pt-side"><div class="panel-title">Ordered <span class="count" id="ptCount">0</span></div><div id="ptOrders"></div></div></div><div class="overlay" id="ptOverlay" style="display:none"></div>'; document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); }); }
+  ptRenderCat(); ptRenderOrders();
+}
+function ptRenderCat(){
+  const term = PT.q.trim().toLowerCase();
+  const ordQty = c => PT.orders.filter(o => String(o.number || o.name).toLowerCase() === c.key).length;
+  const all = ptCatalog_();
+  const counts = { all: all.length, stock: all.filter(c => (PT.stock[c.key] || 0) > 0).length, ordered: all.filter(c => ordQty(c) > 0).length };
+  document.getElementById('ptFilters').innerHTML = [['all', 'All parts'], ['stock', 'In stock'], ['ordered', 'On order']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=' + esc(JSON.stringify(f[0])) + ';ptRenderCat()">' + f[1] + ' · ' + counts[f[0]] + '</button>').join('');
+  const list = all.filter(c => (PT.filter === 'all' || (PT.filter === 'stock' && (PT.stock[c.key] || 0) > 0) || (PT.filter === 'ordered' && ordQty(c) > 0)) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1));
+  document.getElementById('ptCat').innerHTML = list.map(c => {
+    const open = PT.open === c.key, stock = PT.stock[c.key] || 0, ord = PT.orders.filter(o => String(o.number || o.name).toLowerCase() === c.key).reduce((s, o) => s + o.qty, 0);
+    return '<div class="pt-card' + (open ? ' open' : '') + (PT.flash === c.key ? ' flash' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : esc(JSON.stringify(c.key))) + ';ptRenderCat()">' +
+      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier)].filter(Boolean).join(' · ') + '</small></div>' +
+      '<div class="pt-stock"><b>' + stock + '</b><small>in stock</small></div>' + (ord ? '<span class="pt-badge">' + ord + ' ordered</span>' : '') +
+      '<button class="sbp-add" onclick="event.stopPropagation();ptOrder(' + esc(JSON.stringify(c.key)) + ')">Order</button></div>' +
+      (open ? '<div class="pt-detail"><div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') + '</div>' : '') + '</div>';
+  }).join('') || '<div class="empty-note">No parts match.</div>';
+}
+function ptRenderOrders(){
+  document.getElementById('ptCount').textContent = PT.orders.length;
+  document.getElementById('ptOrders').innerHTML = PT.orders.length ? PT.orders.map(o => '<div class="pt-order"><div class="pt-ohead"><b>' + esc(o.name) + '</b><span class="pt-q">' + o.qty + (o.unit !== 'ea' ? ' ' + esc(o.unit) : '') + '</span></div>' +
+    '<small>' + [esc(o.number), esc(o.supplier), 'ordered ' + ptAgo_(o.at) + (o.by ? ' by ' + esc(o.by) : '')].filter(Boolean).join(' · ') + '</small>' +
+    '<div class="pt-obtns"><button class="sbp-cancel" onclick="ptReceived(' + esc(JSON.stringify(o.id)) + ')">Received</button><button class="sbp-save" onclick="ptUsedPick(' + esc(JSON.stringify(o.id)) + ')">Received and used</button></div></div>').join('') : '<div class="run-empty">Nothing on order.</div>';
+}
+function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
+function ptCloseOv(){ document.getElementById('ptOverlay').style.display = 'none'; }
+function ptOrder(key){
+  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
+  PT.orderSheet = { key, name: c.name, number: c.number, supplier: c.supplier || PT.SUPPLIERS[0], qty: 1, unit: 'ea' }; ptRenderOrderSheet();
+}
+function ptRenderOrderSheet(){
+  const s = PT.orderSheet;
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Order</div><div class="sbp-sub">' + esc(s.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+    '<div class="bp-h">Supplier</div><div class="sbp-chips">' + PT.SUPPLIERS.map(x => '<button class="sbp-chip' + (s.supplier === x ? ' on' : '') + '" onclick="PT.orderSheet.supplier=' + esc(JSON.stringify(x)) + ';ptRenderOrderSheet()">' + esc(x) + '</button>').join('') + '</div>' +
+    '<div class="sbp-qrow"><div class="sbp-step big"><button onclick="PT.orderSheet.qty=Math.max(1,PT.orderSheet.qty-1);ptRenderOrderSheet()" aria-label="Less">&minus;</button><span>' + s.qty + '</span><button onclick="PT.orderSheet.qty++;ptRenderOrderSheet()" aria-label="More">+</button></div>' +
+    '<div class="sbp-chips">' + UNITS_.map(u => '<button class="sbp-chip' + (s.unit === u ? ' on' : '') + '" onclick="PT.orderSheet.unit=' + esc(JSON.stringify(u)) + ';ptRenderOrderSheet()">' + u + '</button>').join('') + '</div></div>' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="ptPlaceOrder()">I ordered it</button></div></div></div>');
+}
+function ptPlaceOrder(){
+  const s = PT.orderSheet;
+  PT.orders.unshift({ id: 'o' + Date.now(), name: s.name, number: s.number, supplier: s.supplier, qty: s.qty, unit: s.unit, by: currentEmployee || '', at: Date.now() });
+  PT.orderSheet = null; ptSave_(); ptCloseOv(); ptRender();
+}
+function ptReceived(id){
+  const o = PT.orders.find(x => x.id === id); if (!o) return;
+  const k = String(o.number || o.name).toLowerCase(); PT.stock[k] = (PT.stock[k] || 0) + o.qty;
+  PT.orders = PT.orders.filter(x => x.id !== id); ptSave_(); PT.flash = k; PT.open = k; ptRender();
+  ptToast_('Added ' + o.qty + (o.unit !== 'ea' ? ' ' + o.unit : '') + ' ' + o.name + ' to inventory · now ' + PT.stock[k] + ' in stock');
+  setTimeout(() => { if (PT.flash === k){ PT.flash = ''; ptRenderCat(); } }, 2500);
+}
+function ptToast_(msg){
+  let t = document.getElementById('ptToast');
+  if (!t){ t = document.createElement('div'); t.id = 'ptToast'; t.className = 'pt-toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(ptToast_.h); ptToast_.h = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function ptUsedPick(id){ PT.usedSheet = id; PT.usedBoat = ''; ptRenderUsed(); }
+function ptRenderUsed(){
+  const o = PT.orders.find(x => x.id === PT.usedSheet); if (!o) return;
+  const boats = DATA.boats.filter(b => b.currentWorkOrder && DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t)))
+    .sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
+  const cards = boats.map(b => {
+    const cust = customerById(b.customerId), open = PT.usedBoat === b.boatId;
+    const jobs = DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t));
+    return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.usedBoat=' + (open ? "''" : esc(JSON.stringify(b.boatId))) + ';ptRenderUsed()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model) + '</div><div class="sb-sub">' + [b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(b) + '</span><span class="sb-pill">WO ' + esc(b.currentWorkOrder) + '</span></div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
+      (open ? '<div class="pt-jobs">' + jobs.map(t => '<div class="sbp-row"><div class="grow"><b>' + esc(t.name) + '</b></div><button class="sbp-add" onclick="ptUsedOn(' + esc(JSON.stringify(t.taskId)) + ')">Used here</button></div>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+  ptOv_('<div class="sbp pt-wide"><div class="sbp-head"><div><div class="sbp-title">Where was it used?</div><div class="sbp-sub">' + esc(o.name) + ' &middot; ' + o.qty + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body"><div class="pt-wogrid">' + cards + '</div></div></div>');
+}
+function ptUsedOn(taskId){
+  const o = PT.orders.find(x => x.id === PT.usedSheet), t = findTaskById(taskId); if (!o || !t) return;
+  // Log it on the job for real (saved to the Sheet like any other part).
+  sbpEnsureDom_(); sbp.boatId = t.boatId; sbp.taskId = taskId;
+  sbpPost_({ taskId, boatId: t.boatId, partName: o.name, partNumber: o.number || '', supplier: o.supplier || '', quantity: sbpFmtQty_(o.qty, o.unit), listPrice: '', employee: currentEmployee || '' });
+  PT.orders = PT.orders.filter(x => x.id !== o.id); ptSave_(); PT.usedSheet = null; ptCloseOv(); ptRender();
+}
+renderPartsTab = function(){ ptRender(); };
 
 boot();
 
