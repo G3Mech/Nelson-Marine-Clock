@@ -322,6 +322,11 @@
   .td-check{ width:22px; height:22px; border-radius:50%; background:#2f8f4e; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
   .td-row.done .td-main b{ color:var(--navy); }
   .td-row.done .td-tag{ font-size:12px; font-weight:600; color:#7a5a12; }
+  .td-row.carry{ background:#f4f7fb; }
+  .td-row.carry .td-main b{ color:var(--navy); }
+  .td-wo{ display:inline-block; font-size:12px; font-weight:700; color:#fff; background:var(--navy); border-radius:10px; padding:2px 8px; margin-right:6px; white-space:nowrap; }
+  .td-wo.none{ background:#8a97a8; }
+  .td-stat{ font-size:12px; color:#5b6b7f; margin-left:6px; white-space:nowrap; }
   .td-row.dragging{ opacity:.4; }
   .td-row.drop-above{ box-shadow:0 -3px 0 var(--brass); }
   .td-row.drop-below{ box-shadow:0 3px 0 var(--brass); }
@@ -1322,7 +1327,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202045';
+const BUILD_VERSION = '202612202345';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1667,6 +1672,30 @@ function resetTaskDraftsIfEmpty_(){
   if (!taskDrafts.some(t => t.kind !== 'task' || (t.name || '').trim())) resetTaskDrafts();
   else renderTaskDrafts();
 }
+// Unfinished tasks from the boat's earlier work order(s) are carried into the
+// new list (Gordon, Dec 20 2026). They sit above the new tasks and can be
+// dragged into the new order or removed. Each keeps its own WO # and its clock,
+// so billing stays per work order; the techs just see one list.
+function unfinishedTasks_(boatId){
+  if (!boatId || boatId === '__new__') return [];
+  return ((DATA && DATA.tasks) || []).filter(t => t.boatId === boatId && t.status !== 'done')
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+function stripCarry_(){ taskDrafts = taskDrafts.filter(t => t.kind !== 'carry'); if (!taskDrafts.length) taskDrafts.push({ kind:'task', name:'', dest:'' }); }
+function addCarry_(boatId){
+  const rows = unfinishedTasks_(boatId).map(t => ({ kind:'carry', keepId: t.taskId, name: t.name || 'Task', wo: t.workOrder || '', status: t.status || 'pending' }));
+  if (rows.length) taskDrafts = rows.concat(taskDrafts);
+}
+// Where a carried move/haul/launch leaves the boat, read from its name the way
+// Mobile reads it (text after the last "to"; haul/launch default to L1).
+function carryEnd_(t){
+  const n = String(t.name || ''), m = n.match(/^\s*(launch|haul|move)\b/i);
+  if (!m) return '';
+  const k = n.toLowerCase().lastIndexOf(' to ');
+  if (k >= 0) return n.slice(k + 4).trim();
+  if (/sling/i.test(n)) return 'In the slings';
+  return m[1].toLowerCase() === 'move' ? '' : placeName_('liftwell1');
+}
 // Spots a Move can go to: every slip by its crew name, then the lift well
 // and Sluethway spots.
 function moveDestOptions_(){
@@ -1681,7 +1710,8 @@ function draftRoute_(){
   const before = [], stops = at ? [at] : [];
   taskDrafts.forEach(t => {
     before.push(at);
-    if (t.kind === 'haul') at = haulSpot_(t) || 'On land';
+    if (t.kind === 'carry'){ const e = carryEnd_(t); if (!e) return; at = e; }
+    else if (t.kind === 'haul') at = haulSpot_(t) || 'On land';
     else if (t.kind === 'launch') at = placeName_(launchDest_(t));
     else if (t.kind === 'move' && t.dest) at = placeName_(t.dest);
     else return;
@@ -1715,6 +1745,7 @@ const NEEDS_WATER_ = /\b(sea trial|sea-trial|splash test|float test)\b/i;
 function suggestWhere_(name){ return NEEDS_LAND_.test(name || '') ? 'land' : NEEDS_WATER_.test(name || '') ? 'water' : ''; }
 function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land' || spot === 'In the slings'; }
 function rowProblem_(t, from){
+  if (t.kind === 'carry') return '';
   if (!from || from === 'Left the yard') return '';
   const land = isLandSpot_(from);
   if (t.kind === 'task'){
@@ -1764,6 +1795,7 @@ function assignInputProblem_(custSel, boatSel){
   return '';
 }
 function draftName_(t, from){
+  if (t.kind === 'carry') return t.name;
   if (t.kind === 'haul') return t.dest === 'slings' ? 'Haul and hold in slings' : 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
   if (t.kind === 'launch') return launchDest_(t) === 'liftwell1' ? 'Launch' : 'Launch to ' + placeName_(launchDest_(t));
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
@@ -1781,6 +1813,15 @@ function renderTaskDrafts(){
   }
   const dests = moveDestOptions_();
   wrap.innerHTML = taskDrafts.map((t, i) => {
+    if (t.kind === 'carry'){
+      const st = t.status === 'active' || t.status === 'running' ? 'In progress' : t.status === 'paused' ? 'Paused' : 'Not started';
+      return '<div class="td-row carry" data-idx="'+i+'" title="Unfinished from before. It keeps its own work order # for billing.">' +
+        '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
+        '<span class="task-draft-num">'+(i+1)+'</span>' +
+        '<div class="td-main">'+(t.wo ? '<span class="td-wo">'+esc(t.wo)+'</span>' : '<span class="td-wo none">No WO yet</span>')+'<b>'+esc(t.name)+'</b><span class="td-stat">'+st+'</span></div>' +
+        '<button type="button" class="td-del" aria-label="Remove task '+(i+1)+'" title="Take off the list (it moves to Completed Tasks)">&times;</button>' +
+      '</div>';
+    }
     const launchOk = canLaunchFrom_(route.before[i]);
     const kinds = [['task','Service'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) => {
       const off = k === 'launch' && !launchOk && t.kind !== 'launch';
@@ -1817,6 +1858,10 @@ function renderTaskDrafts(){
 
   wrap.querySelectorAll('.td-row').forEach(row => {
     const idx = Number(row.dataset.idx), t = taskDrafts[idx];
+    if (t.kind === 'carry'){
+      row.querySelector('.td-del').addEventListener('click', () => { taskDrafts.splice(idx, 1); if (!taskDrafts.length) taskDrafts.push({ kind:'task', name:'', dest:'' }); renderTaskDrafts(); });
+      return;
+    }
     row.querySelectorAll('.td-kinds button').forEach(b => b.addEventListener('click', () => {
       if (t.kind !== b.dataset.kind) t.dest = '';
       t.kind = b.dataset.kind;
@@ -1887,7 +1932,7 @@ function addTaskDraft(kind){
 }
 function collectTaskDrafts(){
   const route = draftRoute_();
-  return taskDrafts.map((t, i) => ({ name: draftName_(t, route.before[i]), billMode: 'timed', priority: 2, kind: t.kind, dest: t.dest }))
+  return taskDrafts.map((t, i) => ({ name: draftName_(t, route.before[i]), billMode: 'timed', priority: 2, kind: t.kind, dest: t.dest, keepId: t.keepId || '', wo: t.wo || '' }))
     .filter(t => t.name);
 }
 renderTaskDrafts();
@@ -1896,6 +1941,7 @@ function populateAssignBoatSelect(customerId){
   document.getElementById('newBoatFields').style.display = 'none';
   boatOriginalLocation = null;
   resetMoveTracking();
+  stripCarry_();
   resetTaskDraftsIfEmpty_();
   document.getElementById('assignLoc').value = '';
   if (!customerId){
@@ -1952,7 +1998,10 @@ function onBoatChange(){
     boatOriginalLocation = null;
     document.getElementById('assignLoc').value = '';
   }
+  stripCarry_();
   resetTaskDraftsIfEmpty_();
+  addCarry_(val);
+  renderTaskDrafts();
   renderAssignMini_();
   if (val && val !== '__new__' && !BOAT_LOCS) loadBoatLocations_(false).then(() => renderTaskDrafts());
 }
@@ -2077,9 +2126,10 @@ function reviewAssign(){
   const loc = toYard ? null : DATA.locations.find(l => l.slipId === locId);
   let warnHtml = '';
   if (boatSel !== '__new__'){
-    const unfinished = DATA.tasks.filter(t => t.boatId === boatSel && t.status !== 'done');
-    if (unfinished.length > 0){
-      warnHtml += '<div class="warn">This boat has ' + unfinished.length + ' unfinished task(s) from before. Saving moves them to Completed Tasks and replaces them with the list below.</div>';
+    const kept = {}; tasks.forEach(t => { if (t.keepId) kept[t.keepId] = true; });
+    const dropped = unfinishedTasks_(boatSel).filter(t => !kept[t.taskId]);
+    if (dropped.length > 0){
+      warnHtml += '<div class="warn">You took ' + dropped.length + ' unfinished task(s) off the list (' + dropped.map(t => esc(t.name || 'Task')).join(', ') + '). Saving moves them to Completed Tasks, unfinished.</div>';
     }
   }
   if (toYard){
@@ -2099,7 +2149,7 @@ function reviewAssign(){
     '<div class="review-box">' + warnHtml +
     '<p><b>' + esc(custName) + '</b> — ' + esc(boatModel) + (boatLoa ? ' (' + esc(boatLoa) + ')' : '') + (boatName ? ' "' + esc(boatName) + '"' : '') + ' · ' + esc(wo) + '</p>' +
     '<p>Now at ' + pinHtml_(placeName_(locId)) + '</p>' +
-    '<ol>' + tasks.map(t => '<li>' + (t.kind && t.kind !== 'task' ? '<span class="move-tag">MOVE</span> ' : '') + esc(t.name) + '</li>').join('') + '</ol>' +
+    '<ol>' + tasks.map(t => '<li>' + (t.keepId ? '<span class="td-wo'+(t.wo ? '' : ' none')+'">' + esc(t.wo || 'No WO yet') + '</span>' : '') + (t.kind && t.kind !== 'task' && t.kind !== 'carry' ? '<span class="move-tag">MOVE</span> ' : '') + esc(t.name) + '</li>').join('') + '</ol>' +
     '<button class="btn primary big" onclick="confirmAssign()">Send to techs</button>' +
     '<button class="btn" style="width:100%;margin-top:8px;" onclick="cancelAssign()">Back</button>' +
     '</div>';
@@ -2109,7 +2159,7 @@ async function confirmAssign(){
   const rawLoc = document.getElementById('assignLoc').value;
   const locationId = isSlipKey_(rawLoc) ? rawLoc : '';
   const workOrder = woValue_(document.getElementById('assignWO').value);
-  const tasks = collectTaskDrafts().map(t => ({ name: t.name, billMode: t.billMode, priority: t.priority }));
+  const tasks = collectTaskDrafts().map(t => t.keepId ? { keepId: t.keepId, name: t.name } : { name: t.name, billMode: t.billMode, priority: t.priority });
   const fromLoc = boatOriginalLocation;
 
   // Previously nothing here was wrapped in error handling -- if any step
@@ -2439,6 +2489,8 @@ function qbPostSetBoat_(boatId){
 function qbPostTasks_(imp){
   const st = qbPostState;
   const tasks = (imp.lineItems || []).map(li => ({ name: li.name, billMode: li.billModeGuess === 'complete' ? 'complete' : 'timed', priority: 2 }));
+  // Unfinished tasks from before stay on the boat's list, first, with their own WO #.
+  const carry = unfinishedTasks_(st.boatId).map(t => ({ keepId: t.taskId, name: t.name || 'Task', wo: t.workOrder || '' }));
   if (st.boatId && st.boatId !== '__new__' && st.locId){
     const from = qbCurrentLoc_(st.boatId);
     if (from !== st.locId){
@@ -2446,13 +2498,13 @@ function qbPostTasks_(imp){
       tasks.unshift({ name: line, billMode: 'timed', priority: 2, auto: true });
     }
   }
-  return tasks;
+  return carry.concat(tasks);
 }
 function qbPostWarnings_(){
   const st = qbPostState, out = [];
   if (st.boatId && st.boatId !== '__new__'){
     const unfinished = DATA.tasks.filter(t => t.boatId === st.boatId && t.status !== 'done');
-    if (unfinished.length) out.push('This boat has ' + unfinished.length + ' unfinished task(s) from before. Posting moves them to Completed Tasks and replaces them with this list.');
+    if (unfinished.length) out.push('This boat has ' + unfinished.length + ' unfinished task(s) from before. They stay on its list, first, with their own WO #. Drag them into order on the boat page.');
   }
   if (st.locId && st.locId !== '__yard__'){
     const loc = DATA.locations.find(l => l.slipId === st.locId);
@@ -2513,7 +2565,7 @@ function renderQBPost(){
       '<div class="review-box">' +
         warns.map(w => '<div class="warn">' + escapeHtml(w) + '</div>').join('') +
         '<p><b>' + escapeHtml(wo || 'No work order #') + '</b> — ' + tasks.length + ' task(s):</p>' +
-        '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + ' <span style="color:var(--slate);">— ' + (t.billMode === 'timed' ? 'Timed' : 'Completion') + (t.auto ? ', added for the move' : '') + '</span></li>').join('') + '</ul>' +
+        '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + ' <span style="color:var(--slate);">— ' + (t.keepId ? 'unfinished, stays on ' + escapeHtml(t.wo || 'no WO yet') : (t.billMode === 'timed' ? 'Timed' : 'Completion') + (t.auto ? ', added for the move' : '')) + '</span></li>').join('') + '</ul>' +
         '<button class="btn primary big" id="qbPostBtn" onclick="postQBImport()"' + (st.posting ? ' disabled' : '') + '>' + (st.posting ? 'Posting…' : 'Post Work Order') + '</button>' +
         '<button class="btn" style="width:100%;margin-top:8px;" onclick="previewQBImport('+jsArg(st.importId)+')">Cancel</button>' +
         '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need priorities or other changes? Open in Manual Work Order</a></p>' +
@@ -2529,8 +2581,8 @@ async function postQBImport(){
   if (!st.boatId){ alert('Pick the boat.'); return; }
   if (st.boatId === '__new__' && !st.newBoatModel.trim()){ alert('Enter the new boat\'s model.'); return; }
   if (!st.locId){ alert('Pick a slip or the yard.'); return; }
-  const tasks = qbPostTasks_(imp).map(t => ({ name: t.name, billMode: t.billMode, priority: t.priority }));
-  if (tasks.length === 0){ alert('This estimate has no tasks. Use Edit to add some.'); return; }
+  const tasks = qbPostTasks_(imp).map(t => t.keepId ? { keepId: t.keepId, name: t.name } : { name: t.name, billMode: t.billMode, priority: t.priority });
+  if (!tasks.some(t => !t.keepId)){ alert('This estimate has no tasks. Use Edit to add some.'); return; }
   const warns = qbPostWarnings_();
   if (warns.length && !confirm(warns.join('\n\n') + '\n\nPost anyway?')) return;
 
@@ -3018,6 +3070,8 @@ function createWoFromMissing(boatId){
   // The finished work is NOT added as new task rows (that would send it back
   // to the techs). Saving with a work order # attaches it; see woAttachNote.
   resetTaskDrafts();
+  addCarry_(boatId);
+  renderTaskDrafts();
   document.getElementById('assignWO').focus();
 }
 // Finished tasks on this boat that never got a work order. Saving a work
