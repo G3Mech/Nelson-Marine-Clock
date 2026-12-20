@@ -1306,7 +1306,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201830';
+const BUILD_VERSION = '202612201845';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1665,7 +1665,7 @@ function draftRoute_(){
   const before = [], stops = at ? [at] : [];
   taskDrafts.forEach(t => {
     before.push(at);
-    if (t.kind === 'haul') at = 'On land';
+    if (t.kind === 'haul') at = haulSpot_(t) || 'On land';
     else if (t.kind === 'launch') at = 'L1';
     else if (t.kind === 'move' && t.dest) at = placeName_(t.dest);
     else return;
@@ -1674,6 +1674,8 @@ function draftRoute_(){
   return { before, stops, end: at };
 }
 // A boat can only be launched from land. An unknown spot doesn't block it.
+// A Haul can optionally say where the boat ends up on land: stands or trailer.
+function haulSpot_(t){ return t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
 function canLaunchFrom_(spot){ return !spot || spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
 
 // ---------- input checks for New work order ----------
@@ -1714,7 +1716,7 @@ function assignInputProblem_(custSel, boatSel){
   return '';
 }
 function draftName_(t, from){
-  if (t.kind === 'haul') return 'Haul and block';
+  if (t.kind === 'haul') return 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
   if (t.kind === 'launch') return 'Launch';
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
   return cleanText_(t.name, LIM_.task);
@@ -1744,8 +1746,11 @@ function renderTaskDrafts(){
     } else if (t.kind === 'move'){
       main = '<b>Move</b> '+fromPin+' <span class="muted">to</span> <select class="td-dest" aria-label="Move to"><option value="">Pick a spot…</option>' +
         dests.map(o => '<option value="'+esc(o.key)+'"'+(t.dest === o.key ? ' selected' : '')+'>'+esc(o.n)+'</option>').join('') + '</select>';
+    } else if (t.kind === 'haul'){
+      main = '<b>Haul and block</b> '+fromPin+' <span class="muted">to</span> <select class="td-haul-dest" aria-label="Where on land (optional)">' +
+        '<option value="">On land (decide later)</option><option value="stands"'+(t.dest === 'stands' ? ' selected' : '')+'>On stands</option><option value="trailer"'+(t.dest === 'trailer' ? ' selected' : '')+'>Trailer</option></select>';
     } else {
-      main = '<b>'+(t.kind === 'haul' ? 'Haul and block' : 'Launch')+'</b> '+fromPin+' <span class="muted">to</span> '+pinHtml_(t.kind === 'haul' ? 'On land' : 'L1');
+      main = '<b>Launch</b> '+fromPin+' <span class="muted">to</span> '+pinHtml_('L1');
     }
     return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+'" data-idx="'+i+'">' +
       '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
@@ -1759,6 +1764,7 @@ function renderTaskDrafts(){
   wrap.querySelectorAll('.td-row').forEach(row => {
     const idx = Number(row.dataset.idx), t = taskDrafts[idx];
     row.querySelectorAll('.td-kinds button').forEach(b => b.addEventListener('click', () => {
+      if (t.kind !== b.dataset.kind) t.dest = '';
       t.kind = b.dataset.kind;
       renderTaskDrafts();
       if (t.kind === 'task') focusTaskDraft(idx);
@@ -1776,6 +1782,8 @@ function renderTaskDrafts(){
         focusTaskDraft(idx + 1);
       });
     }
+    const hsel = row.querySelector('.td-haul-dest');
+    if (hsel) hsel.addEventListener('change', () => { t.dest = hsel.value; renderTaskDrafts(); });
     const sel = row.querySelector('.td-dest');
     if (sel) sel.addEventListener('change', () => { t.dest = sel.value; renderTaskDrafts(); });
     row.querySelector('.td-del').addEventListener('click', () => {
