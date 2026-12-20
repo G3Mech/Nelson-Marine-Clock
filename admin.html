@@ -512,7 +512,7 @@
   </div>
 
   <label>Work order #</label>
-  <div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--slate);">WO #</span>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="flex:none;white-space:nowrap;font-size:15px;font-weight:700;color:var(--slate);">WO #</span>
     <input type="text" id="assignWO" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="4471" oninput="this.value=this.value.replace(/\D/g,'')" onblur="onWorkOrderBlur()" onfocus="this.select();"></div>
 
   <label>Boat is now at</label>
@@ -1306,7 +1306,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201815';
+const BUILD_VERSION = '202612201830';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
