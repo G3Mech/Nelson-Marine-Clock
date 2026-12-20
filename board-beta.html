@@ -439,6 +439,7 @@
   .wo-completed .sb-card.wip .sb-pill.inprog{ background:#c2492b; border-color:#c2492b; color:#fff; font-weight:800; }
   .wo-completed .sb-card.wip .sb-dot.done{ background:#c2492b; border-color:#c2492b; }
   .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
+  .sub-sep{ width:1px; align-self:stretch; background:var(--line); margin:4px 4px; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
   .sub-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
   .tc-resume{ grid-column:1 / -1; background:var(--blue); color:#fff; }
@@ -953,7 +954,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200002';
+const BUILD_VERSION = '202612200003';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3320,7 +3321,7 @@ function sbAddPhotos(boatId, taskId){
 // keep the pop-up current when the parts / add-task windows close
 // ---- Shop sub-tabs: Active / Completed work orders ----
 // A work order counts as completed once it has finished jobs and no open ones left.
-let shopView_ = 'active', shopSeason_ = 'all';
+let shopView_ = 'active', shopSeason_ = 'all', shopKind_ = 'all';
 function completedWOs_(){
   const groups = {};
   (DATA.completedTasks || []).forEach(t => {
@@ -3352,9 +3353,11 @@ function renderSeasons_(all){
   const seen = {}; all.forEach(g => { const s = seasonOf_(g.last); seen[s.key] = s; });
   const list = Object.keys(seen).map(k => seen[k]).sort((a, b) => b.sort - a.sort);
   if (shopSeason_ !== 'all' && !seen[shopSeason_]) shopSeason_ = 'all';
-  box.innerHTML = '<button class="sub-chip' + (shopSeason_ === 'all' ? ' on' : '') + '" onclick="setSeason_(\'all\')">All seasons</button>' +
+  const kinds = [['all', 'All'], ['wip', 'WIP'], ['done', 'Done']].map(k => '<button class="sub-chip' + (shopKind_ === k[0] ? ' on' : '') + '" onclick="setKind_(\'' + k[0] + '\')">' + k[1] + '</button>').join('');
+  box.innerHTML = kinds + '<span class="sub-sep"></span><button class="sub-chip' + (shopSeason_ === 'all' ? ' on' : '') + '" onclick="setSeason_(\'all\')">All seasons</button>' +
     list.map(s => '<button class="sub-chip' + (shopSeason_ === s.key ? ' on' : '') + '" onclick="setSeason_(' + esc(JSON.stringify(s.key)) + ')">' + esc(s.label) + '</button>').join('');
 }
+function setKind_(k){ shopKind_ = k; if (DATA) renderWorkOrders(); }
 function setSeason_(k){ shopSeason_ = k; if (DATA) renderWorkOrders(); }
 const renderActiveWOs_ = renderWorkOrders;
 renderWorkOrders = function(){
@@ -3362,6 +3365,7 @@ renderWorkOrders = function(){
   document.getElementById('subActiveCount').textContent = document.getElementById('tabWoCount').textContent;
   const term = (document.getElementById('boardSearch').value || '').trim().toLowerCase();
   let done = completedWOs_();
+  if (shopKind_ === 'wip') done = done.filter(g => g.wip); else if (shopKind_ === 'done') done = done.filter(g => !g.wip);
   renderSeasons_(done);
   if (shopSeason_ !== 'all') done = done.filter(g => seasonOf_(g.last).key === shopSeason_);
   if (term) done = done.filter(({ boat, wo }) => { const c = customerById(boat.customerId); return [c ? c.name : '', boat.model, boat.boatName, wo].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; });
