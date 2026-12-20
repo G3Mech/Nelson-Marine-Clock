@@ -1022,7 +1022,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200154';
+const BUILD_VERSION = '202612200156';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3290,7 +3290,7 @@ function drawMvArrow_(c){
     const n = Array.prototype.filter.call(cv.querySelectorAll('.mm-slip'), e => { const c2 = rc(e), m = { x: (c2.l + c2.r) / 2, y: (c2.t + c2.b) / 2 }; return Math.abs(m[cross] - p[cross]) < 14 && (m[ax] - p[ax]) * sgn > 4 && (q[ax] - m[ax]) * sgn > -4; }).length;
     const mv = horiz ? [sgn, 0] : [0, sgn], right = [-f[1], f[0]], dot = mv[0] * right[0] + mv[1] * right[1];
     if (n) parts.push(n + (n === 1 ? ' Slip' : ' Slips') + ' to the ' + (dot > 0 ? 'Right' : 'Left'));
-  } else if (a.classList.contains('mm-slip') || a.classList.contains('mm-sec')){ const n = Math.round((cv._mvLen || 0) / 50); if (n) parts.push('About ' + n + ' Slips Away'); }
+  }
   // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
   let lab = '';
   if (parts.length){
