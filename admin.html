@@ -1315,7 +1315,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201900';
+const BUILD_VERSION = '202612201930';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1920,14 +1920,20 @@ function renderAssignMini_(){
   box.style.display = 'block';
   const vp = document.getElementById('assignMiniVp'), cv = document.getElementById('assignMiniCv');
   cv.innerHTML = marinaHtml_({ me: boatId, sel: '', tgt: '' }).replace(/\sonclick="[^"]*"/g, '');
-  cv.style.zoom = '1';
+  vp.style.padding = '0'; cv.style.zoom = '1';
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  // Padding of half the box on every side lets the scroll reach the middle even
+  // when the slip is near the edge of the map.
+  vp.style.padding = Math.round(vh / 2) + 'px ' + Math.round(vw / 2) + 'px';
   const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur'); if (!a) return;
   const cr = cv.getBoundingClientRect(), r = a.getBoundingClientRect();
-  const L = r.left - cr.left - 170, T = r.top - cr.top - 130, R = r.right - cr.left + 170, B = r.bottom - cr.top + 130;
-  const fit = Math.max(0.3, Math.min(1.2, vp.clientWidth / (R - L), vp.clientHeight / (B - T)));
+  // The page body is zoomed, so screen sizes are scaled; convert back to the map's own pixels.
+  const k = (cr.width / cv.offsetWidth) || 1;
+  const L = (r.left - cr.left) / k - 170, T = (r.top - cr.top) / k - 130, R = (r.right - cr.left) / k + 170, B = (r.bottom - cr.top) / k + 130;
+  const fit = Math.max(0.3, Math.min(1.2, vw / (R - L), vh / (B - T)));
   cv.style.zoom = String(fit);
   try { mapZoomInit_(vp, cv, () => fit, null); } catch (_) {}
-  vp.scrollLeft = (L + R) / 2 * fit - vp.clientWidth / 2; vp.scrollTop = (T + B) / 2 * fit - vp.clientHeight / 2;
+  vp.scrollLeft = (L + R) / 2 * fit; vp.scrollTop = (T + B) / 2 * fit;
 }
 function onSlipSelectionChange(){
   const boatSel = document.getElementById('assignBoatSelect').value;
