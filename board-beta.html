@@ -183,6 +183,11 @@
   .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
   .mm-lbl.other{ background:repeating-linear-gradient(135deg,#dfe5ec,#dfe5ec 10px,#e9eef4 10px,#e9eef4 20px); border:2px dashed #b9c4d1; color:#6d7b8c; }
   .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
+  .mm-lbl.zone{ flex-direction:column; gap:6px; padding:6px 4px; }
+  .mm-lbl.zone span{ font-size:11px; }
+  .mm-boat{ background:var(--navy); color:#fff; border-radius:8px; padding:6px 8px; font-size:12px; font-weight:700; text-transform:none; letter-spacing:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; max-width:100%; }
+  .mm-lbl.zone.dropok{ box-shadow:0 0 0 3px var(--brass); } .mm-lbl.zone.dropno{ box-shadow:0 0 0 3px #c2492b; }
+  .mm-lbl.zone.pick{ cursor:pointer; } .mm-lbl.zone.off{ opacity:.5; cursor:not-allowed; } .mm-lbl.zone.sel{ background:var(--brass); border-style:solid; }
   .mm-lbl.well{ margin:0 24px; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
   .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
   .mm-lbl.sluice{ background:#d4e4f4; border:2px dashed #7da3cc; color:#34567d; }
@@ -977,7 +982,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200040';
+const BUILD_VERSION = '202612200042';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2571,10 +2576,10 @@ const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4':
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
   { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', dest: 'liftwell', label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
   { cls: 'mm-lbl pad', label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
+  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', dest: 'sluice', label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
 { cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
@@ -2582,6 +2587,8 @@ const MM_DECOR_ = [
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
+const LOC_CAP_ = { liftwell: 2, sluice: 3 }, LOC_NAME_ = { liftwell: 'Lift well', sluice: 'Sluethway' };
+function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
 function marinaHtml_(pick){
   const byNum = {};
   (DATA.locations || []).forEach(l => { byNum[parseInt(slipNum_(l), 10)] = l; });
@@ -2591,6 +2598,17 @@ function marinaHtml_(pick){
     const g = T(d.row, d.col, d.h, d.w);
     let cls = d.cls.replace(/\s+v\b/, '');
     if (/mm-dock|channel/.test(cls) && !/thin|half/.test(cls) && g.rs > g.cs) cls += ' v';
+    if (d.dest){
+      const inz = zoneBoats_(d.dest), cap = LOC_CAP_[d.dest], full = inz.length >= cap;
+      let zc = cls, zattr = ' data-dest="' + d.dest + '"';
+      if (pick){
+        const mine = inz.some(b => b.boatId === pick.me);
+        zc += ' zone' + (full && !mine ? ' off' : ' pick') + (pick.sel === d.dest ? ' sel' : '') + (mine ? ' cur' : '');
+        if (!(full && !mine)) zattr += ' onclick="pickDest_(' + jsArg(d.dest) + ')"';
+      } else zc += ' zone';
+      return '<div class="' + zc + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"' + zattr + '><span>' + esc(d.label) + ' ' + inz.length + '/' + cap + '</span>' +
+        inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
+    }
     return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
   }).join('');
   const slips = MM_PIERS_.map(pr => {
@@ -2631,9 +2649,9 @@ function renderLandBox_(){
 }
 (function(){
   let st = null, justDragged = false;
-  const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip], .land-zone') : null; };
+  const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip], [data-dest]') : null; };
   document.addEventListener('pointerdown', e => {
-    const chip = e.target.closest && e.target.closest('.land-chip, .mm-slip[data-boat]'); if (!chip) return;
+    const chip = e.target.closest && e.target.closest('.land-chip, .mm-slip[data-boat], .mm-boat'); if (!chip) return;
     const boat = boatById(chip.dataset.boat); if (!boat) return;
     st = { boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
   });
@@ -2645,16 +2663,17 @@ function renderLandBox_(){
     }
     st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
     const t = targetAt(e.clientX, e.clientY);
-    if (st.hot && st.hot !== t) st.hot.classList.remove('dropok');
-    if (t) t.classList.add('dropok'); st.hot = t;
+    if (st.hot && st.hot !== t) st.hot.classList.remove('dropok', 'dropno');
+    if (t){ const full = t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== st.boatId).length >= LOC_CAP_[t.dataset.dest]; t.classList.toggle('dropok', !full); t.classList.toggle('dropno', !!full); }
+    st.hot = t;
   });
   const end = e => {
     if (!st) return; const s = st; st = null;
-    if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok');
+    if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok', 'dropno');
     if (s.ghost){ justDragged = true; setTimeout(() => { justDragged = false; }, 80); }
     if (e.type === 'pointerup' && s.ghost){
       const t = targetAt(e.clientX, e.clientY);
-      if (t){
+      if (t && !(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== s.boatId).length >= LOC_CAP_[t.dataset.dest])){
         const key = t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest;
         applyDest_(s.boatId, key); renderSlipChartTab(); if (typeof render === 'function') render();
       }
@@ -3000,7 +3019,7 @@ function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 function destOptions_(boatId){
   const slips = (DATA.locations || []).filter(l => !l.boatId || l.boatId === boatId).sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: slipDisp_(l.slipId), icon: 'slip' }))
-    .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }]);
+    .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== boatId).length < LOC_CAP_[k]).map(k => ({ key: k, type: k, label: LOC_NAME_[k], icon: 'slip' }))));
 }
 function pickDest_(key){ if (doneRev_){ doneRev_.dest = key; renderDoneReview_(); } }
 function destHtml_(t){
@@ -3023,7 +3042,7 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
   const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
   vp.addEventListener('pointerdown', e => {
-    if (e.target.closest && e.target.closest('.mm-slip[data-boat]')) return;
+    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
     else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
@@ -3059,7 +3078,7 @@ function fitMvMap_(c){
 function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
-  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[String((boat && boat.locType) || '')] || 'Yard');
+  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell: 'Lift well', sluice: 'Sluethway' }[String((boat && boat.locType) || '')] || 'Yard');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
@@ -3198,7 +3217,7 @@ function sbReopen(taskId){
 }
 
 // ---- board cards ----
-function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>' + slipDisp_(s.slipId); const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; return '<i class="locico yard"></i>Yard'; }
+function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>' + slipDisp_(s.slipId); const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; if (LOC_NAME_[t]) return '<i class="locico slip"></i>' + LOC_NAME_[t]; return '<i class="locico yard"></i>Yard'; }
 function sbTaskRow_(t){
   const id = jsArg(t.taskId);
   const people = t.status === 'active' ? namesOn_(t) : [];
