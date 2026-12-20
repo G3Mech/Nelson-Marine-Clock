@@ -378,7 +378,11 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .sc-chip{ flex:1; min-height:56px; border-radius:14px; border:2px solid var(--tint); background:var(--tint); color:var(--navy); font-size:14px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; }
 .sc-chip b{ font-size:20px; font-weight:700; }
 .sc-chip.un{ border-color:#c2492b; background:#fdeae4; color:#7a2410; }
-.sc-ov.pick .sc-tg{ display:none !important; } .sc-ov.pick .sc-bar{ display:flex !important; }
+.sc-ov.pick .sc-tg{ display:none !important; } .sc-ov.pick .sc-bar{ display:none !important; }
+.sc-cf{ position:absolute; inset:0; z-index:20; background:rgba(11,26,43,.55); display:flex; align-items:center; justify-content:center; padding:24px; }
+.sc-cf-card{ background:#fff; border-radius:20px; padding:24px; width:min(100%,360px); box-shadow:0 8px 24px rgba(11,26,43,.3); }
+.sc-cf-card h3{ margin:0 0 4px; font-size:20px; color:var(--ink); } .sc-cf-card p{ margin:0 0 24px; font-size:16px; color:var(--muted); }
+.sc-cf-btns{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .sc-cf-btns button{ height:56px; border-radius:14px; font-size:17px; font-weight:600; border:2px solid var(--navy); background:#fff; color:var(--navy); } .sc-cf-btns .go{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
 .sc-chip.go{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); } .sc-chip.go:disabled{ opacity:.5; }
 .sc-chip.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
 .sc-list{ flex:none; max-height:42%; overflow-y:auto; background:#fff; border-top:1px solid var(--line); padding:8px 24px; }
@@ -636,7 +640,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200617';
+const BUILD_VERSION = '202612200621';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2793,7 +2797,18 @@ function scNat_(){ return window.innerWidth > window.innerHeight && window.inner
 function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); const nk = (nat ? 'n' : 'm' + window.scManual_); const isTl = nat || window.scTurn_ !== 0; if (ov._key !== nk && !window.scPick_) { ov.classList.toggle('collapsed', isTl); const tg = document.getElementById('scTg'); if (tg) tg.setAttribute('aria-expanded', String(!isTl)); } ov._key = nk; }
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
 function scDestName_(k){ return k.indexOf('slip:') === 0 ? slipDisp_(k.slice(5)) : (LOC_NAME_[k] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[k] || k); }
-function pickDest_(k){ if (!window.scPick_) return; window.scPick_.sel = window.scPick_.sel === k ? '' : k; renderSlipChart_(false); }
+function pickDest_(k){
+  if (!window.scPick_) return; window.scPick_.sel = k; renderSlipChart_(false);
+  const ov = document.getElementById('scOverlay'); let cf = document.getElementById('scConfirm'); if (cf) cf.remove();
+  const b = (DATA.boats || []).find(x => x.boatId === window.scPick_.me);
+  cf = document.createElement('div'); cf.id = 'scConfirm'; cf.className = 'sc-cf';
+  cf.innerHTML = '<div class="sc-cf-card"><h3>Move to ' + esc(scDestName_(k)) + '?</h3><p>' + esc((b && (b.boatName || b.model)) || 'This boat') + '</p><div class="sc-cf-btns"><button id="scCfNo">Cancel</button><button class="go" id="scCfYes">Move</button></div></div>';
+  ov.appendChild(cf);
+  const no = () => { cf.remove(); window.scPick_.sel = ''; renderSlipChart_(false); };
+  cf.addEventListener('click', e => { if (e.target === cf) no(); });
+  document.getElementById('scCfNo').addEventListener('click', no);
+  document.getElementById('scCfYes').addEventListener('click', () => { cf.remove(); scPickConfirm_(); });
+}
 function openSlipPicker_(boatId){ openSlipChart_(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
@@ -2809,7 +2824,7 @@ async function scPickConfirm_(){
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
-function closeSlipChart_(){ window.scPick_ = null; const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
+function closeSlipChart_(){ window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
   const vp = document.getElementById('scVp'), cv = document.getElementById('scCanvas');
   cv.innerHTML = marinaHtml_(window.scPick_ ? { me: window.scPick_.me, sel: window.scPick_.sel, tgt: '' } : null);
