@@ -154,9 +154,12 @@
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
   .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-  .land-box{ margin-top:12px; background:#fff; border:2px solid #c9d9ea; border-radius:18px; padding:10px 16px 12px; }
+  .land-box{ margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .land-zone{ background:#fff; border:2px solid #c9d9ea; border-radius:18px; padding:10px 16px 12px; min-height:96px; }
+  .land-zone.dropok{ background:var(--brass-tint); border-color:var(--brass); }
+  .land-h{ display:flex; align-items:center; gap:8px; } .land-h .locico{ width:22px; height:22px; }
   .land-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin-bottom:8px; }
-  .land-row{ display:flex; flex-wrap:wrap; gap:10px; max-height:112px; overflow:auto; }
+  .land-row{ display:flex; flex-wrap:wrap; gap:8px; max-height:100px; overflow:auto; }
   .land-chip{ touch-action:none; user-select:none; -webkit-user-select:none; display:flex; align-items:center; gap:10px; border:2px solid var(--navy); background:var(--tint); color:var(--navy); border-radius:12px; padding:6px 14px; min-height:52px; font-weight:700; font-size:16px; cursor:grab; }
   .land-chip small{ display:block; font-size:12px; font-weight:600; color:#5b6b7e; } .land-chip .locico{ width:26px; height:26px; }
   .land-empty{ color:#5b6b7e; font-size:15px; }
@@ -974,7 +977,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200035';
+const BUILD_VERSION = '202612200037';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2561,9 +2564,10 @@ const MM_PIERS_ = [
   { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], base: 26, dir: 'v', row: 29, col: 17, ext: 'left' },
   { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 32, col: 4, ext: 'right' },
   { pier: 'F', labels: [6, 1, 2, 3, 4, 5], base: 59, dir: 'h', row: 49, col: 7, ext: 'up' },
-  { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 14, ext: 'left' }
+  { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 14, ext: 'left' },
+  { pier: 'H', labels: [1], base: 66, dir: 'v', row: 47, col: 16, ext: 'right', rs: 3, cs: 2 }
 ];
-const MM_NAMES_ = {'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'B23', 'F4': 'B24', 'F3': 'B25', 'F2': 'B26', 'F1': 'B27', 'F6': 'B28', 'E15': 'B29', 'E14': 'B30', 'E13': 'B31', 'E12': 'B32', 'E11': 'B33', 'E10': 'B34', 'E9': 'B35', 'E8': 'B36', 'E7': 'B37', 'E6': 'B38', 'E5': 'B39', 'E4': 'B40', 'E3': 'B41', 'E2': 'B42', 'E1': 'B43'};
+const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'B23', 'F4': 'B24', 'F3': 'B25', 'F2': 'B26', 'F1': 'B27', 'F6': 'B28', 'E15': 'B29', 'E14': 'B30', 'E13': 'B31', 'E12': 'B32', 'E11': 'B33', 'E10': 'B34', 'E9': 'B35', 'E8': 'B36', 'E7': 'B37', 'E6': 'B38', 'E5': 'B39', 'E4': 'B40', 'E3': 'B41', 'E2': 'B42', 'E1': 'B43'};
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
   { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
@@ -2573,7 +2577,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
-  { cls: 'mm-lbl bay', label: 'Open water', row: 47, col: 16, w: 2, h: 3 }, { cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
+{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
@@ -2594,7 +2598,7 @@ function marinaHtml_(pick){
     pr.labels.forEach((k, i) => {
       const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
       const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
-      const rs0 = pr.dir === 'h' ? 2 : 1, cs0 = pr.dir === 'v' ? 2 : 1;
+      const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
       const g = T(r0, c0, rs0, cs0);
       let cls = 'mm-slip', click = '', extra = '';
       if (pick) {
@@ -2604,7 +2608,7 @@ function marinaHtml_(pick){
       } else {
         cls += boat ? ' occ' : '';
         if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
-        if (boat) click = ' onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
+        if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
       out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
@@ -2612,22 +2616,26 @@ function marinaHtml_(pick){
   }).join('');
   return decor + slips;
 }
-function landBoats_(){
-  return (DATA.boats || []).filter(b => (b.locType === 'stands' || b.locType === 'trailer') && !slipForBoat(b.boatId));
+function landBoats_(type){
+  return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId));
 }
 function renderLandBox_(){
   const box = document.getElementById('landBox'); if (!box) return;
-  const list = landBoats_();
   box.style.display = '';
-  box.innerHTML = '<div class="land-h">Land storage' + (list.length ? ' &middot; drag a boat into a slip' : '') + '</div><div class="land-row">' +
-    (list.length ? list.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><i class="locico ' + (b.locType === 'trailer' ? 'trailer' : 'stand') + '"></i><div>' + esc(b.boatName || b.model || 'Boat') + '<small>' + (b.locType === 'trailer' ? 'Trailer' : 'On stands') + '</small></div></div>').join('') : '<div class="land-empty">No boats on land</div>') + '</div>';
+  const col = (type, label, icon) => {
+    const list = landBoats_(type);
+    return '<div class="land-zone" data-dest="' + type + '"><div class="land-h"><i class="locico ' + icon + '"></i>' + label + '</div><div class="land-row">' +
+      (list.length ? list.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') : '<div class="land-empty">Drop a boat here</div>') + '</div></div>';
+  };
+  box.innerHTML = col('stands', 'On stands', 'stand') + col('trailer', 'Trailer', 'trailer') + col('left', 'Left the yard', 'yard');
 }
 (function(){
-  let st = null;
-  const slipAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip]') : null; };
+  let st = null, justDragged = false;
+  const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip], .land-zone') : null; };
   document.addEventListener('pointerdown', e => {
-    const chip = e.target.closest && e.target.closest('.land-chip'); if (!chip) return;
-    st = { boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: chip.firstElementChild.nextElementSibling.firstChild.textContent };
+    const chip = e.target.closest && e.target.closest('.land-chip, .mm-slip[data-boat]'); if (!chip) return;
+    const boat = boatById(chip.dataset.boat); if (!boat) return;
+    st = { boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
   });
   document.addEventListener('pointermove', e => {
     if (!st) return;
@@ -2636,19 +2644,24 @@ function renderLandBox_(){
       st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost);
     }
     st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
-    const t = slipAt(e.clientX, e.clientY);
+    const t = targetAt(e.clientX, e.clientY);
     if (st.hot && st.hot !== t) st.hot.classList.remove('dropok');
     if (t) t.classList.add('dropok'); st.hot = t;
   });
   const end = e => {
     if (!st) return; const s = st; st = null;
     if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok');
+    if (s.ghost){ justDragged = true; setTimeout(() => { justDragged = false; }, 80); }
     if (e.type === 'pointerup' && s.ghost){
-      const t = slipAt(e.clientX, e.clientY);
-      if (t){ applyDest_(s.boatId, 'slip:' + t.dataset.slip); renderSlipChartTab(); if (typeof render === 'function') render(); }
+      const t = targetAt(e.clientX, e.clientY);
+      if (t){
+        const key = t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest;
+        applyDest_(s.boatId, key); renderSlipChartTab(); if (typeof render === 'function') render();
+      }
     }
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 function renderMarinaMap_(){
   const canvas = document.getElementById('slipChartCanvas');
@@ -3010,6 +3023,7 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
   const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
   vp.addEventListener('pointerdown', e => {
+    if (e.target.closest && e.target.closest('.mm-slip[data-boat]')) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
     else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
