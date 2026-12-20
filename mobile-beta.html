@@ -320,9 +320,9 @@
 .sc-peek-on .app{ position:fixed; top:56px; bottom:0; left:50%; width:min(100%,480px); transform:translateX(-50%); z-index:100; overflow-y:auto; -webkit-overflow-scrolling:touch; border-radius:20px 20px 0 0; min-height:0; box-shadow:0 -8px 32px rgba(11,26,43,.45); padding-bottom:200px; }
 .sc-peek-on .dock{ z-index:110; } .sc-peek-on .overlay{ z-index:120; } .sc-peek-on .viewer{ z-index:121; } .sc-peek-on .toast{ z-index:130; }
 body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; background:rgba(11,26,43,.45); }
-#scPeekX{ display:none; position:fixed; top:8px; right:8px; z-index:105; width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); color:#fff; font-size:26px; line-height:1; box-shadow:0 2px 8px rgba(11,26,43,.35); align-items:center; justify-content:center; }
+#scPeekX{ display:none; position:fixed; top:64px; right:max(8px, calc(50% - 240px + 8px)); z-index:105; width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); color:#fff; font-size:26px; line-height:1; box-shadow:0 2px 8px rgba(11,26,43,.35); align-items:center; justify-content:center; }
 .sc-peek-on #scPeekX{ display:flex; }
-@media (orientation:landscape) and (max-height:600px){ .sc-peek-on .app{ top:0; border-radius:0; } }
+@media (orientation:landscape) and (max-height:600px){ .sc-peek-on .app{ top:0; border-radius:0; } #scPeekX{ top:8px; } }
 .sc-btns{ display:flex; gap:8px; }
 .sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 136px repeat(32,46px); }
 .port .mm-lbl.zones{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; grid-template-rows:auto 1fr; }
