@@ -1022,7 +1022,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200150';
+const BUILD_VERSION = '202612200154';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3175,9 +3175,9 @@ function moveBlock_(t){
   if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer') return nm(boat) + ' is on land. It has to be launched first.';
   if (tgt && tgt.key === 'liftwell1' && !atL1){
     if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
-    if (kind !== 'launch' && l2) return nm(l2) + ' in L2 is in the way. The lift well is one boat wide.';
+    if (kind !== 'launch' && l2) return 'Lift Well Blocked by ' + nm(l2);
   }
-  if (atL1 && kind === 'move' && l2) return nm(l2) + ' in L2 is blocking the way out of L1. The lift well is one boat wide.';
+  if (atL1 && kind === 'move' && l2) return 'Lift Well Blocked by ' + nm(l2);
   return '';
 }
 function showMoveBlock_(msg){
