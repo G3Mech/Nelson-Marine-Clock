@@ -1017,7 +1017,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200116';
+const BUILD_VERSION = '202612200118';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3147,16 +3147,72 @@ function openMoveBrief_(t){
   ov.style.display = 'flex'; scrollMvMap_();
 }
 function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov) ov.style.display = 'none'; }
+// Finds a path over open water from slip a to slip b that never crosses another slip, dock, pad or building.
+function mvRoute_(cv, cr, z, a, b, p, q){
+  const CS = 12, W = Math.ceil(cv.offsetWidth / CS), H = Math.ceil(cv.offsetHeight / CS);
+  const keep = new Set([a, b, a.closest('.zones'), b.closest('.zones')].filter(Boolean));
+  const rects = [], free = [];
+  Array.prototype.forEach.call(cv.children, e => {
+    if (e.tagName === 'svg' || /channel/.test(e.className)) return;
+    const r = e.getBoundingClientRect(), rc = { l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z };
+    (keep.has(e) ? free : rects).push(rc);
+  });
+  [a, b].forEach(e => { const r = e.getBoundingClientRect(); free.push({ l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z }); });
+  const inR = (x, y, rc) => x >= rc.l && x <= rc.r && y >= rc.t && y <= rc.b;
+  const blocked = new Uint8Array(W * H);
+  for (let gy = 0; gy < H; gy++) for (let gx = 0; gx < W; gx++){
+    const x = gx * CS + CS / 2, y = gy * CS + CS / 2;
+    if (rects.some(rc => inR(x, y, rc)) && !free.some(rc => inR(x, y, rc))) blocked[gy * W + gx] = 1;
+  }
+  const cell = pt => ({ x: Math.max(0, Math.min(W - 1, Math.floor(pt.x / CS))), y: Math.max(0, Math.min(H - 1, Math.floor(pt.y / CS))) });
+  const s0 = cell(p), t0 = cell(q), idx = c => c.y * W + c.x;
+  const dist = new Float32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), dir = new Int8Array(W * H).fill(-1);
+  const open = [[0, idx(s0)]]; dist[idx(s0)] = 0;
+  const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
+  let found = false;
+  while (open.length){
+    let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k;
+    const [, cur] = open.splice(bi, 1)[0];
+    if (cur === idx(t0)){ found = true; break; }
+    const cx = cur % W, cy = (cur - cx) / W;
+    for (let k = 0; k < 4; k++){
+      const nx = cx + DX[k], ny = cy + DY[k]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const ni = ny * W + nx; if (blocked[ni]) continue;
+      const nd = dist[cur] + 1 + (dir[cur] !== -1 && dir[cur] !== k ? 2 : 0);
+      if (nd < dist[ni]){ dist[ni] = nd; prev[ni] = cur; dir[ni] = k; open.push([nd + Math.abs(nx - t0.x) + Math.abs(ny - t0.y), ni]); }
+    }
+  }
+  let pts;
+  if (!found){ pts = [p, q]; }
+  else {
+    const cells = []; for (let c = idx(t0); c !== -1; c = prev[c]) cells.push({ x: (c % W) * CS + CS / 2, y: Math.floor(c / W) * CS + CS / 2 });
+    cells.reverse(); pts = [p];
+    for (let k = 1; k < cells.length - 1; k++){
+      const u = cells[k - 1], v = cells[k], w = cells[k + 1];
+      if ((v.x - u.x) * (w.y - v.y) - (v.y - u.y) * (w.x - v.x) !== 0) pts.push(v);
+    }
+    pts.push(q);
+    // square the first and last legs to the slip centers
+    if (pts.length > 2){ const f = pts[1]; if (Math.abs(f.x - p.x) > Math.abs(f.y - p.y)) pts[1] = { x: f.x, y: p.y }; else pts[1] = { x: p.x, y: f.y }; const l = pts[pts.length - 2]; if (Math.abs(l.x - q.x) > Math.abs(l.y - q.y)) pts[pts.length - 2] = { x: l.x, y: q.y }; else pts[pts.length - 2] = { x: q.x, y: l.y }; }
+  }
+  // trim the ends so the dots and arrowhead sit just outside the slip names
+  const trim = (list, amt) => { let n = list.length; while (n > 2){ const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y); if (L > amt) break; amt -= L; n--; list = list.slice(0, n - 1).concat([{ x: A.x, y: A.y }]); } n = list.length; const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = Math.min(amt, L * 0.9) / L; list[n - 1] = { x: B.x - (B.x - A.x) * k, y: B.y - (B.y - A.y) * k }; return list; };
+  pts = trim(pts.slice(), 40); pts = trim(pts.slice().reverse(), 30).reverse();
+  let d = 'M' + pts[0].x + ' ' + pts[0].y;
+  for (let k = 1; k < pts.length - 1; k++){
+    const A = pts[k - 1], B = pts[k], C = pts[k + 1], r = Math.min(24, Math.hypot(B.x - A.x, B.y - A.y) / 2, Math.hypot(C.x - B.x, C.y - B.y) / 2);
+    const l1 = Math.hypot(B.x - A.x, B.y - A.y) || 1, l2 = Math.hypot(C.x - B.x, C.y - B.y) || 1;
+    d += ' L' + (B.x - (B.x - A.x) / l1 * r) + ' ' + (B.y - (B.y - A.y) / l1 * r) + ' Q' + B.x + ' ' + B.y + ' ' + (B.x + (C.x - B.x) / l2 * r) + ' ' + (B.y + (C.y - B.y) / l2 * r);
+  }
+  return d + ' L' + pts[pts.length - 1].x + ' ' + pts[pts.length - 1].y;
+}
 function drawMvArrow_(c){
   const cv = c.querySelector('.slip-chart-canvas'); if (!cv) return;
   const old = cv.querySelector('.mv-arrow-svg'); if (old) old.remove();
   const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur'), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt'); if (!a || !b || a === b) return;
   const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
   const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
-  const p = ctr(a), q = ctr(b), dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
-  const sh = 44, sx = p.x + dx / len * sh, sy = p.y + dy / len * sh, ex = q.x - dx / len * sh, ey = q.y - dy / len * sh;
-  const mx = (sx + ex) / 2 - dy / len * len * 0.18, my = (sy + ey) / 2 + dx / len * len * 0.18;
-  const d = 'M' + sx + ' ' + sy + ' Q' + mx + ' ' + my + ' ' + ex + ' ' + ey;
+  const p = ctr(a), q = ctr(b), d = mvRoute_(cv, cr, z, a, b, p, q);
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'mv-arrow-svg'); svg.setAttribute('width', cv.offsetWidth); svg.setAttribute('height', cv.offsetHeight);
   svg.innerHTML = '<defs><marker id="mvAh" markerUnits="userSpaceOnUse" markerWidth="52" markerHeight="52" refX="38" refY="26" orient="auto"><path d="M2 2 L48 26 L2 50 Z" fill="#0b1a2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></marker></defs>' +
