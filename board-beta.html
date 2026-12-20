@@ -964,7 +964,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200019';
+const BUILD_VERSION = '202612200020';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2982,7 +2982,7 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   };
   vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
   vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
-  vp.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, { passive: false });
+  vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
 }
 function fitMvMap_(c){
   const cv = c.querySelector('.slip-chart-canvas'); if (!cv || !c.closest('.mv-wide')) return;
