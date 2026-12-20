@@ -325,6 +325,8 @@
   .td-kinds{ display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; flex-shrink:0; }
   .td-kinds button{ border:none; background:#fff; color:var(--slate); font-family:inherit; font-size:12.5px; font-weight:600; padding:7px 9px; cursor:pointer; }
   .td-kinds button + button{ border-left:1px solid var(--line); }
+  .td-kinds button:disabled{ opacity:.35; cursor:not-allowed; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
   .td-kinds button.on{ background:var(--navy-2); color:#fff; }
   .td-row.move .td-kinds button.on{ background:var(--brass); color:var(--brass-ink); }
   .td-main{ flex:1; min-width:200px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; }
@@ -530,7 +532,7 @@
     <button type="button" class="btn navy" onclick="addTaskDraft('task')">+ Service</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('move')">+ Move</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('haul')">+ Haul</button>
-    <button type="button" class="btn navy" onclick="addTaskDraft('launch')">+ Launch</button>
+    <button type="button" class="btn navy" id="addLaunchBtn" onclick="addTaskDraft('launch')">+ Launch</button>
   </div>
   <button class="btn primary big" onclick="reviewAssign()">Review &amp; send to techs</button>
   <div id="assignReview"></div>
@@ -1303,7 +1305,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201730';
+const BUILD_VERSION = '202612201745';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1668,8 +1670,10 @@ function draftRoute_(){
     else return;
     stops.push(at);
   });
-  return { before, stops };
+  return { before, stops, end: at };
 }
+// A boat can only be launched from land. An unknown spot doesn't block it.
+function canLaunchFrom_(spot){ return !spot || spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
 function draftName_(t, from){
   if (t.kind === 'haul') return 'Haul and block';
   if (t.kind === 'launch') return 'Launch';
@@ -1680,10 +1684,19 @@ function renderTaskDrafts(){
   renderAttachNote_();
   const wrap = document.getElementById('taskBuilder');
   const route = draftRoute_();
+  { // + Launch is only offered while the boat would be on land at that point
+    const lastRow = taskDrafts[taskDrafts.length - 1];
+    const spot = (lastRow && lastRow.kind === 'task' && !(lastRow.name || '').trim()) ? route.before[taskDrafts.length - 1] : route.end;
+    const ok = canLaunchFrom_(spot), ab = document.getElementById('addLaunchBtn');
+    if (ab){ ab.disabled = !ok; ab.title = ok ? '' : 'Only for a boat that is on land'; }
+  }
   const dests = moveDestOptions_();
   wrap.innerHTML = taskDrafts.map((t, i) => {
-    const kinds = [['task','Service'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) =>
-      '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'">'+l+'</button>').join('');
+    const launchOk = canLaunchFrom_(route.before[i]);
+    const kinds = [['task','Service'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) => {
+      const off = k === 'launch' && !launchOk && t.kind !== 'launch';
+      return '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'"'+(off ? ' disabled title="Only for a boat that is on land"' : '')+'>'+l+'</button>';
+    }).join('');
     let main;
     const from = route.before[i];
     const fromPin = from ? '<span class="muted">from</span> '+pinHtml_(from) : '';
@@ -1882,6 +1895,7 @@ function reviewAssign(){
   const tasks = collectTaskDrafts();
 
   if (taskDrafts.some(t => t.kind === 'move' && !t.dest)){ alert('Pick where each Move goes.'); return; }
+  { const r = draftRoute_(); const bad = taskDrafts.findIndex((t, i) => t.kind === 'launch' && !canLaunchFrom_(r.before[i])); if (bad >= 0){ alert('Launch (task ' + (bad + 1) + ') only works for a boat that is on land. The boat would be at ' + r.before[bad] + ' by then.'); return; } }
   if (!locId){ alert('Pick where the boat is now.'); return; }
   if (!custSel){ alert('Pick or add a customer.'); return; }
   if (!boatSel){ alert('Pick or add a boat.'); return; }
