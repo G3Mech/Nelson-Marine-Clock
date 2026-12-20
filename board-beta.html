@@ -433,11 +433,11 @@
   .wo-completed .sb-head, .wo-completed .sb-row{ border-bottom-color:#ecc979; }
   .wo-completed .sb-pill:not(.loc){ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
   .wo-completed .sb-act{ background:var(--brass); color:var(--brass-ink); }
-  .wo-completed .sb-card.wip{ background:#fff; border:2px dashed #5f7fa3; }
+  .wo-completed .sb-card.wip{ background:#fff; border:2px dashed #d98a73; }
   .wo-completed .sb-card.wip .sb-head, .wo-completed .sb-card.wip .sb-row{ border-bottom-color:var(--line); }
   .wo-completed .sb-card.wip .sb-pill:not(.loc){ background:var(--tint); border-color:#9fb6cf; color:var(--navy); }
-  .wo-completed .sb-card.wip .sb-pill.inprog{ background:var(--blue); border-color:var(--blue); color:#fff; font-weight:800; }
-  .wo-completed .sb-card.wip .sb-dot.done{ background:var(--blue); border-color:var(--blue); }
+  .wo-completed .sb-card.wip .sb-pill.inprog{ background:#c2492b; border-color:#c2492b; color:#fff; font-weight:800; }
+  .wo-completed .sb-card.wip .sb-dot.done{ background:#c2492b; border-color:#c2492b; }
   .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
   .sub-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
@@ -953,7 +953,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200001';
+const BUILD_VERSION = '202612200002';
 const REFRESH_MS = 15000;
 
 let DATA = null;
