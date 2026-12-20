@@ -492,27 +492,28 @@
   <select id="assignCustomerSelect" onchange="onCustomerChange()" style="display:none;"></select>
   <div id="newCustomerFields" style="display:none;padding:12px;background:var(--cust-bg);border-radius:8px;margin-top:8px;">
     <button class="btn danger" onclick="cancelNewCustomer()">Cancel</button>
-    <label>Customer Name</label><input type="text" id="newCustName">
-    <label>Phone</label><input type="text" id="newCustPhone">
+    <label>Customer Name</label><input type="text" id="newCustName" maxlength="80">
+    <label>Phone</label><input type="text" id="newCustPhone" maxlength="20">
     <label>Phone Type</label>
     <select id="newCustPhoneType">
       <option value="">—</option><option>Cell</option><option>Home</option><option>Work</option><option>Office</option>
     </select>
-    <label>Email</label><input type="text" id="newCustEmail">
-    <label>Address</label><input type="text" id="newCustAddress">
+    <label>Email</label><input type="text" id="newCustEmail" maxlength="100">
+    <label>Address</label><input type="text" id="newCustAddress" maxlength="150">
   </div>
 
   <label>Boat</label>
   <select id="assignBoatSelect" onchange="onBoatChange()"></select>
   <div id="newBoatFields" style="display:none;padding:12px;background:var(--cust-bg);border-radius:8px;margin-top:8px;">
     <button class="btn danger" onclick="cancelNewBoat()">Cancel</button>
-    <label>Boat Model</label><input type="text" id="newBoatModel" placeholder="e.g. Sea Ray 240 Sundancer">
-    <label>Boat Name (optional)</label><input type="text" id="newBoatName" placeholder="e.g. Salt Life">
-    <label>LOA / Length (optional)</label><input type="text" id="newBoatLoa" placeholder="e.g. 24'">
+    <label>Boat Model</label><input type="text" id="newBoatModel" maxlength="60" placeholder="e.g. Sea Ray 240 Sundancer">
+    <label>Boat Name (optional)</label><input type="text" id="newBoatName" maxlength="60" placeholder="e.g. Salt Life">
+    <label>LOA / Length (optional)</label><input type="text" id="newBoatLoa" maxlength="12" placeholder="e.g. 24'">
   </div>
 
   <label>Work order #</label>
-  <input type="text" id="assignWO" placeholder="e.g. WO #4471" onblur="onWorkOrderBlur()" onfocus="this.select();">
+  <div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--slate);">WO #</span>
+    <input type="text" id="assignWO" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="4471" oninput="this.value=this.value.replace(/\D/g,'')" onblur="onWorkOrderBlur()" onfocus="this.select();"></div>
 
   <label>Boat is now at</label>
   <select id="assignLoc" onchange="onSlipSelectionChange()"></select>
@@ -1305,7 +1306,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201800';
+const BUILD_VERSION = '202612201815';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1612,9 +1613,9 @@ function selectCustomerAndBoat(customerId, boatId){
 function onWorkOrderBlur(){
   const boatSel = document.getElementById('assignBoatSelect').value;
   if (boatSel && boatSel !== '__new__') return;
-  const wo = document.getElementById('assignWO').value.trim();
+  const wo = woDigits_(document.getElementById('assignWO').value);
   if (!wo) return;
-  const match = DATA.boats.find(b => b.currentWorkOrder && String(b.currentWorkOrder).trim().toLowerCase() === wo.toLowerCase());
+  const match = DATA.boats.find(b => b.currentWorkOrder && woDigits_(b.currentWorkOrder) === wo);
   if (match) selectCustomerAndBoat(match.customerId, match.boatId);
 }
 function cancelNewCustomer(){
@@ -1674,11 +1675,49 @@ function draftRoute_(){
 }
 // A boat can only be launched from land. An unknown spot doesn't block it.
 function canLaunchFrom_(spot){ return !spot || spot === 'On stands' || spot === 'Trailer' || spot === 'On land'; }
+
+// ---------- input checks for New work order ----------
+// Everything typed here ends up in a Google Sheet and on the techs' phones, so
+// it is cleaned before it is sent: control characters removed, spaces
+// collapsed, length capped, and a leading = + - @ dropped (Sheets would read
+// it as a formula). Work order # is digits only and is saved as "WO #1234".
+const LIM_ = { custName: 80, phone: 20, email: 100, address: 150, model: 60, boatName: 60, loa: 12, task: 120, wo: 9 };
+function cleanText_(s, max){
+  let t = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[=+\-@]+\s*/, '');
+  return t.slice(0, max);
+}
+function woDigits_(s){ return String(s == null ? '' : s).replace(/\D/g, '').slice(0, LIM_.wo); }
+function woValue_(s){ const d = woDigits_(s); return d ? 'WO #' + d : ''; }
+function cleanPhone_(s){ return String(s || '').replace(/[^0-9 ()+.\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIM_.phone); }
+function cleanLoa_(s){ return String(s || '').replace(/[^0-9a-zA-Z.'" \-]/g, '').trim().slice(0, LIM_.loa); }
+function newCustVals_(){
+  const g = id => document.getElementById(id).value;
+  return { name: cleanText_(g('newCustName'), LIM_.custName), phone: cleanPhone_(g('newCustPhone')),
+    email: cleanText_(g('newCustEmail'), LIM_.email).replace(/\s/g, ''), address: cleanText_(g('newCustAddress'), LIM_.address) };
+}
+function newBoatVals_(){
+  const g = id => document.getElementById(id).value;
+  return { model: cleanText_(g('newBoatModel'), LIM_.model), boatName: cleanText_(g('newBoatName'), LIM_.boatName), loa: cleanLoa_(g('newBoatLoa')) };
+}
+// Returns a message when something typed is not acceptable, else ''.
+function assignInputProblem_(custSel, boatSel){
+  if (custSel === '__new__'){
+    const c = newCustVals_();
+    if (!c.name) return 'The new customer needs at least a name.';
+    if (c.phone && c.phone.replace(/\D/g, '').length < 7) return 'That phone number looks too short.';
+    if (c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return 'That email address does not look right.';
+  }
+  if (boatSel === '__new__' && !newBoatVals_().model) return 'The new boat needs at least a model.';
+  const bad = taskDrafts.findIndex(t => t.kind === 'task' && /^\s*(launch|haul|move)\b/i.test(t.name || ''));
+  if (bad >= 0) return 'Task ' + (bad + 1) + ' starts with Launch, Haul or Move. Use the Move, Haul or Launch buttons for those so the techs get the right prompts.';
+  return '';
+}
 function draftName_(t, from){
   if (t.kind === 'haul') return 'Haul and block';
   if (t.kind === 'launch') return 'Launch';
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
-  return (t.name || '').trim();
+  return cleanText_(t.name, LIM_.task);
 }
 function renderTaskDrafts(){
   renderAttachNote_();
@@ -1839,7 +1878,7 @@ function onBoatChange(){
     // Auto-fill with this boat's existing work order, if it has one --
     // the field stays editable (see onfocus below), so typing a new
     // number just replaces it for a fresh work order.
-    document.getElementById('assignWO').value = (boat && boat.currentWorkOrder) ? boat.currentWorkOrder : '';
+    document.getElementById('assignWO').value = (boat && boat.currentWorkOrder) ? woDigits_(boat.currentWorkOrder) : '';
   } else {
     boatOriginalLocation = null;
     document.getElementById('assignLoc').value = '';
@@ -1891,22 +1930,23 @@ function reviewAssign(){
   const locId = document.getElementById('assignLoc').value;
   const custSel = document.getElementById('assignCustomerSelect').value;
   const boatSel = document.getElementById('assignBoatSelect').value;
-  const wo = document.getElementById('assignWO').value.trim();
+  const wo = woValue_(document.getElementById('assignWO').value);
   const tasks = collectTaskDrafts();
 
+  { const prob = assignInputProblem_(custSel, boatSel); if (prob){ alert(prob); return; } }
   if (taskDrafts.some(t => t.kind === 'move' && !t.dest)){ alert('Pick where each Move goes.'); return; }
   { const r = draftRoute_(); const bad = taskDrafts.findIndex((t, i) => t.kind === 'launch' && !canLaunchFrom_(r.before[i])); if (bad >= 0){ alert('Launch (task ' + (bad + 1) + ') only works for a boat that is on land. The boat would be at ' + r.before[bad] + ' by then.'); return; } }
   if (!locId){ alert('Pick where the boat is now.'); return; }
   if (!custSel){ alert('Pick or add a customer.'); return; }
   if (!boatSel){ alert('Pick or add a boat.'); return; }
-  if (!wo){ alert('Work order # is required.'); return; }
+  if (!wo){ alert('Enter the work order number (digits only).'); return; }
   const attachOnly = tasks.length === 0 && orphanDone_(boatSel).length > 0 &&
     !(DATA.tasks || []).some(t => t.boatId === boatSel);
   if (tasks.length === 0 && !attachOnly){ alert('Add at least one task.'); return; }
 
   let custName;
   if (custSel === '__new__'){
-    custName = document.getElementById('newCustName').value.trim();
+    custName = newCustVals_().name;
     if (!custName){ alert('The new customer needs at least a name.'); return; }
   } else {
     custName = customerById(custSel).name;
@@ -1914,9 +1954,7 @@ function reviewAssign(){
 
   let boatModel, boatName, boatLoa;
   if (boatSel === '__new__'){
-    boatModel = document.getElementById('newBoatModel').value.trim();
-    boatName = document.getElementById('newBoatName').value.trim();
-    boatLoa = document.getElementById('newBoatLoa').value.trim();
+    ({ model: boatModel, boatName, loa: boatLoa } = newBoatVals_());
     if (!boatModel){ alert('The new boat needs at least a model.'); return; }
   } else {
     const b = boatById(boatSel);
@@ -1958,7 +1996,7 @@ function reviewAssign(){
 async function confirmAssign(){
   const rawLoc = document.getElementById('assignLoc').value;
   const locationId = isSlipKey_(rawLoc) ? rawLoc : '';
-  const workOrder = document.getElementById('assignWO').value.trim();
+  const workOrder = woValue_(document.getElementById('assignWO').value);
   const tasks = collectTaskDrafts().map(t => ({ name: t.name, billMode: t.billMode, priority: t.priority }));
   const fromLoc = boatOriginalLocation;
 
@@ -1971,11 +2009,11 @@ async function confirmAssign(){
     let customerId = document.getElementById('assignCustomerSelect').value;
     if (customerId === '__new__'){
       const res = await run('adminAddCustomer', {
-        name: document.getElementById('newCustName').value.trim(),
-        phone: document.getElementById('newCustPhone').value.trim(),
+        name: newCustVals_().name,
+        phone: newCustVals_().phone,
         phoneType: document.getElementById('newCustPhoneType').value,
-        email: document.getElementById('newCustEmail').value.trim(),
-        address: document.getElementById('newCustAddress').value.trim()
+        email: newCustVals_().email,
+        address: newCustVals_().address
       });
       if (res && res.error){ alert('Could not add the new customer: ' + res.error); return; }
       customerId = res.id;
@@ -1985,9 +2023,9 @@ async function confirmAssign(){
     if (boatId === '__new__'){
       const res = await run('adminAddBoat', {
         customerId: customerId,
-        model: document.getElementById('newBoatModel').value.trim(),
-        boatName: document.getElementById('newBoatName').value.trim(),
-        loa: document.getElementById('newBoatLoa').value.trim()
+        model: newBoatVals_().model,
+        boatName: newBoatVals_().boatName,
+        loa: newBoatVals_().loa
       });
       if (res && res.error){ alert('Could not add the new boat: ' + res.error); return; }
       boatId = res.id;
@@ -2527,7 +2565,7 @@ function useQBImport(importId){
   // all (see this tab's own intro text), so this always needs a manual
   // pick here regardless of how good the customer match was.
 
-  document.getElementById('assignWO').value = imp.qbNum ? ('WO #' + imp.qbNum) : '';
+  document.getElementById('assignWO').value = imp.qbNum ? woDigits_(imp.qbNum) : '';
 
   taskDrafts = (imp.lineItems || []).map(li => ({ kind: 'task', name: li.name, dest: '' }));
   if (taskDrafts.length === 0) taskDrafts = [{ kind:'task', name:'', dest:'' }];
