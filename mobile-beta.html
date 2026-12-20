@@ -645,7 +645,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200630';
+const BUILD_VERSION = '202612200639';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2818,14 +2818,16 @@ function openSlipPicker_(boatId){ openSlipChart_(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
   const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
+  const hadLoc = boat && boat.locType, whereName = scDestName_(key);
   closeSlipChart_();
   if (cur) cur.boatId = '';
   if (key.indexOf('slip:') === 0){ const id = key.slice(5), l = (DATA.locations || []).find(x => x.slipId === id); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
   else if (boat) boat.locType = key;
   if (currentProfileBoatId === boatId) renderBoatProfile();
   try {
-    if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); }
+    if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' }); }
     else { if (cur) await postToSheet('clearSlip', { locationId: cur.slipId }); await postToSheet('updateBoat', { id: boatId, locType: key }); }
+    try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: key.indexOf('slip:') === 0 ? 'slip' : key, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
