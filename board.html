@@ -371,6 +371,7 @@
   .parts-list-item .part-info b{display:block;font-size:14px;}
   .parts-list-item .part-info span{color:var(--slate);font-size:12px;}
   .parts-list-item .part-del{background:none;border:none;color:var(--stop);font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0;}
+  .nt-est{ margin:4px 0 16px; } .nt-est > span{ display:block; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#4a5768; margin-bottom:8px; }
 </style>
 <style id="shopBeta">
   :root{ --nav:#0b1a2b; --navy:#16365c; --label:#b8cde6; --blue:#1d5fa8; --tint:#e3edf8; --brass:#d9a441; --brass-ink:#2b1d00; --brass-tint:#f8ecd2; --line:#dde3ea; --ink:#0b1a2b; --muted:#5b6777; --bg:#f7f5f1; }
@@ -790,10 +791,7 @@
     <h3>Add a task</h3>
     <p id="newTaskBoatLabel">What needs doing?</p>
     <input type="text" id="newTaskInput" placeholder="e.g. Replace bilge pump">
-    <select id="newTaskBillMode">
-      <option value="timed">⏱ Timed</option>
-      <option value="complete">✅ Completion</option>
-    </select>
+    <div class="nt-est"><span>Estimate</span><div class="sbp-chips" id="newTaskEst"><button type="button" class="sbp-chip" data-min="30">30 min</button><button type="button" class="sbp-chip" data-min="60">1 hr</button><button type="button" class="sbp-chip" data-min="120">2 hr</button><button type="button" class="sbp-chip" data-min="240">4 hr</button></div></div>
     <div class="btn-row">
       <button class="btn-secondary" id="newTaskCancelBtn">Cancel</button>
       <button class="btn-primary" id="newTaskAddBtn">Add Task</button>
@@ -1063,7 +1061,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612201100';
+const BUILD_VERSION = '202612201110';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -1551,20 +1549,23 @@ function openAddTask(boatId, custBoatLabel){
   addTaskBoatId = boatId;
   document.getElementById('newTaskBoatLabel').textContent = custBoatLabel;
   document.getElementById('newTaskInput').value = '';
-  document.getElementById('newTaskBillMode').value = 'timed';
+  document.querySelectorAll('#newTaskEst .sbp-chip').forEach(b => b.classList.remove('on'));
   document.getElementById('newTaskOverlay').style.display = 'flex';
   setTimeout(() => document.getElementById('newTaskInput').focus(), 50);
 }
+document.getElementById('newTaskEst').addEventListener('click', e => { const b = e.target.closest('.sbp-chip'); if (!b) return; const was = b.classList.contains('on'); document.querySelectorAll('#newTaskEst .sbp-chip').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); });
+document.getElementById('newTaskInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('newTaskAddBtn').click(); });
 document.getElementById('newTaskCancelBtn').addEventListener('click', () => document.getElementById('newTaskOverlay').style.display = 'none');
 document.getElementById('newTaskAddBtn').addEventListener('click', () => {
   const name = document.getElementById('newTaskInput').value.trim();
   if (!name) return;
-  const billMode = document.getElementById('newTaskBillMode').value;
+  // Every job is timed now (no check-off jobs); the estimate is optional.
+  const billMode = 'timed', onEst = document.querySelector('#newTaskEst .sbp-chip.on'), estimateMin = onEst ? Number(onEst.dataset.min) : 0;
   const tempId = 'temp_' + Date.now();
   const boat = boatById(addTaskBoatId);
   const existing = DATA.tasks.filter(t => t.boatId === addTaskBoatId);
-  DATA.tasks.push({ taskId: tempId, boatId: addTaskBoatId, name, status: 'pending', note: '', order: existing.length + 1, billMode, priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile' });
-  enqueue('addTask', { boatId: addTaskBoatId, name, billMode });
+  DATA.tasks.push({ taskId: tempId, boatId: addTaskBoatId, name, status: 'pending', note: '', order: existing.length + 1, billMode, priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
+  enqueue('addTask', Object.assign({ boatId: addTaskBoatId, name, billMode }, estimateMin ? { estimateMin } : {}));
   const q = loadQueue(); q[q.length - 1].tempId = tempId; saveQueue(q);
   document.getElementById('newTaskOverlay').style.display = 'none';
   render();
