@@ -1021,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200141';
+const BUILD_VERSION = '202612200143';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3222,6 +3222,7 @@ function mvRoute_(cv, cr, z, a, b, p, q){
     // square the first and last legs to the slip centers
     if (pts.length > 2){ const f = pts[1]; if (Math.abs(f.x - p.x) > Math.abs(f.y - p.y)) pts[1] = { x: f.x, y: p.y }; else pts[1] = { x: p.x, y: f.y }; const l = pts[pts.length - 2]; if (Math.abs(l.x - q.x) > Math.abs(l.y - q.y)) pts[pts.length - 2] = { x: l.x, y: q.y }; else pts[pts.length - 2] = { x: q.x, y: l.y }; }
   }
+  cv._mvLen = 0; for (let k = 1; k < pts.length; k++) cv._mvLen += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
   // trim the ends so the dots and arrowhead sit just outside the slip names
   const trim = (list, amt) => { let n = list.length; while (n > 2){ const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y); if (L > amt) break; amt -= L; n--; list = list.slice(0, n - 1).concat([{ x: A.x, y: A.y }]); } n = list.length; const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = Math.min(amt, L * 0.9) / L; list[n - 1] = { x: B.x - (B.x - A.x) * k, y: B.y - (B.y - A.y) * k }; return list; };
   pts = trim(pts.slice(), 40); pts = trim(pts.slice().reverse(), 30).reverse();
@@ -3256,7 +3257,7 @@ function drawMvArrow_(c){
     const n = Array.prototype.filter.call(cv.querySelectorAll('.mm-slip'), e => { const c2 = rc(e), m = { x: (c2.l + c2.r) / 2, y: (c2.t + c2.b) / 2 }; return Math.abs(m[cross] - p[cross]) < 14 && (m[ax] - p[ax]) * sgn > 4 && (q[ax] - m[ax]) * sgn > -4; }).length;
     const mv = horiz ? [sgn, 0] : [0, sgn], right = [-f[1], f[0]], dot = mv[0] * right[0] + mv[1] * right[1];
     if (n) parts.push(n + (n === 1 ? ' Slip' : ' Slips') + ' to the ' + (dot > 0 ? 'Right' : 'Left'));
-  }
+  } else { const n = Math.round((cv._mvLen || 0) / 50); if (n) parts.push('About ' + n + ' Slips Away'); }
   // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
   let lab = '';
   if (parts.length){
