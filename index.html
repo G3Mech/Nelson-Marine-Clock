@@ -297,6 +297,34 @@
   .dr-total{ border-top:1px solid var(--line); padding-top:8px; font-weight:600; }
   .dn-ov{ position:fixed; inset:0; z-index:90; background:rgba(11,26,43,.55); display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; overscroll-behavior:contain; }
   .dn-ov.show{ display:flex; }
+  .sheet.dr-sheet{ gap:16px; padding-bottom:0; }
+  .dr-sheet .dr-time > b{ font-size:36px; }
+  .dr-sheet .dr-av{ width:40px; height:40px; font-size:18px; }
+  .dr-sheet .boxed{ padding:12px 16px; }
+  .dr-sheet .list-row{ padding:8px 0; }
+  .dr-foot{ position:sticky; bottom:0; z-index:2; background:var(--white); margin:0 -24px; padding:12px 24px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -8px 16px -12px rgba(11,26,43,.35); }
+  .dr-ph{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .dr-add{ height:40px; padding:0 12px; border-radius:12px; border:2px solid #16365c; background:var(--white); color:#16365c; font-size:15px; font-weight:600; display:flex; align-items:center; gap:4px; flex:none; }
+  .dr-mv{ border-radius:16px; padding:12px; margin:0 -12px; }
+  .dr-mv.need{ background:#fdeae4; box-shadow:inset 0 0 0 2px #c2492b; }
+  .dr-locs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .dr-loc{ min-height:48px; padding:0 16px; border-radius:12px; border:2px solid #16365c; background:var(--white); color:#16365c; font-size:16px; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .dr-loc.tgt{ border-color:var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
+  .dr-loc.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
+  .dr-loc.other{ border-style:dashed; }
+  .mv-card h3{ margin:0 0 8px; font-size:20px; color:var(--ink); } .mv-card p{ margin:0 0 24px; font-size:17px; color:var(--text); } .mv-card .btn{ width:100%; }
+  .mv-ov{ position:fixed; inset:0; z-index:96; background:#d3e3f3; display:none; flex-direction:column; }
+  .mv-ov.show{ display:flex; }
+  .mv-top{ flex:none; background:var(--nav); color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px; border-bottom:4px solid var(--brass); }
+  .mv-ttl{ font-size:20px; font-weight:700; } .mv-sub{ font-size:15px; color:#b8cde6; margin-top:4px; overflow-wrap:anywhere; }
+  .mv-now{ display:flex; align-items:center; gap:8px; margin-top:12px; }
+  .mv-chip{ flex:1; border-radius:12px; padding:8px 12px; background:#16365c; display:flex; flex-direction:column; }
+  .mv-chip small{ font-size:11px; font-weight:600; letter-spacing:.08em; color:#b8cde6; } .mv-chip b{ font-size:24px; }
+  .mv-chip.go{ background:var(--brass); } .mv-chip.go small{ color:var(--brass-ink); } .mv-chip.go b{ color:var(--brass-ink); }
+  .mv-arr{ font-size:24px; color:var(--brass); flex:none; }
+  .mv-bot{ flex:none; background:var(--nav); padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px); }
+  .mv-bot .btn{ width:100%; }
+  .mv-vp .mv-arrow-svg{ position:absolute; left:0; top:0; pointer-events:none; z-index:6; overflow:visible; }
   .dn-wrap{ width:100%; max-width:440px; max-height:calc(100dvh - 32px); max-height:calc(100vh - 32px); overflow-y:auto; background:#f3f5f7; border-radius:24px; padding:24px 16px 16px; box-shadow:0 24px 64px rgba(11,26,43,.35); box-sizing:border-box; }
   .dn-mark{ width:88px; height:88px; margin:8px auto 16px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; background:transparent; color:var(--brass-ink); transition:background .35s ease, box-shadow .35s ease; }
   .dn-mark svg{ position:absolute; inset:0; width:88px; height:88px; }
@@ -727,7 +755,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612201045';
+const BUILD_VERSION = '202612201100';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1213,9 +1241,61 @@ function tone(ctx, freq, startAt, dur){
   g.gain.exponentialRampToValueAtTime(0.0001, startAt+dur);
   o.connect(g); g.connect(ctx.destination); o.start(startAt); o.stop(startAt+dur+0.02);
 }
-function playStartSound(){ tone(getCtx(), 880, getCtx().currentTime, 0.16); }
-function playPauseSound(){ tone(getCtx(), 550, getCtx().currentTime, 0.16); }
-function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14); tone(ctx,440,ctx.currentTime+0.13,0.20); }
+// iPhones mute page sounds (Web Audio) when the ring/silent switch is on
+// silent, which is how most phones in the yard are kept. A plain <audio>
+// player is not muted by the switch, so on iPhone and iPad each effect is
+// pre-made as a tiny WAV clip and played that way. Each clip is unlocked
+// by the first tap on the page (iOS only lets a clip play by itself after
+// a tap has played it once). Everywhere else, and if a clip fails, the
+// tones play through Web Audio as before.
+const SFX_ = { start: [[880, 0, 0.16]], pause: [[550, 0, 0.16]], done: [[660, 0, 0.14], [440, 0.13, 0.20]],
+  pick: [[520, 0, 0.07]], drop: [[660, 0, 0.09], [880, 0.09, 0.13]], sel: [[740, 0, 0.08]], no: [[220, 0, 0.14], [175, 0.12, 0.18]] };
+const IOS_ = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const sfxEls_ = {};
+function sfxWav_(notes){
+  const sr = 22050, len = Math.ceil((Math.max.apply(null, notes.map(n => n[1] + n[2])) + 0.05) * sr), pcm = new Float32Array(len);
+  notes.forEach(([f, off, dur]) => {
+    const a = Math.floor(off * sr), n = Math.floor(dur * sr), atk = Math.floor(0.01 * sr);
+    for (let i = 0; i < n && a + i < len; i++){
+      const g = i < atk ? 0.0001 * Math.pow(0.32 / 0.0001, i / atk) : 0.32 * Math.pow(0.0001 / 0.32, (i - atk) / Math.max(1, n - atk));
+      pcm[a + i] += g * Math.sin(2 * Math.PI * f * i / sr);
+    }
+  });
+  const buf = new DataView(new ArrayBuffer(44 + len * 2)), w = (o, t) => { for (let i = 0; i < t.length; i++) buf.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); buf.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt '); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+  buf.setUint32(24, sr, true); buf.setUint32(28, sr * 2, true); buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); w(36, 'data'); buf.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) buf.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  let bin = ''; const u8 = new Uint8Array(buf.buffer); for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+function sfxUnlock_(){
+  if (!IOS_) return;
+  Object.keys(SFX_).forEach(k => {
+    let el = sfxEls_[k];
+    if (!el){ el = sfxEls_[k] = new Audio(sfxWav_(SFX_[k])); el.preload = 'auto'; el.playsInline = true; el._ok = false; }
+    if (el._ok || el._trying) return;
+    el._trying = true; el.muted = true;
+    try {
+      const pr = el.play();
+      const fin = ok => { el._trying = false; try { el.pause(); el.currentTime = 0; } catch (_) {} el.muted = false; if (ok) el._ok = true; };
+      if (pr && pr.then) pr.then(() => fin(true), () => fin(false)); else fin(true);
+    } catch (_) { el._trying = false; el.muted = false; }
+  });
+}
+function sfxWeb_(name){ try { const c = getCtx(), t = c.currentTime; (SFX_[name] || []).forEach(n => tone(c, n[0], t + n[1], n[2])); } catch (_) {} }
+function sfx_(name){
+  const el = sfxEls_[name];
+  if (IOS_ && el && el._ok){
+    try { el.muted = false; el.currentTime = 0; const pr = el.play(); if (pr && pr.catch) pr.catch(() => sfxWeb_(name)); return; } catch (_) {}
+  }
+  sfxWeb_(name);
+}
+['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, sfxUnlock_, { passive: true, capture: true }));
+function playStartSound(){ sfx_('start'); }
+function playPauseSound(){ sfx_('pause'); }
+function playDoneSound(){ sfx_('done'); }
+// Slip chart and move-task sounds (same as Shop Mode): pick up, drop, select, refused.
+function mmSnd_(kind){ sfx_(kind); }
 
 // ======================= fetching =======================
 async function getAllOnce_(signal){
@@ -1859,12 +1939,15 @@ function joinTask_(taskId){
   startTaskBeta(taskId);
 }
 function startTaskBeta(taskId){
+  const t0 = findTaskById(taskId);
+  const blk = t0 && moveBlock_(t0); if (blk){ closeSheet_(); showMoveBlock_(blk); return; }
   requireUser(() => {
     const task = findTaskById(taskId);
     if (!task) return;
     if (clocksOn_()){
       clockInLocal_(task);
       closeSheet_(); renderBoatProfile();
+      openMoveBrief_(task);
       return;
     }
     (DATA.tasks || []).forEach(t => {
@@ -1872,6 +1955,7 @@ function startTaskBeta(taskId){
     });
     startTask(task);
     closeSheet_();
+    openMoveBrief_(task);
   });
 }
 function pauseTaskBeta(taskId){
@@ -1884,6 +1968,13 @@ function pauseTaskBeta(taskId){
 function finishTaskBeta(taskId){
   const task = findTaskById(taskId);
   if (!task) return;
+  let movedTo = '';
+  if (isMoveTask_(task)){
+    const s = currentSheet_ && currentSheet_.kind === 'confirmDone' && currentSheet_.taskId === taskId ? currentSheet_ : null;
+    if (!s){ openConfirmDone(taskId); return; }
+    if (!s.dest){ s.need = true; renderSheet_(); mmSnd_('no'); const m = document.getElementById('drMv'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    movedTo = moveBoatTo_(task.boatId, s.dest);
+  }
   if (clocksOn_() && isTimed_(task) && isMine_(task)){
     const mine = personMs_(task.taskId, currentUser);
     clockOutLocal_(task, true);
@@ -1998,6 +2089,7 @@ const sheetEl_ = document.getElementById('sheet');
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
   sheetEl_.classList.toggle('full', kind === 'notes');
+  sheetEl_.classList.toggle('dr-sheet', kind === 'confirmDone');
   renderSheet_();
   sheetOverlay_.classList.add('show');
   sheetEl_.scrollTop = 0;
@@ -2294,7 +2386,7 @@ function confirmDoneSheetHtml_(){
   const span = Math.max(est, total) || 1, over = est > 0 && total > est;
   const color = i => DR_COLORS_[i % DR_COLORS_.length];
   let crewHtml = '';
-  if (names.length){
+  if (names.length > 1){
     crewHtml = '<div class="dr-bar">' + names.map((n, i) => '<i style="width:' + (crew[n].ms / span * 100) + '%;background:' + color(i) + '"></i>').join('') +
       (over ? '<span class="dr-tick" style="left:' + (est / span * 100) + '%"></span>' : '') + '</div>' +
       (est > 0 ? '<div class="dr-estline"><span>Crew ' + fmtShortTime(total) + ' of ' + esc(fmtEstimate_(t.estimateMin)) + ' est</span>' + (over ? '<b>' + fmtShortTime(total - est) + ' over</b>' : '<b>' + Math.round(total / est * 100) + '%</b>') + '</div>' : '') +
@@ -2309,20 +2401,104 @@ function confirmDoneSheetHtml_(){
   const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
   const otherPts = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
   const taskNm = id => { const x = (DATA.tasks || []).find(y => y.taskId === id); return x ? x.name : ''; };
-  const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId).sort((x, y) => (y.loggedAt || '').localeCompare(x.loggedAt || '')).slice(0, 4);
+  const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId).sort((x, y) => (y.loggedAt || '').localeCompare(x.loggedAt || '')).slice(0, 3);
+  const s = currentSheet_;
+  // Picked a spot the work order didn't name: ask first.
+  if (s.ask){
+    const tg = moveTarget_(t);
+    return sheetHead_('Are you sure you want to select ' + esc(scDestName_(s.ask)) + '?') +
+      '<div class="dr-sub1">The work order said ' + esc(tg ? tg.n : '') + '</div>' +
+      '<div class="btn-grid"><button class="btn secondary" onclick="drAsk_(false)">Back</button><button class="btn primary" onclick="drAsk_(true)">Yes, ' + esc(scDestName_(s.ask)) + '</button></div>';
+  }
   return sheetHead_('Review and finish') +
     '<div class="dr-sub1">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div>' +
     '<div class="dr-time"><span class="dr-who"><span class="dr-av">' + esc(String(who || '?').charAt(0).toUpperCase()) + '</span><span><small>Logged time</small>' + esc(who || '') + '</span></span><b>' + fmtElapsed(mine) + '</b></div>' +
     crewHtml +
-    '<div class="boxed"><span class="label">On this job · ' + minePts.length + '</span>' +
-      (minePts.length ? minePts.map(p => partRow(p)).join('') : '<div class="empty">No parts on this job yet.</div>') +
-      (otherPts.length ? '<span class="label" style="margin-top:16px;display:block">Also on this work order · ' + otherPts.length + '</span>' + otherPts.map(p => partRow(p, p.taskId ? taskNm(p.taskId) : 'No job')).join('') : '') +
+    (isMoveTask_(t) ? drMoveHtml_(t) : '') +
+    '<div class="boxed"><div class="dr-ph"><span class="label">Parts · ' + minePts.length + '</span><button class="dr-add" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add part</button></div>' +
+      (minePts.length ? minePts.map(p => partRow(p)).join('') : '') +
+      (otherPts.length ? '<span class="label" style="margin-top:12px;display:block">Also on this work order · ' + otherPts.length + '</span>' + otherPts.map(p => partRow(p, p.taskId ? taskNm(p.taskId) : 'No job')).join('') : '') +
     '</div>' +
-    '<button class="btn secondary" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 18, 2.5) + ' Add part</button>' +
-    '<div><span class="label">Notes</span>' + (notes.length ? notes.map(n => '<div class="list-row"><div class="grow"><div class="name">' + esc(n.text || '') + '</div><div class="sub">' + esc(n.employee || '') + '</div></div></div>').join('') : '<div class="empty">No notes on this job.</div>') + '</div>' +
-    '<div class="btn-grid"><button class="btn secondary" onclick="closeSheet_()">Back</button>' +
+    (notes.length ? '<div><span class="label">Notes</span>' + notes.map(n => '<div class="list-row"><div class="grow"><div class="name">' + esc(n.text || '') + '</div><div class="sub">' + esc(n.employee || '') + '</div></div></div>').join('') + '</div>' : '') +
+    '<div class="btn-grid dr-foot"><button class="btn secondary" onclick="closeSheet_()">Back</button>' +
     '<button class="btn primary" onclick="finishTaskBeta(' + jsArg(t.taskId) + ')">Done</button></div>';
 }
+// ---- move tasks (launch, haul, move): where the boat ended up ----
+function drMoveHtml_(t){
+  const s = currentSheet_, tg = moveTarget_(t), me = t.boatId;
+  const keys = [];
+  if (tg) keys.push(tg.key);
+  if (s.dest && keys.indexOf(s.dest) < 0) keys.push(s.dest);
+  ['stands', 'trailer', 'left'].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== me).length < LOC_CAP_[k])).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); });
+  const chip = k => '<button class="dr-loc' + (s.dest === k ? ' on' : '') + (tg && tg.key === k ? ' tgt' : '') + '" onclick="drPick_(' + jsArg(k) + ')">' + (s.dest === k ? ic_(I_.check, 18, 3) : '') + esc(scDestName_(k)) + '</button>';
+  return '<div class="dr-mv' + (s.need && !s.dest ? ' need' : '') + '" id="drMv"><span class="label">Where is the boat now?</span><div class="dr-locs">' + keys.map(chip).join('') +
+    '<button class="dr-loc other" onclick="drChart_()">Other slip</button></div></div>';
+}
+function drPick_(k){
+  const s = currentSheet_; if (!s) return;
+  const tg = moveTarget_(findTaskById(s.taskId));
+  if (tg && tg.key !== k && s.dest !== k){ s.ask = k; mmSnd_('no'); renderSheet_(); return; }
+  s.dest = k; s.need = false; mmSnd_('sel'); renderSheet_();
+}
+function drAsk_(yes){ const s = currentSheet_; if (!s) return; if (yes){ s.dest = s.ask; s.need = false; mmSnd_('sel'); } s.ask = ''; renderSheet_(); }
+// Pick any slip on the chart, then come back to the review with it.
+function drChart_(){
+  const s = currentSheet_; if (!s) return;
+  const taskId = s.taskId, t = findTaskById(taskId), tg = moveTarget_(t);
+  closeSheet_(); openSlipChart_(t.boatId);
+  if (window.scPick_){ window.scPick_.tgt = tg ? tg.key : ''; window.scPick_.verb = 'Select'; window.scPick_.onPick = k => { showSheet_('confirmDone', { taskId }); drPick_(k); }; window.scPick_.onCancel = () => showSheet_('confirmDone', { taskId }); renderSlipChart_(false); }
+}
+// Puts the boat where the tech said and tells the Sheet (and the location log).
+function moveBoatTo_(boatId, key){
+  const boat = boatById(boatId), cur = slipForBoat(boatId), hadLoc = !!(boat && boat.locType), isSlip = key.indexOf('slip:') === 0, where = scDestName_(key);
+  if (cur) cur.boatId = '';
+  if (isSlip){ const l = (DATA.locations || []).find(x => x.slipId === key.slice(5)); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
+  else if (boat) boat.locType = key;
+  const log = () => postToSheet('logBoatLocation', { boatId, where, type: isSlip ? 'slip' : key, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at: new Date().toISOString() }).catch(() => {});
+  (isSlip
+    ? postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: key.slice(5) } : { boatId, toLocationId: key.slice(5) }).then(() => { if (hadLoc) return postToSheet('updateBoat', { id: boatId, locType: '' }); })
+    : (cur ? postToSheet('clearSlip', { locationId: cur.slipId }) : Promise.resolve()).then(() => postToSheet('updateBoat', { id: boatId, locType: key }))
+  ).then(log, err => { log(); toast_('<span>Could not save the boat\'s spot: ' + esc(err && err.message ? err.message : String(err)) + '</span>'); });
+  return where;
+}
+// "Can't start yet" (lift well rules) and the Dockside Briefing shown when a move starts.
+function showMoveBlock_(msg){
+  let ov = document.getElementById('mvBlock');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'mvBlock'; ov.className = 'dn-ov'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.go')) ov.classList.remove('show'); }); }
+  ov.innerHTML = '<div class="dn-wrap mv-card"><h3>Can\'t start yet</h3><p>' + esc(msg) + '</p><button class="btn primary go">OK</button></div>';
+  ov.classList.add('show'); mmSnd_('no');
+}
+function openMoveBrief_(t){
+  const boat = boatById(t.boatId), tgt = moveTarget_(t); if (!boat || !tgt || !isMoveTask_(t) || !marinaPreset_()) return;
+  const kind = moveKind_(t);
+  if (kind === 'launch' ? inWater_(boat) : kind === 'haul' ? !inWater_(boat) : (!inWater_(boat) || String(tgt.key).indexOf('slip:') !== 0)) return;
+  mvFromPad_ = kind === 'launch';
+  let ov = document.getElementById('mvBrief');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'mvBrief'; ov.className = 'mv-ov'; document.body.appendChild(ov); }
+  const keepP = window.MM_PORTRAIT_; window.MM_PORTRAIT_ = true; window.mvKeepTurn_ = window.scTurn_; window.scTurn_ = 0;
+  ov.innerHTML = '<div class="mv-top"><div class="mv-ttl">Dockside Briefing</div><div class="mv-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' · ' + esc(t.name) + '</div>' +
+    '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arr">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div></div>' +
+    '<div class="sc-vp mv-vp" id="mvMap"><div class="slip-chart-canvas marina port">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div>' +
+    '<div class="mv-bot"><button class="btn primary" onclick="closeMoveBrief_()">Got it</button></div>';
+  window.MM_PORTRAIT_ = keepP;
+  ov.classList.add('show');
+  requestAnimationFrame(() => requestAnimationFrame(fitMoveBrief_));
+}
+// Zoom so the boat and where it's going both fit, then draw the route.
+function fitMoveBrief_(){
+  const vp = document.getElementById('mvMap'), cv = vp && vp.querySelector('.slip-chart-canvas'); if (!cv) return;
+  cv.style.zoom = '1';
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur') || (mvFromPad_ ? cv.querySelector('.mm-lbl.pad') : null), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt');
+  const cr = cv.getBoundingClientRect(), box = e => { const r = e.getBoundingClientRect(); return { l: r.left - cr.left, t: r.top - cr.top, r: r.right - cr.left, b: r.bottom - cr.top }; };
+  const bs = [a, b].filter(Boolean).map(box); if (!bs.length) return;
+  const L = Math.min.apply(null, bs.map(x => x.l)) - 120, T = Math.min.apply(null, bs.map(x => x.t)) - 120, Rr = Math.max.apply(null, bs.map(x => x.r)) + 120, B = Math.max.apply(null, bs.map(x => x.b)) + 120;
+  const fit = Math.max(0.3, Math.min(1.2, vp.clientWidth / (Rr - L), vp.clientHeight / (B - T)));
+  cv.style.zoom = String(fit);
+  try { mapZoomInit_(vp, cv, () => Math.min(fit, vp.clientWidth / cv.offsetWidth), null); } catch (_) {}
+  vp.scrollLeft = (L + Rr) / 2 * fit - vp.clientWidth / 2; vp.scrollTop = (T + B) / 2 * fit - vp.clientHeight / 2;
+  try { drawMvArrow_(vp); } catch (e) { trace_('arrow: ' + (e && e.message)); }
+}
+function closeMoveBrief_(){ const ov = document.getElementById('mvBrief'); if (ov){ ov.classList.remove('show'); ov.innerHTML = ''; } if (window.mvKeepTurn_ !== undefined) window.scTurn_ = window.mvKeepTurn_; }
 // Add a part from the review, then come back to it.
 function reviewAddPart_(taskId){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null, ret: taskId }); }
 // The classic page's flag confirm uses its own overlay; the beta asks
@@ -3249,7 +3425,8 @@ function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = sc
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
 function scDestName_(k){ return k.indexOf('slip:') === 0 ? slipDisp_(k.slice(5)) : (LOC_NAME_[k] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[k] || k); }
 function pickDest_(k){
-  if (!window.scPick_) return; window.scPick_.sel = k; renderSlipChart_(false);
+  if (!window.scPick_) return; window.scPick_.sel = k; renderSlipChart_(false); mmSnd_('sel');
+  if (window.scPick_.onPick){ scPickConfirm_(); return; }
   const ov = document.getElementById('scOverlay'); let cf = document.getElementById('scConfirm'); if (cf) cf.remove();
   const b = (DATA.boats || []).find(x => x.boatId === window.scPick_.me);
   cf = document.createElement('div'); cf.id = 'scConfirm'; cf.className = 'sc-cf';
@@ -3264,6 +3441,8 @@ function scInWater_(boatId){ const b = (DATA.boats || []).find(x => x.boatId ===
 function openSlipPicker_(boatId){ if (scInWater_(boatId)) openSlipChart_(boatId); else openLocationSheet(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
+  if (pk.onPick){ const f = pk.onPick, k = pk.sel; pk.onCancel = null; closeSlipChart_(); f(k); return; }
+  mmSnd_('drop');
   const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
   const hadLoc = boat && boat.locType, whereName = scDestName_(key);
   closeSlipChart_();
@@ -3278,10 +3457,10 @@ async function scPickConfirm_(){
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
-function closeSlipChart_(){ window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
+function closeSlipChart_(){ const oc = window.scPick_ && window.scPick_.onCancel; if (oc) setTimeout(oc, 0); window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
   const vp = document.getElementById('scVp'), cv = document.getElementById('scCanvas');
-  cv.innerHTML = marinaHtml_(window.scPick_ ? { me: window.scPick_.me, sel: window.scPick_.sel, tgt: '' } : null);
+  cv.innerHTML = marinaHtml_(window.scPick_ ? { me: window.scPick_.me, sel: window.scPick_.sel, tgt: window.scPick_.tgt || '' } : null);
   cv.classList.toggle('port', !!window.MM_PORTRAIT_); document.getElementById('scOverlay').classList.toggle('port', !!window.MM_PORTRAIT_);
   if (first){
     cv.style.zoom = '';
@@ -3329,6 +3508,141 @@ setTimeout(function demoYard_(){
 (function(){ if (location.hash !== '#slipchart') return; let n = 0; (function go(){ if (typeof DATA !== 'undefined' && DATA && DATA.boats && DATA.boats.length){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} openSlipChart_(); } else if (n++ < 80) setTimeout(go, 300); })(); })();
 
 (function(){ const n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar'); if (!n || !av) return; const sync = () => { const t = (n.textContent || '').trim(); av.textContent = t && t !== '—' ? t.charAt(0).toUpperCase() : '?'; }; new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true }); sync(); })();
+
+// ---- move tasks (copied from board.html) ----
+function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul|move)/i.test(t.name || ''))); }
+function moveTarget_(t){
+  const full = String((t && t.name) || ''), tm = full.match(/\bto\b(?![\s\S]*\bto\b)([\s\S]*)$/i), name = tm ? tm[1] : full, esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hit = n => new RegExp('(^|[^A-Za-z0-9])' + esc2(n) + '([^A-Za-z0-9]|$)', 'i').test(name);
+  let best = null;
+  (DATA.locations || []).forEach(l => { const n = slipDisp_(l.slipId); if (hit(n) && (!best || n.length > best.n.length)) best = { key: 'slip:' + l.slipId, n }; });
+  Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
+  // Hauls and launches go through the lift well: L1 unless the task names somewhere else.
+  if (!best && /^(haul|launch)$/.test(moveKind_(t))) best = { key: 'liftwell1', n: 'L1' };
+  return best;
+}
+function moveKind_(t){ const m = String((t && t.moveType) || '').toLowerCase(), n = String((t && t.name) || ''); return /^\s*launch/i.test(n) || m === 'launch' ? 'launch' : /^\s*haul/i.test(n) || m === 'haul' ? 'haul' : 'move'; }
+const inWater_ = b => !!(b && (slipForBoat(b.boatId) || /^(liftwell|sluice)/.test(String(b.locType || ''))));
+let mvFromPad_ = false;
+// Lift well rules (it is one boat wide, L1 at the lift, L2 between L1 and open water). Returns why a move can't start, or ''.
+function moveBlock_(t){
+  if (!isMoveTask_(t) || t.status === 'active') return '';
+  const boat = boatById(t.boatId); if (!boat) return '';
+  const kind = moveKind_(t), tgt = moveTarget_(t), nm = b => b.boatName || b.model || 'A boat';
+  const other = k => zoneBoats_(k).filter(b => b.boatId !== boat.boatId)[0], l1 = other('liftwell1'), l2 = other('liftwell2');
+  const atL1 = boat.locType === 'liftwell1' && !slipForBoat(boat.boatId);
+  if (kind === 'launch' && inWater_(boat)) return nm(boat) + ' is already in the water.';
+  if (kind === 'haul' && !inWater_(boat)) return nm(boat) + ' is already out of the water.';
+  if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer') return nm(boat) + ' is on land. It has to be launched first.';
+  if (tgt && tgt.key === 'liftwell1' && !atL1){
+    if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
+    if (kind !== 'launch' && l2) return 'Lift Well Blocked by ' + nm(l2);
+  }
+  if (atL1 && kind === 'move' && l2) return 'Lift Well Blocked by ' + nm(l2);
+  return '';
+}
+function curLabel_(boat){
+  const cur = boat && slipForBoat(boat.boatId);
+  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
+}
+function mvRoute_(cv, cr, z, a, b, p, q){
+  const CS = 12, W = Math.ceil(cv.offsetWidth / CS), H = Math.ceil(cv.offsetHeight / CS);
+  const keep = new Set([a, b, a.closest('.zones'), b.closest('.zones')].filter(Boolean));
+  const rects = [], free = [];
+  Array.prototype.forEach.call(cv.children, e => {
+    if (e.tagName === 'svg' || /channel/.test(e.className)) return;
+    const r = e.getBoundingClientRect(), rc = { l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z };
+    (keep.has(e) ? free : rects).push(rc);
+  });
+  [a, b].forEach(e => { const r = e.getBoundingClientRect(); free.push({ l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z }); });
+  const inR = (x, y, rc) => x >= rc.l && x <= rc.r && y >= rc.t && y <= rc.b;
+  const blocked = new Uint8Array(W * H);
+  for (let gy = 0; gy < H; gy++) for (let gx = 0; gx < W; gx++){
+    const x = gx * CS + CS / 2, y = gy * CS + CS / 2;
+    if (rects.some(rc => inR(x, y, rc)) && !free.some(rc => inR(x, y, rc))) blocked[gy * W + gx] = 1;
+  }
+  const cell = pt => ({ x: Math.max(0, Math.min(W - 1, Math.floor(pt.x / CS))), y: Math.max(0, Math.min(H - 1, Math.floor(pt.y / CS))) });
+  const s0 = cell(p), t0 = cell(q), idx = c => c.y * W + c.x;
+  const dist = new Float32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), dir = new Int8Array(W * H).fill(-1);
+  const open = [[0, idx(s0)]]; dist[idx(s0)] = 0;
+  const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
+  let found = false;
+  while (open.length){
+    let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k;
+    const [, cur] = open.splice(bi, 1)[0];
+    if (cur === idx(t0)){ found = true; break; }
+    const cx = cur % W, cy = (cur - cx) / W;
+    for (let k = 0; k < 4; k++){
+      const nx = cx + DX[k], ny = cy + DY[k]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const ni = ny * W + nx; if (blocked[ni]) continue;
+      const nd = dist[cur] + 1 + (dir[cur] !== -1 && dir[cur] !== k ? 2 : 0);
+      if (nd < dist[ni]){ dist[ni] = nd; prev[ni] = cur; dir[ni] = k; open.push([nd + Math.abs(nx - t0.x) + Math.abs(ny - t0.y), ni]); }
+    }
+  }
+  let pts;
+  if (!found){ pts = [p, q]; }
+  else {
+    const cells = []; for (let c = idx(t0); c !== -1; c = prev[c]) cells.push({ x: (c % W) * CS + CS / 2, y: Math.floor(c / W) * CS + CS / 2 });
+    cells.reverse(); pts = [p];
+    for (let k = 1; k < cells.length - 1; k++){
+      const u = cells[k - 1], v = cells[k], w = cells[k + 1];
+      if ((v.x - u.x) * (w.y - v.y) - (v.y - u.y) * (w.x - v.x) !== 0) pts.push(v);
+    }
+    pts.push(q);
+    // square the first and last legs to the slip centers
+    if (pts.length > 2){ const f = pts[1]; if (Math.abs(f.x - p.x) > Math.abs(f.y - p.y)) pts[1] = { x: f.x, y: p.y }; else pts[1] = { x: p.x, y: f.y }; const l = pts[pts.length - 2]; if (Math.abs(l.x - q.x) > Math.abs(l.y - q.y)) pts[pts.length - 2] = { x: l.x, y: q.y }; else pts[pts.length - 2] = { x: q.x, y: l.y }; }
+  }
+  cv._mvLen = 0; for (let k = 1; k < pts.length; k++) cv._mvLen += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
+  // trim the ends so the dots and arrowhead sit just outside the slip names
+  const trim = (list, amt) => { let n = list.length; while (n > 2){ const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y); if (L > amt) break; amt -= L; n--; list = list.slice(0, n - 1).concat([{ x: A.x, y: A.y }]); } n = list.length; const A = list[n - 2], B = list[n - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = Math.min(amt, L * 0.9) / L; list[n - 1] = { x: B.x - (B.x - A.x) * k, y: B.y - (B.y - A.y) * k }; return list; };
+  pts = trim(pts.slice(), 40); pts = trim(pts.slice().reverse(), 30).reverse();
+  cv._mvPts = pts;
+  let d = 'M' + pts[0].x + ' ' + pts[0].y;
+  for (let k = 1; k < pts.length - 1; k++){
+    const A = pts[k - 1], B = pts[k], C = pts[k + 1], r = Math.min(24, Math.hypot(B.x - A.x, B.y - A.y) / 2, Math.hypot(C.x - B.x, C.y - B.y) / 2);
+    const l1 = Math.hypot(B.x - A.x, B.y - A.y) || 1, l2 = Math.hypot(C.x - B.x, C.y - B.y) || 1;
+    d += ' L' + (B.x - (B.x - A.x) / l1 * r) + ' ' + (B.y - (B.y - A.y) / l1 * r) + ' Q' + B.x + ' ' + B.y + ' ' + (B.x + (C.x - B.x) / l2 * r) + ' ' + (B.y + (C.y - B.y) / l2 * r);
+  }
+  return d + ' L' + pts[pts.length - 1].x + ' ' + pts[pts.length - 1].y;
+}
+function drawMvArrow_(c){
+  const cv = c.querySelector('.slip-chart-canvas'); if (!cv) return;
+  const old = cv.querySelector('.mv-arrow-svg'); if (old) old.remove();
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur') || (mvFromPad_ ? cv.querySelector('.mm-lbl.pad') : null), b = cv.querySelector('.mm-slip.tgt, .mm-sec.tgt'); if (!a || !b || a === b) return;
+  const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
+  const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
+  const p = ctr(a), q = ctr(b), d = mvRoute_(cv, cr, z, a, b, p, q);
+  // How many slips along the same dock, as seen standing on that dock facing the boats.
+  const rc = e => { const r = e.getBoundingClientRect(); return { l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z }; };
+  const ra = rc(a), rb = rc(b), parts = [], docks = Array.prototype.filter.call(cv.children, e => /mm-dock/.test(e.className)).map(e => Object.assign(rc(e), { e }));
+  const gapTo = (r, d) => Math.max(0, d.l - r.r, r.l - d.r) + Math.max(0, d.t - r.b, r.t - d.b);
+  const dockOf = r => { let best = null, bg = 1e9; docks.forEach(d => { const g = gapTo(r, d) - 0.01 * (Math.max(0, Math.min(d.r, r.r) - Math.max(d.l, r.l)) + Math.max(0, Math.min(d.b, r.b) - Math.max(d.t, r.t))); if (g < bg){ bg = g; best = d; } }); return bg < 24 ? best : null; };
+  const bothSlips = a.classList.contains('mm-slip') && b.classList.contains('mm-slip');
+  // Both boats must sit along one dock: take a's dock, and if b isn't on it try b's dock.
+  let da = bothSlips ? dockOf(ra) : null;
+  if (da && gapTo(rb, da) >= 24) da = dockOf(rb) && gapTo(ra, dockOf(rb)) < 24 ? dockOf(rb) : null;
+  if (da){
+    const f = da.t >= ra.b - 6 ? [0, -1] : da.b <= ra.t + 6 ? [0, 1] : da.l >= ra.r - 6 ? [-1, 0] : [1, 0];
+    const horiz = f[1] !== 0, ax = horiz ? 'x' : 'y', cross = horiz ? 'y' : 'x', sgn = Math.sign(q[ax] - p[ax]);
+    const n = Array.prototype.filter.call(cv.querySelectorAll('.mm-slip'), e => { const c2 = rc(e), m = { x: (c2.l + c2.r) / 2, y: (c2.t + c2.b) / 2 }; return Math.abs(m[cross] - p[cross]) < 14 && (m[ax] - p[ax]) * sgn > 4 && (q[ax] - m[ax]) * sgn > -4; }).length;
+    const mv = horiz ? [sgn, 0] : [0, sgn], right = [-f[1], f[0]], dot = mv[0] * right[0] + mv[1] * right[1];
+    if (n) parts.push(n + (n === 1 ? ' Slip' : ' Slips') + ' to the ' + (dot > 0 ? 'Right' : 'Left'));
+  }
+  // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
+  let lab = '';
+  if (parts.length){
+    const pts = cv._mvPts || [p, q]; let best = null;
+    for (let k = 1; k < pts.length; k++){ const A = pts[k - 1], B = pts[k], L = Math.hypot(B.x - A.x, B.y - A.y), hz = Math.abs(B.x - A.x) >= Math.abs(B.y - A.y); if (!best || (hz && !best.hz) || (hz === best.hz && L > best.L)) best = { A, B, L, hz }; }
+    const mx = (best.A.x + best.B.x) / 2, my = (best.A.y + best.B.y) / 2;
+    lab = '<text x="' + (best.hz ? mx : mx + 28) + '" y="' + (best.hz ? my - 24 : my) + '" text-anchor="' + (best.hz ? 'middle' : 'start') + '" font-size="34" font-weight="800" fill="#0b1a2b" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="inherit">' + esc(parts.join(' \u00b7 ')) + '</text>';
+  }
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'mv-arrow-svg'); svg.setAttribute('width', cv.offsetWidth); svg.setAttribute('height', cv.offsetHeight);
+  svg.innerHTML = '<defs><marker id="mvAh" markerUnits="userSpaceOnUse" markerWidth="52" markerHeight="52" refX="38" refY="26" orient="auto"><path d="M2 2 L48 26 L2 50 Z" fill="#0b1a2b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></marker></defs>' +
+    '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="#0b1a2b" stroke-width="15" stroke-linecap="round" stroke-dasharray="1 26" marker-end="url(#mvAh)"/>' + lab;
+  cv.appendChild(svg);
+}
 
 boot();
 
