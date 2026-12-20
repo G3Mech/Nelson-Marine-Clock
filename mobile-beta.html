@@ -263,6 +263,7 @@
 
   .name-btn{ width:100%; height:56px; text-align:left; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--white); font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px; }
   .name-btn:active{ background:var(--soft); }
+  .name-btn.on{ background:var(--brass-tint); border-color:var(--brass); }
   #nameButtons{ display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:8px; }
   #nameButtons .name-btn{ height:auto; min-height:136px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px 8px; border:2px solid var(--line); border-radius:20px; font-size:20px; font-weight:700; margin:0; text-align:center; }
   #nameButtons .name-btn::before{ content:attr(data-initial); width:56px; height:56px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:26px; flex:none; }
@@ -652,7 +653,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200719';
+const BUILD_VERSION = '202612200725';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -740,6 +741,13 @@ let isOnline = navigator.onLine;
 
 const dot = document.getElementById('dot');
 const netlabel = document.getElementById('netlabel');
+// Tap the status bar to see why it says Syncing or Offline.
+document.querySelector('.statusbar').addEventListener('click', () => {
+  const ago = t => t ? Math.round((Date.now() - t) / 1000) + ' s ago' : 'never';
+  const q = loadQueue().length;
+  toast_('<span>Last good refresh: ' + ago(netLog_.okAt) + (netLog_.ms ? ' (' + (netLog_.ms / 1000).toFixed(1) + ' s)' : '') + ' · ' + q + ' waiting' + (netLog_.err ? ' · Last problem: ' + esc(netLog_.err) + ' ' + ago(netLog_.errAt) : '') + '</span>');
+  const el = document.getElementById('toast'); clearTimeout(toastTimer_); toastTimer_ = setTimeout(() => el.classList.remove('show'), 9000);
+});
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const menuOverlay = document.getElementById('menuOverlay');
 const menuCloseBtn = document.getElementById('menuCloseBtn');
@@ -782,14 +790,23 @@ function enqueue(action, body){
   saveQueue(q);
   flushQueue();
 }
+// A request that never answers (weak signal, phone woke from sleep) must not
+// hang forever: it would block the whole sync queue with "Syncing…" stuck on.
+const netLog_ = { okAt: 0, ms: 0, err: '', errAt: 0 };
+async function fetchT_(url, opts, limitMs){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), limitMs || 30000), t0 = Date.now();
+  try { const r = await fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })); netLog_.ms = Date.now() - t0; return r; }
+  catch (e){ const m = ctl.signal.aborted ? 'no answer after ' + Math.round((limitMs || 30000) / 1000) + ' s' : (e && e.message) || 'network error'; netLog_.err = m; netLog_.errAt = Date.now(); throw new Error(m); }
+  finally { clearTimeout(timer); }
+}
 async function postToSheet(action, body){
   let res;
   try{
-    res = await fetch(WEBAPP_URL, {
+    res = await fetchT_(WEBAPP_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(Object.assign({ action }, body, { key: getCrewKey() }))
-    });
+    }, 40000);
   } catch(networkErr){
     const e = new Error(networkErr.message || 'Network error'); e.isNetworkError = true; throw e;
   }
@@ -1047,7 +1064,7 @@ function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14)
 
 // ======================= fetching =======================
 async function fetchAllData(){
-  const res = await fetch(crewUrl_('getAll'));
+  const res = await fetchT_(crewUrl_('getAll'), null, 30000);
   const json = await res.json();
   if (json.authRequired) crewKeyRejected_();
   if (json.error) throw new Error(json.error);
@@ -1123,9 +1140,10 @@ async function refreshData(){
     applyQueuedClocks_(json);
     DATA = json;
     cacheData();
-    isOnline = true;
+    isOnline = true; netLog_.okAt = Date.now();
   } catch(e){
     console.warn('Could not reach the marina system, using last cached data:', e);
+    if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     const cached = loadCachedData();
     if (cached){ DATA = cached; }
     isOnline = false;
@@ -1998,15 +2016,27 @@ function reopenTask_(taskId){
 // ======================= location =======================
 function openLocationSheet(boatId){ locationPickerBoatId = boatId; showSheet_('location', { boatId }); }
 function locationSheetHtml_(){
-  const boatId = currentSheet_.boatId;
-  const currentLoc = slipForBoat(boatId);
-  const emptySlips = (DATA.locations || []).filter(l => !l.boatId).sort((a,b) =>
-    parseInt((a.slipId.match(/\d+/) || ['0'])[0], 10) - parseInt((b.slipId.match(/\d+/) || ['0'])[0], 10));
-  let html = sheetHead_('Where is the boat?');
-  let list = '';
-  if (currentLoc) list += '<button class="name-btn" onclick="closeSheet_();locationPickerBoatId='+jsArg(boatId)+';setBoatLocation(null)">Yard</button>';
-  list += emptySlips.map(l => '<button class="name-btn" onclick="closeSheet_();locationPickerBoatId='+jsArg(boatId)+';setBoatLocation('+jsArg(l.slipId)+')">Slip '+esc((l.slipId.match(/\d+/) || ['?'])[0])+'</button>').join('');
-  return html + '<div>' + (list || '<div class="empty">No empty slips right now.</div>') + '</div>';
+  // For a boat that is out of the water (or has no place yet): only the
+  // places on land. The slip chart is for boats in the water.
+  const boatId = currentSheet_.boatId, boat = (DATA.boats || []).find(x => x.boatId === boatId);
+  const cur = boat ? boat.locType : '';
+  const opt = (k, label) => '<button class="name-btn' + (cur === k ? ' on' : '') + '" onclick="setLandLocation_(' + jsArg(boatId) + ',\'' + k + '\')">' + label + (cur === k ? ' &middot; now' : '') + '</button>';
+  return sheetHead_('Where is the boat?') + '<div>' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + opt('left', 'Left the yard') +
+    (slipForBoat(boatId) || cur ? '' : '<button class="name-btn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')">In the water&hellip;</button>') + '</div>';
+}
+async function setLandLocation_(boatId, key){
+  closeSheet_();
+  const boat = (DATA.boats || []).find(x => x.boatId === boatId); if (!boat) return;
+  const cur = slipForBoat(boatId), names = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' };
+  if (cur) cur.boatId = '';
+  boat.locType = key;
+  if (currentProfileBoatId === boatId) renderBoatProfile();
+  try {
+    if (cur) await postToSheet('clearSlip', { locationId: cur.slipId });
+    await postToSheet('updateBoat', { id: boatId, locType: key });
+    try { await postToSheet('logBoatLocation', { boatId, where: names[key], type: key, slipId: '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
+    await refreshData();
+  } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 
 // ======================= photos =======================
@@ -2864,7 +2894,8 @@ function pickDest_(k){
   document.getElementById('scCfNo').addEventListener('click', no);
   document.getElementById('scCfYes').addEventListener('click', () => { cf.remove(); scPickConfirm_(); });
 }
-function openSlipPicker_(boatId){ openSlipChart_(boatId); }
+function scInWater_(boatId){ const b = (DATA.boats || []).find(x => x.boatId === boatId); return !!slipForBoat(boatId) || !!(b && LOC_CAP_[b.locType]); }
+function openSlipPicker_(boatId){ if (scInWater_(boatId)) openSlipChart_(boatId); else openLocationSheet(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
   const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
