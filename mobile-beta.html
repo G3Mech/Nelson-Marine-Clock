@@ -66,6 +66,7 @@
   .s-sub{ font-size:13px; color:var(--muted); margin-top:4px; }
 
   /* boat header */
+  .pf-left, .pf-right{ display:contents; }
   .hero{ height:240px; background:var(--panel); position:relative; display:flex; align-items:center; justify-content:center; color:var(--label); font-size:13px; overflow:hidden; }
   .hero img{ width:100%; height:100%; object-fit:cover; display:block; }
   .hero-add{ display:flex; flex-direction:column; align-items:center; gap:8px; border:0; background:transparent; color:var(--label); font-size:15px; font-weight:600; }
@@ -339,7 +340,18 @@
 body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; background:rgba(11,26,43,.45); }
 #scPeekX{ display:none; position:fixed; top:64px; right:max(8px, calc(50% - 240px + 8px)); z-index:105; width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); color:#fff; font-size:26px; line-height:1; box-shadow:0 2px 8px rgba(11,26,43,.35); align-items:center; justify-content:center; }
 .sc-peek-on #scPeekX{ display:flex; }
-@media (orientation:landscape) and (max-height:600px){ .sc-peek-on .app{ top:0; border-radius:0; } #scPeekX{ top:8px; } }
+@media (orientation:landscape) and (max-height:600px){
+  .sc-peek-on .app{ top:0; width:min(100%,900px); border-radius:0; overflow:hidden; padding-bottom:0; max-width:none; }
+  .sc-peek-on #profileContent{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); height:100%; box-sizing:border-box; padding-top:60px; }
+  .sc-peek-on .app::before{ content:'Boat Profile'; position:absolute; left:0; right:0; top:0; height:56px; z-index:2; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; font-size:24px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+  .sc-peek-on .pf-left, .sc-peek-on .pf-right{ display:block; height:100%; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .sc-peek-on .pf-right{ padding-bottom:260px; }
+  .sc-peek-on .hero{ height:96px; }
+  .sc-peek-on #dockSpacer{ height:24px !important; }
+  .sc-peek-on .dock{ left:calc(50% - min(50vw,450px) + min(100vw,900px) * 5 / 11); right:auto; width:calc(min(100vw,900px) * 6 / 11); }
+  .sc-peek-on .dock-inner{ max-width:none; margin:0; }
+  #scPeekX{ top:6px; right:max(12px, calc(50% - 450px + 12px)); width:44px; height:44px; background:var(--navy); box-shadow:none; z-index:130; }
+}
 .sc-btns{ display:flex; gap:8px; }
 .sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 136px repeat(32,46px); }
 .port .mm-lbl.zones{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; grid-template-rows:auto 1fr; }
@@ -609,7 +621,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200554';
+const BUILD_VERSION = '202612200603';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1682,7 +1694,7 @@ function renderBoatProfile(){
   const shownDone = completed.slice(0, showAllCompleted_ ? completed.length : 5);
 
   wrap.innerHTML =
-    hero +
+    '<div class="pf-left">' + hero +
     '<div class="title-card">' +
       '<button class="card-edit" aria-label="Edit boat details" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')">'+ic_(I_.pencil, 18)+'</button>' +
       '<h1 class="boat-name">'+esc(title)+'</h1>' +
@@ -1692,7 +1704,7 @@ function renderBoatProfile(){
         '<button class="pill loc" onclick="openLocationSheet('+jsArg(boat.boatId)+')">'+ic_(I_.mapPin, 16)+esc(locLabel)+'</button>' +
         '<span class="pill wo">'+esc(woPill)+'</span>' +
       '</div>' +
-    '</div>' +
+    '</div></div><div class="pf-right">' +
     '<section class="section"><div class="section-head"><span class="label">To do · '+openTasks.length+'</span></div>' +
       (openTasks.length ? '<div>'+taskRows+'</div>' : '<div class="empty">Nothing open on this boat.</div>') +
     '</section>' +
@@ -1713,7 +1725,7 @@ function renderBoatProfile(){
           (completed.length > 5 && !showAllCompleted_ ? '<button class="more-btn" onclick="showAllCompleted_=true;renderBoatProfile()">Show all '+completed.length+'</button>' : '')
         : '<div class="empty">No completed tasks yet.</div>') +
     '</section>' +
-    '<div id="dockSpacer" style="height:160px"></div>';
+    '<div id="dockSpacer" style="height:160px"></div></div>';
   renderDock_(boat);
 }
 let showAllCompleted_ = false;
@@ -2761,7 +2773,7 @@ function openSlipChart_(){
   renderSlipChart_(true);
 }
 function scNat_(){ return window.innerWidth > window.innerHeight && window.innerHeight <= 600; }
-function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); ov._key = (nat ? 'n' : 'm' + window.scManual_); }
+function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); const nk = (nat ? 'n' : 'm' + window.scManual_); const isTl = nat || window.scTurn_ !== 0; if (ov._key !== nk) { ov.classList.toggle('collapsed', isTl); const tg = document.getElementById('scTg'); if (tg) tg.setAttribute('aria-expanded', String(!isTl)); } ov._key = nk; }
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
 function closeSlipChart_(){ closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
