@@ -580,7 +580,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200518';
+const BUILD_VERSION = '202612200519';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2021,7 +2021,7 @@ function noteOptionsHtml_(){
   const linkTask = linkTaskForBoat_(currentProfileBoatId);
   const linked = linkTask && currentSheet_.linkTask !== false;
   return '<div class="chip-row">' +
-    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.clock, 16, 2.25)+esc(linkTask.name)+(linked ? ' '+ic_(I_.x, 12, 2.5) : '')+'</button>' : '') +
+    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" aria-pressed="'+!!linked+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to '+esc(linkTask.name)+'</button>' : '') +
     '<button class="chip'+(currentSheet_.pin ? ' on' : '')+'" aria-pressed="'+!!currentSheet_.pin+'" onclick="currentSheet_.pin=!currentSheet_.pin;renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to boat</button></div>';
 }
 async function togglePin_(noteId){
