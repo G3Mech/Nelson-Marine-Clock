@@ -65,6 +65,19 @@
   .auto-task-badge b{ color:var(--slate); font-weight:700; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; margin-right:8px; }
   .btn.big{ width:100%; padding:15px 0; font-size:15px; margin-top:18px; }
 
+  /* Posting pop-up: brass ring while saving, then a check once the Sheet shows the work */
+  .post-pop{ position:fixed; inset:0; background:rgba(11,26,43,.45); display:flex; align-items:center; justify-content:center; z-index:9000; }
+  .post-pop .pp-card{ background:#fff; border-radius:14px; padding:28px 32px 22px; width:340px; max-width:90vw; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .post-pop .pp-ring{ width:64px; height:64px; margin:0 auto 14px; border-radius:50%; border:6px solid #efe3c6; border-top-color:var(--brass); animation:ppSpin .9s linear infinite; }
+  .post-pop .pp-ok, .post-pop .pp-bad{ width:64px; height:64px; margin:0 auto 14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; animation:ppPop .25s ease-out; }
+  .post-pop .pp-ok{ background:var(--brass); color:#2b1d00; }
+  .post-pop .pp-bad{ background:#fbe9e7; color:var(--danger); border:3px solid var(--danger); }
+  .post-pop .pp-title{ font-size:18px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .post-pop .pp-text{ font-size:14px; color:#4a5a6e; line-height:1.4; }
+  .post-pop .pp-text ul{ text-align:left; margin:8px 0 0; padding-left:18px; }
+  .post-pop .btn{ margin-top:16px; width:100%; }
+  @keyframes ppSpin{ to{ transform:rotate(360deg); } }
+  @keyframes ppPop{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
   .review-box{ margin-top:18px; border:1.5px solid var(--pause-blue); border-radius:10px; padding:16px 18px; background:#f3f8fb; }
   .billing-row{ display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:8px; padding:11px 14px; margin-bottom:8px; cursor:pointer; background:var(--white); }
   .billing-row:hover{ background:var(--paper); }
@@ -1327,7 +1340,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202345';
+const BUILD_VERSION = '202612202350';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -2155,13 +2168,70 @@ function reviewAssign(){
     '</div>';
 }
 
+// The posting pop-up (Gordon, Dec 20 2026): a brass ring while the work
+// order saves and the page re-reads the Sheet, then a check once the boat's
+// list on the Sheet matches what was sent. A mismatch says what's off.
+const postPop_ = {
+  el: null,
+  open(title){
+    this.close();
+    const d = document.createElement('div');
+    d.className = 'post-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite');
+    d.innerHTML = '<div class="pp-card"><div class="pp-ring" aria-hidden="true"></div><div class="pp-title">' + esc(title) + '</div><div class="pp-text">Sending to the Sheet…</div></div>';
+    document.body.appendChild(d); this.el = d;
+  },
+  step(text){ if (this.el) this.el.querySelector('.pp-text').textContent = text; },
+  finish(ok, title, html){
+    if (!this.el) return;
+    this.el.querySelector('.pp-card').innerHTML =
+      (ok ? '<div class="pp-ok" aria-hidden="true">&#10003;</div>' : '<div class="pp-bad" aria-hidden="true">!</div>') +
+      '<div class="pp-title">' + esc(title) + '</div><div class="pp-text">' + html + '</div>' +
+      '<button type="button" class="btn primary">OK</button>';
+    const b = this.el.querySelector('button'); b.addEventListener('click', () => this.close()); b.focus();
+  },
+  close(){ if (this.el){ this.el.remove(); this.el = null; } }
+};
+// Checks the freshly loaded Sheet data against what was posted: the boat's
+// work order #, and every task on its list in the order sent (new tasks by
+// name, carried tasks by id, keeping their own WO #).
+function verifyPosted_(boatId, workOrder, sent){
+  const probs = [];
+  const boat = boatById(boatId);
+  if (!boat) probs.push('The boat isn\'t on the Sheet.');
+  else if (workOrder && boat.currentWorkOrder !== workOrder) probs.push('The boat shows ' + (boat.currentWorkOrder || 'no work order') + ', not ' + workOrder + '.');
+  const list = (DATA.tasks || []).filter(t => t.boatId === boatId).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const used = {};
+  let lastPos = -1, outOfOrder = false;
+  sent.forEach(s => {
+    const i = list.findIndex((t, k) => !used[k] && (s.keepId ? t.taskId === s.keepId : (t.name === s.name && (!workOrder || t.workOrder === workOrder))));
+    if (i < 0){ probs.push('Missing: ' + (s.name || 'a task') + '.'); return; }
+    used[i] = true;
+    if (i < lastPos) outOfOrder = true;
+    lastPos = i;
+  });
+  if (outOfOrder) probs.push('The tasks are in a different order than sent.');
+  return { ok: probs.length === 0, probs: probs, count: list.length };
+}
+function showVerify_(boatId, workOrder, sent){
+  const v = verifyPosted_(boatId, workOrder, sent);
+  const carried = sent.filter(s => s.keepId).length;
+  if (v.ok){
+    postPop_.finish(true, 'Work order posted',
+      esc(workOrder || 'The work order') + ' is on the Sheet with ' + (sent.length - carried) + ' new task(s)' +
+      (carried ? ' and ' + carried + ' carried over' : '') + ', in order. The techs can see it.');
+  } else {
+    postPop_.finish(false, 'Saved, but it doesn\'t match',
+      'The Sheet doesn\'t show everything that was sent:<ul>' + v.probs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>Check the boat page before telling the techs.');
+  }
+}
 async function confirmAssign(){
   const rawLoc = document.getElementById('assignLoc').value;
   const locationId = isSlipKey_(rawLoc) ? rawLoc : '';
   const workOrder = woValue_(document.getElementById('assignWO').value);
   const tasks = collectTaskDrafts().map(t => t.keepId ? { keepId: t.keepId, name: t.name } : { name: t.name, billMode: t.billMode, priority: t.priority });
   const fromLoc = boatOriginalLocation;
-
+  let posted = false;
+  postPop_.open('Posting the work order');
   // Previously nothing here was wrapped in error handling -- if any step
   // failed (a thrown server error, a stale reference, anything), the
   // button click would just silently do nothing with no visible sign of
@@ -2225,10 +2295,15 @@ async function confirmAssign(){
       await run('adminMarkQBImportUsed', pendingQBImportId);
       pendingQBImportId = null;
     }
+    postPop_.step('Checking the Sheet…');
     await loadAll();
-    alert('Saved. The techs can see the new work order.');
+    posted = true;
+    showVerify_(boatId, workOrder, tasks);
   } catch (err) {
+    postPop_.close();
     alert('Something went wrong posting this work order: ' + (err && err.message ? err.message : err));
+  } finally {
+    if (!posted) postPop_.close();
   }
 }
 // Abandoning the review here means whatever was pre-filled from a
@@ -2587,6 +2662,8 @@ async function postQBImport(){
   if (warns.length && !confirm(warns.join('\n\n') + '\n\nPost anyway?')) return;
 
   st.posting = true; renderQBPost();
+  postPop_.open('Posting the work order');
+  let postedBoat = '';
   try {
     let customerId = st.customerId;
     if (customerId === '__new__'){
@@ -2607,16 +2684,19 @@ async function postQBImport(){
       tasks: tasks
     });
     if (result && result.error) throw new Error(result.error);
+    postedBoat = boatId;
     await run('adminMarkQBImportUsed', st.importId);
   } catch (err) {
+    postPop_.close();
     st.posting = false; renderQBPost();
     alert('Could not post this work order: ' + (err && err.message ? err.message : err));
     return;
   }
   closeQBImportDetail();
+  postPop_.step('Checking the Sheet…');
   await loadAll();
   await loadQBImportsTab();
-  alert('Posted. The techs will see it on their phones at the next refresh.');
+  showVerify_(postedBoat, imp.qbNum ? ('WO #' + imp.qbNum) : '', tasks);
 }
 
 // ---- Edit: fix the customer name and tasks before posting ----
