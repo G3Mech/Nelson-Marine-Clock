@@ -1305,7 +1305,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201745';
+const BUILD_VERSION = '202612201800';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1882,7 +1882,7 @@ function populateAssignLocSelect(){
     '<optgroup label="Lift well and Sluethway">' + Object.keys(LOC_NAME_).map(k => '<option value="'+k+'">'+LOC_NAME_[k]+'</option>').join('') + '</optgroup>' +
     '<optgroup label="Slips">' + slips.map(l => {
       const d = describeLocation(l);
-      return '<option value="'+esc(l.slipId)+'">'+esc(slipDisp_(l.slipId))+(l.boatId ? ' — '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'') : ' — empty')+'</option>';
+      return '<option value="'+esc(l.slipId)+'">Slip: '+esc(slipDisp_(l.slipId))+(l.boatId ? ' — '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'') : ' — empty')+'</option>';
     }).join('') + '</optgroup>';
   if (prevVal) sel.value = prevVal;
 }
