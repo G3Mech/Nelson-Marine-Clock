@@ -155,6 +155,8 @@
   .mv-chip small{ font-size:12px; font-weight:800; letter-spacing:.1em; } .mv-chip b{ font-size:28px; }
   .mv-chip.now{ background:#fde8e2; border:3px solid #c2492b; color:#7a2410; } .mv-chip.go{ background:#dcf2e3; border:3px solid #2f8f4e; color:#14532d; }
   .mv-arrow{ font-size:32px; color:#5b6b7e; }
+  #moveBriefOverlay{ z-index:595 !important; }
+  .mv-brief .mm-slip, .mv-brief .mm-sec{ pointer-events:none; }
   .mv-map .slip-chart-canvas.marina{ position:relative; }
   .mv-arrow-svg{ position:absolute; left:0; top:0; pointer-events:none; z-index:5; overflow:visible; }
   .mm-slip.cur, .mm-sec.cur{ border:5px solid #c2492b !important; box-shadow:0 0 0 8px rgba(194,73,43,.4) !important; animation:mvpulseR 1.4s ease-in-out infinite; position:relative; z-index:2; }
@@ -1015,7 +1017,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200106';
+const BUILD_VERSION = '202612200112';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3039,10 +3041,10 @@ function askWho_(action, exclude){ whoExclude_ = exclude || []; pendingWhoamiAct
 function sbStart(taskId){
   const t = findTaskById(taskId); if (!t) return;
   askWho_(() => {
-    if (clocksOn_()){ clockIn_(t, currentEmployee); render(); return; }
+    if (clocksOn_()){ clockIn_(t, currentEmployee); render(); openMoveBrief_(t); return; }
     if (t.status === 'active' && t.activeEmployee && t.activeEmployee !== currentEmployee && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
     (DATA.tasks || []).forEach(o => { if (o.taskId !== taskId && o.status === 'active' && o.activeEmployee === currentEmployee) pauseTask(o); });
-    startTask(t);
+    startTask(t); openMoveBrief_(t);
   }, t.status === 'active' ? namesOn_(t) : []);
 }
 function sbPause(taskId, who){
@@ -3053,7 +3055,7 @@ function sbPause(taskId, who){
 // ---- Done review: final look at the work (time, parts, notes) before it is submitted ----
 let doneRev_ = null, doneRevTimer_ = null;
 // A move task changes where the boat is (launch, haul and block, haul to trailer). Set t.moveType, or name it Launch / Haul ...
-function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul)/i.test(t.name || ''))); }
+function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul|move)/i.test(t.name || ''))); }
 function slipDisp_(slipId){
   const n = parseInt((String(slipId).match(/\d+/) || ['0'])[0], 10);
   if (marinaPreset_()) for (const pr of MM_PIERS_) for (const k of pr.labels) if (pr.base + k === n) return MM_NAMES_[pr.pier + k] || (pr.pier + k);
@@ -3120,13 +3122,29 @@ function fitMvMap_(c){
   mapZoomInit_(c, cv, () => fit, z => { mvZoomKeep_ = z; });
 }
 function moveTarget_(t){
-  const name = String((t && t.name) || ''), esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const full = String((t && t.name) || ''), tm = full.match(/\bto\b(?![\s\S]*\bto\b)([\s\S]*)$/i), name = tm ? tm[1] : full, esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const hit = n => new RegExp('(^|[^A-Za-z0-9])' + esc2(n) + '([^A-Za-z0-9]|$)', 'i').test(name);
   let best = null;
   (DATA.locations || []).forEach(l => { const n = slipDisp_(l.slipId); if (hit(n) && (!best || n.length > best.n.length)) best = { key: 'slip:' + l.slipId, n }; });
   Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
   return best;
 }
+function curLabel_(boat){
+  const cur = boat && slipForBoat(boat.boatId);
+  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
+}
+// Shown when a move task starts: where the boat is, where it is going, and an arrow between them.
+function openMoveBrief_(t){
+  const boat = boatById(t.boatId), tgt = moveTarget_(t); if (!boat || !tgt || !isMoveTask_(t) || !marinaPreset_()) return;
+  let ov = document.getElementById('moveBriefOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'moveBriefOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">' + esc(boat.boatName || boat.model || 'Boat') + '</div><div class="sbp-sub">' + esc(t.name) + '</div></div></div>' +
+    '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
+    '<div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div></div>' +
+    '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
+  ov.style.display = 'flex'; scrollMvMap_();
+}
+function closeMoveBrief_(){ const ov = document.getElementById('moveBriefOverlay'); if (ov) ov.style.display = 'none'; }
 function drawMvArrow_(c){
   const cv = c.querySelector('.slip-chart-canvas'); if (!cv) return;
   const old = cv.querySelector('.mv-arrow-svg'); if (old) old.remove();
