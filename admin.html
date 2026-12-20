@@ -548,7 +548,7 @@
   <div class="missing-wo-section">
     <p class="subtext">Finished work on boats with no work order yet. Assign a work order to the boat and the work is added to its bill automatically.</p>
     <div id="missingWoBox" class="missing-wo-box" style="display:none;">
-      <div class="missing-wo-title">Missing Work Orders</div>
+      <div class="missing-wo-title">Missing Work Orders (Billable Time with No W.O.)</div>
       <div id="missingWoList"></div>
     </div>
     <div id="missingWoDetail"></div>
@@ -1292,7 +1292,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201400';
+const BUILD_VERSION = '202612201415';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
