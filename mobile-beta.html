@@ -43,7 +43,7 @@
   .statusbar{ position:sticky; top:0; z-index:40; background:var(--nav); color:var(--label); font-size:13px; padding:8px 16px; padding-top:max(8px, env(safe-area-inset-top)); display:flex; align-items:center; gap:8px; }
   .statusbar .grow{ flex:1; }
   .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
-  .dot.on{ background:#4fd18b; } .dot.off{ background:#e0705a; } .dot.connecting{ background:#a9b7c0; }
+  .dot.on{ background:#4fd18b; } .dot.off{ background:#e5484d; } .dot.connecting{ background:#e5484d; }
   .beta-tag{ font-size:13px; font-weight:600; color:var(--brass); letter-spacing:.08em; }
   .stale-strip, .build-stale-strip{ display:none; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; font-size:13px; }
   .stale-strip{ background:var(--stop); color:#ffe9e5; }
@@ -659,7 +659,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200730';
+const BUILD_VERSION = '202612200735';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1139,7 +1139,15 @@ function applyQueuedClocks_(d){
     }
   });
 }
-async function refreshData(){
+let refreshing_ = null;
+function refreshData(){
+  // One refresh at a time. The server can take several seconds to answer; piling a
+  // new request on top every 15 s just makes every one of them slower.
+  if (refreshing_) return refreshing_;
+  refreshing_ = refreshData_().finally(() => { refreshing_ = null; });
+  return refreshing_;
+}
+async function refreshData_(){
   try{
     const json = await fetchAllData();
     json.tasks = mergeFetchedTasks(json.tasks);
