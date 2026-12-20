@@ -149,7 +149,6 @@
   .overlay{ position:fixed; inset:0; background:rgba(11,26,43,.55); z-index:60; display:none; align-items:flex-end; justify-content:center; }
   .overlay.show{ display:flex; }
   .overlay, .sheet, .menu{ overscroll-behavior:contain; }
-  html:has(.overlay.show), body:has(.overlay.show), html:has(.menu.show), body:has(.menu.show), html:has(.viewer.show), body:has(.viewer.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab{ width:40px; height:4px; border-radius:2px; background:var(--line); align-self:center; flex-shrink:0; }
   .sheet-head{ display:flex; align-items:center; gap:8px; }
@@ -573,7 +572,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200459';
+const BUILD_VERSION = '202612200505';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1187,11 +1186,9 @@ document.getElementById('boatSearch').addEventListener('blur', () => {
   setTimeout(() => { document.getElementById('searchSuggestions').classList.remove('show'); }, 150);
 });
 
-// Keep the page behind a pop-up from scrolling: a drag that starts on the
-// dimmed backdrop (not inside the sheet) is ignored, and the :has() rule
-// above locks the page itself while any pop-up is showing.
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.classList && (t.classList.contains('overlay') || t.classList.contains('viewer')) && t.classList.contains('show')) e.preventDefault(); }, { passive: false });
-
+// Page behind a pop-up: overscroll-behavior:contain in the stylesheet keeps a
+// pop-up's scrolling from chaining into the page (no touch listeners or body
+// lock -- those can stop pop-ups scrolling on iPhones).
 function openBoatProfile(boatId){
   currentProfileBoatId = boatId;
   saveSearchProfileBoatId(boatId);
