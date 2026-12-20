@@ -153,6 +153,7 @@
   .mm-slip.cur{ border-style:dashed; border-color:var(--brass); } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
   .mv-map{ max-height:50vh; overflow:auto; border:2px solid #c9d9ea; border-radius:14px; background:#e6eff8; margin-bottom:16px; -webkit-overflow-scrolling:touch; }
   .mv-map .slip-chart-canvas.marina{ zoom:.6; border:none; border-radius:0; }
+  .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   .map-vp.on{ display:flex; overflow:auto; touch-action:none; border-radius:18px; -webkit-overflow-scrolling:touch; }
   .map-vp.on .slip-chart-canvas.marina{ margin:auto; flex:none; }
   .sbp.mv-wide{ width:98vw; height:96vh; max-height:96vh; }
@@ -964,7 +965,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200020';
+const BUILD_VERSION = '202612200021';
 const REFRESH_MS = 15000;
 
 let DATA = null;
