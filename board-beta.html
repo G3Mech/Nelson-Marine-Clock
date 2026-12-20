@@ -186,7 +186,7 @@
   .mm-lbl.zones{ flex-direction:column; align-items:stretch; justify-content:stretch; padding:0; overflow:hidden; }
   .mm-sec{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px; min-height:0; }
   .mm-sec + .mm-sec{ border-top:3px dotted #8a97a6; }
-  .mm-sec span{ font-size:10px; opacity:.8; }
+  .mm-sec span{ font-size:13px; font-weight:800; opacity:1; }
   .mm-boat{ background:var(--navy); color:#fff; border-radius:8px; padding:6px 8px; font-size:12px; font-weight:700; text-transform:none; letter-spacing:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; max-width:100%; }
   .mm-sec.dropok{ background:var(--brass-tint); box-shadow:inset 0 0 0 3px var(--brass); } .mm-sec.dropno{ box-shadow:inset 0 0 0 3px #c2492b; }
   .mm-sec.pick{ cursor:pointer; } .mm-sec.off{ opacity:.5; cursor:not-allowed; } .mm-sec.cur{ box-shadow:inset 0 0 0 3px var(--brass); } .mm-sec.sel{ background:var(--brass); color:var(--brass-ink); }
@@ -984,7 +984,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200046';
+const BUILD_VERSION = '202612200047';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2589,7 +2589,7 @@ const MM_DECOR_ = [
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
-const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1 }, LOC_NAME_ = { liftwell1: 'Lift well 1', liftwell2: 'Lift well 2', sluice1: 'Sluethway 1', sluice2: 'Sluethway 2', sluice3: 'Sluethway 3' };
+const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' };
 function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
 function marinaHtml_(pick){
   const byNum = {};
@@ -3078,7 +3078,7 @@ function fitMvMap_(c){
 function scrollMvMap_(){ setTimeout(() => { const c = document.getElementById('mvMap'); if (!c) return; fitMvMap_(c); const e = c.querySelector('.mm-slip.sel') || c.querySelector('.mm-slip.cur'); if (!e) return; const cr = c.getBoundingClientRect(), er = e.getBoundingClientRect(); c.scrollTop += er.top - cr.top - cr.height / 2; c.scrollLeft += er.left - cr.left - cr.width / 2; }, 30); }
 function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
-  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'Lift well 1', liftwell2: 'Lift well 2', sluice1: 'Sluethway 1', sluice2: 'Sluethway 2', sluice3: 'Sluethway 3' }[String((boat && boat.locType) || '')] || 'Yard');
+  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
