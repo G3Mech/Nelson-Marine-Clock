@@ -538,7 +538,7 @@
 
   <label>Work order #</label>
   <div style="display:flex;align-items:center;gap:8px;"><span style="flex:none;white-space:nowrap;font-size:15px;font-weight:700;color:var(--slate);">WO #</span>
-    <input type="text" id="assignWO" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="4471" oninput="this.value=this.value.replace(/\D/g,'')" onblur="onWorkOrderBlur()" onfocus="this.select();"></div>
+    <input type="text" id="assignWO" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="New WO #" oninput="this.value=this.value.replace(/\D/g,'')" onblur="onWorkOrderBlur()" onfocus="this.select();"></div>
 
   <label>Boat is now at</label>
   <div style="display:flex;gap:8px;align-items:center;">
@@ -1340,7 +1340,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612202350';
+const BUILD_VERSION = '202612202355';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -2003,10 +2003,9 @@ function onBoatChange(){
     }
     boatOriginalLocation = boatWhereKey_(val);
     document.getElementById('assignLoc').value = boatOriginalLocation;
-    // Auto-fill with this boat's existing work order, if it has one --
-    // the field stays editable (see onfocus below), so typing a new
-    // number just replaces it for a fresh work order.
-    document.getElementById('assignWO').value = (boat && boat.currentWorkOrder) ? woDigits_(boat.currentWorkOrder) : '';
+    // The WO # is NOT pre-filled with the boat's current work order any more:
+    // saving here starts a NEW work order (the unfinished tasks carry over and
+    // keep their own WO #), so the office types the new number.
   } else {
     boatOriginalLocation = null;
     document.getElementById('assignLoc').value = '';
