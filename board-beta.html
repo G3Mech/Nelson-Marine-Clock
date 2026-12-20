@@ -1021,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200127';
+const BUILD_VERSION = '202612200131';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3167,7 +3167,7 @@ function openMoveBrief_(t){
   if (!slipForBoat(boat.boatId) || String(tgt.key).indexOf('slip:') !== 0) return;
   let ov = document.getElementById('moveBriefOverlay');
   if (!ov){ ov = document.createElement('div'); ov.id = 'moveBriefOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
-  ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">' + esc(boat.boatName || boat.model || 'Boat') + '</div><div class="sbp-sub">' + esc(t.name) + '</div></div></div>' +
+  ov.innerHTML = '<div class="sbp mv-wide mv-brief"><div class="sbp-head"><div><div class="sbp-title">Dockside Briefing</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; ' + esc(t.name) + '</div></div></div>' +
     '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(curLabel_(boat)) + '</b></div><div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgt.n) + '</b></div></div>' +
     '<div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: t.boatId, sel: '', tgt: tgt.key }) + '</div></div></div>' +
     '<div class="sbp-actions" style="margin-top:8px"><button class="sbp-save" style="flex:1" onclick="closeMoveBrief_()">Got it</button></div></div></div>';
