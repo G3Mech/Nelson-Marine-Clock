@@ -540,7 +540,7 @@
   .run-empty{ color:var(--muted); }
   /* boat pop-up */
   #whoamiOverlay .who-sheet{ width:min(640px, 92vw); max-width:640px; padding:28px; border-radius:24px; background:#fff; box-shadow:0 24px 64px rgba(11,26,43,.35); }
-  .who-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .who-head{ display:flex; align-items:center; justify-content:center; text-align:center; margin-bottom:20px; }
   .who-head h3{ margin:0; font-size:26px; font-weight:700; color:var(--ink); }
   .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; cursor:pointer; }
   #whoamiButtons{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:16px; }
@@ -767,7 +767,7 @@
 
 <div class="overlay" id="whoamiOverlay" style="display:none;">
   <div class="sheet who-sheet">
-    <div class="who-head"><h3>Who's working?</h3><button class="who-x" id="whoamiCloseBtn" aria-label="Close">&times;</button></div>
+    <div class="who-head"><h3>Who's working?</h3></div>
     <div id="whoamiButtons"></div>
   </div>
 </div>
@@ -1050,7 +1050,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612201001';
+const BUILD_VERSION = '202612201005';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3605,7 +3605,6 @@ closeBoatProfile = function(){
   render();
 };
 function closeWho_(){ document.getElementById('whoamiOverlay').style.display = 'none'; pendingWhoamiAction = null; }
-document.getElementById('whoamiCloseBtn').addEventListener('click', closeWho_);
 document.getElementById('whoamiOverlay').addEventListener('click', e => { if (e.target.id === 'whoamiOverlay') closeWho_(); });
 document.getElementById('profileView').addEventListener('click', e => { if (e.target.id === 'profileView') closeBoatProfile(); });
 const renderClassic_ = render;
@@ -3982,7 +3981,7 @@ sbAddPart = function(boatId){
     if (c.contains('tc-pause') || c.contains('tc-resume')) return null;               // timer cards: own sounds
     if (c.contains('sb-act')) return /^reopen/.test(txt) ? 'reopen' : null;                                                                       // Start / Resume / Join / Done: own sounds
     if (c.contains('name-btn')) return 'pick';
-    if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt) || b.id === 'whoamiCloseBtn') return 'close';
+    if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt)) return 'close';
     if (c.contains('bp-pinbtn')) return 'pin';
     if (c.contains('bp-plus') || c.contains('sbp-add')) return 'add';
     if (c.contains('sbp-save')) return 'confirm';

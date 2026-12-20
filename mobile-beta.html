@@ -268,7 +268,9 @@
   #nameButtons .name-btn{ height:auto; min-height:136px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px 8px; border:2px solid var(--line); border-radius:20px; font-size:20px; font-weight:700; margin:0; text-align:center; }
   #nameButtons .name-btn::before{ content:attr(data-initial); width:56px; height:56px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:26px; flex:none; }
   #nameButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
-  #setupOverlay .sheet-head{ display:flex; align-items:center; justify-content:space-between; }
+  #setupOverlay{ align-items:center; padding:16px; box-sizing:border-box; }
+  #setupOverlay .sheet{ border-radius:24px; max-height:calc(100dvh - 32px); max-height:calc(100vh - 32px); }
+  #setupOverlay .sheet-head{ display:flex; align-items:center; justify-content:center; text-align:center; padding:8px 0 16px; }
   .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; flex:none; }
 
 
@@ -514,8 +516,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 </div>
 
 <div class="overlay" id="setupOverlay"><div class="sheet">
-  <div class="grab"></div>
-  <div class="sheet-head"><h2>Who's working?</h2><button class="who-x" id="setupCloseBtn" aria-label="Close">&times;</button></div>
+  <div class="sheet-head"><h2>Who's working?</h2></div>
   <div id="nameButtons"></div>
 </div></div>
 
@@ -709,7 +710,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612201001';
+const BUILD_VERSION = '202612201005';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1329,10 +1330,10 @@ function fmtElapsed(ms){
 
 // ======================= identity (shared with index.html) =======================
 let pendingAfterSignIn = null;
-function openSetup(){
+function renderSetupButtons_(){
   nameButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
-    '<button class="name-btn" data-name="'+esc(n)+'" data-initial="'+esc(String(n).charAt(0).toUpperCase())+'">'+esc(n)+'</button>').join('');
-  const sx = document.getElementById('setupCloseBtn'); sx.style.display = currentUser ? '' : 'none'; sx.onclick = () => { overlay.style.display = 'none'; pendingAfterSignIn = null; };
+    '<button class="name-btn" data-name="'+esc(n)+'" data-initial="'+esc(String(n).charAt(0).toUpperCase())+'">'+esc(n)+'</button>').join('') ||
+    '<div class="muted" style="grid-column:1 / -1;text-align:center;padding:16px 0">Loading…</div>';
   nameButtons.querySelectorAll('.name-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       saveCurrentUser(btn.dataset.name);
@@ -1344,8 +1345,13 @@ function openSetup(){
       if (pendingAfterSignIn){ const fn = pendingAfterSignIn; pendingAfterSignIn = null; fn(); }
     });
   });
+}
+function openSetup(){
+  renderSetupButtons_();
   overlay.style.display = 'flex';
 }
+// Tap outside the card to close it, once someone is signed in.
+overlay.addEventListener('click', (e) => { if (e.target === overlay && currentUser){ overlay.style.display = 'none'; pendingAfterSignIn = null; } });
 function requireUser(action){
   if (currentUser){ action(); return; }
   pendingAfterSignIn = action;
@@ -2930,7 +2936,13 @@ function boot(){
   // Ask the server and start the timers first, so a drawing problem with
   // the saved copy can never stop the page from connecting.
   if (cached){ applyQueuedClocks_(cached); DATA = cached; }
-  refreshData().then(() => { try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); } });
+  refreshData().then(() => {
+    try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); }
+    // The names arrive with the data: fill in the picker if it's already up.
+    if (overlay.style.display === 'flex' && !currentUser) renderSetupButtons_();
+  });
+  // Nobody signed in on this phone yet (right after the crew passcode): ask who's working.
+  if (!currentUser && getCrewKey()){ openSetup(); }
   setInterval(refreshData, 15000);
   setInterval(tickTimers, 1000);
   flushQueue();
