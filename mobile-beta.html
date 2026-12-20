@@ -643,7 +643,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200622';
+const BUILD_VERSION = '202612200624';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2839,7 +2839,7 @@ function renderSlipChart_(first){
     scZoom_ = window.MM_PORTRAIT_ ? Math.max((vp.clientWidth - 8) / w, 0.5) : Math.max(scFit_, 0.45);
     cv.style.zoom = String(scZoom_);
     mapZoomInit_(vp, cv, () => scFit_, z => { scZoom_ = z; });
-    vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) * (window.MM_PORTRAIT_ ? 0.5 : 0.62)); vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) * (window.MM_PORTRAIT_ ? 0.62 : 0.55)); if (window.scPick_){ const cu = cv.querySelector('.mm-slip.cur, .mm-sec.cur'); if (cu) setTimeout(() => cu.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }), 80); }
+    vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) * (window.MM_PORTRAIT_ ? 0.5 : 0.62)); vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) * (window.MM_PORTRAIT_ ? 0.62 : 0.55)); if (window.scPick_){ const cu = cv.querySelector('.mm-slip.cur, .mm-sec.cur'); if (cu){ const go = () => { const c2 = document.querySelector('#scCanvas .mm-slip.cur, #scCanvas .mm-sec.cur'); if (c2) c2.scrollIntoView({ block: 'center', inline: 'center' }); }; go(); setTimeout(go, 120); setTimeout(go, 500); } }
   }
   if (window.scPick_){
     const pk = window.scPick_, pc = (k, label) => '<button class="sc-chip' + (pk.sel === k ? ' on' : '') + '" onclick="pickDest_(\'' + k + '\')">' + label + '</button>';
