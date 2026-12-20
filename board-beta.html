@@ -1021,7 +1021,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612200137';
+const BUILD_VERSION = '202612200141';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -3241,9 +3241,22 @@ function drawMvArrow_(c){
   const cr = cv.getBoundingClientRect(), z = cr.width / cv.offsetWidth || 1;
   const ctr = e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - cr.left) / z, y: (r.top + r.height / 2 - cr.top) / z }; };
   const p = ctr(a), q = ctr(b), d = mvRoute_(cv, cr, z, a, b, p, q);
-  // How far to go, in slips: 50px across a slip, 60px down one.
-  const hx = Math.round(Math.abs(q.x - p.x) / 50), vy = Math.round(Math.abs(q.y - p.y) / 60), parts = [];
-  if (hx) parts.push(hx + (hx === 1 ? ' Slip' : ' Slips') + ' to the ' + (q.x > p.x ? 'Right' : 'Left'));
+  // How many slips along the same dock, as seen standing on that dock facing the boats.
+  const rc = e => { const r = e.getBoundingClientRect(); return { l: (r.left - cr.left) / z, t: (r.top - cr.top) / z, r: (r.right - cr.left) / z, b: (r.bottom - cr.top) / z }; };
+  const ra = rc(a), rb = rc(b), parts = [], docks = Array.prototype.filter.call(cv.children, e => /mm-dock/.test(e.className)).map(e => Object.assign(rc(e), { e }));
+  const gapTo = (r, d) => Math.max(0, d.l - r.r, r.l - d.r) + Math.max(0, d.t - r.b, r.t - d.b);
+  const dockOf = r => { let best = null, bg = 1e9; docks.forEach(d => { const g = gapTo(r, d) - 0.01 * (Math.max(0, Math.min(d.r, r.r) - Math.max(d.l, r.l)) + Math.max(0, Math.min(d.b, r.b) - Math.max(d.t, r.t))); if (g < bg){ bg = g; best = d; } }); return bg < 24 ? best : null; };
+  const bothSlips = a.classList.contains('mm-slip') && b.classList.contains('mm-slip');
+  // Both boats must sit along one dock: take a's dock, and if b isn't on it try b's dock.
+  let da = bothSlips ? dockOf(ra) : null;
+  if (da && gapTo(rb, da) >= 24) da = dockOf(rb) && gapTo(ra, dockOf(rb)) < 24 ? dockOf(rb) : null;
+  if (da){
+    const f = da.t >= ra.b - 6 ? [0, -1] : da.b <= ra.t + 6 ? [0, 1] : da.l >= ra.r - 6 ? [-1, 0] : [1, 0];
+    const horiz = f[1] !== 0, ax = horiz ? 'x' : 'y', cross = horiz ? 'y' : 'x', sgn = Math.sign(q[ax] - p[ax]);
+    const n = Array.prototype.filter.call(cv.querySelectorAll('.mm-slip'), e => { const c2 = rc(e), m = { x: (c2.l + c2.r) / 2, y: (c2.t + c2.b) / 2 }; return Math.abs(m[cross] - p[cross]) < 14 && (m[ax] - p[ax]) * sgn > 4 && (q[ax] - m[ax]) * sgn > -4; }).length;
+    const mv = horiz ? [sgn, 0] : [0, sgn], right = [-f[1], f[0]], dot = mv[0] * right[0] + mv[1] * right[1];
+    if (n) parts.push(n + (n === 1 ? ' Slip' : ' Slips') + ' to the ' + (dot > 0 ? 'Right' : 'Left'));
+  }
   // Label sits directly above the longest straight stretch of the arrow, in the same dark navy.
   let lab = '';
   if (parts.length){
