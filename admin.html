@@ -1340,7 +1340,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612210005';
+const BUILD_VERSION = '202612210010';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1832,7 +1832,7 @@ function renderTaskDrafts(){
   { // + Launch is only offered while the boat would be on land at that point
     const lastRow = taskDrafts[taskDrafts.length - 1];
     const spot = (lastRow && lastRow.kind === 'task' && !(lastRow.name || '').trim()) ? route.before[taskDrafts.length - 1] : route.end;
-    const ok = canLaunchFrom_(spot), ab = document.getElementById('addLaunchBtn');
+    const ok = canLaunchFrom_(spot) || launchSlot_() >= 0, ab = document.getElementById('addLaunchBtn');
     if (ab){ ab.disabled = !ok; ab.title = ok ? '' : 'Only for a boat that is on land'; }
   }
   const dests = moveDestOptions_();
@@ -1946,7 +1946,22 @@ function focusTaskDraft(idx){
   const inp = row && row.querySelector('.task-draft-name');
   if (inp) inp.focus();
 }
+// Where a new Launch belongs when the list asks for water while the boat is on
+// land: right before the first row that says "Add a Launch before this".
+// -1 when no row needs one.
+function launchSlot_(){
+  const r = draftRoute_();
+  return taskDrafts.findIndex((t, i) => /Add a Launch before/.test(rowProblem_(t, r.before[i]) || ''));
+}
 function addTaskDraft(kind){
+  if (kind === 'launch'){
+    const at = launchSlot_();
+    if (at >= 0){
+      taskDrafts.splice(at, 0, { kind:'launch', name:'', dest:'' });
+      renderTaskDrafts();
+      return;
+    }
+  }
   // Fill a blank last row instead of leaving it empty above the new one.
   const last = taskDrafts[taskDrafts.length - 1];
   if (last && last.kind === 'task' && !(last.name || '').trim()) last.kind = kind || 'task';
