@@ -262,6 +262,12 @@
 
   .name-btn{ width:100%; height:56px; text-align:left; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--white); font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px; }
   .name-btn:active{ background:var(--soft); }
+  #nameButtons{ display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:8px; }
+  #nameButtons .name-btn{ height:auto; min-height:136px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px 8px; border:2px solid var(--line); border-radius:20px; font-size:20px; font-weight:700; margin:0; text-align:center; }
+  #nameButtons .name-btn::before{ content:attr(data-initial); width:56px; height:56px; border-radius:50%; background:var(--navy); color:var(--brass); display:flex; align-items:center; justify-content:center; font-size:26px; flex:none; }
+  #nameButtons .name-btn:active{ background:var(--brass-tint); border-color:var(--brass); }
+  #setupOverlay .sheet-head{ display:flex; align-items:center; justify-content:space-between; }
+  .who-x{ width:48px; height:48px; border:none; border-radius:12px; background:var(--tint); color:var(--blue); font-size:30px; line-height:1; flex:none; }
 
   .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:100; background:var(--panel); color:var(--white); border-radius:999px; padding:12px 24px; font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(11,26,43,.3); display:none; align-items:center; gap:8px; max-width:calc(100% - 32px); }
   .toast.show{ display:flex; }
@@ -468,7 +474,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 
 <div class="overlay" id="setupOverlay"><div class="sheet">
   <div class="grab"></div>
-  <div class="sheet-head"><h2>Who's working?</h2></div>
+  <div class="sheet-head"><h2>Who's working?</h2><button class="who-x" id="setupCloseBtn" aria-label="Close">&times;</button></div>
   <div id="nameButtons"></div>
 </div></div>
 
@@ -645,7 +651,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200659';
+const BUILD_VERSION = '202612200700';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1135,7 +1141,8 @@ function fmtElapsed(ms){
 let pendingAfterSignIn = null;
 function openSetup(){
   nameButtons.innerHTML = (DATA && DATA.employees ? DATA.employees : []).map(n =>
-    '<button class="name-btn" data-name="'+esc(n)+'">'+esc(n)+'</button>').join('');
+    '<button class="name-btn" data-name="'+esc(n)+'" data-initial="'+esc(String(n).charAt(0).toUpperCase())+'">'+esc(n)+'</button>').join('');
+  const sx = document.getElementById('setupCloseBtn'); sx.style.display = currentUser ? '' : 'none'; sx.onclick = () => { overlay.style.display = 'none'; pendingAfterSignIn = null; };
   nameButtons.querySelectorAll('.name-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       saveCurrentUser(btn.dataset.name);
