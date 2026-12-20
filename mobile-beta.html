@@ -659,8 +659,18 @@ function showCrewLogin_(wasRejected){
       if (!typed){ msg.textContent = 'Type the passcode first.'; return; }
       msg.style.color = '#556'; msg.textContent = 'Checking…';
       try{
-        const res = await fetch(WEBAPP_URL + '?action=checkCrewKey&key=' + encodeURIComponent(typed));
-        const json = await res.json();
+        // A stalled request used to leave this on "Checking…" for good. Give
+        // each try 12 s, and try up to 3 times before giving up.
+        let json = null, lastErr = null;
+        for (let i = 0; i < 3 && !json; i++){
+          const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+          try {
+            const res = await fetch(WEBAPP_URL + '?action=checkCrewKey&key=' + encodeURIComponent(typed) + '&n=' + Date.now(), { signal: ctl.signal });
+            json = await res.json();
+          } catch (err){ lastErr = err; if (i < 2) msg.textContent = 'Slow connection. Trying again…'; }
+          finally { clearTimeout(timer); }
+        }
+        if (!json) throw lastErr || new Error('no answer');
         if (json && json.ok){
           saveCrewKey_(typed);
           try { input.blur(); window.scrollTo(0, 0); } catch (_) {}
@@ -671,7 +681,7 @@ function showCrewLogin_(wasRejected){
         msg.textContent = 'Wrong passcode.';
       } catch(err){
         msg.style.color = '#c0392b';
-        msg.textContent = 'No connection. Try again when you have signal.';
+        msg.textContent = 'Couldn\'t reach the server. Check your signal and tap Unlock to try again.';
       }
     });
   }
@@ -699,7 +709,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612200952';
+const BUILD_VERSION = '202612201001';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
