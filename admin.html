@@ -68,6 +68,8 @@
   .review-box{ margin-top:18px; border:1.5px solid var(--pause-blue); border-radius:10px; padding:16px 18px; background:#f3f8fb; }
   .billing-row{ display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:8px; padding:11px 14px; margin-bottom:8px; cursor:pointer; background:var(--white); }
   .billing-row:hover{ background:var(--paper); }
+  .billing-row .chev{ flex:none; margin-left:12px; width:10px; height:10px; border-right:2.5px solid var(--slate); border-bottom:2.5px solid var(--slate); transform:rotate(45deg) translate(-2px,-2px); transition:transform .15s; }
+  .billing-row.open .chev{ transform:rotate(-135deg) translate(-2px,-2px); border-color:var(--brass); }
   .billing-row .b-who{ font-weight:700; font-size:14px; }
   .billing-row .b-meta{ font-size:12px; color:var(--slate); margin-top:2px; }
   .billing-row .b-hours{ font-weight:700; color:var(--slip-accent); font-size:14px; flex-shrink:0; margin-left:12px; }
@@ -1301,7 +1303,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201715';
+const BUILD_VERSION = '202612201730';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -2790,17 +2792,22 @@ function renderMissingWoList(){
     const boat = boatById(j.boatId);
     const cust = boat ? customerById(boat.customerId) : null;
     const who = (cust ? cust.name : '—') + (boat && boat.model ? ' — ' + boat.model : '');
-    return '<div class="billing-row" onclick="renderMissingWoDetail('+jsArg(j.boatId)+')">' +
+    return '<div class="billing-row'+(missingWoOpen_ === j.boatId ? ' open' : '')+'" data-boat="'+esc(j.boatId)+'" onclick="renderMissingWoDetail('+jsArg(j.boatId)+')">' +
       '<div><div class="b-who">'+esc(who)+'</div>' +
       '<div class="b-meta">'+j.tasks.length+' task(s) waiting on a work order</div></div>' +
+      '<span class="chev" aria-hidden="true"></span>' +
     '</div>';
   }).join('');
+}
+function syncMissingWoRows_(){
+  document.querySelectorAll('#missingWoList .billing-row').forEach(r => r.classList.toggle('open', r.dataset.boat === missingWoOpen_ && !!missingWoOpen_));
 }
 let missingWoOpen_ = '';
 function renderMissingWoDetail(boatId){
   const host = document.getElementById('missingWoDetail');
-  if (missingWoOpen_ === boatId && host.innerHTML){ host.innerHTML = ''; missingWoOpen_ = ''; return; }
+  if (missingWoOpen_ === boatId && host.innerHTML){ host.innerHTML = ''; missingWoOpen_ = ''; syncMissingWoRows_(); return; }
   missingWoOpen_ = boatId;
+  syncMissingWoRows_();
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boatId && !t.workOrder);
@@ -2823,7 +2830,7 @@ function renderMissingWoDetail(boatId){
 
   document.getElementById('missingWoDetail').innerHTML =
     '<div class="billing-detail" style="border-color:var(--danger);background:var(--danger-bg);">' +
-      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\'; missingWoOpen_=\'\';" title="Close">&times;</button>' +
+      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\'; missingWoOpen_=\'\'; syncMissingWoRows_();" title="Close">&times;</button>' +
       '<h3>No work order yet</h3>' +
       '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
