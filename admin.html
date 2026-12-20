@@ -312,6 +312,11 @@
   .wo-right{ flex:1 1 560px; min-width:0; padding:18px; }
   .td-row{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e3e8ee; border-radius:10px; margin-bottom:8px; background:#fff; flex-wrap:wrap; }
   .td-row.move{ border-color:var(--brass); background:#fffaf0; }
+  .td-row.done{ border:1.5px solid var(--brass); background:var(--brass-tint); padding:10px; }
+  .td-row.done .td-spacer{ width:22px; flex:none; }
+  .td-check{ width:22px; height:22px; border-radius:50%; background:#2f8f4e; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .td-row.done .td-main b{ color:var(--navy); }
+  .td-row.done .td-tag{ font-size:12px; font-weight:600; color:#7a5a12; }
   .td-row.dragging{ opacity:.4; }
   .td-row.drop-above{ box-shadow:0 -3px 0 var(--brass); }
   .td-row.drop-below{ box-shadow:0 3px 0 var(--brass); }
@@ -515,8 +520,8 @@
   </div>
 
   <div class="card wo-right">
-  <div id="woAttachNote" style="display:none;margin-bottom:12px;padding:10px 12px;border:1.5px solid var(--brass);background:var(--brass-tint);border-radius:10px;font-size:14px;color:var(--navy);"></div>
   <div class="bp-sec-head"><h3>Tasks, in order</h3><span class="subtext" style="margin:0;font-size:12.5px;">Drag &#8942;&#8942; to reorder</span></div>
+  <div id="woAttachNote"></div>
   <div id="taskBuilder"></div>
   <datalist id="taskNameSuggestions"></datalist>
   <div class="td-add">
@@ -1296,7 +1301,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201700';
+const BUILD_VERSION = '202612201715';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -2853,11 +2858,14 @@ function renderAttachNote_(){
   const el = document.getElementById('woAttachNote');
   if (!el) return;
   const list = orphanDone_(document.getElementById('assignBoatSelect').value);
-  if (!list.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
-  el.style.display = 'block';
-  el.innerHTML = '<b>Finished work with no work order (' + list.length + '):</b> ' +
-    list.map(t => esc(t.name || 'Task')).join(', ') +
-    '<br>Saving this work order with a number attaches it for billing. It is not sent back to the techs.';
+  // Shown as finished rows above task 1: brass with a green check, not
+  // numbered, not draggable or editable, and never sent to the techs.
+  el.innerHTML = list.map(t =>
+    '<div class="td-row done" title="Already finished. Saving with a work order # attaches it for billing.">' +
+      '<span class="td-spacer"></span><span class="td-check" aria-label="Finished">&#10003;</span>' +
+      '<div class="td-main"><b>' + esc(t.name || 'Task') + '</b></div>' +
+      '<span class="td-tag">Finished</span>' +
+    '</div>').join('');
 }
 // ---- Flagged as Incompletable: tasks the phone crew marked as unable to
 // complete as-is. These live in Active Tasks (status: 'flagged') rather
