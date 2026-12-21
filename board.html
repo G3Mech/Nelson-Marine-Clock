@@ -1086,7 +1086,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210121';
+const BUILD_VERSION = '202612210500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1975,7 +1975,7 @@ function renderWorkOrders(){
     const cust = customerById(boat.customerId);
     const slip = slipForBoat(boat.boatId);
     const locType = slip ? 'slip' : 'yard';
-    const locLabel = slip ? slipDisp_(slip.slipId) : 'Yard';
+    const locLabel = slip ? slipDisp_(slip.slipId) : nmLocName_(boat);
     const sortedTasks = tasks.slice().sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
     const custLabel = (cust ? cust.name : '—') + ' — ' + (boat.model || '');
 
@@ -2042,7 +2042,7 @@ function renderSearchSuggestions(){
     box.innerHTML = matches.map(b => {
       const cust = customerById(b.customerId);
       const loc = slipForBoat(b.boatId);
-      const locLabel = loc ? slipDisp_(loc.slipId) : 'Yard';
+      const locLabel = loc ? slipDisp_(loc.slipId) : nmLocName_(b);
       return '<div class="search-suggestion-item" data-boat="' + esc(b.boatId) + '">' +
         '<div class="s-main">' + (cust ? esc(cust.name) : '—') + ' — ' + (esc(b.model) || '') + (esc(b.boatName) ? ' "' + esc(b.boatName) + '"' : '') + '</div>' +
         '<div class="s-sub">' + locLabel + (esc(b.currentWorkOrder) ? ' · WO ' + esc(b.currentWorkOrder) : ' · No active work order') + '</div>' +
@@ -2084,7 +2084,7 @@ function renderBoatProfile(){
   const cust = customerById(boat.customerId);
   const loc = slipForBoat(boat.boatId);
   const locType = loc ? 'slip' : 'yard';
-  const locLabel = loc ? slipDisp_(loc.slipId) : 'Yard';
+  const locLabel = loc ? slipDisp_(loc.slipId) : nmLocName_(boat);
   const activeTasks = DATA.tasks.filter(t => t.boatId === boat.boatId && t.status !== 'done')
     .sort((a, b) => (a.priority || 2) - (b.priority || 2) || (a.order || 0) - (b.order || 0));
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boat.boatId)
@@ -2710,6 +2710,7 @@ const MM_DECOR_ = [
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
 const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' };
+function nmLocName_(boat){ const t = String((boat && boat.locType) || ''); return ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[t]) || LOC_NAME_[t] || 'No location yet'; }
 // Out of Order slips (set by the office): X'd out on the chart and nobody can put a boat in them.
 function slipOOO_(l){ return !!l && (l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder == null ? '' : l.outOfOrder).trim())); }
 function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
@@ -3331,7 +3332,7 @@ function showMoveBlock_(msg){
 }
 function curLabel_(boat){
   const cur = boat && slipForBoat(boat.boatId);
-  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'Yard');
+  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'No location yet');
 }
 // Shown when a move task starts: where the boat is, where it is going, and an arrow between them.
 function openMoveBrief_(t){
@@ -3456,7 +3457,7 @@ function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
   mvFromPad_ = moveKind_(t) === 'launch' && !inWater_(boatById(me));
   const tgtD = moveTarget_(t);
-  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'Yard');
+  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'No location yet');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
@@ -3635,7 +3636,7 @@ function sbReopen(taskId){
 }
 
 // ---- board cards ----
-function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>' + slipDisp_(s.slipId); const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; if (t === 'pad') return '<i class="locico stand"></i>Pad'; if (LOC_NAME_[t]) return '<i class="locico slip"></i>' + LOC_NAME_[t]; return '<i class="locico yard"></i>Yard'; }
+function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s) return '<i class="locico slip"></i>' + slipDisp_(s.slipId); const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; if (t === 'pad') return '<i class="locico stand"></i>Pad'; if (LOC_NAME_[t]) return '<i class="locico slip"></i>' + LOC_NAME_[t]; return '<i class="locico yard"></i>No location yet'; }
 function sbTaskRow_(t){
   const id = jsArg(t.taskId);
   const people = t.status === 'active' ? namesOn_(t) : [];
