@@ -21,3 +21,9 @@
 .mm-slip.crane-well.occ{ background:rgba(190,232,202,.85); border-color:#2f8f4e; color:#14532d; }
 .mm-slip.crane-well small{ align-self:center; margin:auto; padding:3px 8px; border-radius:6px; background:var(--navy,#16365c); color:#fff; font-size:11px; font-weight:700; }
 
+
+/* Out of Order slip: greyed and X'd out. */
+.mm-slip.ooo{ background:#d4d8dd !important; border:2px solid #7a828a !important; color:#5d656d !important; opacity:1 !important; position:relative; overflow:hidden; cursor:not-allowed; }
+.mm-slip.ooo::before{ content:''; position:absolute; inset:0; pointer-events:none; background:
+  linear-gradient(to top right, transparent calc(50% - 2px), #c2492b calc(50% - 2px), #c2492b calc(50% + 2px), transparent calc(50% + 2px)),
+  linear-gradient(to bottom right, transparent calc(50% - 2px), #c2492b calc(50% - 2px), #c2492b calc(50% + 2px), transparent calc(50% + 2px)); }

@@ -514,8 +514,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .mn-item.cur{ background:rgba(217,164,65,.1); }
 
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210200">
-<script src="slip-chart.js?v=202612210200"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210230">
+<script src="slip-chart.js?v=202612210230"></script>
 </head>
 <body>
 <div class="app">
@@ -757,7 +757,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210200';
+const BUILD_VERSION = '202612210230';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3328,6 +3328,8 @@ const MM_DECOR_ = [
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
 const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' };
+// Out of Order slips (set by the office): X'd out on the chart and nobody can put a boat in them.
+function slipOOO_(l){ return !!l && (l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder == null ? '' : l.outOfOrder).trim())); }
 function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
 function marinaHtml_(pick){
   const byNum = {};
@@ -3357,7 +3359,10 @@ function marinaHtml_(pick){
       const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
       const g = T(r0, c0, rs0, cs0);
       let cls = 'mm-slip' + (pr.pier === 'H' ? ' crane-well' : ''), click = '', extra = '';
-      if (pick) {
+      if (l && !boat && slipOOO_(l)){
+        // Out of Order: X'd out, not a place a boat can go.
+        cls += ' ooo' + (pick ? ' off' : '');
+      } else if (pick) {
         const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
         cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '') + (l && pick.tgt === 'slip:' + l.slipId ? ' tgt' : '');
         if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
@@ -3437,7 +3442,8 @@ function closePeek_(){
 let scZoom_ = null, scList_ = '', scFit_ = 1;
 window.MM_PORTRAIT_ = true; window.scTurn_ = 0; window.scManual_ = 0;
 function scLand_(type){ return (DATA.boats || []).filter(b => b.locType === type && !slipForBoat(b.boatId)); }
-function scUnassigned_(){ return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType])); }
+// Same rule as the Office page: only boats with open work that the chart can't place.
+function scUnassigned_(){ return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType]) && (DATA.tasks || []).some(t => t.boatId === b.boatId && t.status !== 'done')); }
 function openSlipChart_(pickBoatId){
   window.scPick_ = (typeof pickBoatId === 'string' && pickBoatId) ? { me: pickBoatId, sel: '' } : null;
   menuOverlay.classList.remove('show');
@@ -3571,6 +3577,7 @@ function moveBlock_(t){
   const kind = moveKind_(t), tgt = moveTarget_(t), nm = b => b.boatName || b.model || 'A boat';
   const other = k => zoneBoats_(k).filter(b => b.boatId !== boat.boatId)[0], l1 = other('liftwell1'), l2 = other('liftwell2');
   const atL1 = boat.locType === 'liftwell1' && !slipForBoat(boat.boatId);
+  if (tgt && tgt.key.indexOf('slip:') === 0){ const ol = (DATA.locations || []).find(l => l.slipId === tgt.key.slice(5)); if (ol && slipOOO_(ol) && !ol.boatId) return tgt.n + ' is Out of Order. Ask the office where this boat should go.'; }
   if (kind === 'launch' && inWater_(boat)) return nm(boat) + ' is already in the water.';
   if (kind === 'haul' && !inWater_(boat)) return nm(boat) + ' is already out of the water.';
   if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer' && tgt.key !== 'pad') return nm(boat) + ' is on land. It has to be launched first.';

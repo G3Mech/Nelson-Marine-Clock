@@ -672,8 +672,8 @@
   .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210200">
-<script src="slip-chart.js?v=202612210200"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210230">
+<script src="slip-chart.js?v=202612210230"></script>
 </head>
 <body>
 
@@ -1063,7 +1063,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210200';
+const BUILD_VERSION = '202612210230';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2687,6 +2687,8 @@ const MM_DECOR_ = [
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
 const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' };
+// Out of Order slips (set by the office): X'd out on the chart and nobody can put a boat in them.
+function slipOOO_(l){ return !!l && (l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder == null ? '' : l.outOfOrder).trim())); }
 function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
 function marinaHtml_(pick){
   const byNum = {};
@@ -2716,7 +2718,10 @@ function marinaHtml_(pick){
       const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
       const g = T(r0, c0, rs0, cs0);
       let cls = 'mm-slip' + (pr.pier === 'H' ? ' crane-well' : ''), click = '', extra = '';
-      if (pick) {
+      if (l && !boat && slipOOO_(l)){
+        // Out of Order: X'd out, not a place a boat can go.
+        cls += ' ooo' + (pick ? ' off' : '');
+      } else if (pick) {
         const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
         cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '') + (l && pick.tgt === 'slip:' + l.slipId ? ' tgt' : '');
         if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
@@ -2732,7 +2737,8 @@ function marinaHtml_(pick){
   return (window.nmSlipScenery_ ? nmSlipScenery_(!!window.MM_PORTRAIT_) : '') + decor + slips;
 }
 function unassignedBoats_(){
-  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType]));
+  // Same rule as the Office page: only boats with open work that the chart can't place.
+  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType]) && (DATA.tasks || []).some(t => t.boatId === b.boatId && t.status !== 'done'));
 }
 function updateUnassigned_(){
   if (!DATA) return;
@@ -3174,7 +3180,7 @@ function slipDisp_(slipId){
 }
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 function destOptions_(boatId){
-  const slips = (DATA.locations || []).filter(l => !l.boatId || l.boatId === boatId).sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
+  const slips = (DATA.locations || []).filter(l => (!l.boatId || l.boatId === boatId) && !(slipOOO_(l) && !l.boatId)).sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   return slips.map(l => ({ key: 'slip:' + l.slipId, type: 'slip', slipId: l.slipId, label: slipDisp_(l.slipId), icon: 'slip' }))
     .concat([{ key: 'stands', type: 'stands', label: 'On stands', icon: 'stand' }, { key: 'trailer', type: 'trailer', label: 'Trailer', icon: 'trailer' }, { key: 'left', type: 'left', label: 'Left the yard', icon: 'yard' }].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== boatId).length < LOC_CAP_[k]).map(k => ({ key: k, type: k, label: LOC_NAME_[k], icon: k === 'pad' ? 'stand' : 'slip' }))));
 }
@@ -3269,6 +3275,7 @@ function moveBlock_(t){
   const kind = moveKind_(t), tgt = moveTarget_(t), nm = b => b.boatName || b.model || 'A boat';
   const other = k => zoneBoats_(k).filter(b => b.boatId !== boat.boatId)[0], l1 = other('liftwell1'), l2 = other('liftwell2');
   const atL1 = boat.locType === 'liftwell1' && !slipForBoat(boat.boatId);
+  if (tgt && tgt.key.indexOf('slip:') === 0){ const ol = (DATA.locations || []).find(l => l.slipId === tgt.key.slice(5)); if (ol && slipOOO_(ol) && !ol.boatId) return tgt.n + ' is Out of Order. Ask the office where this boat should go.'; }
   if (kind === 'launch' && inWater_(boat)) return nm(boat) + ' is already in the water.';
   if (kind === 'haul' && !inWater_(boat)) return nm(boat) + ' is already out of the water.';
   if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer' && tgt.key !== 'pad') return nm(boat) + ' is on land. It has to be launched first.';

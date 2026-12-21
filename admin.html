@@ -454,8 +454,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612210200">
-<script src="slip-chart.js?v=202612210200"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210230">
+<script src="slip-chart.js?v=202612210230"></script>
 </head>
 <body>
 
@@ -1170,13 +1170,17 @@ function marinaHtml_(pick){
       const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
       const g = T(r0, c0, rs0, cs0);
       let cls = 'mm-slip' + (pr.pier === 'H' ? ' crane-well' : ''), click = '', extra = '';
-      if (pick) {
+      if (l && !boat && slipOOO_(l)){
+        // Out of Order: X'd out, not a place a boat can go.
+        cls += ' ooo' + (pick ? ' off' : '');
+        if (!pick) click = ' onclick="toggleSlipOOO_(' + jsArg(l.slipId) + ')"';
+      } else if (pick) {
         const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
         cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '') + (l && pick.tgt === 'slip:' + l.slipId ? ' tgt' : '');
         if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
       } else {
         cls += boat ? ' occ' : '';
-        if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
+        if (l && !boat){ extra = ' data-slip="' + esc(l.slipId) + '"'; click = ' onclick="toggleSlipOOO_(' + jsArg(l.slipId) + ')"'; }
         if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
       out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (pr.pier === 'H' ? '<div class="mm-ttl">' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + '</div>' : (MM_NAMES_[pr.pier + k] || (pr.pier + k))) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
@@ -1227,11 +1231,13 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
 }
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 function slipForBoat(boatId){ return DATA.locations.find(l => l.boatId === boatId); }
+// Out of Order slips (set by the office): X'd out on the chart and nobody can put a boat in them.
+function slipOOO_(l){ return !!l && (l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder == null ? '' : l.outOfOrder).trim())); }
 function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
 function jumpToSlipBoat(boatId){ openBoat(boatId); }
 function unassignedBoats_(){
   // Boats with open work that the chart can't place: no slip and no spot on land.
-  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(LAND_NAME_[b.locType] || LOC_CAP_[b.locType]) && DATA.tasks.some(t => t.boatId === b.boatId));
+  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(LAND_NAME_[b.locType] || LOC_CAP_[b.locType]) && DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done'));
 }
 let chartZoomKeep_ = null;
 function renderMarinaChart_(){
@@ -1262,7 +1268,8 @@ async function officeMoveTo_(boatId, key){
   if (isSlip && cur && cur.slipId === slipId) return;
   if (!isSlip && !cur && boat.locType === key) return;
   const target = isSlip ? DATA.locations.find(l => l.slipId === slipId) : null;
-  if (target && target.boatId){ alert(slipDisp_(slipId) + ' already has a boat in it.'); return; }
+  if (target && target.boatId){ mmSnd_('no'); alert(slipDisp_(slipId) + ' already has a boat in it.'); return; }
+  if (target && slipOOO_(target)){ mmSnd_('no'); alert(slipDisp_(slipId) + ' is Out of Order. Put it back in service first.'); return; }
   // Show the move at once; the Sheet is updated behind it.
   const hadLoc = boat.locType;
   if (cur) cur.boatId = '';
@@ -1280,9 +1287,27 @@ async function officeMoveTo_(boatId, key){
     }
     savedPendingLoc_(boatId);
     logOfficeMove_(boatId, isSlip ? slipId : key);
-  } catch (e) { dropPendingLoc_(boatId); DATA_VERSION = ''; alert('Could not move the boat: ' + (e && e.message ? e.message : e)); }
+  } catch (e) { dropPendingLoc_(boatId); DATA_VERSION = ''; mmSnd_('no'); alert('Could not move the boat: ' + (e && e.message ? e.message : e)); }
   await loadAll();
 }
+// Slip chart sounds (same tones as Shop): lift, drop, and a low tone for a refused spot.
+let audioCtx = null;
+function getCtx(){ if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state !== 'running'){ try { audioCtx.resume(); } catch (_) {} } return audioCtx; }
+['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { try { getCtx(); } catch (_) {} }, { passive: true, capture: true, once: false }));
+function tone(ctx, freq, startAt, dur){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, startAt);
+  g.gain.exponentialRampToValueAtTime(0.32, startAt + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(startAt); o.stop(startAt + dur + 0.02);
+}
+function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
+  if (kind === 'pick') tone(c, 520, t, 0.07);
+  else if (kind === 'drop'){ tone(c, 660, t, 0.09); tone(c, 880, t + 0.09, 0.13); }
+  else if (kind === 'sel') tone(c, 740, t, 0.08);
+  else if (kind === 'no'){ tone(c, 220, t, 0.14); tone(c, 175, t + 0.12, 0.18); }
+} catch (e) {} }
 // Drag a boat (in a slip, in the lift well or Sluethway, or on land) onto a
 // free slip or spot. A full lift well or Sluethway spot turns red and refuses.
 (function(){
@@ -1298,7 +1323,7 @@ async function officeMoveTo_(boatId, key){
     if (!st) return;
     if (!st.ghost){
       if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
-      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost);
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick');
     }
     // body has zoom:1.15, so fixed positions are in zoomed pixels
     st.ghost.style.left = (e.clientX / 1.15) + 'px'; st.ghost.style.top = (e.clientY / 1.15) + 'px';
@@ -1315,7 +1340,8 @@ async function officeMoveTo_(boatId, key){
     if (e.type !== 'pointerup') return;
     const t = targetAt(e.clientX, e.clientY);
     if (!t) return;
-    if (isFull(t, s.boatId)){ alert(placeName_(t.dataset.dest) + ' is full.'); return; }
+    if (isFull(t, s.boatId)){ mmSnd_('no'); alert(placeName_(t.dataset.dest) + ' is full.'); return; }
+    mmSnd_('drop');
     officeMoveTo_(s.boatId, t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest);
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
@@ -1350,7 +1376,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612210200';
+const BUILD_VERSION = '202612210230';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1535,9 +1561,35 @@ function applyPendingLocs_(json){
     else if (boat) boat.locType = p.key;
   });
 }
+// Out of Order changes made here are laid over fetched data until the server shows them (2 min cap).
+const OOO_PENDING_ = {};
+function applyPendingOOO_(res){
+  if (!res || !res.locations) return;
+  Object.keys(OOO_PENDING_).forEach(id => {
+    const p = OOO_PENDING_[id], l = res.locations.find(x => x.slipId === id);
+    if (!l || Date.now() - p.at > 120000 || (slipOOO_(l) === p.val && !p.saving)){ delete OOO_PENDING_[id]; return; }
+    l.outOfOrder = p.val;
+  });
+}
+async function toggleSlipOOO_(slipId){
+  const l = DATA.locations.find(x => x.slipId === slipId); if (!l) return;
+  const name = slipDisp_(slipId), now = slipOOO_(l);
+  if (!now && l.boatId){ mmSnd_('no'); alert(name + ' has a boat in it. Move the boat out first.'); return; }
+  const ok = now ? confirm('Put ' + name + ' back in service?') : confirm('Mark ' + name + ' as Out of Order?\n\nIt will be X\'d out and no boat can be put in it until you put it back in service.');
+  if (!ok) return;
+  l.outOfOrder = !now; OOO_PENDING_[slipId] = { val: !now, at: Date.now(), saving: true };
+  renderChart(); mmSnd_('drop');
+  try {
+    const res = await run('adminSetSlipOutOfOrder', { locationId: slipId, outOfOrder: !now });
+    if (res && res.error) throw new Error(res.error);
+    OOO_PENDING_[slipId].saving = false;
+  } catch (e) { delete OOO_PENDING_[slipId]; DATA_VERSION = ''; mmSnd_('no'); alert('Could not change ' + name + ': ' + (e && e.message ? e.message : e)); }
+  await loadAll();
+}
 async function loadAll(){
   const res = await run('adminGetAllData', DATA_VERSION);
   if (res && res.unchanged) return false;
+  applyPendingOOO_(res);
   applyPendingLocs_(res);
   DATA = res;
   DATA_VERSION = (res && res.version) || '';
@@ -1747,7 +1799,7 @@ function carryEnd_(t){
 // Spots a Move can go to: every slip by its crew name, then the lift well
 // and Sluethway spots.
 function moveDestOptions_(){
-  const slips = DATA.locations.map(l => ({ key: l.slipId, n: slipDisp_(l.slipId) }))
+  const slips = DATA.locations.filter(l => !slipOOO_(l) || l.boatId).map(l => ({ key: l.slipId, n: slipDisp_(l.slipId) }))
     .sort((a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }));
   return Object.keys(LOC_NAME_).map(k => ({ key: k, n: LOC_NAME_[k] })).concat(slips);
 }
@@ -2148,7 +2200,7 @@ function onSlipSelectionChange(){
 function populateAssignLocSelect(){
   const sel = document.getElementById('assignLoc');
   const prevVal = sel.value;
-  const slips = DATA.locations.slice().sort((a, b) => slipDisp_(a.slipId).localeCompare(slipDisp_(b.slipId), undefined, { numeric: true }));
+  const slips = DATA.locations.filter(l => !slipOOO_(l) || l.boatId).sort((a, b) => slipDisp_(a.slipId).localeCompare(slipDisp_(b.slipId), undefined, { numeric: true }));
   sel.innerHTML = '<option value="">— Pick where the boat is —</option>' +
     '<optgroup label="On land"><option value="__yard__">On land</option>' +
       Object.keys(LAND_NAME_).map(k => '<option value="'+k+'">'+LAND_NAME_[k]+'</option>').join('') + '</optgroup>' +
@@ -3365,7 +3417,7 @@ function slipNumOf(l){
 }
 function slipLabel(slipId){ return slipDisp_(slipId); }
 function emptySlipsSorted(){
-  return DATA.locations.filter(l => !l.boatId).sort((a,b)=>slipNumOf(a)-slipNumOf(b));
+  return DATA.locations.filter(l => !l.boatId && !slipOOO_(l)).sort((a,b)=>slipNumOf(a)-slipNumOf(b));
 }
 function yardBoats(){
   // any boat not currently sitting in a slip is, by definition, in the yard
