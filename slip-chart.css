@@ -1,0 +1,13 @@
+/* Shared slip chart look: water, rocks on the land side, wooden docks. Loaded by every page that shows the yard map. */
+.slip-chart-canvas.marina{ position:relative; padding:16px 84px 80px 70px; background:#6aa6d0; border:2px solid #3f7ba8; border-radius:18px; overflow:hidden; isolation:isolate; }
+.slip-chart-canvas.marina.port{ padding:84px 80px 70px 16px; }
+.slip-chart-canvas.marina > .nm-scenery{ position:absolute; left:0; top:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+.mv-map{ background:#6aa6d0; border-color:#3f7ba8; }
+.mm-dock{ background:repeating-linear-gradient(90deg,#b99359 0 22px,#a6824c 22px 24px); box-shadow:0 3px 5px rgba(8,30,50,.45), inset 0 -2px 0 rgba(43,29,0,.25); color:#fff; text-shadow:0 1px 1px rgba(43,29,0,.5); }
+.mm-dock.v{ background:repeating-linear-gradient(180deg,#b99359 0 22px,#a6824c 22px 24px); }
+.mm-slip{ box-shadow:0 2px 4px rgba(8,30,50,.35); border-color:#1d5fa8; }
+.mm-lbl.channel{ color:#eaf6ff; text-shadow:0 1px 2px rgba(8,30,50,.6); }
+.mm-lbl.sluice{ background:rgba(169,200,232,.55); border:2px dashed #eaf6ff; color:#0b2a4a; }
+.mm-lbl.well{ background:rgba(227,212,243,.85); }
+.mm-lbl.pad{ background:#c9ced3; border:3px solid #6b727a; color:#22272c; box-shadow:0 3px 6px rgba(0,0,0,.35); }
+.mm-lbl.office{ box-shadow:0 3px 6px rgba(0,0,0,.35); } .mm-lbl.crane{ box-shadow:0 3px 6px rgba(0,0,0,.35); }
