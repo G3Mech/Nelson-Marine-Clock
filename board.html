@@ -56,6 +56,7 @@
   .status{ display:flex; align-items:center; gap:8px; font-size:13px; color:#cfe0ea; font-weight:600; white-space:nowrap; }
   .dot{ width:10px;height:10px;border-radius:50%;background:#4fd18b;flex-shrink:0; }
   .dot.stale{ background:#e0705a; }
+  .dot.connecting{ background:#a9b7c0; }
   .whoami-btn{
     background:#16324a; border:1px solid #2c4c68; color:var(--white); font-size:13.5px; font-weight:700;
     padding:8px 14px; border-radius:20px; cursor:pointer; white-space:nowrap;
@@ -2911,16 +2912,20 @@ function tickTimers(){
 }
 
 function updateStatusBar(){
-  if (lastFetchOk === null){ statusDot.className = 'dot'; statusText.textContent = 'Loading…'; return; }
+  // Same wording as Mobile: "Online" only once the server has really answered.
+  if (lastFetchOk === null){ statusDot.className = 'dot connecting'; statusText.textContent = navigator.onLine ? 'Connecting…' : 'Offline'; return; }
   const secsAgo = lastFetchAt ? Math.round((Date.now() - lastFetchAt) / 1000) : null;
-  if (lastFetchOk){
-    statusDot.className = 'dot';
-    statusText.textContent = 'Updated ' + (secsAgo < 5 ? 'just now' : secsAgo + 's ago');
+  const waiting = loadQueue().length;
+  const off = !lastFetchOk || !navigator.onLine;
+  statusDot.className = 'dot' + (off ? ' stale' : '');
+  if (off){
+    statusText.textContent = 'Offline' + (waiting ? ' — ' + waiting + ' change' + (waiting === 1 ? '' : 's') + ' waiting' : '') + (secsAgo === null ? '' : ' · data from ' + (secsAgo < 60 ? secsAgo + 's' : Math.round(secsAgo / 60) + ' min') + ' ago');
   } else {
-    statusDot.className = 'dot stale';
-    statusText.textContent = 'Connection lost — showing data from ' + (secsAgo === null ? 'earlier' : secsAgo + 's ago');
+    statusText.textContent = waiting ? 'Syncing…' : 'Online';
   }
 }
+window.addEventListener('online', () => { updateStatusBar(); if (typeof refreshData === 'function') refreshData(); });
+window.addEventListener('offline', updateStatusBar);
 
 // ======================= stale-override watchdog =======================
 // See the BUG comment on flushQueue for the full story: this is the
