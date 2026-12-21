@@ -462,10 +462,15 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 }
 .sc-btns{ display:flex; gap:8px; }
 .sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 136px repeat(32,46px); }
-.port .mm-lbl.zones{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; grid-template-rows:auto 1fr; }
+.port .mm-lbl.zones{ display:grid; grid-template-columns:repeat(var(--zn,1),minmax(0,1fr)); grid-template-rows:auto 1fr; }
 .port .mm-lbl.zones .mm-ttl{ grid-column:1 / -1; grid-row:1; }
 .port .mm-lbl.zones .mm-sec{ grid-row:2; }
 .port .mm-sec + .mm-sec{ border-top:none; border-left:3px dotted var(--navy); }
+.land-ghost{ position:fixed; z-index:9999; pointer-events:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; padding:8px 16px; font-weight:700; font-size:16px; box-shadow:0 8px 24px rgba(11,26,43,.35); transform:translate(-50%,-120%); }
+.mm-slip.dropok{ background:var(--brass-tint) !important; border-color:var(--brass) !important; box-shadow:0 0 0 3px var(--brass); } .mm-slip.dropno{ box-shadow:0 0 0 3px #c2492b; }
+.sc-chip.dropok{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
+.sc-ov.unlocked #scLock{ background:var(--brass); color:var(--brass-ink); }
+.sc-ov.unlocked .mm-slip[data-boat], .sc-ov.unlocked .mm-boat{ touch-action:none; cursor:grab; }
 .sc-x{ width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); box-shadow:0 2px 8px rgba(11,26,43,.35); color:#fff; font-size:26px; line-height:1; display:flex; align-items:center; justify-content:center; }
 .sc-vp{ flex:1; min-height:0; overflow:auto; touch-action:none; position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .sc-vp .slip-chart-canvas.marina{ margin:0; border:none; border-radius:0; }
@@ -514,8 +519,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .mn-item.cur{ background:rgba(217,164,65,.1); }
 
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210230">
-<script src="slip-chart.js?v=202612210230"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210300">
+<script src="slip-chart.js?v=202612210300"></script>
 </head>
 <body>
 <div class="app">
@@ -757,7 +762,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210230';
+const BUILD_VERSION = '202612210300';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3347,7 +3352,7 @@ function marinaHtml_(pick){
         if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : '') + (pick.tgt === k ? ' tgt' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
         return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
       }).join('');
-      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + '<div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
+      return '<div class="' + cls + ' zones" style="--zn:' + d.secs.length + ';grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + '<div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
     }
     return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
   }).join('');
@@ -3450,14 +3455,16 @@ function openSlipChart_(pickBoatId){
   let ov = document.getElementById('scOverlay');
   if (!ov){
     ov = document.createElement('div'); ov.id = 'scOverlay'; ov.className = 'sc-ov';
-    ov.innerHTML = '<div class="sc-head"><div class="sc-btns"><button class="sc-tg" id="scTg" aria-label="Show or hide boats not in the water" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sc-x" id="scRot" aria-label="Rotate map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div></div><div class="sc-vp" id="scVp"><div class="slip-chart-canvas marina" id="scCanvas"></div></div><div class="sc-list" id="scListBox" style="display:none"></div><div class="sc-bar" id="scBar"></div>';
+    ov.innerHTML = '<div class="sc-head"><div class="sc-btns"><button class="sc-tg" id="scTg" aria-label="Show or hide boats not in the water" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sc-x" id="scRot" aria-label="Rotate map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button class="sc-x" id="scLock" aria-label="Boats are locked. Tap to unlock and drag them." aria-pressed="false"></button><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div></div><div class="sc-vp" id="scVp"><div class="slip-chart-canvas marina" id="scCanvas"></div></div><div class="sc-list" id="scListBox" style="display:none"></div><div class="sc-bar" id="scBar"></div>';
     document.body.appendChild(ov);
     document.getElementById('scTg').addEventListener('click', () => { const c = ov.classList.toggle('collapsed'); document.getElementById('scTg').setAttribute('aria-expanded', String(!c)); });
     document.getElementById('scClose').addEventListener('click', closeSlipChart_);
+    document.getElementById('scLock').addEventListener('click', () => { scSetLock_(!window.scUnlocked_); mmSnd_(window.scUnlocked_ ? 'pick' : 'sel'); });
     document.getElementById('scRot').addEventListener('click', () => { window.scManual_ = window.scManual_ === 0 ? 1 : (window.scManual_ === 1 ? -1 : 0); applyTurn_(); renderSlipChart_(true); });
   }
   scList_ = '';
   ov.classList.toggle('pick', !!window.scPick_); ov.classList.remove('collapsed');
+  scSetLock_(false);   // always opens locked
   window.scManual_ = 0; applyTurn_();
   try { const de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (_) {}
   ov.classList.add('show');
@@ -3521,13 +3528,67 @@ function renderSlipChart_(first){
     document.getElementById('scBar').innerHTML = pc('stands', 'On stands') + pc('trailer', 'Trailer') + pc('left', 'Left the yard') + '<button class="sc-chip go" ' + (pk.sel ? '' : 'disabled ') + 'onclick="scPickConfirm_()">' + (pk.sel ? 'Move to ' + esc(scDestName_(pk.sel)) : 'Pick a spot') + '</button>';
     document.getElementById('scListBox').style.display = 'none'; return;
   }
-  const chip = (key, label, n, cls) => '<button class="sc-chip ' + (cls || '') + (scList_ === key ? ' on' : '') + '" onclick="scToggleList_(\'' + key + '\')"><b>' + n + '</b>' + label + '</button>';
+  const chip = (key, label, n, cls) => '<button class="sc-chip ' + (cls || '') + (scList_ === key ? ' on' : '') + '"' + (key === 'un' ? '' : ' data-dest="' + key + '"') + ' onclick="scToggleList_(\'' + key + '\')"><b>' + n + '</b>' + label + '</button>';
   document.getElementById('scBar').innerHTML = chip('stands', 'Stands', scLand_('stands').length) + chip('trailer', 'Trailer', scLand_('trailer').length) + chip('left', 'Left', scLand_('left').length) + chip('un', 'Unassigned', scUnassigned_().length, 'un');
   const box = document.getElementById('scListBox');
   if (!scList_){ box.style.display = 'none'; return; }
   const list = scList_ === 'un' ? scUnassigned_() : scLand_(scList_), name = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', un: 'No location assigned' }[scList_];
   box.style.display = ''; box.innerHTML = '<h3>' + name + '</h3>' + (list.length ? list.map(b => '<button class="sc-row" onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"><span>' + esc(b.boatName || b.model || 'Boat') + '</span><small>' + esc(b.model && b.boatName ? b.model : '') + '</small></button>').join('') : '<div class="sc-row"><small>None</small></div>');
 }
+// ---- Lock: boats on the chart can only be dragged while it is unlocked (locked each time the chart opens) ----
+window.scUnlocked_ = false;
+const SC_LOCK_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const SC_UNLOCK_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
+function scSetLock_(unlocked){
+  window.scUnlocked_ = !!unlocked && !window.scPick_;
+  const ov = document.getElementById('scOverlay'), b = document.getElementById('scLock'); if (!ov || !b) return;
+  ov.classList.toggle('unlocked', window.scUnlocked_);
+  b.innerHTML = window.scUnlocked_ ? SC_UNLOCK_ : SC_LOCK_;
+  b.setAttribute('aria-pressed', String(window.scUnlocked_));
+  b.setAttribute('aria-label', window.scUnlocked_ ? 'Boats can be dragged. Tap to lock.' : 'Boats are locked. Tap to unlock and drag them.');
+  b.style.display = window.scPick_ ? 'none' : '';
+}
+(function(){
+  let st = null, justDragged = false;
+  const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('#scCanvas .mm-slip[data-slip], #scCanvas [data-dest], #scBar [data-dest]') : null; };
+  const isFull = (t, boatId) => !!(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== boatId).length >= LOC_CAP_[t.dataset.dest]);
+  const clear = () => { if (st && st.hot) st.hot.classList.remove('dropok', 'dropno'); };
+  document.addEventListener('pointerdown', e => {
+    if (st){ clear(); if (st.ghost) st.ghost.remove(); st = null; return; }   // a second finger cancels the drag
+    if (!window.scUnlocked_ || window.scPick_) return;
+    const chip = e.target.closest && e.target.closest('#scCanvas .mm-slip[data-boat], #scCanvas .mm-boat'); if (!chip) return;
+    const boat = boatById(chip.dataset.boat); if (!boat) return;
+    st = { id: e.pointerId, boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.ghost){
+      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick');
+    }
+    st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
+    const t = targetAt(e.clientX, e.clientY);
+    if (st.hot && st.hot !== t) st.hot.classList.remove('dropok', 'dropno');
+    if (t){ const full = isFull(t, st.boatId); t.classList.toggle('dropok', !full); t.classList.toggle('dropno', full); }
+    st.hot = t;
+  });
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return; const s = st; st = null;
+    if (s.hot) s.hot.classList.remove('dropok', 'dropno');
+    if (!s.ghost) return;
+    s.ghost.remove();
+    justDragged = true; setTimeout(() => { justDragged = false; }, 120);
+    if (e.type !== 'pointerup') return;
+    const t = targetAt(e.clientX, e.clientY); if (!t) return;
+    if (isFull(t, s.boatId)){ mmSnd_('no'); return; }
+    const key = t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest;
+    const cur = slipForBoat(s.boatId), b = boatById(s.boatId);
+    if (key.indexOf('slip:') === 0 ? (cur && cur.slipId === key.slice(5)) : (!cur && b && b.locType === key)) return;
+    moveBoatTo_(s.boatId, key); mmSnd_('drop'); renderSlipChart_(false);
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 function scToggleList_(k){ scList_ = scList_ === k ? '' : k; renderSlipChart_(false); }
 document.getElementById('menuSlipChart').addEventListener('click', e => { e.preventDefault(); openSlipChart_(); });
 

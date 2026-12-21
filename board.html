@@ -672,8 +672,8 @@
   .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210230">
-<script src="slip-chart.js?v=202612210230"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210300">
+<script src="slip-chart.js?v=202612210300"></script>
 </head>
 <body>
 
@@ -1063,7 +1063,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210230';
+const BUILD_VERSION = '202612210300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2706,7 +2706,7 @@ function marinaHtml_(pick){
         if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : '') + (pick.tgt === k ? ' tgt' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
         return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
       }).join('');
-      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + '<div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
+      return '<div class="' + cls + ' zones" style="--zn:' + d.secs.length + ';grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + '<div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
     }
     return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
   }).join('');

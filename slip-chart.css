@@ -10,7 +10,7 @@
 .mm-lbl.sluice{ background:rgba(169,200,232,.55); border:2px dashed #eaf6ff; color:#0b2a4a; }
 .mm-lbl.well{ background:rgba(227,212,243,.85); }
 /* The Pad is a one-boat spot: same purple and header as the lift well; its header already says Pad, so the spot itself has no name. */
-.mm-lbl.pad{ background:rgba(227,212,243,.85); border:2px dashed #7b4fb0; color:#3d1f66; box-shadow:none; }
+.mm-lbl.pad{ background:#d8c4ef; border:2px dashed #7b4fb0; color:#3d1f66; box-shadow:none; }
 .mm-lbl.pad .mm-sec > span{ display:none; }
 .mm-lbl.office{ box-shadow:0 3px 6px rgba(0,0,0,.35); }
 /* The Crane is solid green. */

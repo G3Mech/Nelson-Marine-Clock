@@ -454,8 +454,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612210230">
-<script src="slip-chart.js?v=202612210230"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210300">
+<script src="slip-chart.js?v=202612210300"></script>
 </head>
 <body>
 
@@ -1158,7 +1158,7 @@ function marinaHtml_(pick){
         if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : '') + (pick.tgt === k ? ' tgt' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
         return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k] || LAND_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
       }).join('');
-      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + '<div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
+      return '<div class="' + cls + ' zones" style="--zn:' + d.secs.length + ';grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + '<div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
     }
     return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
   }).join('');
@@ -1376,7 +1376,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612210230';
+const BUILD_VERSION = '202612210300';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
