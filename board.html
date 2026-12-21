@@ -672,6 +672,27 @@
   .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
+<style id="shopHeader">
+  /* Navy & Brass header (matches Mobile): navy bar with a brass rule, big rounded search field. */
+  header{ padding:12px 24px !important; gap:24px !important; grid-template-columns:1fr minmax(280px, 560px) 1fr !important; border-bottom:4px solid var(--brass); }
+  .brand{ font-size:20px; font-weight:700; letter-spacing:0; display:flex; align-items:center; gap:12px; }
+  .brand .sub{ margin-left:0 !important; font-size:13px !important; font-weight:600 !important; letter-spacing:.08em; text-transform:uppercase; color:var(--brass-ink) !important; background:var(--brass); border-radius:999px; padding:4px 12px; }
+  .header-search input{ height:48px; padding:0 16px 0 48px !important; border-radius:16px !important; border:2px solid transparent !important; background:var(--navy) !important; color:#fff !important; font-size:16px !important; }
+  .header-search input::placeholder{ color:var(--label) !important; }
+  .header-search input:focus{ border-color:var(--brass) !important; background:#1b3f6a !important; }
+  .header-search .search-icon{ left:16px !important; color:var(--label) !important; display:flex; }
+  .header-search:focus-within .search-icon{ color:var(--brass) !important; }
+  .search-suggestions{ top:calc(100% + 8px) !important; border-radius:16px !important; border:1px solid var(--line); box-shadow:0 16px 40px rgba(11,26,43,.3) !important; padding:8px 0; max-height:420px !important; }
+  .search-suggestion-item{ padding:12px 16px !important; min-height:56px; box-sizing:border-box; border-bottom:1px solid var(--line); display:flex; flex-direction:column; justify-content:center; }
+  .search-suggestion-item:hover{ background:var(--brass-tint) !important; }
+  .search-suggestion-item .s-main{ font-size:16px !important; font-weight:600 !important; color:var(--ink) !important; }
+  .search-suggestion-item .s-sub{ font-size:13px !important; color:var(--muted) !important; margin-top:4px !important; }
+  .search-suggestion-empty{ padding:16px !important; font-size:15px !important; color:var(--muted) !important; }
+  .header-right{ gap:12px !important; }
+  .header-right .status{ background:var(--navy); color:#fff !important; border-radius:999px; padding:8px 16px; font-size:14px !important; }
+  .whoami-btn{ height:40px; padding:0 16px !important; font-size:14px !important; font-weight:600 !important; }
+  .whoami-btn .who-label{ color:var(--label) !important; }
+</style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
 <script src="slip-chart.js?v=202612210400"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
@@ -685,7 +706,7 @@
     <div class="brand">Nelson Marine Databasin <span class="sub">Shop Mode</span></div>
   </div>
   <div class="header-search">
-    <span class="search-icon">&#128269;</span>
+    <span class="search-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
     <input type="text" id="boardSearch" placeholder="Search any boat, customer, or work order…" autocomplete="off">
     <div class="search-suggestions" id="searchSuggestions"></div>
   </div>
@@ -1065,7 +1086,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210400';
+const BUILD_VERSION = '202612210121';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
