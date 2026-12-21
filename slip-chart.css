@@ -12,4 +12,12 @@
 /* The Pad is a one-boat spot: same purple and header as the lift well; its header already says Pad, so the spot itself has no name. */
 .mm-lbl.pad{ background:rgba(227,212,243,.85); border:2px dashed #7b4fb0; color:#3d1f66; box-shadow:none; }
 .mm-lbl.pad .mm-sec > span{ display:none; }
-.mm-lbl.office{ box-shadow:0 3px 6px rgba(0,0,0,.35); } .mm-lbl.crane{ box-shadow:0 3px 6px rgba(0,0,0,.35); }
+.mm-lbl.office{ box-shadow:0 3px 6px rgba(0,0,0,.35); }
+/* The Crane is solid green. */
+.mm-lbl.crane{ background:#2f8f4e; border:2px solid #14532d; color:#fff; box-shadow:0 3px 6px rgba(0,0,0,.35); }
+/* The Crane Well is styled like the lift well: translucent, dashed outline, header with a dashed line under it. */
+.mm-slip.crane-well{ justify-content:flex-start; align-items:stretch; padding:0; overflow:hidden; background:rgba(190,232,202,.85); border:2px dashed #2f8f4e; color:#14532d; box-shadow:none; }
+.mm-slip.crane-well .mm-ttl{ flex:none; padding:4px; font-size:11px; font-weight:800; text-align:center; text-transform:uppercase; letter-spacing:.04em; border-bottom:2px dashed rgba(20,83,45,.4); }
+.mm-slip.crane-well.occ{ background:rgba(190,232,202,.85); border-color:#2f8f4e; color:#14532d; }
+.mm-slip.crane-well small{ align-self:center; margin:auto; padding:3px 8px; border-radius:6px; background:var(--navy,#16365c); color:#fff; font-size:11px; font-weight:700; }
+

@@ -454,8 +454,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612210140">
-<script src="slip-chart.js?v=202612210140"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210150">
+<script src="slip-chart.js?v=202612210150"></script>
 </head>
 <body>
 
@@ -1179,7 +1179,7 @@ function marinaHtml_(pick){
         if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
         if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
-      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (pr.pier === 'H' ? '<div class="mm-ttl">' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + '</div>' : (MM_NAMES_[pr.pier + k] || (pr.pier + k))) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
     return out;
   }).join('');
@@ -1343,7 +1343,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612210140';
+const BUILD_VERSION = '202612210150';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is

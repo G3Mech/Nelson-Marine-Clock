@@ -672,8 +672,8 @@
   .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210140">
-<script src="slip-chart.js?v=202612210140"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210150">
+<script src="slip-chart.js?v=202612210150"></script>
 </head>
 <body>
 
@@ -1063,7 +1063,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210140';
+const BUILD_VERSION = '202612210150';
 const REFRESH_MS = 15000;
 
 let DATA = null;
@@ -2725,7 +2725,7 @@ function marinaHtml_(pick){
         if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
         if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
-      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (pr.pier === 'H' ? '<div class="mm-ttl">' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + '</div>' : (MM_NAMES_[pr.pier + k] || (pr.pier + k))) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
     return out;
   }).join('');
