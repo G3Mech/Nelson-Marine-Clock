@@ -1,0 +1,29 @@
+/* nm-conn.css -- the Connection check pop-up and status bar (see nm-conn.js).
+   Same look as Mobile's: navy text, grey log box, Close / Try now. */
+.nmc-tap{ cursor:pointer; }
+.nmc-tap:hover{ text-decoration:underline; text-underline-offset:3px; }
+
+.nmc-bar{ position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:8px; background:#0b1a2b; color:#b8cde6; font:600 13px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding:8px 16px; padding-top:max(8px, env(safe-area-inset-top)); cursor:pointer; }
+.nmc-bar .nmc-hint{ margin-left:auto; font-weight:400; font-size:12px; opacity:.7; }
+.nmc-dot{ width:8px; height:8px; border-radius:50%; display:inline-block; flex:none; }
+.nmc-dot.on{ background:#4fd18b; } .nmc-dot.off{ background:#e5484d; } .nmc-dot.connecting{ background:#a9b7c0; }
+
+.nmc-overlay{ position:fixed; inset:0; z-index:9999; background:rgba(11,26,43,.55); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.nmc-sheet{ width:100%; max-width:480px; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; box-sizing:border-box; background:#fff; color:#0b1a2b; border-radius:20px; padding:16px 24px 24px; box-shadow:0 8px 32px rgba(11,26,43,.3); text-align:left; }
+.nmc-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.nmc-head h2{ margin:0; font-size:22px; font-weight:700; color:#0b1a2b; }
+.nmc-x{ width:40px; height:40px; border:none; border-radius:12px; background:#f3f5f7; color:#0b1a2b; font-size:24px; line-height:1; cursor:pointer; }
+.nmc-tbl > div{ display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid #e3e8ee; font-size:15px; }
+.nmc-tbl span{ color:#4a5768; }
+.nmc-tbl b{ text-align:right; font-weight:600; color:#0b1a2b; overflow-wrap:anywhere; }
+.nmc-log{ margin:16px 0; padding:12px; background:#f3f5f7; border-radius:12px; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; color:#4a5768; max-height:220px; overflow:auto; white-space:pre-wrap; }
+.nmc-btns{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.nmc-btn{ height:48px; border-radius:12px; border:1px solid #dfe5ec; background:#fff; color:#0b1a2b; font:600 16px inherit; font-family:inherit; cursor:pointer; }
+.nmc-btn.primary{ background:#0b1a2b; border-color:#0b1a2b; color:#fff; }
+.nmc-brass .nmc-btn.primary{ background:#d9a441; border-color:#d9a441; color:#2b1d00; }
+
+/* Phones: a sheet that slides up from the bottom, like Mobile. */
+@media (max-width:600px){
+  .nmc-overlay{ align-items:flex-end; padding:0; }
+  .nmc-sheet{ border-radius:24px 24px 0 0; max-height:88vh; max-height:88dvh; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+}
