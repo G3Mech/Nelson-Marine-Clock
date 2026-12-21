@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nelson Marine — Office</title>
+<title>Inlet — Office</title>
 <style>
   :root{
     /* Navy & Brass, the same palette as Mobile and Shop */
@@ -227,7 +227,9 @@
   /* ---------- Navy & Brass layout (Dec 2026): side menu + main area ---------- */
   .app{ display:flex; min-height:100vh; }
   .side{ width:220px; flex-shrink:0; background:var(--navy); color:var(--navy-label); display:flex; flex-direction:column; gap:2px; padding:18px 10px 14px; position:sticky; top:0; height:calc(100vh / 1.15); overflow-y:auto; } /* body has zoom:1.15, which also scales vh */
-  .side-brand{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; font-size:18px; color:#fff; padding:0 12px; }
+  .side-brand{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; font-size:18px; color:#fff; padding:0 12px; display:flex; align-items:center; gap:10px; }
+  .side-brand .brand-logo{ flex:0 0 auto; display:block; }
+  .side-brand .brand-name{ font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1; }
   .side-sub{ font-size:12px; color:#9fbbd8; padding:0 12px 10px; }
   .side-group{ font-size:12px; font-weight:700; letter-spacing:.1em; color:#d9a441; padding:16px 12px 5px; text-transform:uppercase; text-decoration:underline; text-decoration-color:#d9a441; text-underline-offset:4px; text-decoration-thickness:2px; }
   .tabs{ display:contents; }
@@ -475,7 +477,7 @@
 
 <div class="app">
 <nav class="side" aria-label="Sections">
-  <div class="side-brand">Nelson Marine</div>
+  <div class="side-brand"><svg class="brand-logo" width="34" height="34" viewBox="0 0 120 120" role="img" aria-label="Inlet" focusable="false"><rect width="120" height="120" rx="28" fill="#1B8FA6"/><g fill="none" stroke="#7FD3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="76" rx="28" ry="8"/><path d="M32 76V98A28 8 0 0 0 88 98V76"/><path d="M32 87A28 8 0 0 0 88 87"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M28 24C28 50 60 48 60 74"/><path d="M92 24C92 50 60 48 60 74"/><path d="M60 20V74"/></g></svg><span class="brand-name">Inlet</span></div>
   <div class="side-sub">Office</div>
   <div class="tabs">
     <div class="side-group">Work</div>
@@ -1378,7 +1380,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612210500';
+const BUILD_VERSION = '202612210830';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
