@@ -777,7 +777,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612211410';
+const BUILD_VERSION = '202612211404';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1271,7 +1271,9 @@ function tone(ctx, freq, startAt, dur){
 // a tap has played it once). Everywhere else, and if a clip fails, the
 // tones play through Web Audio as before.
 const SFX_ = { start: [[880, 0, 0.16]], pause: [[550, 0, 0.16]], done: [[660, 0, 0.14], [440, 0.13, 0.20]],
-  pick: [[520, 0, 0.07]], drop: [[660, 0, 0.09], [880, 0.09, 0.13]], sel: [[740, 0, 0.08]], no: [[220, 0, 0.14], [175, 0.12, 0.18]] };
+  pick: [[520, 0, 0.07]], drop: [[660, 0, 0.09], [880, 0.09, 0.13]], sel: [[740, 0, 0.08]], no: [[220, 0, 0.14], [175, 0.12, 0.18]],
+  open: [[600, 0, 0.05], [900, 0.045, 0.08]], close: [[700, 0, 0.05], [470, 0.045, 0.08]] };
+let lastSfxAt_ = 0;
 const IOS_ = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const sfxEls_ = {};
 function sfxWav_(notes){
@@ -1306,6 +1308,7 @@ function sfxUnlock_(){
 }
 function sfxWeb_(name){ try { const c = getCtx(), t = c.currentTime; (SFX_[name] || []).forEach(n => tone(c, n[0], t + n[1], n[2])); } catch (_) {} }
 function sfx_(name){
+  lastSfxAt_ = Date.now();
   const el = sfxEls_[name];
   if (IOS_ && el && el._ok){
     try { el.muted = false; el.currentTime = 0; const pr = el.play(); if (pr && pr.catch) pr.catch(() => sfxWeb_(name)); return; } catch (_) {}
@@ -2145,13 +2148,19 @@ function showSheet_(kind, state){
   sheetEl_.classList.toggle('tall', kind === 'parts');
   sheetEl_.classList.toggle('dr-sheet', kind === 'confirmDone');
   renderSheet_();
+  // A soft "whoosh up" when a pop-up opens (not when one pop-up swaps for another).
+  if (!sheetOverlay_.classList.contains('show')) sfx_('open');
   sheetOverlay_.classList.add('show');
   sheetEl_.scrollTop = 0;
 }
 function closeSheet_(){
+  const was = sheetOverlay_.classList.contains('show');
   currentSheet_ = null;
   sheetOverlay_.classList.remove('show');
   sheetEl_.innerHTML = '';
+  // And a "whoosh down" on close, unless the tap that closed it already made
+  // its own sound (Start, Pause, Done) or opened another pop-up.
+  if (was){ const t0 = Date.now(); setTimeout(() => { if (lastSfxAt_ < t0 && !sheetOverlay_.classList.contains('show')) sfx_('close'); }, 80); }
 }
 sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_) closeSheet_(); });
 // Pull a pop-up down by its top bar (the pill and title row) to close it.
