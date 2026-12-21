@@ -672,8 +672,10 @@
   .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210320">
-<script src="slip-chart.js?v=202612210320"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210400">
+<script src="slip-chart.js?v=202612210400"></script>
+<link rel="stylesheet" href="nm-conn.css?v=202612210400">
+<script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
 <body>
 
@@ -1063,7 +1065,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210320';
+const BUILD_VERSION = '202612210400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;

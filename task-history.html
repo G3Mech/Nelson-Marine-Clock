@@ -82,6 +82,8 @@
   .build-stale-strip.show{ display:flex; }
   .build-stale-strip button{ background:#fff8ea; color:var(--amber); border:none; border-radius:14px; padding:5px 12px; font-size:11.5px; font-weight:800; cursor:pointer; flex-shrink:0; }
 </style>
+<link rel="stylesheet" href="nm-conn.css?v=202612210400">
+<script src="nm-conn.js?v=202612210400" data-bar="1"></script>
 </head>
 <body>
 <div class="frame">
@@ -108,7 +110,7 @@
 </div>
 
 <div class="menu-overlay" id="menuOverlay"></div>
-<script src="nm-menu.js?v=202612210320" data-current="task-history.html"></script>
+<script src="nm-menu.js?v=202612210400" data-current="task-history.html"></script>
 
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
@@ -225,7 +227,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612210320';
+const BUILD_VERSION = '202612210400';
 
 // ======================= build-staleness check =======================
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
