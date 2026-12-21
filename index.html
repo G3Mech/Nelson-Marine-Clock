@@ -519,8 +519,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .mn-item.cur{ background:rgba(217,164,65,.1); }
 
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210300">
-<script src="slip-chart.js?v=202612210300"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210310">
+<script src="slip-chart.js?v=202612210310"></script>
 </head>
 <body>
 <div class="app">
@@ -762,7 +762,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210300';
+const BUILD_VERSION = '202612210310';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1466,6 +1466,7 @@ async function refreshData_(){
     isOnline = false;
   }
   updateConnBadge();
+  scRedraw_();
   // Skip rebuilding the profile while someone's actively composing a note
   // with unsaved text in it -- a full re-render replaces the textarea
   // element entirely, which would silently wipe out whatever they'd
@@ -3554,7 +3555,7 @@ function scSetLock_(unlocked){
   const isFull = (t, boatId) => !!(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== boatId).length >= LOC_CAP_[t.dataset.dest]);
   const clear = () => { if (st && st.hot) st.hot.classList.remove('dropok', 'dropno'); };
   document.addEventListener('pointerdown', e => {
-    if (st){ clear(); if (st.ghost) st.ghost.remove(); st = null; return; }   // a second finger cancels the drag
+    if (st){ clear(); if (st.ghost) st.ghost.remove(); st = null; window.scDragging_ = false; return; }   // a second finger cancels the drag
     if (!window.scUnlocked_ || window.scPick_) return;
     const chip = e.target.closest && e.target.closest('#scCanvas .mm-slip[data-boat], #scCanvas .mm-boat'); if (!chip) return;
     const boat = boatById(chip.dataset.boat); if (!boat) return;
@@ -3564,7 +3565,7 @@ function scSetLock_(unlocked){
     if (!st || e.pointerId !== st.id) return;
     if (!st.ghost){
       if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
-      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick');
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick'); window.scDragging_ = true;
     }
     st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
     const t = targetAt(e.clientX, e.clientY);
@@ -3573,7 +3574,7 @@ function scSetLock_(unlocked){
     st.hot = t;
   });
   const end = e => {
-    if (!st || e.pointerId !== st.id) return; const s = st; st = null;
+    if (!st || e.pointerId !== st.id) return; const s = st; st = null; window.scDragging_ = false;
     if (s.hot) s.hot.classList.remove('dropok', 'dropno');
     if (!s.ghost) return;
     s.ghost.remove();
@@ -3589,6 +3590,14 @@ function scSetLock_(unlocked){
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
 })();
+// New data arrived (the 5 s poll): redraw the open slip chart too, so boats moved on other
+// devices show up without rotating the screen. Not while a boat is being dragged.
+function scRedraw_(){
+  const ov = document.getElementById('scOverlay');
+  if (!ov || !ov.classList.contains('show') || window.scDragging_ || typeof DATA === 'undefined' || !DATA) return;
+  try { renderSlipChart_(false); } catch (_) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && typeof refreshData === 'function') refreshData(); });
 function scToggleList_(k){ scList_ = scList_ === k ? '' : k; renderSlipChart_(false); }
 document.getElementById('menuSlipChart').addEventListener('click', e => { e.preventDefault(); openSlipChart_(); });
 
