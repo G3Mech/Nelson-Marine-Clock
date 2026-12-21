@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Nelson Marine Databasin — Mobile</title>
+<title>Inlet — Mobile</title>
 <meta name="theme-color" content="#0b1a2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -499,6 +499,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .menu-inner{ gap:0; padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 32px); }
 .mn-top{ display:flex; align-items:center; justify-content:space-between; height:56px; }
 .mn-title{ font-family:"Space Grotesk", Inter, sans-serif; font-size:24px; font-weight:600; color:#fff; }
+.mn-brand{ display:flex; align-items:center; gap:12px; font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1; }
+.mn-brand .brand-logo{ flex:0 0 auto; display:block; }
 .mn-close{ background:rgba(255,255,255,.14); color:#fff; }
 .mn-who{ display:flex; align-items:center; gap:16px; margin:8px 0 24px; padding:16px; border-radius:20px; background:var(--navy); }
 .mn-av{ width:48px; height:48px; flex:none; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; }
@@ -551,7 +553,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 
 <div class="menu" id="menuOverlay">
   <div class="menu-inner">
-    <div class="mn-top"><span class="mn-title">Menu</span><button class="round mn-close" id="menuCloseBtn" aria-label="Close menu"></button></div>
+    <div class="mn-top"><span class="mn-title mn-brand"><svg class="brand-logo" width="36" height="36" viewBox="0 0 120 120" role="img" aria-label="Inlet" focusable="false"><rect width="120" height="120" rx="28" fill="#1B8FA6"/><g fill="none" stroke="#7FD3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="76" rx="28" ry="8"/><path d="M32 76V98A28 8 0 0 0 88 98V76"/><path d="M32 87A28 8 0 0 0 88 87"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M28 24C28 50 60 48 60 74"/><path d="M92 24C92 50 60 48 60 74"/><path d="M60 20V74"/></g></svg><span>Inlet</span></span><button class="round mn-close" id="menuCloseBtn" aria-label="Close menu"></button></div>
     <div class="mn-who"><span class="mn-av" id="menuAvatar">?</span><div class="mn-whotext"><span class="mn-lab">Signed in as</span><span class="mn-name" id="menuWhoName">—</span></div><button class="mn-switch" id="menuSwitchUser">Switch user</button></div>
     <div class="mn-sec">Yard</div>
     <nav class="mn-list">
