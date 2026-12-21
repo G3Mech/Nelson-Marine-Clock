@@ -18,10 +18,10 @@
     }
   }
   function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  // The water outline. Points marked 1 are free shoreline (drawn rough); the rest sit flush under a dock.
+  // The water outline (the Sluethway water stops at the bottom of S1, per Gordon Dec 21). Points marked 1 are free shoreline (drawn rough); the rest sit flush under a dock.
   var WATER = [
     [50.2,-3,0],[21.1,-3,0],[21.1,3.1,0],[1.15,3.1,0],[1.15,18.95,0],[23.9,18.95,0],[23.9,16.0,0],[25.1,16.0,1],[25.1,20.9,0],
-    [26.0,20.9,0],[26.0,25,0],[28.0,25,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,14.1,0],[33.0,14.1,0],[33.0,16.0,0],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0]
+    [26.0,20.9,0],[26.0,21.0,0],[28.0,21.0,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,14.1,0],[33.0,14.1,0],[33.0,16.0,0],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0]
   ];
   function outline(){
     var r = rng(7), pts = [];

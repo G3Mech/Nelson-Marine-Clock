@@ -514,8 +514,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .mn-item.cur{ background:rgba(217,164,65,.1); }
 
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210100">
-<script src="slip-chart.js?v=202612210100"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210130">
+<script src="slip-chart.js?v=202612210130"></script>
 </head>
 <body>
 <div class="app">
@@ -757,7 +757,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210100';
+const BUILD_VERSION = '202612210130';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2555,13 +2555,15 @@ function locationSheetHtml_(){
   const boatId = currentSheet_.boatId, boat = (DATA.boats || []).find(x => x.boatId === boatId);
   const cur = boat ? boat.locType : '';
   const opt = (k, label) => '<button class="name-btn' + (cur === k ? ' on' : '') + '" onclick="setLandLocation_(' + jsArg(boatId) + ',\'' + k + '\')">' + label + (cur === k ? ' &middot; now' : '') + '</button>';
-  return sheetHead_('Where is the boat?') + '<div>' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + opt('left', 'Left the yard') +
+  // The Pad holds one boat: offer it only while it is free (or this boat is on it).
+  const padFree = !(DATA.boats || []).some(b => b.boatId !== boatId && b.locType === 'pad' && !slipForBoat(b.boatId));
+  return sheetHead_('Where is the boat?') + '<div>' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + (padFree || cur === 'pad' ? opt('pad', 'Pad') : '') + opt('left', 'Left the yard') +
     (slipForBoat(boatId) || cur ? '' : '<button class="name-btn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')">In the water&hellip;</button>') + '</div>';
 }
 async function setLandLocation_(boatId, key){
   closeSheet_();
   const boat = (DATA.boats || []).find(x => x.boatId === boatId); if (!boat) return;
-  const cur = slipForBoat(boatId), names = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' };
+  const cur = slipForBoat(boatId), names = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', pad: 'Pad' };
   if (cur) cur.boatId = '';
   boat.locType = key;
   if (currentProfileBoatId === boatId) renderBoatProfile();
@@ -3282,7 +3284,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
   { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
   { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
-  { cls: 'mm-lbl pad', label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
+  { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
   { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
@@ -3292,7 +3294,7 @@ const MM_DECOR_ = [
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
-const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' };
+const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' };
 function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
 function marinaHtml_(pick){
   const byNum = {};
@@ -3310,7 +3312,7 @@ function marinaHtml_(pick){
         if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : '') + (pick.tgt === k ? ' tgt' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
         return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
       }).join('');
-      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
+      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '">' + (d.secs.length > 1 ? '<div class="mm-ttl">' + esc(d.label) + '</div>' : '') + secs + '</div>';
     }
     return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
   }).join('');
@@ -3439,7 +3441,7 @@ function pickDest_(k){
   document.getElementById('scCfNo').addEventListener('click', no);
   document.getElementById('scCfYes').addEventListener('click', () => { cf.remove(); scPickConfirm_(); });
 }
-function scInWater_(boatId){ const b = (DATA.boats || []).find(x => x.boatId === boatId); return !!slipForBoat(boatId) || !!(b && LOC_CAP_[b.locType]); }
+function scInWater_(boatId){ const b = (DATA.boats || []).find(x => x.boatId === boatId); return !!slipForBoat(boatId) || !!(b && LOC_CAP_[b.locType] && b.locType !== 'pad'); }
 function openSlipPicker_(boatId){ if (scInWater_(boatId)) openSlipChart_(boatId); else openLocationSheet(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
@@ -3519,6 +3521,7 @@ function moveTarget_(t){
   let best = null;
   (DATA.locations || []).forEach(l => { const n = slipDisp_(l.slipId); if (hit(n) && (!best || n.length > best.n.length)) best = { key: 'slip:' + l.slipId, n }; });
   Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
+  if (!best && /\bslings?\b/i.test(name)) best = { key: 'pad', n: LOC_NAME_.pad };
   // Hauls and launches go through the lift well: L1 unless the task names somewhere else.
   if (!best && /^(haul|launch)$/.test(moveKind_(t))) best = { key: 'liftwell1', n: 'L1' };
   return best;
@@ -3535,17 +3538,26 @@ function moveBlock_(t){
   const atL1 = boat.locType === 'liftwell1' && !slipForBoat(boat.boatId);
   if (kind === 'launch' && inWater_(boat)) return nm(boat) + ' is already in the water.';
   if (kind === 'haul' && !inWater_(boat)) return nm(boat) + ' is already out of the water.';
-  if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer') return nm(boat) + ' is on land. It has to be launched first.';
-  if (tgt && tgt.key === 'liftwell1' && !atL1){
+  if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer' && tgt.key !== 'pad') return nm(boat) + ' is on land. It has to be launched first.';
+  // The Pad holds one boat (in the slings, or on a trailer). While another boat is on it, the lift can't haul or launch.
+  const pad = other('pad'), atPad = boat.locType === 'pad' && !slipForBoat(boat.boatId);
+  if (pad && (kind !== 'move' || (tgt && tgt.key === 'pad'))) return nm(pad) + ' is on the Pad. It has to be moved off first.';
+  // A haul into the slings comes in through the lift well like any haul.
+  if (tgt && (tgt.key === 'liftwell1' || (tgt.key === 'pad' && kind === 'haul')) && !atL1 && !atPad){
     if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
     if (kind !== 'launch' && l2) return 'Lift Well Blocked by ' + nm(l2);
+  }
+  // A launch from the Pad drops into L1, so both lift well spots must be clear.
+  if (atPad && kind === 'launch'){
+    if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
+    if (l2) return 'Lift Well Blocked by ' + nm(l2);
   }
   if (atL1 && kind === 'move' && l2) return 'Lift Well Blocked by ' + nm(l2);
   return '';
 }
 function curLabel_(boat){
   const cur = boat && slipForBoat(boat.boatId);
-  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' }[String((boat && boat.locType) || '')] || 'Yard');
+  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'Yard');
 }
 function mvRoute_(cv, cr, z, a, b, p, q){
   const CS = 12, W = Math.ceil(cv.offsetWidth / CS), H = Math.ceil(cv.offsetHeight / CS);
