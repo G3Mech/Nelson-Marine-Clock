@@ -65,9 +65,24 @@
   .auto-task-badge b{ color:var(--slate); font-weight:700; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; margin-right:8px; }
   .btn.big{ width:100%; padding:15px 0; font-size:15px; margin-top:18px; }
 
+  /* Posting pop-up: brass ring while saving, then a check once the Sheet shows the work */
+  .post-pop{ position:fixed; inset:0; background:rgba(11,26,43,.45); display:flex; align-items:center; justify-content:center; z-index:9000; }
+  .post-pop .pp-card{ background:#fff; border-radius:14px; padding:28px 32px 22px; width:340px; max-width:90vw; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .post-pop .pp-ring{ width:64px; height:64px; margin:0 auto 14px; border-radius:50%; border:6px solid #efe3c6; border-top-color:var(--brass); animation:ppSpin .9s linear infinite; }
+  .post-pop .pp-ok, .post-pop .pp-bad{ width:64px; height:64px; margin:0 auto 14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; animation:ppPop .25s ease-out; }
+  .post-pop .pp-ok{ background:var(--brass); color:#2b1d00; }
+  .post-pop .pp-bad{ background:#fbe9e7; color:var(--danger); border:3px solid var(--danger); }
+  .post-pop .pp-title{ font-size:18px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .post-pop .pp-text{ font-size:14px; color:#4a5a6e; line-height:1.4; }
+  .post-pop .pp-text ul{ text-align:left; margin:8px 0 0; padding-left:18px; }
+  .post-pop .btn{ margin-top:16px; width:100%; }
+  @keyframes ppSpin{ to{ transform:rotate(360deg); } }
+  @keyframes ppPop{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
   .review-box{ margin-top:18px; border:1.5px solid var(--pause-blue); border-radius:10px; padding:16px 18px; background:#f3f8fb; }
   .billing-row{ display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:8px; padding:11px 14px; margin-bottom:8px; cursor:pointer; background:var(--white); }
   .billing-row:hover{ background:var(--paper); }
+  .billing-row .chev{ flex:none; margin-left:12px; width:10px; height:10px; border-right:2.5px solid var(--slate); border-bottom:2.5px solid var(--slate); transform:rotate(45deg) translate(-2px,-2px); transition:transform .15s; }
+  .billing-row.open .chev{ transform:rotate(-135deg) translate(-2px,-2px); border-color:var(--brass); }
   .billing-row .b-who{ font-weight:700; font-size:14px; }
   .billing-row .b-meta{ font-size:12px; color:var(--slate); margin-top:2px; }
   .billing-row .b-hours{ font-weight:700; color:var(--slip-accent); font-size:14px; flex-shrink:0; margin-left:12px; }
@@ -214,7 +229,7 @@
   .side{ width:220px; flex-shrink:0; background:var(--navy); color:var(--navy-label); display:flex; flex-direction:column; gap:2px; padding:18px 10px 14px; position:sticky; top:0; height:calc(100vh / 1.15); overflow-y:auto; } /* body has zoom:1.15, which also scales vh */
   .side-brand{ font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; font-size:18px; color:#fff; padding:0 12px; }
   .side-sub{ font-size:12px; color:#9fbbd8; padding:0 12px 10px; }
-  .side-group{ font-size:11px; font-weight:600; letter-spacing:.08em; color:#9fbbd8; padding:14px 12px 4px; text-transform:uppercase; }
+  .side-group{ font-size:12px; font-weight:700; letter-spacing:.1em; color:#d9a441; padding:16px 12px 5px; text-transform:uppercase; text-decoration:underline; text-decoration-color:#d9a441; text-underline-offset:4px; text-decoration-thickness:2px; }
   .tabs{ display:contents; }
   .tab-btn{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:9px 12px; border:none; border-radius:8px; background:none; color:var(--navy-label); font-family:inherit; font-size:13.5px; font-weight:400; text-align:left; cursor:pointer; min-width:0; flex:0 0 auto; }
   .tab-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
@@ -241,7 +256,7 @@
   .loc-card{ border-radius:14px; }
   .card{ background:#fff; border:1px solid var(--line); border-radius:14px; }
   .pin{ display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border-radius:14px; padding:3px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
-  .pin::before{ content:""; width:9px; height:11px; background:var(--brass); -webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 11.5S1 7.4 1 4.6a4 4 0 0 1 8 0C9 7.4 5 11.5 5 11.5z"/></svg>') no-repeat center/contain; mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 11.5S1 7.4 1 4.6a4 4 0 0 1 8 0C9 7.4 5 11.5 5 11.5z"/></svg>') no-repeat center/contain; }
+  .pin .locico{ width:15px; height:15px; margin-left:-2px; }
   .move-tag{ border:1px solid var(--brass); color:var(--amber); background:var(--brass-tint); border-radius:6px; padding:0 6px; font-size:10.5px; font-weight:700; letter-spacing:.04em; }
   .chips{ display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 16px; }
   .chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:20px; padding:6px 14px; font-size:13px; font-family:inherit; cursor:pointer; }
@@ -312,12 +327,27 @@
   .wo-right{ flex:1 1 560px; min-width:0; padding:18px; }
   .td-row{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e3e8ee; border-radius:10px; margin-bottom:8px; background:#fff; flex-wrap:wrap; }
   .td-row.move{ border-color:var(--brass); background:#fffaf0; }
+  .td-row.bad{ border-color:#c2492b; background:#fdf1ee; }
+  .td-warn{ flex-basis:100%; font-size:13px; font-weight:600; color:#a3361b; padding-left:34px; }
+  .td-main select.td-where{ flex:none; border-color:var(--line); font-weight:600; font-size:12.5px; color:var(--slate); }
+  .td-row.done{ border:1.5px solid var(--brass); background:var(--brass-tint); padding:10px; }
+  .td-row.done .td-spacer{ width:22px; flex:none; }
+  .td-check{ width:22px; height:22px; border-radius:50%; background:#2f8f4e; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .td-row.done .td-main b{ color:var(--navy); }
+  .td-row.done .td-tag{ font-size:12px; font-weight:600; color:#7a5a12; }
+  .td-row.carry{ background:#f4f7fb; }
+  .td-row.carry .td-main b{ color:var(--navy); }
+  .td-wo{ display:inline-block; font-size:12px; font-weight:700; color:#fff; background:var(--navy); border-radius:10px; padding:2px 8px; margin-right:6px; white-space:nowrap; }
+  .td-wo.none{ background:#8a97a8; }
+  .td-stat{ font-size:12px; color:#5b6b7f; margin-left:6px; white-space:nowrap; }
   .td-row.dragging{ opacity:.4; }
   .td-row.drop-above{ box-shadow:0 -3px 0 var(--brass); }
   .td-row.drop-below{ box-shadow:0 3px 0 var(--brass); }
   .td-kinds{ display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; flex-shrink:0; }
   .td-kinds button{ border:none; background:#fff; color:var(--slate); font-family:inherit; font-size:12.5px; font-weight:600; padding:7px 9px; cursor:pointer; }
   .td-kinds button + button{ border-left:1px solid var(--line); }
+  .td-kinds button:disabled{ opacity:.35; cursor:not-allowed; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
   .td-kinds button.on{ background:var(--navy-2); color:#fff; }
   .td-row.move .td-kinds button.on{ background:var(--brass); color:var(--brass-ink); }
   .td-main{ flex:1; min-width:200px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; }
@@ -328,9 +358,90 @@
   .td-del:hover{ color:var(--danger); }
   .td-add{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
   .route{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; }
+  .route .step .locico{ width:14px; height:14px; margin-right:4px; vertical-align:-3px; }
   .route .step{ background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:1px 9px; font-weight:600; }
   .route .arrow{ color:#8a94a3; }
   .wo-left label:first-of-type{ margin-top:0; }
+  /* Marina map, copied from Shop (board.html) */
+  #panel-chart{ --label:#b8cde6; --blue:#1d5fa8; --tint:#e3edf8; }
+  #panel-chart.panel{ max-width:none; }
+  #marinaVp{ height:calc(100vh / 1.15 - 330px); min-height:420px; background:#d3e3f3; border:2px solid #9fbbd8; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 136px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
+  .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
+  .mm-slip.occ small{ color:var(--label); }
+  .mm-slip.occ:active{ background:var(--blue); }
+  .mm-slip.pick{ cursor:pointer; } .mm-slip.pick:active{ background:var(--brass-tint); }
+  .mm-slip.off{ cursor:not-allowed; opacity:.45; } .mm-slip.occ.off{ opacity:.6; }
+  .mm-slip.cur, .mm-sec.cur{ border:5px solid #c2492b !important; box-shadow:0 0 0 8px rgba(194,73,43,.4) !important; animation:mvpulseR 1.4s ease-in-out infinite; position:relative; z-index:2; }
+  .mm-slip.cur::after, .mm-sec.cur::after{ content:'NOW'; background:#c2492b; color:#fff; font-size:14px; font-weight:800; padding:1px 5px; border-radius:5px; margin-top:2px; }
+  .mm-slip.tgt, .mm-sec.tgt{ border:5px solid #2f8f4e !important; background:#dcf2e3 !important; color:#14532d !important; box-shadow:0 0 0 8px rgba(47,143,78,.45); animation:mvpulseG 1.4s ease-in-out infinite; position:relative; z-index:2; }
+  .mm-slip.tgt::after, .mm-sec.tgt::after{ content:'GO'; background:#2f8f4e; color:#fff; font-size:14px; font-weight:800; padding:1px 6px; border-radius:5px; margin-top:2px; }
+  .mm-slip.tgt.sel, .mm-sec.tgt.sel{ background:var(--brass) !important; color:var(--brass-ink) !important; border-color:#2f8f4e !important; animation:none; box-shadow:0 0 0 8px rgba(217,164,65,.55); }
+  .mm-slip.tgt.sel::after, .mm-sec.tgt.sel::after{ content:'\2713'; background:var(--brass-ink); color:#fff; }
+  .mm-slip.sel:not(.tgt):not(.cur), .mm-sec.sel:not(.tgt):not(.cur){ box-shadow:0 0 0 6px rgba(217,164,65,.6); position:relative; z-index:2; }
+  .mm-slip.cur.sel{ border-color:var(--brass) !important; } .mm-slip.sel{ background:var(--brass); border:2px solid var(--brass); color:var(--brass-ink); opacity:1; }
+  .map-vp, .mv-map, .slip-chart-canvas.marina{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .unas-notice{ background:#fde8e2; border:2px solid #c2492b; color:#7a2410; border-radius:14px; padding:10px 16px; font-weight:700; font-size:15px; margin-bottom:12px; }
+  .land-unas{ grid-column:1 / -1; background:#fde8e2; border:2px solid #c2492b; border-radius:18px; padding:10px 16px 12px; }
+  .land-unas .land-h{ color:#7a2410; } .land-unas .land-chip{ background:#fff; border-color:#c2492b; color:#7a2410; }
+  .land-box{ margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .land-zone{ background:#fff; border:2px solid #c9d9ea; border-radius:18px; padding:10px 16px 12px; min-height:96px; }
+  .land-zone.dropok{ background:var(--brass-tint); border-color:var(--brass); }
+  .land-h{ display:flex; align-items:center; gap:8px; } .land-h .locico{ width:22px; height:22px; }
+  .land-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin-bottom:8px; }
+  .land-row{ display:flex; flex-wrap:wrap; gap:8px; max-height:100px; overflow:auto; }
+  .land-chip{ touch-action:none; user-select:none; -webkit-user-select:none; display:flex; align-items:center; gap:10px; border:2px solid var(--navy); background:var(--tint); color:var(--navy); border-radius:12px; padding:6px 14px; min-height:52px; font-weight:700; font-size:16px; cursor:grab; }
+  .land-chip small{ display:block; font-size:12px; font-weight:600; color:#5b6b7e; } .land-chip .locico{ width:26px; height:26px; }
+  .land-empty{ color:#5b6b7e; font-size:15px; }
+  .land-ghost{ position:fixed; z-index:9999; pointer-events:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; padding:8px 16px; font-weight:700; font-size:16px; box-shadow:0 8px 24px rgba(11,26,43,.35); transform:translate(-50%,-120%); }
+  .mm-slip.dropok{ background:var(--brass-tint); border-color:var(--brass); box-shadow:0 0 0 3px var(--brass); }
+  .map-vp.on{ display:flex; overflow:auto; touch-action:none; border-radius:18px; -webkit-overflow-scrolling:touch; }
+  .map-vp.on .slip-chart-canvas.marina{ margin:auto; flex:none; }
+  .mini-box{ margin-top:12px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:8px; }
+  .mini-h{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); margin:0 2px 6px; }
+  .mini-vp{ height:210px; border-radius:10px !important; background:#d3e3f3; border:1px solid #9fbbd8; }
+  .mini-vp .mm-slip, .mini-vp .mm-sec{ cursor:default; }
+  .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
+  .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:start; margin-top:4px; } .mm-dock.thin.top{ justify-self:end; } .mm-dock.thin.bottom{ justify-self:start; }
+  .mm-dock.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
+  .mm-lbl{ display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:13px; border-radius:8px; letter-spacing:.04em; text-transform:uppercase; }
+  .mm-lbl.v span{ writing-mode:vertical-rl; transform:rotate(180deg); }
+  .mm-lbl.other{ background:repeating-linear-gradient(135deg,#dfe5ec,#dfe5ec 10px,#e9eef4 10px,#e9eef4 20px); border:2px dashed #b9c4d1; color:#6d7b8c; }
+  .mm-lbl.channel{ color:#5f7fa3; font-style:italic; }
+  .mm-lbl.zones{ flex-direction:column; align-items:stretch; justify-content:stretch; padding:0; overflow:hidden; }
+  .mm-sec{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:4px; min-height:0; }
+  .mm-ttl{ flex:none; padding:4px; font-size:11px; font-weight:800; text-align:center; border-bottom:2px dashed rgba(0,0,0,.25); }
+  .mm-sec + .mm-sec{ border-top:3px dotted #8a97a6; }
+  .mm-sec span{ font-size:13px; font-weight:800; opacity:1; }
+  .mm-boat{ background:var(--navy); color:#fff; border-radius:8px; padding:6px 8px; font-size:12px; font-weight:700; text-transform:none; letter-spacing:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; max-width:100%; }
+  .mm-sec.dropok{ background:var(--brass-tint); box-shadow:inset 0 0 0 3px var(--brass); } .mm-sec.dropno{ box-shadow:inset 0 0 0 3px #c2492b; }
+  .mm-sec.pick{ cursor:pointer; } .mm-sec.off{ opacity:.5; cursor:not-allowed; } .mm-sec.cur{ box-shadow:inset 0 0 0 3px var(--brass); } .mm-sec.sel{ background:var(--brass); color:var(--brass-ink); }
+  .mm-lbl.well{ margin:0 24px; background:var(--brass-tint); border:2px dashed var(--brass); color:var(--brass-ink); }
+  .mm-lbl.pad{ background:#dcd8cf; border:2px solid #b8b2a5; color:#4a463d; }
+  .mm-lbl.sluice{ background:#d4e4f4; border:2px dashed #7da3cc; color:#34567d; }
+  .mm-lbl.office{ background:#e8dcc4; border:2px solid #b8a67a; color:#4a3f22; }
+  .mm-lbl.crane{ background:#f1dbe5; border:2px solid #c07a9b; color:#6b2b48; }
+  .mm-lbl.bay{ border:2px dashed #c07a9b; color:#6b2b48; background:transparent; font-style:italic; }
+  .slip-chart-canvas.marina{ background:#d3e3f3; border-color:#9fbbd8; } .mv-map{ background:#d3e3f3; border-color:#9fbbd8; }
+  .mm-dock{ background:#b08d57; color:#fff; box-shadow:inset 0 -2px 0 rgba(43,29,0,.2); }
+  .mm-slip{ border-color:#1d5fa8; background:#fff; }
+  .mm-slip.occ{ border-color:var(--navy); }
+  .mm-lbl.channel{ color:#1d5fa8; }
+  .mm-slip.crane-well{ background:#d5efdc; border-color:#2f8f4e; color:#14532d; } .mm-slip.crane-well.occ{ background:var(--navy); color:#fff; border-color:#2f8f4e; }
+  .mm-lbl.well{ background:#e3d4f3; border:2px dashed #7b4fb0; color:#3d1f66; }
+  .mm-lbl.sluice{ background:#a9c8e8; border:2px dashed #1d5fa8; color:var(--navy); }
+  .mm-lbl.crane{ background:#c5d0dd; border:2px solid var(--navy); color:var(--navy); }
+  .mm-lbl.pad{ background:#b3b9c1; border:3px solid #5f6770; color:#22272c; }
+  .mm-lbl.office{ background:#f3e6c4; border:2px solid var(--brass); color:var(--brass-ink); }
+  .mm-sec + .mm-sec{ border-top-color:var(--navy); } .mm-ttl{ border-bottom-color:rgba(22,54,92,.45); }
+  .locico{ display:inline-block; width:18px; height:18px; flex:none; }
+  .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c2.1 2.2 3 4.7 3 7.7v4.3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4.3c0-3 .9-5.5 3-7.7z'/%3E%3Cpath d='M3 4v16.5h18V4'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.hook{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M3 10.5L12.5 1' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 12L19.5 0.5' stroke='black' stroke-width='1.8'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='%23d9a441' d='M7.5 1.5h9L20 4.5l-3 7H7l-3-7z'/%3E%3Cpath d='M12 11V13A4.4 4.4 0 1 0 16.4 17.4V16' fill='none' stroke='%23d9a441' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
   @media (max-width: 760px){
     .app{ flex-direction:column; }
     .side{ width:auto; height:auto; position:static; flex-direction:row; flex-wrap:wrap; }
@@ -406,30 +517,39 @@
   <select id="assignCustomerSelect" onchange="onCustomerChange()" style="display:none;"></select>
   <div id="newCustomerFields" style="display:none;padding:12px;background:var(--cust-bg);border-radius:8px;margin-top:8px;">
     <button class="btn danger" onclick="cancelNewCustomer()">Cancel</button>
-    <label>Customer Name</label><input type="text" id="newCustName">
-    <label>Phone</label><input type="text" id="newCustPhone">
+    <label>Customer Name</label><input type="text" id="newCustName" maxlength="80">
+    <label>Phone</label><input type="text" id="newCustPhone" maxlength="20">
     <label>Phone Type</label>
     <select id="newCustPhoneType">
       <option value="">—</option><option>Cell</option><option>Home</option><option>Work</option><option>Office</option>
     </select>
-    <label>Email</label><input type="text" id="newCustEmail">
-    <label>Address</label><input type="text" id="newCustAddress">
+    <label>Email</label><input type="text" id="newCustEmail" maxlength="100">
+    <label>Address</label><input type="text" id="newCustAddress" maxlength="150">
   </div>
 
   <label>Boat</label>
   <select id="assignBoatSelect" onchange="onBoatChange()"></select>
   <div id="newBoatFields" style="display:none;padding:12px;background:var(--cust-bg);border-radius:8px;margin-top:8px;">
     <button class="btn danger" onclick="cancelNewBoat()">Cancel</button>
-    <label>Boat Model</label><input type="text" id="newBoatModel" placeholder="e.g. Sea Ray 240 Sundancer">
-    <label>Boat Name (optional)</label><input type="text" id="newBoatName" placeholder="e.g. Salt Life">
-    <label>LOA / Length (optional)</label><input type="text" id="newBoatLoa" placeholder="e.g. 24'">
+    <label>Boat Model</label><input type="text" id="newBoatModel" maxlength="60" placeholder="e.g. Sea Ray 240 Sundancer">
+    <label>Boat Name (optional)</label><input type="text" id="newBoatName" maxlength="60" placeholder="e.g. Salt Life">
+    <label>LOA / Length (optional)</label><input type="text" id="newBoatLoa" maxlength="12" placeholder="e.g. 24'">
   </div>
 
   <label>Work order #</label>
-  <input type="text" id="assignWO" placeholder="e.g. WO #4471" onblur="onWorkOrderBlur()" onfocus="this.select();">
+  <div style="display:flex;align-items:center;gap:8px;"><span style="flex:none;white-space:nowrap;font-size:15px;font-weight:700;color:var(--slate);">WO #</span>
+    <input type="text" id="assignWO" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="New WO #" oninput="this.value=this.value.replace(/\D/g,'')" onblur="onWorkOrderBlur()" onfocus="this.select();"></div>
 
   <label>Boat is now at</label>
-  <select id="assignLoc" onchange="onSlipSelectionChange()"></select>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <select id="assignLoc" onchange="onSlipSelectionChange()" style="flex:1;min-width:0;"></select>
+    <button type="button" class="btn" id="assignLocChange" style="display:none;flex:none;" onclick="unlockAssignLoc_()">Change</button>
+  </div>
+  <div id="assignLocHint" class="subtext" style="display:none;margin:4px 0 0;font-size:12.5px;">Location is locked so a stray click can't move the boat. Press Change to move it with this work order, or use the Slip chart.</div>
+  <div id="assignMini" class="mini-box" style="display:none;">
+    <div class="mini-h">Where it is now</div>
+    <div class="map-vp on mini-vp" id="assignMiniVp"><div class="slip-chart-canvas marina" id="assignMiniCv"></div></div>
+  </div>
 
   <div id="woRoute" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
     <label style="margin-top:0;">Where it goes, step by step</label>
@@ -439,13 +559,14 @@
 
   <div class="card wo-right">
   <div class="bp-sec-head"><h3>Tasks, in order</h3><span class="subtext" style="margin:0;font-size:12.5px;">Drag &#8942;&#8942; to reorder</span></div>
+  <div id="woAttachNote"></div>
   <div id="taskBuilder"></div>
   <datalist id="taskNameSuggestions"></datalist>
   <div class="td-add">
-    <button type="button" class="btn navy" onclick="addTaskDraft('task')">+ Task</button>
+    <button type="button" class="btn navy" onclick="addTaskDraft('task')">+ Service</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('move')">+ Move</button>
     <button type="button" class="btn navy" onclick="addTaskDraft('haul')">+ Haul</button>
-    <button type="button" class="btn navy" onclick="addTaskDraft('launch')">+ Launch</button>
+    <button type="button" class="btn navy" id="addLaunchBtn" onclick="addTaskDraft('launch')">+ Launch</button>
   </div>
   <button class="btn primary big" onclick="reviewAssign()">Review &amp; send to techs</button>
   <div id="assignReview"></div>
@@ -456,6 +577,7 @@
 <!-- QUICKBOOKS IMPORTS -->
 <div class="panel show" id="panel-qbimports">
   <h2>QuickBooks inbox</h2>
+  <p class="subtext" style="font-weight:600;color:var(--navy);font-size:15px;margin-top:-2px;">Temporary until QuickBooks is phased out. Try &ldquo;New Work Order&rdquo; to post work to the app manually. (It takes less than 5 minutes!)</p>
   <p class="subtext">Click an estimate to open it. Edit to fix the name or tasks. Post Work Order to pick the boat and slip and send it to the techs. Delete to remove it from this list.</p>
   <div id="qbImportDetail"></div>
   <div id="qbImportsList" class="loading">Loading…</div>
@@ -472,7 +594,7 @@
   <div class="missing-wo-section">
     <p class="subtext">Finished work on boats with no work order yet. Assign a work order to the boat and the work is added to its bill automatically.</p>
     <div id="missingWoBox" class="missing-wo-box" style="display:none;">
-      <div class="missing-wo-title">Missing Work Orders</div>
+      <div class="missing-wo-title">Missing Work Orders (Billable Time with No W.O.)</div>
       <div id="missingWoList"></div>
     </div>
     <div id="missingWoDetail"></div>
@@ -515,6 +637,12 @@
 <!-- SLIP CHART -->
 <div class="panel" id="panel-chart">
   <h2>Slip chart</h2>
+  <div id="marinaWrap" style="display:none;">
+    <p class="subtext">Drag a boat to move it. Click a boat to open it. Scroll to zoom, drag the water to pan.</p>
+    <div class="map-vp on" id="marinaVp"><div class="slip-chart-canvas marina" id="marinaCanvas"></div></div>
+    <div class="land-box" id="marinaLand"></div>
+  </div>
+  <div id="gridChartWrap">
   <p class="subtext">Drag a boat to an empty slip to move it, or click the boat and choose where it goes.</p>
   <div id="chartWrap" class="loading">Loading…</div>
 
@@ -525,6 +653,7 @@
   </div>
   <input type="text" id="yardFilter" placeholder="Search by owner, model, or boat name…" oninput="renderChart()" style="margin-bottom:10px;">
   <div id="yardWrap" class="loading">Loading…</div>
+  </div>
 
   <details class="manage-box">
     <summary>Manage slips</summary>
@@ -573,6 +702,7 @@
   <h2>Customers &amp; boats</h2>
   <p class="subtext">Add a new customer below. Use the search bar to find a customer. To add a boat, press "+ Add Boat" under the customer's name.</p>
   <h3>Add a new customer</h3>
+  <p class="subtext" style="font-weight:600;color:var(--navy);margin-top:-4px;">Temporary feature until QuickBooks is retired</p>
   <div class="form-grid">
     <input type="text" id="custName" placeholder="Customer name">
     <input type="text" id="custPhone" placeholder="Phone number">
@@ -697,6 +827,12 @@ function placeName_(key){
   if (!key || key === '__yard__') return 'On land';
   return LOC_NAME_[key] || LAND_NAME_[key] || slipDisp_(key);
 }
+// Place tag with the same icon Shop uses: boat in water for slips and the lift well,
+// stands, trailer, and a map pin for "left the yard" / on land.
+function placeIcon_(name){
+  return { 'On stands': 'stand', 'Trailer': 'trailer', 'Left the yard': 'yard', 'On land': 'yard', 'Crane Well': 'hook' }[name] || 'slip';
+}
+function pinHtml_(name){ return '<span class="pin"><i class="locico ' + placeIcon_(name) + '"></i>' + esc(name) + '</span>'; }
 function isMoveName_(name){ return /^\s*(launch|haul|move)/i.test(name || ''); }
 function fmtMs_(ms){
   const m = Math.round((ms || 0) / 60000);
@@ -719,10 +855,12 @@ function showTab(tab){
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
   document.getElementById('panel-' + tab).classList.add('show');
   window.scrollTo(0, 0);
+  if (tab === 'assign') renderAssignMini_();
   if (tab === 'billing') loadBillingData();
   if (tab === 'photos') loadPhotosTab();
   if (tab === 'qbimports') loadQBImportsTab();
   if (tab === 'moves') loadBoatLocations_(false).then(renderMoves);
+  if (tab === 'chart') renderChart();
 }
 
 // ---------- the crew's routes the office page reaches with the crew passcode ----------
@@ -852,7 +990,7 @@ function renderBoats(){
       const pct = i.tasks.length ? Math.round(100 * i.done / i.tasks.length) : 0;
       return '<div class="bw-row" role="button" tabindex="0" onclick="openBoat(' + jsArg(b.boatId) + ')" onkeydown="if(event.key===\'Enter\')openBoat(' + jsArg(b.boatId) + ')">' +
         '<div><div class="bw-boat">' + esc(title) + '</div><div class="bw-sub">' + esc(sub) + '</div></div>' +
-        '<div><span class="pin">' + esc(boatWhere_(b.boatId)) + '</span></div>' +
+        '<div>' + pinHtml_(boatWhere_(b.boatId)) + '</div>' +
         '<div style="font-size:13px;">' + (esc(b.currentWorkOrder) || '—') + '</div>' +
         '<div class="bw-next">' + nextHtml + '</div>' +
         '<div class="bw-prog"><span class="bw-bar"><i style="width:' + pct + '%"></i></span>' + i.done + ' of ' + i.tasks.length + '</div>' +
@@ -879,7 +1017,7 @@ function renderBoatPage(){
   const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
   wrap.innerHTML =
     '<div class="bp-head"><div style="flex:1;min-width:220px;"><h2>' + esc(d.boatName || d.model || '—') + '</h2><div class="bp-sub">' + sub + '</div></div>' +
-      '<span class="pin">' + esc(boatWhere_(boat.boatId)) + '</span>' +
+      pinHtml_(boatWhere_(boat.boatId)) +
       '<span class="bp-wo">' + (esc(boat.currentWorkOrder) || 'No work order') + '</span>' +
       '<button class="btn small" onclick="editBoat(' + jsArg(boat.boatId) + ')">Edit boat</button>' +
       (tasks.length ? '<button class="btn small" onclick="deleteWorkOrder(' + jsArg(boat.boatId) + ')" title="Permanently delete this work order and all its tasks">Delete work order</button>' : '') +
@@ -949,7 +1087,7 @@ function historyItem_(r, isNow, showBoat){
   return '<div class="hist-item' + (isNow ? ' now' : '') + '"><div class="hist-rail"><span class="hist-dot"></span><span class="hist-line"></span></div>' +
     '<div class="hist-body"><div class="hist-top">' +
       (d ? '<a href="#" onclick="openBoat(' + jsArg(r.boatId) + ');return false;">' + esc(d.boatName || d.model || '—') + '</a> to ' : '') +
-      '<span class="pin">' + esc(r.where || placeName_(r.slipId || r.type)) + '</span>' +
+      pinHtml_(r.where || placeName_(r.slipId || r.type)) +
       '<span class="when">' + esc(fmtWhen_(r.at)) + '</span></div>' +
     '<div class="hist-who">' + esc(r.employee || '') + (d && d.customerName ? ' · ' + esc(d.customerName) : '') + '</div></div></div>';
 }
@@ -981,6 +1119,199 @@ async function addMoveToBoat(boatId){
   await loadAll();
 }
 
+// ======================= Slip chart: the marina map from Shop (Dec 2026) =======================
+// The same drawing as Shop's Slip Chart (board.html): docks, lift well,
+// Sluethway, Crane Well, and the land spots underneath. Drag a boat to move
+// it; click a boat to open its page. Copied from board.html -- if the map
+// changes there, copy it here too. A saved custom Pier Layout falls back to
+// the plain grid below the map.
+const MM_DECOR_ = [
+  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
+  { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
+  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-lbl pad', label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
+  { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
+{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
+];
+const MM_ROWS_ = 50;
+const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1 };
+function marinaHtml_(pick){
+  const byNum = {};
+  (DATA.locations || []).forEach(l => { byNum[parseInt(slipNum_(l), 10)] = l; });
+  // Landscape: the plan is turned a quarter turn (old top is now the right edge).
+  const T = (r, c, rs, cs) => ({ r: c, c: MM_ROWS_ - r - rs + 2, rs: cs, cs: rs });
+  const decor = MM_DECOR_.map(d => {
+    const g = T(d.row, d.col, d.h, d.w);
+    let cls = d.cls.replace(/\s+v\b/, '');
+    if (/mm-dock|channel/.test(cls) && !/thin|half/.test(cls) && g.rs > g.cs) cls += ' v';
+    if (d.secs){
+      const secs = d.secs.map(k => {
+        const inz = zoneBoats_(k), full = inz.length >= LOC_CAP_[k], mine = inz.some(b => pick && b.boatId === pick.me);
+        let sc = 'mm-sec', sattr = ' data-dest="' + k + '"';
+        if (pick){ sc += (full && !mine ? ' off' : ' pick') + (pick.sel === k ? ' sel' : '') + (mine ? ' cur' : '') + (pick.tgt === k ? ' tgt' : ''); if (!(full && !mine)) sattr += ' onclick="pickDest_(' + jsArg(k) + ')"'; }
+        return '<div class="' + sc + '"' + sattr + '><span>' + esc(LOC_NAME_[k]) + '</span>' + inz.map(b => '<div class="mm-boat" data-boat="' + esc(b.boatId) + '"' + (pick ? '' : ' onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"') + '>' + esc(b.boatName || b.model || 'Boat') + '</div>').join('') + '</div>';
+      }).join('');
+      return '<div class="' + cls + ' zones" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><div class="mm-ttl">' + esc(d.label) + '</div>' + secs + '</div>';
+    }
+    return '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + '; grid-column:' + g.c + ' / span ' + g.cs + '"><span>' + esc(d.label) + '</span></div>';
+  }).join('');
+  const slips = MM_PIERS_.map(pr => {
+    let out = '';
+    pr.labels.forEach((k, i) => {
+      const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
+      const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
+      const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
+      const g = T(r0, c0, rs0, cs0);
+      let cls = 'mm-slip' + (pr.pier === 'H' ? ' crane-well' : ''), click = '', extra = '';
+      if (pick) {
+        const mine = !!(l && boat && l.boatId === pick.me), taken = !!(boat && !mine);
+        cls += (taken ? ' occ off' : '') + (mine ? ' cur' : '') + (l && !taken ? ' pick' : ' off') + (l && pick.sel === 'slip:' + l.slipId ? ' sel' : '') + (l && pick.tgt === 'slip:' + l.slipId ? ' tgt' : '');
+        if (l && !taken) click = ' onclick="pickDest_(' + jsArg('slip:' + l.slipId) + ')"';
+      } else {
+        cls += boat ? ' occ' : '';
+        if (l && !boat) extra = ' data-slip="' + esc(l.slipId) + '"';
+        if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
+      }
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+    });
+    return out;
+  }).join('');
+  return decor + slips;
+}
+function mapZoomInit_(vp, cv, getFit, onZoom){
+  if (vp._mz){ vp._mz.fit = getFit; vp._mz.onZoom = onZoom; return; }
+  const mz = vp._mz = { fit: getFit, onZoom, sup: false };
+  const pts = new Map(); let one = null, two = null, moved = false;
+  const z0 = () => parseFloat(cv.style.zoom) || 1;
+  const setZoom = (z, cx, cy) => {
+    const old = z0(); z = Math.max(mz.fit() * 0.85, Math.min(3, z)); if (Math.abs(z - old) < 0.001) return;
+    const r = vp.getBoundingClientRect(), px = (vp.scrollLeft + cx - r.left) / old, py = (vp.scrollTop + cy - r.top) / old;
+    cv.style.zoom = String(z);
+    vp.scrollLeft = px * z - (cx - r.left); vp.scrollTop = py * z - (cy - r.top);
+    if (mz.onZoom) mz.onZoom(z);
+  };
+  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
+    else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && two){ const m = mid(); setZoom(two.z * dist() / two.d, m.x, m.y); }
+    else if (pts.size === 1 && one){
+      const dx = e.clientX - one.sx, dy = e.clientY - one.sy;
+      if (!moved && Math.hypot(dx, dy) > 8){ moved = true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
+      if (moved){ vp.scrollLeft = one.sl - dx; vp.scrollTop = one.st - dy; }
+    }
+  });
+  const up = e => {
+    pts.delete(e.pointerId);
+    if (moved){ mz.sup = true; setTimeout(() => { mz.sup = false; }, 60); }
+    if (pts.size === 1){ const p = [...pts.values()][0]; one = { sx: p.x, sy: p.y, sl: vp.scrollLeft, st: vp.scrollTop }; two = null; }
+    if (pts.size === 0){ one = null; two = null; moved = false; }
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
+  vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
+}
+function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
+function slipForBoat(boatId){ return DATA.locations.find(l => l.boatId === boatId); }
+function zoneBoats_(dest){ return (DATA.boats || []).filter(b => b.locType === dest && !slipForBoat(b.boatId)); }
+function jumpToSlipBoat(boatId){ openBoat(boatId); }
+function unassignedBoats_(){
+  // Boats with open work that the chart can't place: no slip and no spot on land.
+  return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(LAND_NAME_[b.locType] || LOC_CAP_[b.locType]) && DATA.tasks.some(t => t.boatId === b.boatId));
+}
+let chartZoomKeep_ = null;
+function renderMarinaChart_(){
+  const vp = document.getElementById('marinaVp'), canvas = document.getElementById('marinaCanvas');
+  canvas.innerHTML = marinaHtml_(null);
+  const land = (type, label, icon) => {
+    const list = zoneBoats_(type);
+    return '<div class="land-zone" data-dest="' + type + '"><div class="land-h"><i class="locico ' + icon + '"></i>' + label + '</div><div class="land-row">' +
+      (list.length ? list.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '" onclick="openBoat(' + jsArg(b.boatId) + ')"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') : '<div class="land-empty">Drop a boat here</div>') + '</div></div>';
+  };
+  const un = unassignedBoats_();
+  document.getElementById('marinaLand').innerHTML = land('stands', 'On stands', 'stand') + land('trailer', 'Trailer', 'trailer') + land('left', 'Left the yard', 'yard') +
+    (un.length ? '<div class="land-unas"><div class="land-h">No location yet &middot; ' + un.length + (un.length === 1 ? ' boat' : ' boats') + ' &middot; drag into a slip or a spot</div><div class="land-row">' +
+      un.map(b => '<div class="land-chip" data-boat="' + esc(b.boatId) + '" onclick="openBoat(' + jsArg(b.boatId) + ')"><div>' + esc(b.boatName || b.model || 'Boat') + '</div></div>').join('') + '</div></div>' : '');
+  if (!document.getElementById('panel-chart').classList.contains('show')) return;
+  canvas.style.zoom = '1';
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  const fit = (w && h) ? Math.max(0.25, Math.min(1, (vp.clientWidth - 24) / w, (vp.clientHeight - 24) / h)) : 1;
+  canvas.style.zoom = String(chartZoomKeep_ || fit);
+  mapZoomInit_(vp, canvas, () => fit, z => { chartZoomKeep_ = z; });
+}
+// Moves a boat to a slip ('slip:<id>') or a spot (stands, trailer, left, L1...),
+// the same way Shop does, through the office routes, and logs it.
+async function officeMoveTo_(boatId, key){
+  const cur = slipForBoat(boatId), boat = boatById(boatId);
+  if (!boat) return;
+  const isSlip = key.indexOf('slip:') === 0, slipId = isSlip ? key.slice(5) : '';
+  if (isSlip && cur && cur.slipId === slipId) return;
+  if (!isSlip && !cur && boat.locType === key) return;
+  try {
+    if (isSlip){
+      const target = DATA.locations.find(l => l.slipId === slipId);
+      if (target && target.boatId){ alert(slipDisp_(slipId) + ' already has a boat in it.'); return; }
+      const res = cur ? await run('adminMoveBoat', { fromLocationId: cur.slipId, toLocationId: slipId }) : await run('adminPlaceBoatInSlip', { boatId, toLocationId: slipId });
+      if (res && res.error){ alert(res.error); return; }
+      if (boat.locType) await run('adminUpdateBoat', { id: boatId, locType: '' });
+    } else {
+      if (cur){ const res = await run('adminClearSlip', { locationId: cur.slipId }); if (res && res.error){ alert(res.error); return; } }
+      await run('adminUpdateBoat', { id: boatId, locType: key });
+    }
+    logOfficeMove_(boatId, isSlip ? slipId : key);
+  } catch (e) { alert('Could not move the boat: ' + (e && e.message ? e.message : e)); }
+  await loadAll();
+}
+// Drag a boat (in a slip, in the lift well or Sluethway, or on land) onto a
+// free slip or spot. A full lift well or Sluethway spot turns red and refuses.
+(function(){
+  let st = null, justDragged = false;
+  const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('#panel-chart .mm-slip[data-slip], #panel-chart [data-dest]') : null; };
+  const isFull = (t, boatId) => !!(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== boatId).length >= LOC_CAP_[t.dataset.dest]);
+  document.addEventListener('pointerdown', e => {
+    const chip = e.target.closest && e.target.closest('#panel-chart .land-chip, #panel-chart .mm-slip[data-boat], #panel-chart .mm-boat'); if (!chip) return;
+    const boat = boatById(chip.dataset.boat); if (!boat) return;
+    st = { boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    if (!st.ghost){
+      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+      st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost);
+    }
+    // body has zoom:1.15, so fixed positions are in zoomed pixels
+    st.ghost.style.left = (e.clientX / 1.15) + 'px'; st.ghost.style.top = (e.clientY / 1.15) + 'px';
+    const t = targetAt(e.clientX, e.clientY);
+    if (st.hot && st.hot !== t) st.hot.classList.remove('dropok', 'dropno');
+    if (t){ const full = isFull(t, st.boatId); t.classList.toggle('dropok', !full); t.classList.toggle('dropno', full); }
+    st.hot = t;
+  });
+  const end = e => {
+    if (!st) return; const s = st; st = null;
+    if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok', 'dropno');
+    if (!s.ghost) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 80);
+    if (e.type !== 'pointerup') return;
+    const t = targetAt(e.clientX, e.clientY);
+    if (!t) return;
+    if (isFull(t, s.boatId)){ alert(placeName_(t.dataset.dest) + ' is full.'); return; }
+    officeMoveTo_(s.boatId, t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest);
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+
 // ---------- Boat moves ----------
 function renderMoves(){
   const el = document.getElementById('movesWrap');
@@ -1009,7 +1340,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612201200';
+const BUILD_VERSION = '202612210010';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1261,6 +1592,7 @@ function populateAssignCustomerSelect(){
 function renderCustomerSuggestions(){
   const box = document.getElementById('customerSuggestions');
   const term = document.getElementById('assignCustomerSearch').value.trim().toLowerCase();
+  if (!term){ box.innerHTML = ''; box.classList.remove('show'); return; }
   const matches = !term ? [] : DATA.customers.filter(c => c.name.toLowerCase().includes(term)).slice(0, 8);
 
   let html = '';
@@ -1315,9 +1647,9 @@ function selectCustomerAndBoat(customerId, boatId){
 function onWorkOrderBlur(){
   const boatSel = document.getElementById('assignBoatSelect').value;
   if (boatSel && boatSel !== '__new__') return;
-  const wo = document.getElementById('assignWO').value.trim();
+  const wo = woDigits_(document.getElementById('assignWO').value);
   if (!wo) return;
-  const match = DATA.boats.find(b => b.currentWorkOrder && String(b.currentWorkOrder).trim().toLowerCase() === wo.toLowerCase());
+  const match = DATA.boats.find(b => b.currentWorkOrder && woDigits_(b.currentWorkOrder) === wo);
   if (match) selectCustomerAndBoat(match.customerId, match.boatId);
 }
 function cancelNewCustomer(){
@@ -1353,6 +1685,30 @@ function resetTaskDraftsIfEmpty_(){
   if (!taskDrafts.some(t => t.kind !== 'task' || (t.name || '').trim())) resetTaskDrafts();
   else renderTaskDrafts();
 }
+// Unfinished tasks from the boat's earlier work order(s) are carried into the
+// new list (Gordon, Dec 20 2026). They sit above the new tasks and can be
+// dragged into the new order or removed. Each keeps its own WO # and its clock,
+// so billing stays per work order; the techs just see one list.
+function unfinishedTasks_(boatId){
+  if (!boatId || boatId === '__new__') return [];
+  return ((DATA && DATA.tasks) || []).filter(t => t.boatId === boatId && t.status !== 'done')
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+function stripCarry_(){ taskDrafts = taskDrafts.filter(t => t.kind !== 'carry'); if (!taskDrafts.length) taskDrafts.push({ kind:'task', name:'', dest:'' }); }
+function addCarry_(boatId){
+  const rows = unfinishedTasks_(boatId).map(t => ({ kind:'carry', keepId: t.taskId, name: t.name || 'Task', wo: t.workOrder || '', status: t.status || 'pending' }));
+  if (rows.length) taskDrafts = rows.concat(taskDrafts);
+}
+// Where a carried move/haul/launch leaves the boat, read from its name the way
+// Mobile reads it (text after the last "to"; haul/launch default to L1).
+function carryEnd_(t){
+  const n = String(t.name || ''), m = n.match(/^\s*(launch|haul|move)\b/i);
+  if (!m) return '';
+  const k = n.toLowerCase().lastIndexOf(' to ');
+  if (k >= 0) return n.slice(k + 4).trim();
+  if (/sling/i.test(n)) return 'In the slings';
+  return m[1].toLowerCase() === 'move' ? '' : placeName_('liftwell1');
+}
 // Spots a Move can go to: every slip by its crew name, then the lift well
 // and Sluethway spots.
 function moveDestOptions_(){
@@ -1367,50 +1723,173 @@ function draftRoute_(){
   const before = [], stops = at ? [at] : [];
   taskDrafts.forEach(t => {
     before.push(at);
-    if (t.kind === 'haul') at = 'On land';
-    else if (t.kind === 'launch') at = 'L1';
+    if (t.kind === 'carry'){ const e = carryEnd_(t); if (!e) return; at = e; }
+    else if (t.kind === 'haul') at = haulSpot_(t) || 'On land';
+    else if (t.kind === 'launch') at = placeName_(launchDest_(t));
     else if (t.kind === 'move' && t.dest) at = placeName_(t.dest);
     else return;
     stops.push(at);
   });
-  return { before, stops };
+  return { before, stops, end: at };
+}
+// A boat can only be launched from land. An unknown spot doesn't block it.
+// A Launch puts the boat back in its assigned slip by default: the slip it is in
+// now, or else the last slip in its location history. The office can change it
+// (the lift well, or any other slip). Falls back to the lift well, L1.
+function assignedSlip_(){
+  const boatId = document.getElementById('assignBoatSelect').value;
+  if (!boatId || boatId === '__new__') return '';
+  if (boatOriginalLocation && isSlipKey_(boatOriginalLocation)) return boatOriginalLocation;
+  const hist = (BOAT_LOCS || []).filter(r => r.boatId === boatId && r.slipId && isSlipKey_(r.slipId))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  return hist.length ? hist[0].slipId : '';
+}
+function launchDest_(t){ return (t && t.dest) || assignedSlip_() || 'liftwell1'; }
+// A Haul can optionally say where the boat ends up on land: stands or trailer.
+function haulSpot_(t){ return t && t.dest === 'slings' ? 'In the slings' : t && t.dest === 'stands' ? 'On stands' : t && t.dest === 'trailer' ? 'Trailer' : ''; }
+// Lift and slip occupancy is NOT checked here: a work order can be created any
+// time. The techs' phones enforce it when a Move, Haul or Launch is started.
+// ---- where each job can be done (land / water), checked against the route ----
+// Each Service row has a "Where" choice. The office can set it, and a few
+// words (sand, paint, shaft...) pick one automatically. Then every row is
+// checked against where the boat will be at that point in the list.
+const NEEDS_LAND_ = /\b(sand(ing)?|paint(ing)?|bottom|antifoul(ing)?|anti-foul|barrier|gel ?coat|fiberglass|fibreglass|blister|strut|shaft|rudder|prop(eller)?s?|zincs?|anodes?|thru-?hulls?|seacocks?|keel|trim tabs?|hull (repair|work)|pressure wash|power wash|bottom job)\b/i;
+const NEEDS_WATER_ = /\b(sea trial|sea-trial|splash test|float test)\b/i;
+function suggestWhere_(name){ return NEEDS_LAND_.test(name || '') ? 'land' : NEEDS_WATER_.test(name || '') ? 'water' : ''; }
+function isLandSpot_(spot){ return spot === 'On stands' || spot === 'Trailer' || spot === 'On land' || spot === 'In the slings'; }
+function rowProblem_(t, from){
+  if (!from || from === 'Left the yard') return '';
+  const land = isLandSpot_(from);
+  if (t.kind === 'carry'){
+    // A task carried over from an earlier work order follows the same rules,
+    // read from its name the way Mobile reads it.
+    const n = String(t.name || ''), end = carryEnd_(t);
+    if (/^\s*launch\b/i.test(n)) return land ? '' : 'A Launch only works for a boat that is on land.';
+    if (/^\s*haul\b/i.test(n)) return land ? 'The boat is already on land at this point.' : '';
+    if (/^\s*move\b/i.test(n)) return (land && end && !isLandSpot_(end) && end !== 'Left the yard') ? 'The boat is on land at this point. Add a Launch before moving it to the water.' : '';
+    const w = suggestWhere_(n);
+    if (w === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
+    if (w === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
+    return '';
+  }
+  if (t.kind === 'task'){
+    if (t.where === 'land' && !land) return 'Needs the boat on land. Add a Haul before this.';
+    if (t.where === 'water' && land) return 'Needs the boat in the water. Add a Launch before this.';
+  } else if (t.kind === 'haul' && land) return 'The boat is already on land at this point.';
+  else if (t.kind === 'move' && t.dest && land && (LOC_NAME_[t.dest] || DATA.locations.some(l => l.slipId === t.dest))) return 'The boat is on land. Add a Launch before moving it to the water.';
+  return '';
+}
+function canLaunchFrom_(spot){ return !spot || isLandSpot_(spot); }
+
+// ---------- input checks for New work order ----------
+// Everything typed here ends up in a Google Sheet and on the techs' phones, so
+// it is cleaned before it is sent: control characters removed, spaces
+// collapsed, length capped, and a leading = + - @ dropped (Sheets would read
+// it as a formula). Work order # is digits only and is saved as "WO #1234".
+const LIM_ = { custName: 80, phone: 20, email: 100, address: 150, model: 60, boatName: 60, loa: 12, task: 120, wo: 9 };
+function cleanText_(s, max){
+  let t = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[=+\-@]+\s*/, '');
+  return t.slice(0, max);
+}
+function woDigits_(s){ return String(s == null ? '' : s).replace(/\D/g, '').slice(0, LIM_.wo); }
+function woValue_(s){ const d = woDigits_(s); return d ? 'WO #' + d : ''; }
+function cleanPhone_(s){ return String(s || '').replace(/[^0-9 ()+.\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIM_.phone); }
+function cleanLoa_(s){ return String(s || '').replace(/[^0-9a-zA-Z.'" \-]/g, '').trim().slice(0, LIM_.loa); }
+function newCustVals_(){
+  const g = id => document.getElementById(id).value;
+  return { name: cleanText_(g('newCustName'), LIM_.custName), phone: cleanPhone_(g('newCustPhone')),
+    email: cleanText_(g('newCustEmail'), LIM_.email).replace(/\s/g, ''), address: cleanText_(g('newCustAddress'), LIM_.address) };
+}
+function newBoatVals_(){
+  const g = id => document.getElementById(id).value;
+  return { model: cleanText_(g('newBoatModel'), LIM_.model), boatName: cleanText_(g('newBoatName'), LIM_.boatName), loa: cleanLoa_(g('newBoatLoa')) };
+}
+// Returns a message when something typed is not acceptable, else ''.
+function assignInputProblem_(custSel, boatSel){
+  if (custSel === '__new__'){
+    const c = newCustVals_();
+    if (!c.name) return 'The new customer needs at least a name.';
+    if (c.phone && c.phone.replace(/\D/g, '').length < 7) return 'That phone number looks too short.';
+    if (c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return 'That email address does not look right.';
+  }
+  if (boatSel === '__new__' && !newBoatVals_().model) return 'The new boat needs at least a model.';
+  const bad = taskDrafts.findIndex(t => t.kind === 'task' && /^\s*(launch|haul|move)\b/i.test(t.name || ''));
+  if (bad >= 0) return 'Task ' + (bad + 1) + ' starts with Launch, Haul or Move. Use the Move, Haul or Launch buttons for those so the techs get the right prompts.';
+  return '';
 }
 function draftName_(t, from){
-  if (t.kind === 'haul') return 'Haul and block';
-  if (t.kind === 'launch') return 'Launch';
+  if (t.kind === 'carry') return t.name;
+  if (t.kind === 'haul') return t.dest === 'slings' ? 'Haul and hold in slings' : 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
+  if (t.kind === 'launch') return launchDest_(t) === 'liftwell1' ? 'Launch' : 'Launch to ' + placeName_(launchDest_(t));
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
-  return (t.name || '').trim();
+  return cleanText_(t.name, LIM_.task);
 }
 function renderTaskDrafts(){
+  renderAttachNote_();
   const wrap = document.getElementById('taskBuilder');
   const route = draftRoute_();
+  { // + Launch is only offered while the boat would be on land at that point
+    const lastRow = taskDrafts[taskDrafts.length - 1];
+    const spot = (lastRow && lastRow.kind === 'task' && !(lastRow.name || '').trim()) ? route.before[taskDrafts.length - 1] : route.end;
+    const ok = canLaunchFrom_(spot) || launchSlot_() >= 0, ab = document.getElementById('addLaunchBtn');
+    if (ab){ ab.disabled = !ok; ab.title = ok ? '' : 'Only for a boat that is on land'; }
+  }
   const dests = moveDestOptions_();
   wrap.innerHTML = taskDrafts.map((t, i) => {
-    const kinds = [['task','Task'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) =>
-      '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'">'+l+'</button>').join('');
+    if (t.kind === 'carry'){
+      const st = t.status === 'active' || t.status === 'running' ? 'In progress' : t.status === 'paused' ? 'Paused' : 'Not started';
+      const cprob = rowProblem_(t, route.before[i]);
+      return '<div class="td-row carry'+(cprob ? ' bad' : '')+'" data-idx="'+i+'" title="Unfinished from before. It keeps its own work order # for billing.">' +
+        '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
+        '<span class="task-draft-num">'+(i+1)+'</span>' +
+        '<div class="td-main">'+(t.wo ? '<span class="td-wo">'+esc(t.wo)+'</span>' : '<span class="td-wo none">No WO yet</span>')+'<b>'+esc(t.name)+'</b><span class="td-stat">'+st+'</span></div>' +
+        '<button type="button" class="td-del" aria-label="Remove task '+(i+1)+'" title="Take off the list (it moves to Completed Tasks)">&times;</button>' +
+        (cprob ? '<div class="td-warn">&#9888; '+esc(cprob)+'</div>' : '') +
+      '</div>';
+    }
+    const launchOk = canLaunchFrom_(route.before[i]);
+    const kinds = [['task','Service'],['move','Move'],['haul','Haul'],['launch','Launch']].map(([k, l]) => {
+      const off = k === 'launch' && !launchOk && t.kind !== 'launch';
+      return '<button type="button" class="'+(t.kind === k ? 'on' : '')+'" data-kind="'+k+'" aria-pressed="'+(t.kind === k)+'"'+(off ? ' disabled title="Only for a boat that is on land"' : '')+'>'+l+'</button>';
+    }).join('');
     let main;
     const from = route.before[i];
-    const fromPin = from ? '<span class="muted">from</span> <span class="pin">'+esc(from)+'</span>' : '';
+    const fromPin = from ? '<span class="muted">from</span> '+pinHtml_(from) : '';
     if (t.kind === 'task'){
-      main = '<input type="text" class="task-draft-name" placeholder="Task name" value="'+escapeAttr(t.name)+'" list="taskNameSuggestions" autocomplete="off" aria-label="Task '+(i+1)+' name">';
+      main = '<input type="text" class="task-draft-name" placeholder="Task name" maxlength="120" value="'+escapeAttr(t.name)+'" list="taskNameSuggestions" autocomplete="off" aria-label="Task '+(i+1)+' name">' +
+        '<select class="td-where" aria-label="Where this can be done" title="Where this job can be done">' +
+        [['', 'Anywhere'], ['land', 'On land only'], ['water', 'In water only']].map(([v, l]) => '<option value="'+v+'"'+((t.where || '') === v ? ' selected' : '')+'>'+l+'</option>').join('') + '</select>';
     } else if (t.kind === 'move'){
       main = '<b>Move</b> '+fromPin+' <span class="muted">to</span> <select class="td-dest" aria-label="Move to"><option value="">Pick a spot…</option>' +
         dests.map(o => '<option value="'+esc(o.key)+'"'+(t.dest === o.key ? ' selected' : '')+'>'+esc(o.n)+'</option>').join('') + '</select>';
+    } else if (t.kind === 'haul'){
+      main = '<b>Haul and block</b> '+fromPin+' <span class="muted">to</span> <select class="td-haul-dest" aria-label="Where the boat goes after the haul">' +
+        '<option value="">Pick where it goes…</option><option value="slings"'+(t.dest === 'slings' ? ' selected' : '')+'>Stays in the slings</option><option value="stands"'+(t.dest === 'stands' ? ' selected' : '')+'>On stands</option><option value="trailer"'+(t.dest === 'trailer' ? ' selected' : '')+'>Trailer</option></select>';
     } else {
-      main = '<b>'+(t.kind === 'haul' ? 'Haul and block' : 'Launch')+'</b> '+fromPin+' <span class="muted">to</span> <span class="pin">'+(t.kind === 'haul' ? 'On land' : 'L1')+'</span>';
+      const ld = launchDest_(t), asg = assignedSlip_();
+      main = '<b>Launch</b> '+fromPin+' <span class="muted">to</span> <select class="td-launch-dest" aria-label="Launch to">' +
+        dests.map(o => '<option value="'+esc(o.key)+'"'+(ld === o.key ? ' selected' : '')+'>'+esc(o.n)+(o.key === asg ? ' (its slip)' : o.key === 'liftwell1' ? ' (lift well)' : '')+'</option>').join('') + '</select>';
     }
-    return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+'" data-idx="'+i+'">' +
+    const prob = rowProblem_(t, route.before[i]);
+    return '<div class="td-row'+(t.kind !== 'task' ? ' move' : '')+(prob ? ' bad' : '')+'" data-idx="'+i+'">' +
       '<button type="button" class="drag-handle" aria-label="Drag to reorder task '+(i+1)+'" title="Drag to reorder">&#8942;&#8942;</button>' +
       '<span class="task-draft-num">'+(i+1)+'</span>' +
       '<div class="td-kinds" role="group" aria-label="Task type">'+kinds+'</div>' +
       '<div class="td-main">'+main+'</div>' +
       '<button type="button" class="td-del" aria-label="Remove task '+(i+1)+'" title="Remove">&times;</button>' +
+      (prob ? '<div class="td-warn">&#9888; '+esc(prob)+'</div>' : '') +
     '</div>';
   }).join('');
 
   wrap.querySelectorAll('.td-row').forEach(row => {
     const idx = Number(row.dataset.idx), t = taskDrafts[idx];
+    if (t.kind === 'carry'){
+      row.querySelector('.td-del').addEventListener('click', () => { taskDrafts.splice(idx, 1); if (!taskDrafts.length) taskDrafts.push({ kind:'task', name:'', dest:'' }); renderTaskDrafts(); });
+      return;
+    }
     row.querySelectorAll('.td-kinds button').forEach(b => b.addEventListener('click', () => {
+      if (t.kind !== b.dataset.kind) t.dest = '';
       t.kind = b.dataset.kind;
       renderTaskDrafts();
       if (t.kind === 'task') focusTaskDraft(idx);
@@ -1428,6 +1907,14 @@ function renderTaskDrafts(){
         focusTaskDraft(idx + 1);
       });
     }
+    const wsel = row.querySelector('.td-where');
+    if (wsel) wsel.addEventListener('change', () => { t.where = wsel.value; t.whereSet = true; renderTaskDrafts(); });
+    const nin = row.querySelector('.task-draft-name');
+    if (nin) nin.addEventListener('change', () => { if (!t.whereSet){ const w = suggestWhere_(nin.value); if (w !== (t.where || '')){ t.name = nin.value; t.where = w; renderTaskDrafts(); } } });
+    const lsel = row.querySelector('.td-launch-dest');
+    if (lsel) lsel.addEventListener('change', () => { t.dest = lsel.value; renderTaskDrafts(); });
+    const hsel = row.querySelector('.td-haul-dest');
+    if (hsel) hsel.addEventListener('change', () => { t.dest = hsel.value; renderTaskDrafts(); });
     const sel = row.querySelector('.td-dest');
     if (sel) sel.addEventListener('change', () => { t.dest = sel.value; renderTaskDrafts(); });
     row.querySelector('.td-del').addEventListener('click', () => {
@@ -1450,7 +1937,7 @@ function renderRoute_(route){
   if (route.stops.length < 2){ box.style.display = 'none'; return; }
   box.style.display = 'block';
   document.getElementById('woRouteSteps').innerHTML = route.stops.map((n, i) =>
-    (i ? '<span class="arrow">&rarr;</span>' : '') + (i ? '<span class="step">'+esc(n)+'</span>' : '<span class="pin">'+esc(n)+'</span>')).join('');
+    (i ? '<span class="arrow">&rarr;</span>' : '') + (i ? '<span class="step"><i class="locico '+placeIcon_(n)+'"></i>'+esc(n)+'</span>' : pinHtml_(n))).join('');
 }
 // Focus right away (not on a timer) so the first letters typed after
 // Enter land in the new box.
@@ -1459,7 +1946,22 @@ function focusTaskDraft(idx){
   const inp = row && row.querySelector('.task-draft-name');
   if (inp) inp.focus();
 }
+// Where a new Launch belongs when the list asks for water while the boat is on
+// land: right before the first row that says "Add a Launch before this".
+// -1 when no row needs one.
+function launchSlot_(){
+  const r = draftRoute_();
+  return taskDrafts.findIndex((t, i) => /Add a Launch before/.test(rowProblem_(t, r.before[i]) || ''));
+}
 function addTaskDraft(kind){
+  if (kind === 'launch'){
+    const at = launchSlot_();
+    if (at >= 0){
+      taskDrafts.splice(at, 0, { kind:'launch', name:'', dest:'' });
+      renderTaskDrafts();
+      return;
+    }
+  }
   // Fill a blank last row instead of leaving it empty above the new one.
   const last = taskDrafts[taskDrafts.length - 1];
   if (last && last.kind === 'task' && !(last.name || '').trim()) last.kind = kind || 'task';
@@ -1471,7 +1973,7 @@ function addTaskDraft(kind){
 }
 function collectTaskDrafts(){
   const route = draftRoute_();
-  return taskDrafts.map((t, i) => ({ name: draftName_(t, route.before[i]), billMode: 'timed', priority: 2, kind: t.kind, dest: t.dest }))
+  return taskDrafts.map((t, i) => ({ name: draftName_(t, route.before[i]), billMode: 'timed', priority: 2, kind: t.kind, dest: t.dest, keepId: t.keepId || '', wo: t.wo || '' }))
     .filter(t => t.name);
 }
 renderTaskDrafts();
@@ -1480,6 +1982,7 @@ function populateAssignBoatSelect(customerId){
   document.getElementById('newBoatFields').style.display = 'none';
   boatOriginalLocation = null;
   resetMoveTracking();
+  stripCarry_();
   resetTaskDraftsIfEmpty_();
   document.getElementById('assignLoc').value = '';
   if (!customerId){
@@ -1511,6 +2014,7 @@ function cancelNewBoat(){
   resetMoveTracking();
 }
 function onBoatChange(){
+  assignLocUnlocked_ = false;
   const val = document.getElementById('assignBoatSelect').value;
   document.getElementById('newBoatFields').style.display = (val === '__new__') ? 'block' : 'none';
   resetMoveTracking();
@@ -1527,15 +2031,19 @@ function onBoatChange(){
     }
     boatOriginalLocation = boatWhereKey_(val);
     document.getElementById('assignLoc').value = boatOriginalLocation;
-    // Auto-fill with this boat's existing work order, if it has one --
-    // the field stays editable (see onfocus below), so typing a new
-    // number just replaces it for a fresh work order.
-    document.getElementById('assignWO').value = (boat && boat.currentWorkOrder) ? boat.currentWorkOrder : '';
+    // The WO # is NOT pre-filled with the boat's current work order any more:
+    // saving here starts a NEW work order (the unfinished tasks carry over and
+    // keep their own WO #), so the office types the new number.
   } else {
     boatOriginalLocation = null;
     document.getElementById('assignLoc').value = '';
   }
+  stripCarry_();
   resetTaskDraftsIfEmpty_();
+  addCarry_(val);
+  renderTaskDrafts();
+  renderAssignMini_();
+  if (val && val !== '__new__' && !BOAT_LOCS) loadBoatLocations_(false).then(() => renderTaskDrafts());
 }
 function locDisplayLabel(id){ return placeName_(id); }
 function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); }
@@ -1544,6 +2052,45 @@ function isSlipKey_(k){ return !!k && DATA.locations.some(l => l.slipId === k); 
 // automatically. It's shown as its own read-only line rather than typed
 // into the textarea, so there's no risk of it getting edited or deleted
 // by hand and drifting out of sync with the notice above it.
+// A small map under "Boat is now at", zoomed in on the boat's slip (the same
+// view the techs get on Mobile). Hidden when the boat isn't in a slip.
+// Where a boat already is comes from the Slip chart and Move tasks. On this form the
+// spot is locked for a boat that has one, so a misclick can't move it; "Change"
+// unlocks it. A new boat, or one with no spot yet, can always be set.
+let assignLocUnlocked_ = false;
+function syncAssignLocLock_(){
+  const sel = document.getElementById('assignLoc'); if (!sel) return;
+  const boatSel = document.getElementById('assignBoatSelect').value;
+  const locked = !!boatSel && boatSel !== '__new__' && !!boatOriginalLocation && !assignLocUnlocked_;
+  sel.disabled = locked;
+  document.getElementById('assignLocChange').style.display = locked ? '' : 'none';
+  document.getElementById('assignLocHint').style.display = locked ? '' : 'none';
+}
+function unlockAssignLoc_(){ assignLocUnlocked_ = true; syncAssignLocLock_(); document.getElementById('assignLoc').focus(); }
+function renderAssignMini_(){
+  syncAssignLocLock_();
+  const box = document.getElementById('assignMini'); if (!box) return;
+  const boatId = document.getElementById('assignBoatSelect').value;
+  const cur = boatId && boatId !== '__new__' ? slipForBoat(boatId) : null;
+  if (!cur || !marinaPreset_()){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const vp = document.getElementById('assignMiniVp'), cv = document.getElementById('assignMiniCv');
+  cv.innerHTML = marinaHtml_({ me: boatId, sel: '', tgt: '' }).replace(/\sonclick="[^"]*"/g, '');
+  vp.style.padding = '0'; cv.style.zoom = '1';
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  // Padding of half the box on every side lets the scroll reach the middle even
+  // when the slip is near the edge of the map.
+  vp.style.padding = Math.round(vh / 2) + 'px ' + Math.round(vw / 2) + 'px';
+  const a = cv.querySelector('.mm-slip.cur, .mm-sec.cur'); if (!a) return;
+  const cr = cv.getBoundingClientRect(), r = a.getBoundingClientRect();
+  // The page body is zoomed, so screen sizes are scaled; convert back to the map's own pixels.
+  const k = (cr.width / cv.offsetWidth) || 1;
+  const L = (r.left - cr.left) / k - 170, T = (r.top - cr.top) / k - 130, R = (r.right - cr.left) / k + 170, B = (r.bottom - cr.top) / k + 130;
+  const fit = Math.max(0.3, Math.min(1.2, vw / (R - L), vh / (B - T)));
+  cv.style.zoom = String(fit);
+  try { mapZoomInit_(vp, cv, () => fit, null); } catch (_) {}
+  vp.scrollLeft = (L + R) / 2 * fit; vp.scrollTop = (T + B) / 2 * fit;
+}
 function onSlipSelectionChange(){
   const boatSel = document.getElementById('assignBoatSelect').value;
   const newLoc = document.getElementById('assignLoc').value;
@@ -1573,7 +2120,7 @@ function populateAssignLocSelect(){
     '<optgroup label="Lift well and Sluethway">' + Object.keys(LOC_NAME_).map(k => '<option value="'+k+'">'+LOC_NAME_[k]+'</option>').join('') + '</optgroup>' +
     '<optgroup label="Slips">' + slips.map(l => {
       const d = describeLocation(l);
-      return '<option value="'+esc(l.slipId)+'">'+esc(slipDisp_(l.slipId))+(l.boatId ? ' — '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'') : ' — empty')+'</option>';
+      return '<option value="'+esc(l.slipId)+'">Slip: '+esc(slipDisp_(l.slipId))+(l.boatId ? ' — '+esc(d.customerName)+(esc(d.model)?' / '+esc(d.model):'') : ' — empty')+'</option>';
     }).join('') + '</optgroup>';
   if (prevVal) sel.value = prevVal;
 }
@@ -1582,19 +2129,25 @@ function reviewAssign(){
   const locId = document.getElementById('assignLoc').value;
   const custSel = document.getElementById('assignCustomerSelect').value;
   const boatSel = document.getElementById('assignBoatSelect').value;
-  const wo = document.getElementById('assignWO').value.trim();
+  const wo = woValue_(document.getElementById('assignWO').value);
   const tasks = collectTaskDrafts();
 
+  { const prob = assignInputProblem_(custSel, boatSel); if (prob){ alert(prob); return; } }
   if (taskDrafts.some(t => t.kind === 'move' && !t.dest)){ alert('Pick where each Move goes.'); return; }
+  if (taskDrafts.some(t => t.kind === 'haul' && !haulSpot_(t))){ alert('Pick where each Haul puts the boat: in the slings, on stands, or on its trailer.'); return; }
+  { const r = draftRoute_(); const bad = taskDrafts.findIndex((t, i) => t.kind === 'launch' && !canLaunchFrom_(r.before[i])); if (bad >= 0){ alert('Launch (task ' + (bad + 1) + ') only works for a boat that is on land. The boat would be at ' + r.before[bad] + ' by then.'); return; } }
+  { const r2 = draftRoute_(); const i2 = taskDrafts.findIndex((t, i) => rowProblem_(t, r2.before[i])); if (i2 >= 0){ alert('Task ' + (i2 + 1) + ': ' + rowProblem_(taskDrafts[i2], r2.before[i2])); return; } }
   if (!locId){ alert('Pick where the boat is now.'); return; }
   if (!custSel){ alert('Pick or add a customer.'); return; }
   if (!boatSel){ alert('Pick or add a boat.'); return; }
-  if (!wo){ alert('Work order # is required.'); return; }
-  if (tasks.length === 0){ alert('Add at least one task.'); return; }
+  if (!wo){ alert('Enter the work order number (digits only).'); return; }
+  const attachOnly = tasks.length === 0 && orphanDone_(boatSel).length > 0 &&
+    !(DATA.tasks || []).some(t => t.boatId === boatSel);
+  if (tasks.length === 0 && !attachOnly){ alert('Add at least one task.'); return; }
 
   let custName;
   if (custSel === '__new__'){
-    custName = document.getElementById('newCustName').value.trim();
+    custName = newCustVals_().name;
     if (!custName){ alert('The new customer needs at least a name.'); return; }
   } else {
     custName = customerById(custSel).name;
@@ -1602,9 +2155,7 @@ function reviewAssign(){
 
   let boatModel, boatName, boatLoa;
   if (boatSel === '__new__'){
-    boatModel = document.getElementById('newBoatModel').value.trim();
-    boatName = document.getElementById('newBoatName').value.trim();
-    boatLoa = document.getElementById('newBoatLoa').value.trim();
+    ({ model: boatModel, boatName, loa: boatLoa } = newBoatVals_());
     if (!boatModel){ alert('The new boat needs at least a model.'); return; }
   } else {
     const b = boatById(boatSel);
@@ -1615,9 +2166,10 @@ function reviewAssign(){
   const loc = toYard ? null : DATA.locations.find(l => l.slipId === locId);
   let warnHtml = '';
   if (boatSel !== '__new__'){
-    const unfinished = DATA.tasks.filter(t => t.boatId === boatSel && t.status !== 'done');
-    if (unfinished.length > 0){
-      warnHtml += '<div class="warn">This boat has ' + unfinished.length + ' unfinished task(s) from before. Saving moves them to Completed Tasks and replaces them with the list below.</div>';
+    const kept = {}; tasks.forEach(t => { if (t.keepId) kept[t.keepId] = true; });
+    const dropped = unfinishedTasks_(boatSel).filter(t => !kept[t.taskId]);
+    if (dropped.length > 0){
+      warnHtml += '<div class="warn">You took ' + dropped.length + ' unfinished task(s) off the list (' + dropped.map(t => esc(t.name || 'Task')).join(', ') + '). Saving moves them to Completed Tasks, unfinished.</div>';
     }
   }
   if (toYard){
@@ -1636,20 +2188,77 @@ function reviewAssign(){
   document.getElementById('assignReview').innerHTML =
     '<div class="review-box">' + warnHtml +
     '<p><b>' + esc(custName) + '</b> — ' + esc(boatModel) + (boatLoa ? ' (' + esc(boatLoa) + ')' : '') + (boatName ? ' "' + esc(boatName) + '"' : '') + ' · ' + esc(wo) + '</p>' +
-    '<p>Now at <span class="pin">' + esc(placeName_(locId)) + '</span></p>' +
-    '<ol>' + tasks.map(t => '<li>' + (t.kind && t.kind !== 'task' ? '<span class="move-tag">MOVE</span> ' : '') + esc(t.name) + '</li>').join('') + '</ol>' +
+    '<p>Now at ' + pinHtml_(placeName_(locId)) + '</p>' +
+    '<ol>' + tasks.map(t => '<li>' + (t.keepId ? '<span class="td-wo'+(t.wo ? '' : ' none')+'">' + esc(t.wo || 'No WO yet') + '</span>' : '') + (t.kind && t.kind !== 'task' && t.kind !== 'carry' ? '<span class="move-tag">MOVE</span> ' : '') + esc(t.name) + '</li>').join('') + '</ol>' +
     '<button class="btn primary big" onclick="confirmAssign()">Send to techs</button>' +
     '<button class="btn" style="width:100%;margin-top:8px;" onclick="cancelAssign()">Back</button>' +
     '</div>';
 }
 
+// The posting pop-up (Gordon, Dec 20 2026): a brass ring while the work
+// order saves and the page re-reads the Sheet, then a check once the boat's
+// list on the Sheet matches what was sent. A mismatch says what's off.
+const postPop_ = {
+  el: null,
+  open(title){
+    this.close();
+    const d = document.createElement('div');
+    d.className = 'post-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite');
+    d.innerHTML = '<div class="pp-card"><div class="pp-ring" aria-hidden="true"></div><div class="pp-title">' + esc(title) + '</div><div class="pp-text">Sending to the Sheet…</div></div>';
+    document.body.appendChild(d); this.el = d;
+  },
+  step(text){ if (this.el) this.el.querySelector('.pp-text').textContent = text; },
+  finish(ok, title, html){
+    if (!this.el) return;
+    this.el.querySelector('.pp-card').innerHTML =
+      (ok ? '<div class="pp-ok" aria-hidden="true">&#10003;</div>' : '<div class="pp-bad" aria-hidden="true">!</div>') +
+      '<div class="pp-title">' + esc(title) + '</div><div class="pp-text">' + html + '</div>' +
+      '<button type="button" class="btn primary">OK</button>';
+    const b = this.el.querySelector('button'); b.addEventListener('click', () => this.close()); b.focus();
+  },
+  close(){ if (this.el){ this.el.remove(); this.el = null; } }
+};
+// Checks the freshly loaded Sheet data against what was posted: the boat's
+// work order #, and every task on its list in the order sent (new tasks by
+// name, carried tasks by id, keeping their own WO #).
+function verifyPosted_(boatId, workOrder, sent){
+  const probs = [];
+  const boat = boatById(boatId);
+  if (!boat) probs.push('The boat isn\'t on the Sheet.');
+  else if (workOrder && boat.currentWorkOrder !== workOrder) probs.push('The boat shows ' + (boat.currentWorkOrder || 'no work order') + ', not ' + workOrder + '.');
+  const list = (DATA.tasks || []).filter(t => t.boatId === boatId).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const used = {};
+  let lastPos = -1, outOfOrder = false;
+  sent.forEach(s => {
+    const i = list.findIndex((t, k) => !used[k] && (s.keepId ? t.taskId === s.keepId : (t.name === s.name && (!workOrder || t.workOrder === workOrder))));
+    if (i < 0){ probs.push('Missing: ' + (s.name || 'a task') + '.'); return; }
+    used[i] = true;
+    if (i < lastPos) outOfOrder = true;
+    lastPos = i;
+  });
+  if (outOfOrder) probs.push('The tasks are in a different order than sent.');
+  return { ok: probs.length === 0, probs: probs, count: list.length };
+}
+function showVerify_(boatId, workOrder, sent){
+  const v = verifyPosted_(boatId, workOrder, sent);
+  const carried = sent.filter(s => s.keepId).length;
+  if (v.ok){
+    postPop_.finish(true, 'Work order posted',
+      esc(workOrder || 'The work order') + ' is on the Sheet with ' + (sent.length - carried) + ' new task(s)' +
+      (carried ? ' and ' + carried + ' carried over' : '') + ', in order. The techs can see it.');
+  } else {
+    postPop_.finish(false, 'Saved, but it doesn\'t match',
+      'The Sheet doesn\'t show everything that was sent:<ul>' + v.probs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>Check the boat page before telling the techs.');
+  }
+}
 async function confirmAssign(){
   const rawLoc = document.getElementById('assignLoc').value;
   const locationId = isSlipKey_(rawLoc) ? rawLoc : '';
-  const workOrder = document.getElementById('assignWO').value.trim();
-  const tasks = collectTaskDrafts().map(t => ({ name: t.name, billMode: t.billMode, priority: t.priority }));
+  const workOrder = woValue_(document.getElementById('assignWO').value);
+  const tasks = collectTaskDrafts().map(t => t.keepId ? { keepId: t.keepId, name: t.name } : { name: t.name, billMode: t.billMode, priority: t.priority });
   const fromLoc = boatOriginalLocation;
-
+  let posted = false;
+  postPop_.open('Posting the work order');
   // Previously nothing here was wrapped in error handling -- if any step
   // failed (a thrown server error, a stale reference, anything), the
   // button click would just silently do nothing with no visible sign of
@@ -1659,11 +2268,11 @@ async function confirmAssign(){
     let customerId = document.getElementById('assignCustomerSelect').value;
     if (customerId === '__new__'){
       const res = await run('adminAddCustomer', {
-        name: document.getElementById('newCustName').value.trim(),
-        phone: document.getElementById('newCustPhone').value.trim(),
+        name: newCustVals_().name,
+        phone: newCustVals_().phone,
         phoneType: document.getElementById('newCustPhoneType').value,
-        email: document.getElementById('newCustEmail').value.trim(),
-        address: document.getElementById('newCustAddress').value.trim()
+        email: newCustVals_().email,
+        address: newCustVals_().address
       });
       if (res && res.error){ alert('Could not add the new customer: ' + res.error); return; }
       customerId = res.id;
@@ -1673,9 +2282,9 @@ async function confirmAssign(){
     if (boatId === '__new__'){
       const res = await run('adminAddBoat', {
         customerId: customerId,
-        model: document.getElementById('newBoatModel').value.trim(),
-        boatName: document.getElementById('newBoatName').value.trim(),
-        loa: document.getElementById('newBoatLoa').value.trim()
+        model: newBoatVals_().model,
+        boatName: newBoatVals_().boatName,
+        loa: newBoatVals_().loa
       });
       if (res && res.error){ alert('Could not add the new boat: ' + res.error); return; }
       boatId = res.id;
@@ -1699,8 +2308,10 @@ async function confirmAssign(){
     ['newCustName','newCustPhone','newCustPhoneType','newCustEmail','newCustAddress','newBoatModel','newBoatName','newBoatLoa','assignWO','assignCustomerSearch'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('assignCustomerSearch').placeholder = 'Search customers…';
     boatOriginalLocation = null;
+    assignLocUnlocked_ = false;
     resetMoveTracking();
     resetTaskDrafts();
+    syncAssignLocLock_();
     document.getElementById('newCustomerFields').style.display = 'none';
     document.getElementById('newBoatFields').style.display = 'none';
     document.getElementById('assignReview').innerHTML = '';
@@ -1711,10 +2322,15 @@ async function confirmAssign(){
       await run('adminMarkQBImportUsed', pendingQBImportId);
       pendingQBImportId = null;
     }
+    postPop_.step('Checking the Sheet…');
     await loadAll();
-    alert('Saved. The techs can see the new work order.');
+    posted = true;
+    showVerify_(boatId, workOrder, tasks);
   } catch (err) {
+    postPop_.close();
     alert('Something went wrong posting this work order: ' + (err && err.message ? err.message : err));
+  } finally {
+    if (!posted) postPop_.close();
   }
 }
 // Abandoning the review here means whatever was pre-filled from a
@@ -1975,6 +2591,8 @@ function qbPostSetBoat_(boatId){
 function qbPostTasks_(imp){
   const st = qbPostState;
   const tasks = (imp.lineItems || []).map(li => ({ name: li.name, billMode: li.billModeGuess === 'complete' ? 'complete' : 'timed', priority: 2 }));
+  // Unfinished tasks from before stay on the boat's list, first, with their own WO #.
+  const carry = unfinishedTasks_(st.boatId).map(t => ({ keepId: t.taskId, name: t.name || 'Task', wo: t.workOrder || '' }));
   if (st.boatId && st.boatId !== '__new__' && st.locId){
     const from = qbCurrentLoc_(st.boatId);
     if (from !== st.locId){
@@ -1982,13 +2600,13 @@ function qbPostTasks_(imp){
       tasks.unshift({ name: line, billMode: 'timed', priority: 2, auto: true });
     }
   }
-  return tasks;
+  return carry.concat(tasks);
 }
 function qbPostWarnings_(){
   const st = qbPostState, out = [];
   if (st.boatId && st.boatId !== '__new__'){
     const unfinished = DATA.tasks.filter(t => t.boatId === st.boatId && t.status !== 'done');
-    if (unfinished.length) out.push('This boat has ' + unfinished.length + ' unfinished task(s) from before. Posting moves them to Completed Tasks and replaces them with this list.');
+    if (unfinished.length) out.push('This boat has ' + unfinished.length + ' unfinished task(s) from before. They stay on its list, first, with their own WO #. Drag them into order on the boat page.');
   }
   if (st.locId && st.locId !== '__yard__'){
     const loc = DATA.locations.find(l => l.slipId === st.locId);
@@ -2049,7 +2667,7 @@ function renderQBPost(){
       '<div class="review-box">' +
         warns.map(w => '<div class="warn">' + escapeHtml(w) + '</div>').join('') +
         '<p><b>' + escapeHtml(wo || 'No work order #') + '</b> — ' + tasks.length + ' task(s):</p>' +
-        '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + ' <span style="color:var(--slate);">— ' + (t.billMode === 'timed' ? 'Timed' : 'Completion') + (t.auto ? ', added for the move' : '') + '</span></li>').join('') + '</ul>' +
+        '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + ' <span style="color:var(--slate);">— ' + (t.keepId ? 'unfinished, stays on ' + escapeHtml(t.wo || 'no WO yet') : (t.billMode === 'timed' ? 'Timed' : 'Completion') + (t.auto ? ', added for the move' : '')) + '</span></li>').join('') + '</ul>' +
         '<button class="btn primary big" id="qbPostBtn" onclick="postQBImport()"' + (st.posting ? ' disabled' : '') + '>' + (st.posting ? 'Posting…' : 'Post Work Order') + '</button>' +
         '<button class="btn" style="width:100%;margin-top:8px;" onclick="previewQBImport('+jsArg(st.importId)+')">Cancel</button>' +
         '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need priorities or other changes? Open in Manual Work Order</a></p>' +
@@ -2065,12 +2683,14 @@ async function postQBImport(){
   if (!st.boatId){ alert('Pick the boat.'); return; }
   if (st.boatId === '__new__' && !st.newBoatModel.trim()){ alert('Enter the new boat\'s model.'); return; }
   if (!st.locId){ alert('Pick a slip or the yard.'); return; }
-  const tasks = qbPostTasks_(imp).map(t => ({ name: t.name, billMode: t.billMode, priority: t.priority }));
-  if (tasks.length === 0){ alert('This estimate has no tasks. Use Edit to add some.'); return; }
+  const tasks = qbPostTasks_(imp).map(t => t.keepId ? { keepId: t.keepId, name: t.name } : { name: t.name, billMode: t.billMode, priority: t.priority });
+  if (!tasks.some(t => !t.keepId)){ alert('This estimate has no tasks. Use Edit to add some.'); return; }
   const warns = qbPostWarnings_();
   if (warns.length && !confirm(warns.join('\n\n') + '\n\nPost anyway?')) return;
 
   st.posting = true; renderQBPost();
+  postPop_.open('Posting the work order');
+  let postedBoat = '';
   try {
     let customerId = st.customerId;
     if (customerId === '__new__'){
@@ -2091,16 +2711,19 @@ async function postQBImport(){
       tasks: tasks
     });
     if (result && result.error) throw new Error(result.error);
+    postedBoat = boatId;
     await run('adminMarkQBImportUsed', st.importId);
   } catch (err) {
+    postPop_.close();
     st.posting = false; renderQBPost();
     alert('Could not post this work order: ' + (err && err.message ? err.message : err));
     return;
   }
   closeQBImportDetail();
+  postPop_.step('Checking the Sheet…');
   await loadAll();
   await loadQBImportsTab();
-  alert('Posted. The techs will see it on their phones at the next refresh.');
+  showVerify_(postedBoat, imp.qbNum ? ('WO #' + imp.qbNum) : '', tasks);
 }
 
 // ---- Edit: fix the customer name and tasks before posting ----
@@ -2215,7 +2838,7 @@ function useQBImport(importId){
   // all (see this tab's own intro text), so this always needs a manual
   // pick here regardless of how good the customer match was.
 
-  document.getElementById('assignWO').value = imp.qbNum ? ('WO #' + imp.qbNum) : '';
+  document.getElementById('assignWO').value = imp.qbNum ? woDigits_(imp.qbNum) : '';
 
   taskDrafts = (imp.lineItems || []).map(li => ({ kind: 'task', name: li.name, dest: '' }));
   if (taskDrafts.length === 0) taskDrafts = [{ kind:'task', name:'', dest:'' }];
@@ -2494,13 +3117,22 @@ function renderMissingWoList(){
     const boat = boatById(j.boatId);
     const cust = boat ? customerById(boat.customerId) : null;
     const who = (cust ? cust.name : '—') + (boat && boat.model ? ' — ' + boat.model : '');
-    return '<div class="billing-row" onclick="renderMissingWoDetail('+jsArg(j.boatId)+')">' +
+    return '<div class="billing-row'+(missingWoOpen_ === j.boatId ? ' open' : '')+'" data-boat="'+esc(j.boatId)+'" onclick="renderMissingWoDetail('+jsArg(j.boatId)+')">' +
       '<div><div class="b-who">'+esc(who)+'</div>' +
       '<div class="b-meta">'+j.tasks.length+' task(s) waiting on a work order</div></div>' +
+      '<span class="chev" aria-hidden="true"></span>' +
     '</div>';
   }).join('');
 }
+function syncMissingWoRows_(){
+  document.querySelectorAll('#missingWoList .billing-row').forEach(r => r.classList.toggle('open', r.dataset.boat === missingWoOpen_ && !!missingWoOpen_));
+}
+let missingWoOpen_ = '';
 function renderMissingWoDetail(boatId){
+  const host = document.getElementById('missingWoDetail');
+  if (missingWoOpen_ === boatId && host.innerHTML){ host.innerHTML = ''; missingWoOpen_ = ''; syncMissingWoRows_(); return; }
+  missingWoOpen_ = boatId;
+  syncMissingWoRows_();
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
   const completed = (DATA.completedTasks || []).filter(t => t.boatId === boatId && !t.workOrder);
@@ -2523,14 +3155,51 @@ function renderMissingWoDetail(boatId){
 
   document.getElementById('missingWoDetail').innerHTML =
     '<div class="billing-detail" style="border-color:var(--danger);background:var(--danger-bg);">' +
-      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
+      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\'; missingWoOpen_=\'\'; syncMissingWoRows_();" title="Close">&times;</button>' +
       '<h3>No work order yet</h3>' +
       '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">Nothing here.</td></tr>') +
       '</tbody></table>' +
       '<div class="billing-total">Total hours so far: '+totalHours.toFixed(2)+'</div>' +
+      '<div style="margin-top:10px;"><button class="btn primary" onclick="createWoFromMissing('+jsArg(boatId)+')">Create Work Order</button></div>' +
     '</div>';
+}
+// Opens New work order for this boat with its finished, unbilled tasks as the
+// first items in the list (a blank row follows for anything else to add).
+function createWoFromMissing(boatId){
+  const boat = boatById(boatId);
+  if (!boat) return;
+  const done = (DATA.completedTasks || []).filter(t => t.boatId === boatId && !t.workOrder);
+  showTab('assign');
+  selectCustomerAndBoat(boat.customerId, boatId);
+  document.getElementById('assignWO').value = '';
+  // The finished work is NOT added as new task rows (that would send it back
+  // to the techs). Saving with a work order # attaches it; see woAttachNote.
+  resetTaskDrafts();
+  addCarry_(boatId);
+  renderTaskDrafts();
+  document.getElementById('assignWO').focus();
+}
+// Finished tasks on this boat that never got a work order. Saving a work
+// order with a number attaches them (assignWorkOrder_ in Code.gs fills the
+// blank workOrder on that boat's Completed Tasks rows).
+function orphanDone_(boatId){
+  if (!boatId || boatId === '__new__') return [];
+  return ((DATA && DATA.completedTasks) || []).filter(t => t.boatId === boatId && !t.workOrder);
+}
+function renderAttachNote_(){
+  const el = document.getElementById('woAttachNote');
+  if (!el) return;
+  const list = orphanDone_(document.getElementById('assignBoatSelect').value);
+  // Shown as finished rows above task 1: brass with a green check, not
+  // numbered, not draggable or editable, and never sent to the techs.
+  el.innerHTML = list.map(t =>
+    '<div class="td-row done" title="Already finished. Saving with a work order # attaches it for billing.">' +
+      '<span class="td-spacer"></span><span class="td-check" aria-label="Finished">&#10003;</span>' +
+      '<div class="td-main"><b>' + esc(t.name || 'Task') + '</b></div>' +
+      '<span class="td-tag">Finished</span>' +
+    '</div>').join('');
 }
 // ---- Flagged as Incompletable: tasks the phone crew marked as unable to
 // complete as-is. These live in Active Tasks (status: 'flagged') rather
@@ -2790,6 +3459,10 @@ function yardCardHtml(boat){
     '</div>';
 }
 function renderChart(){
+  const useMap = marinaPreset_();
+  document.getElementById('marinaWrap').style.display = useMap ? '' : 'none';
+  document.getElementById('gridChartWrap').style.display = useMap ? 'none' : '';
+  if (useMap){ renderMarinaChart_(); return; }
   const slips = DATA.locations;
   // sort by the number in the id/label (slip1, slip2, ... slip10) rather
   // than plain string order (which would put slip10 before slip2)
