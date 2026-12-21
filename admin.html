@@ -454,8 +454,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612210150">
-<script src="slip-chart.js?v=202612210150"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210200">
+<script src="slip-chart.js?v=202612210200"></script>
 </head>
 <body>
 
@@ -764,7 +764,7 @@
  *   never in this file, since the repo and the page are public.
  *
  * AUTO-REFRESH
- *   Data reloads every 15 seconds (an "unchanged" check, so it's cheap), whenever the window regains focus, and
+ *   Data reloads every 5 seconds (an "unchanged" check, so it's cheap), whenever the window regains focus, and
  *   on the Refresh button -- but automatic reloads are skipped while
  *   someone is typing in or has unsaved input in a form, so a refresh can
  *   never wipe a half-filled form. Saving anything clears that hold.
@@ -1261,19 +1261,26 @@ async function officeMoveTo_(boatId, key){
   const isSlip = key.indexOf('slip:') === 0, slipId = isSlip ? key.slice(5) : '';
   if (isSlip && cur && cur.slipId === slipId) return;
   if (!isSlip && !cur && boat.locType === key) return;
+  const target = isSlip ? DATA.locations.find(l => l.slipId === slipId) : null;
+  if (target && target.boatId){ alert(slipDisp_(slipId) + ' already has a boat in it.'); return; }
+  // Show the move at once; the Sheet is updated behind it.
+  const hadLoc = boat.locType;
+  if (cur) cur.boatId = '';
+  if (target){ target.boatId = boatId; boat.locType = ''; } else if (!isSlip) boat.locType = key;
+  notePendingLoc_(boatId, key);
+  renderChart(); renderBoats(); renderBoatPage();
   try {
     if (isSlip){
-      const target = DATA.locations.find(l => l.slipId === slipId);
-      if (target && target.boatId){ alert(slipDisp_(slipId) + ' already has a boat in it.'); return; }
       const res = cur ? await run('adminMoveBoat', { fromLocationId: cur.slipId, toLocationId: slipId }) : await run('adminPlaceBoatInSlip', { boatId, toLocationId: slipId });
-      if (res && res.error){ alert(res.error); return; }
-      if (boat.locType) await run('adminUpdateBoat', { id: boatId, locType: '' });
+      if (res && res.error) throw new Error(res.error);
+      if (hadLoc) await run('adminUpdateBoat', { id: boatId, locType: '' });
     } else {
-      if (cur){ const res = await run('adminClearSlip', { locationId: cur.slipId }); if (res && res.error){ alert(res.error); return; } }
+      if (cur){ const res = await run('adminClearSlip', { locationId: cur.slipId }); if (res && res.error) throw new Error(res.error); }
       await run('adminUpdateBoat', { id: boatId, locType: key });
     }
+    savedPendingLoc_(boatId);
     logOfficeMove_(boatId, isSlip ? slipId : key);
-  } catch (e) { alert('Could not move the boat: ' + (e && e.message ? e.message : e)); }
+  } catch (e) { dropPendingLoc_(boatId); DATA_VERSION = ''; alert('Could not move the boat: ' + (e && e.message ? e.message : e)); }
   await loadAll();
 }
 // Drag a boat (in a slip, in the lift well or Sluethway, or on land) onto a
@@ -1343,7 +1350,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612210150';
+const BUILD_VERSION = '202612210200';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1504,9 +1511,34 @@ async function loadBillingData(){
 // "unchanged" in a few bytes when nothing has changed, and then nothing
 // here needs re-rendering. Returns true only when new data arrived.
 let DATA_VERSION = '';
+
+// ---- boat moves made on this page: shown at once, kept until the server agrees ----
+// A refresh that left for the server before a move was saved would put the boat
+// back where it was for a while. So each move made here is laid over every fetch
+// until the move is saved and the fetched data shows it (2 minute cap).
+const PENDING_LOC_ = {};
+function notePendingLoc_(boatId, key){ if (boatId && key) PENDING_LOC_[boatId] = { key: String(key), at: Date.now(), saving: true }; }
+function savedPendingLoc_(boatId){ const p = PENDING_LOC_[boatId]; if (p) p.saving = false; }
+function dropPendingLoc_(boatId){ delete PENDING_LOC_[boatId]; }
+function applyPendingLocs_(json){
+  if (!json) return;
+  const locs = json.locations || [], boats = json.boats || [];
+  Object.keys(PENDING_LOC_).forEach(boatId => {
+    const p = PENDING_LOC_[boatId];
+    if (Date.now() - p.at > 120000){ delete PENDING_LOC_[boatId]; return; }
+    const isSlip = p.key.indexOf('slip:') === 0, slipId = isSlip ? p.key.slice(5) : '';
+    const boat = boats.find(b => b.boatId === boatId), cur = locs.find(l => l.boatId === boatId);
+    const shown = isSlip ? !!(cur && cur.slipId === slipId) : (!cur && !!boat && boat.locType === p.key);
+    if (shown && !p.saving){ delete PENDING_LOC_[boatId]; return; }
+    locs.forEach(l => { if (l.boatId === boatId) l.boatId = ''; });
+    if (isSlip){ const l = locs.find(x => x.slipId === slipId); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
+    else if (boat) boat.locType = p.key;
+  });
+}
 async function loadAll(){
   const res = await run('adminGetAllData', DATA_VERSION);
   if (res && res.unchanged) return false;
+  applyPendingLocs_(res);
   DATA = res;
   DATA_VERSION = (res && res.version) || '';
   populateFilters();
@@ -3739,7 +3771,7 @@ document.getElementById('refreshBtn').addEventListener('click', () => {
   formDirtySince = 0;
   refreshNow_(true);
 });
-setInterval(() => refreshNow_(false), 15000);   // cheap now: unchanged polls return a few bytes
+setInterval(() => refreshNow_(false), 5000);   // cheap: unchanged polls return a few bytes
 setInterval(() => updateStamp_(), 5000);
 window.addEventListener('focus', () => { if (Date.now() - lastUpdatedAt > 10000) refreshNow_(false); });
 document.addEventListener('visibilitychange', () => {

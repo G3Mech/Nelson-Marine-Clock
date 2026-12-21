@@ -514,8 +514,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .mn-item.cur{ background:rgba(217,164,65,.1); }
 
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210150">
-<script src="slip-chart.js?v=202612210150"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210200">
+<script src="slip-chart.js?v=202612210200"></script>
 </head>
 <body>
 <div class="app">
@@ -757,7 +757,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210150';
+const BUILD_VERSION = '202612210200';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1300,9 +1300,36 @@ function playDoneSound(){ sfx_('done'); }
 function mmSnd_(kind){ sfx_(kind); }
 
 // ======================= fetching =======================
+
+// ---- boat moves made on this page: shown at once, kept until the server agrees ----
+// A refresh that left for the server before a move was saved would put the boat
+// back where it was for a while. So each move made here is laid over every fetch
+// until the move is saved and the fetched data shows it (2 minute cap).
+const PENDING_LOC_ = {};
+function notePendingLoc_(boatId, key){ if (boatId && key) PENDING_LOC_[boatId] = { key: String(key), at: Date.now(), saving: true }; }
+function savedPendingLoc_(boatId){ const p = PENDING_LOC_[boatId]; if (p) p.saving = false; }
+function dropPendingLoc_(boatId){ delete PENDING_LOC_[boatId]; }
+function applyPendingLocs_(json){
+  if (!json) return;
+  const locs = json.locations || [], boats = json.boats || [];
+  Object.keys(PENDING_LOC_).forEach(boatId => {
+    const p = PENDING_LOC_[boatId];
+    if (Date.now() - p.at > 120000){ delete PENDING_LOC_[boatId]; return; }
+    const isSlip = p.key.indexOf('slip:') === 0, slipId = isSlip ? p.key.slice(5) : '';
+    const boat = boats.find(b => b.boatId === boatId), cur = locs.find(l => l.boatId === boatId);
+    const shown = isSlip ? !!(cur && cur.slipId === slipId) : (!cur && !!boat && boat.locType === p.key);
+    if (shown && !p.saving){ delete PENDING_LOC_[boatId]; return; }
+    locs.forEach(l => { if (l.boatId === boatId) l.boatId = ''; });
+    if (isSlip){ const l = locs.find(x => x.slipId === slipId); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
+    else if (boat) boat.locType = p.key;
+  });
+}
+// The server's data version this page last loaded. Sent back as since= so an
+// unchanged poll is answered in a few bytes with no sheet reads (cachedData_ in Code.gs).
+let DATA_VER_ = '';
 async function getAllOnce_(signal){
   const t0 = Date.now();
-  const res = await fetchT_(crewUrl_('getAll') + '&n=' + t0, null, 60000, signal);
+  const res = await fetchT_(crewUrl_('getAll') + '&n=' + t0 + (DATA_VER_ && DATA ? '&since=' + encodeURIComponent(DATA_VER_) : ''), null, 60000, signal);
   const txt = await res.text();
   netLog_.getMs = Date.now() - t0; netLog_.kb = Math.round(txt.length / 1024);
   trace_('getAll data in: ' + netLog_.kb + ' KB, ' + (netLog_.getMs / 1000).toFixed(1) + ' s total');
@@ -1408,7 +1435,7 @@ function applyQueuedClocks_(d){
 let refreshing_ = null;
 function refreshData(){
   // One refresh at a time. The server can take several seconds to answer; piling a
-  // new request on top every 15 s just makes every one of them slower.
+  // new request on top every 5 s just makes every one of them slower.
   if (refreshing_) return refreshing_;
   refreshing_ = refreshData_().finally(() => { refreshing_ = null; });
   return refreshing_;
@@ -1416,7 +1443,10 @@ function refreshData(){
 async function refreshData_(){
   try{
     const json = await fetchAllData();
+    if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); return; }
+    DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
+    applyPendingLocs_(json);
     reconcilePendingMoves_(json);
     applyQueuedClocks_(json);
     DATA = json;
@@ -2456,11 +2486,12 @@ function moveBoatTo_(boatId, key){
   if (cur) cur.boatId = '';
   if (isSlip){ const l = (DATA.locations || []).find(x => x.slipId === key.slice(5)); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
   else if (boat) boat.locType = key;
+  notePendingLoc_(boatId, key);
   const log = () => postToSheet('logBoatLocation', { boatId, where, type: isSlip ? 'slip' : key, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at: new Date().toISOString() }).catch(() => {});
   (isSlip
     ? postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: key.slice(5) } : { boatId, toLocationId: key.slice(5) }).then(() => { if (hadLoc) return postToSheet('updateBoat', { id: boatId, locType: '' }); })
     : (cur ? postToSheet('clearSlip', { locationId: cur.slipId }) : Promise.resolve()).then(() => postToSheet('updateBoat', { id: boatId, locType: key }))
-  ).then(log, err => { log(); toast_('<span>Could not save the boat\'s spot: ' + esc(err && err.message ? err.message : String(err)) + '</span>'); });
+  ).then(() => { savedPendingLoc_(boatId); log(); refreshData(); }, err => { dropPendingLoc_(boatId); log(); toast_('<span>Could not save the boat\'s spot: ' + esc(err && err.message ? err.message : String(err)) + '</span>'); });
   return where;
 }
 // "Can't start yet" (lift well rules) and the Dockside Briefing shown when a move starts.
@@ -2566,13 +2597,15 @@ async function setLandLocation_(boatId, key){
   const cur = slipForBoat(boatId), names = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', pad: 'Pad' };
   if (cur) cur.boatId = '';
   boat.locType = key;
+  notePendingLoc_(boatId, key);
   if (currentProfileBoatId === boatId) renderBoatProfile();
   try {
     if (cur) await postToSheet('clearSlip', { locationId: cur.slipId });
     await postToSheet('updateBoat', { id: boatId, locType: key });
+    savedPendingLoc_(boatId);
     try { await postToSheet('logBoatLocation', { boatId, where: names[key], type: key, slipId: '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData();
-  } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
+  } catch (err){ dropPendingLoc_(boatId); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 
 // ======================= photos =======================
@@ -3260,7 +3293,7 @@ function boot(){
   });
   // Nobody signed in on this phone yet (right after the crew passcode): ask who's working.
   if (!currentUser && getCrewKey()){ openSetup(); }
-  setInterval(refreshData, 15000);
+  setInterval(refreshData, 5000);   // cheap: an unchanged poll is a few bytes (since= version check)
   setInterval(tickTimers, 1000);
   flushQueue();
   if (cached){ try { restoreSearchProfileIfAny(false); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); } }
@@ -3453,13 +3486,15 @@ async function scPickConfirm_(){
   if (cur) cur.boatId = '';
   if (key.indexOf('slip:') === 0){ const id = key.slice(5), l = (DATA.locations || []).find(x => x.slipId === id); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
   else if (boat) boat.locType = key;
+  notePendingLoc_(boatId, key);
   if (currentProfileBoatId === boatId) renderBoatProfile();
   try {
     if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' }); }
     else { if (cur) await postToSheet('clearSlip', { locationId: cur.slipId }); await postToSheet('updateBoat', { id: boatId, locType: key }); }
+    savedPendingLoc_(boatId);
     try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: key.indexOf('slip:') === 0 ? 'slip' : key, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
-  } catch (err){ alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
+  } catch (err){ dropPendingLoc_(boatId); refreshData(); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 function closeSlipChart_(){ const oc = window.scPick_ && window.scPick_.onCancel; if (oc) setTimeout(oc, 0); window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
