@@ -672,8 +672,8 @@
   .bp-composer .row{ display:flex; gap:8px; margin-top:8px; align-items:center; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210310">
-<script src="slip-chart.js?v=202612210310"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612210320">
+<script src="slip-chart.js?v=202612210320"></script>
 </head>
 <body>
 
@@ -1063,7 +1063,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612210310';
+const BUILD_VERSION = '202612210320';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2809,15 +2809,20 @@ function renderMarinaMap_(){
   const canvas = document.getElementById('slipChartCanvas');
   canvas.className = 'slip-chart-canvas marina';
   ['editLayoutBtn', 'addPierBtn', 'slipChartHint', 'editLayoutHint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
-  canvas.innerHTML = marinaHtml_(null);
   const vp = document.getElementById('slipVp');
+  // Redraws happen after every move and every refresh: keep where the map was scrolled and zoomed.
+  const keepL = vp.scrollLeft, keepT = vp.scrollTop;
+  canvas.innerHTML = marinaHtml_(null);
   canvas.style.zoom = '';
   const w = canvas.offsetWidth, h = canvas.offsetHeight;
   renderLandBox_();
   { const lb = document.getElementById('landBox'); vp.classList.add('on'); vp.style.height = Math.max(520, window.innerHeight - vp.getBoundingClientRect().top - 16 - (lb ? lb.offsetHeight + 12 : 0)) + 'px'; }
   const availW = vp.clientWidth - 24;
   const fit = (w && h) ? Math.max(0.25, Math.min(1, availW / w, (vp.clientHeight - 24) / h)) : 1;
+  // The first fit is kept (the land box below changes height as boats move, which would otherwise change the fit and zoom the map).
+  if (!tabZoomKeep_ && w && h && vp.clientWidth > 0) tabZoomKeep_ = fit;
   canvas.style.zoom = String(tabZoomKeep_ || fit);
+  vp.scrollLeft = keepL; vp.scrollTop = keepT;
   mapZoomInit_(vp, canvas, () => fit, z => { tabZoomKeep_ = z; });
 }
 function renderSlipChartTab(){
