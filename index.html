@@ -214,6 +214,17 @@
   .result{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--white); text-align:left; width:100%; color:inherit; }
   .result.picked{ border:2px solid var(--brass); padding:16px; flex-direction:column; align-items:stretch; gap:16px; }
   .result-list{ display:flex; flex-direction:column; gap:8px; }
+  .sheet.tall{ height:calc(100vh - 32px); height:calc(100dvh - 16px - env(safe-area-inset-top)); max-height:none; }
+  .pt-wrap{ display:flex; flex-direction:column; gap:16px; }
+  .pt-top{ position:sticky; top:-12px; z-index:3; background:var(--white); margin:-12px -24px 0; padding:12px 24px 8px; display:flex; flex-direction:column; gap:8px; }
+  .pt-acts{ display:flex; gap:8px; }
+  .pt-new{ flex:1; min-width:0; height:48px; border-radius:12px; border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); font-size:16px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .pt-new span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pt-cancel{ display:none; height:48px; padding:0 16px; border-radius:12px; border:2px solid #16365c; background:var(--white); color:#16365c; font-size:16px; font-weight:600; flex:none; }
+  .pt-wrap.searching .pt-cancel{ display:block; }
+  .pt-main{ display:flex; flex-direction:column; gap:24px; }
+  .pt-wrap.searching #partsMain{ display:none; }
+  .pt-wrap:not(.searching) #partResults{ display:none; }
   .new-part-btn{ height:56px; display:flex; align-items:center; gap:12px; padding:0 16px; border-radius:16px; border:2px dashed var(--label); background:var(--white); color:var(--panel); font-size:15px; font-weight:600; text-align:left; width:100%; }
 
   /* photos */
@@ -765,7 +776,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210930';
+const BUILD_VERSION = '202612211400';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2130,6 +2141,7 @@ const sheetEl_ = document.getElementById('sheet');
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
   sheetEl_.classList.toggle('full', kind === 'notes');
+  sheetEl_.classList.toggle('tall', kind === 'parts');
   sheetEl_.classList.toggle('dr-sheet', kind === 'confirmDone');
   renderSheet_();
   sheetOverlay_.classList.add('show');
@@ -2846,7 +2858,10 @@ function partCatalog_(){
 function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
 function partsSheetHtml_(){
   const s = currentSheet_;
-  if (s.view === 'search') return partsSearchHtml_();
+  // Search lives on the main view now: the box stays put and the results
+  // swap in under it, so one tap opens the keyboard (re-drawing the sheet
+  // on focus used to swallow the first tap on iPhones).
+  if (s.view === 'search'){ s.view = 'main'; s.searching = true; }
   if (s.view === 'new') return partsNewHtml_();
   const boatId = currentProfileBoatId;
   const linkTask = linkTaskForBoat_(boatId);
@@ -2865,7 +2880,10 @@ function partsSheetHtml_(){
   }).slice(0, 10);
   const heading = linkTask ? ic_(I_.clock, 14, 2.25) + esc(linkTask.name) + ' · ' + current.length : 'Added today · ' + current.length;
   return sheetHead_('Parts · ' + boatParts.length, s.ret ? { back: 'openConfirmDone(' + jsArg(s.ret) + ')' } : null) +
-    partsSearchBar_(false) +
+    '<div class="pt-wrap'+(s.searching ? ' searching' : '')+'" id="ptWrap"><div class="pt-top">' + partsSearchBar_(!!s.searching) +
+    '<div class="pt-acts"><button class="pt-cancel" onclick="partSearchCancel_()">Cancel</button><button class="pt-new" id="ptNew" onclick="openNewPart_()">'+ic_(I_.plus, 20, 2.5)+'<span>'+partNewLabel_()+'</span></button></div></div>' +
+    '<div class="result-list" id="partResults" ontouchstart="partResultsTouch_()">'+(s.searching ? partResultsHtml_() : '')+'</div>' +
+    '<div id="partsMain" class="pt-main">' +
     '<div><span class="label">'+heading+'</span>' +
       (current.length ? current.map(partRowEditable_).join('') : '<div class="empty">Nothing yet. Search or scan to add a part.</div>') +
     '</div>' +
@@ -2874,8 +2892,17 @@ function partsSheetHtml_(){
         const q = parseQty_(p.quantity);
         return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), p.quantity ? esc(qtyStr_(q.n, q.unit)) : ''].filter(Boolean).join(' · ')+'</div></div>' +
           '<button class="plus-btn" aria-label="Add '+esc(p.partName)+'" onclick="addPartFrom_('+jsArg(p.partId)+')">'+ic_(I_.plus, 18, 2.5)+'</button></div>';
-      }).join('') + '</div>' : '');
+      }).join('') + '</div>' : '') + '</div></div>';
 }
+function partNewLabel_(){ const q = (currentSheet_.query || '').trim(); return q ? 'New part "' + esc(q.length > 24 ? q.slice(0, 24) + '…' : q) + '"' : 'New part'; }
+function partSearchCancel_(){
+  const s = currentSheet_; if (!s) return;
+  s.searching = false; s.query = ''; s.picked = null;
+  const i = document.getElementById('partSearch'); if (i){ i.value = ''; i.blur(); }
+  renderSheet_();
+}
+// Scrolling the results drops the keyboard so more of the list shows.
+function partResultsTouch_(){ const i = document.getElementById('partSearch'); if (i && document.activeElement === i) i.blur(); }
 function partsSearchBar_(active){
   const q = currentSheet_.query || '';
   return '<div class="search-field"><label class="box'+(active ? ' active' : '')+'">'+ic_(I_.search, 20) +
@@ -2883,13 +2910,17 @@ function partsSearchBar_(active){
     '<button class="scan-btn" aria-label="Scan barcode" onclick="startScan_()">'+ic_(I_.scan, 24)+'</button></div>';
 }
 function partSearchFocus_(){
-  if (currentSheet_.view !== 'search'){ currentSheet_.view = 'search'; renderSheet_(); }
+  const s = currentSheet_; if (!s) return;
+  const w = document.getElementById('ptWrap'), box = document.querySelector('#ptWrap .search-field .box');
+  if (box) box.classList.add('active');
+  if (!s.searching){ s.searching = true; if (w) w.classList.add('searching'); const list = document.getElementById('partResults'); if (list) list.innerHTML = partResultsHtml_(); sheetEl_.scrollTop = 0; }
 }
 function partSearchInput_(v){
   currentSheet_.query = v;
   currentSheet_.picked = null;
   const list = document.getElementById('partResults');
   if (list) list.innerHTML = partResultsHtml_();
+  const nb = document.querySelector('#ptNew span'); if (nb) nb.innerHTML = partNewLabel_();
 }
 function partRowStatic_(p){
   return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+(p.quantity ? ' × '+esc(p.quantity) : '')+'</div><div class="sub">'+[partSub_(p), esc(p.employee)].filter(Boolean).join(' · ')+'</div></div></div>';
@@ -2947,7 +2978,7 @@ function logPart_(fields){
     // reconcileTempTaskId swaps it for the real one before it's sent.
     body.clientTempId = tempId; // ignored by Code.gs; lets the reply be matched back to this part
     enqueueWithTemp_('addPart', body, tempId);
-    currentSheet_ = { kind: 'parts', view: 'main', query: '', picked: null, draft: null };
+    currentSheet_ = { kind: 'parts', view: 'main', query: '', picked: null, draft: null, ret: currentSheet_ && currentSheet_.ret };
     renderSheet_(); renderBoatProfile();
     toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(fields.partName) + (linkTask ? ' added to ' + esc(linkTask.name) : ' added') + '</span>');
   });
@@ -2979,7 +3010,6 @@ function partResultsHtml_(){
       '<div style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div></div><span style="color:var(--panel)">'+ic_(I_.plus, 20, 2.5)+'</span></button>';
   }).join('');
   if (!shown.length && terms.length) html += '<div class="empty">No parts match "'+esc(s.query.trim())+'".</div>';
-  html += '<button class="new-part-btn" onclick="openNewPart_()">'+ic_(I_.plus, 20, 2.5)+(terms.length ? 'New part "'+esc(s.query.trim())+'"' : 'New part')+'</button>';
   return html;
 }
 function draftQtyHtml_(d){
