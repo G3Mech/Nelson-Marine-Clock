@@ -500,6 +500,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .mn-top{ display:flex; align-items:center; justify-content:space-between; height:56px; }
 .mn-title{ font-family:"Space Grotesk", Inter, sans-serif; font-size:24px; font-weight:600; color:#fff; }
 .mn-brand{ display:flex; align-items:center; gap:12px; font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1; }
+.beta-pill{ display:inline-block; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; line-height:1; color:#2b1d00; background:#d9a441; border-radius:999px; padding:4px 9px; margin-left:2px; align-self:center; }
 .mn-brand .brand-logo{ flex:0 0 auto; display:block; }
 .mn-close{ background:rgba(255,255,255,.14); color:#fff; }
 .mn-who{ display:flex; align-items:center; gap:16px; margin:8px 0 24px; padding:16px; border-radius:20px; background:var(--navy); }
@@ -553,7 +554,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 
 <div class="menu" id="menuOverlay">
   <div class="menu-inner">
-    <div class="mn-top"><span class="mn-title mn-brand"><svg class="brand-logo" width="36" height="36" viewBox="0 0 120 120" role="img" aria-label="Inlet" focusable="false"><rect width="120" height="120" rx="28" fill="#1B8FA6"/><g fill="none" stroke="#7FD3E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="76" rx="28" ry="8"/><path d="M32 76V98A28 8 0 0 0 88 98V76"/><path d="M32 87A28 8 0 0 0 88 87"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M28 24C28 50 60 48 60 74"/><path d="M92 24C92 50 60 48 60 74"/><path d="M60 20V74"/></g></svg><span>Inlet</span></span><button class="round mn-close" id="menuCloseBtn" aria-label="Close menu"></button></div>
+    <div class="mn-top"><span class="mn-title mn-brand"><svg class="brand-logo" width="36" height="36" viewBox="0 0 120 120" role="img" aria-label="Inlet" focusable="false"><rect width="120" height="120" rx="28" fill="#16365C"/><g fill="none" stroke="#D9A441" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="76" rx="28" ry="8"/><path d="M32 76V98A28 8 0 0 0 88 98V76"/><path d="M32 87A28 8 0 0 0 88 87"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M28 24C28 50 60 48 60 74"/><path d="M92 24C92 50 60 48 60 74"/><path d="M60 20V74"/></g></svg><span>Inlet</span><span class="beta-pill">Beta</span></span><button class="round mn-close" id="menuCloseBtn" aria-label="Close menu"></button></div>
     <div class="mn-who"><span class="mn-av" id="menuAvatar">?</span><div class="mn-whotext"><span class="mn-lab">Signed in as</span><span class="mn-name" id="menuWhoName">—</span></div><button class="mn-switch" id="menuSwitchUser">Switch user</button></div>
     <div class="mn-sec">Yard</div>
     <nav class="mn-list">
@@ -764,7 +765,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612210830';
+const BUILD_VERSION = '202612210900';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
