@@ -564,7 +564,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612212030"></script>
+<script src="slip-chart.js?v=202612212100"></script>
 </head>
 <body>
 <div class="app">
@@ -808,7 +808,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612212030';
+const BUILD_VERSION = '202612212100';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3656,7 +3656,7 @@ function scSetLock_(unlocked){
   const clear = () => { if (st && st.hot) st.hot.classList.remove('dropok', 'dropno'); };
   document.addEventListener('pointerdown', e => {
     if (st){ clear(); if (st.ghost) st.ghost.remove(); st = null; window.scDragging_ = false; return; }   // a second finger cancels the drag
-    if (!window.scUnlocked_ || window.scPick_) return;
+    if (!e.isPrimary || !window.scUnlocked_ || window.scPick_) return;
     const chip = e.target.closest && e.target.closest('#scCanvas .mm-slip[data-boat], #scCanvas .mm-boat'); if (!chip) return;
     const boat = boatById(chip.dataset.boat); if (!boat) return;
     st = { id: e.pointerId, boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
