@@ -170,6 +170,10 @@
   .sheet.full > .grab{ margin-bottom:-16px; }
   .sheet.full .composer{ height:72px; min-height:72px; flex-shrink:0; resize:none; }
   .sheet.full > .btn{ height:56px; }
+  .sheet.full .chip-row{ flex-wrap:nowrap; }
+  .sheet.full .chip-row .chip{ min-width:0; padding:0 12px; white-space:nowrap; }
+  .sheet.full .chip-row .chip svg, .sheet.full .chip-row .chip:last-child{ flex-shrink:0; }
+  .sheet.full .chip span{ overflow:hidden; text-overflow:ellipsis; }
   html:has(.overlay.show), body:has(.overlay.show), html:has(.dn-ov.show), body:has(.dn-ov.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab, .sheet-head{ touch-action:none; cursor:grab; }
@@ -2871,7 +2875,7 @@ function noteOptionsHtml_(){
   const linkTask = linkTaskForBoat_(currentProfileBoatId);
   const linked = linkTask && currentSheet_.linkTask !== false;
   return '<div class="chip-row">' +
-    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" aria-pressed="'+!!linked+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to '+esc(linkTask.name)+'</button>' : '') +
+    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" aria-pressed="'+!!linked+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'<span>Pin to '+esc(linkTask.name)+'</span></button>' : '') +
     '<button class="chip'+(currentSheet_.pin ? ' on' : '')+'" aria-pressed="'+!!currentSheet_.pin+'" onclick="currentSheet_.pin=!currentSheet_.pin;renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to boat</button></div>';
 }
 async function togglePin_(noteId){
