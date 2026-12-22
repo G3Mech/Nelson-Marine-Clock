@@ -457,8 +457,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612220915">
-<script src="slip-chart.js?v=202612220915"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612220930">
+<script src="slip-chart.js?v=202612220930"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1136,16 +1136,16 @@ async function addMoveToBoat(boatId){
 // changes there, copy it here too. A saved custom Pier Layout falls back to
 // the plain grid below the map.
 const MM_DECOR_ = [
-  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
-  { cls: 'mm-dock v to-edge', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-dock', label: 'Dock 2', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 3', row: 2, col: 14, w: 1, h: 16 },
+  { cls: 'mm-dock v to-edge', label: 'Dock 1', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
+  { cls: 'mm-dock thin top', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '5', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
   { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
-  { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 28, col: 3, w: 1, h: 23 },
+  { cls: 'mm-dock v', label: 'Dock 6', row: 19, col: 13, w: 1, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 7', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 8', row: 26, col: 13, w: 8, h: 1 },
+  { cls: 'mm-dock half', label: '9', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 10', row: 28, col: 13, w: 6, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 11', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 12', row: 28, col: 3, w: 1, h: 23 },
 { cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 47, col: 20, w: 2, h: 3 },
-  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
+  { cls: 'mm-dock', label: 'Dock 13', row: 50, col: 4, w: 14, h: 1 }
 ];
 const MM_ROWS_ = 50;
 const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 };
@@ -1346,7 +1346,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612220915';
+const BUILD_VERSION = '202612220930';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is

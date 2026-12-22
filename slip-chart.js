@@ -5,7 +5,7 @@
 (function(){
   var PAD = { l: 70, r: 84, t: 16, b: 80 };
   var GAP = 4, COLS = [];
-  for (var ci = 1; ci <= 50; ci++) COLS.push(ci === 24 ? 78 : ci === 33 ? 184 : (ci >= 5 && ci <= 22) || (ci >= 29 && ci <= 32) || (ci >= 34 && ci <= 49) ? 56 : 46);   // 24 = B5 and Dock 8, 33 = lift well with its tracks and docks, 56 = room for catwalks
+  for (var ci = 1; ci <= 50; ci++) COLS.push(ci === 24 ? 78 : ci === 33 ? 184 : (ci >= 5 && ci <= 22) || (ci >= 29 && ci <= 32) || (ci >= 34 && ci <= 49) ? 56 : 46);   // 24 = B5 and Dock 9, 33 = lift well with its tracks and docks, 56 = room for catwalks
   var COLS_W = COLS.reduce(function(a, w){ return a + w + GAP; }, -GAP), ROWS_H = 1256;   // size of the grid itself
   // Distance from the grid's edge to cell position f (1 = start of the first cell). Past either end, cells are the usual size.
   function along(cols, f){
@@ -33,7 +33,7 @@
     [26.0,20.9,0],[26.0,21.0,0],[28.0,21.0,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,15.0,0],[33.05,15.0,1],[33.05,16.0,0],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0],
     [50.2,2.5,0],[54,2.5,0]
   ];
-  // The beach to the right of Dock 1, from Dock 13 (which cuts it off from the channel) running down past its end to the edge of the map.
+  // The beach to the right of Dock 2, from Dock 1 (which cuts it off from the channel) running down past its end to the edge of the map.
   var SAND = [[50.2,2.5,0],[50.2,15.4,0],[51.2,17.2,1],[53.5,18.6,1],[53.5,2.5,0]];
   function outline(shape, seed){
     var r = rng(seed), pts = [];
@@ -105,12 +105,12 @@
   // (left to right, or top to bottom). 'w' is a catwalk as long as the slip, 'h' one half as long, 'side' a slip lying along the dock.
   // x runs fill columns c to c2; y runs start at row r (or end at row r2). dock = the side of the slips the dock is on.
   var RUNS = [
-    { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'h', 9, 10, 'h', 11, 12, 'h', 13, 14, 'h', 15, 16, 'h', 17, 18, 'h', 19, 20, 'h', 21, 22] },                         // Dock 2: A1-A16
-    { x: 1, c: 29, c2: 32, r: 11, dock: 'end', items: [26, 'w', 25, 24, 'w', 23] },                                                                                            // Dock 5: B4-B1
-    { x: 1, c: 5, c2: 22, r: 16, dock: 'end', items: ['w', 28, 'w', 29, 30, 'w', 31, 32, 'w', 33, 34, 'w', 35, 36, 'w', 37, 38, 'w', 39, 40, 'w', 41, 42, 'w', 43, 44] },         // Dock 10: B22-B6
-    { x: 1, c: 5, c2: 23, r: 4, dock: 'start', items: ['w', 65, 59, 'w', 58, 57, 'w', 56, 55, 'w', 54, 53, 'w', 52, 51, 'w', 50, 49, 'w', 48, 47, 'w', 46, 45, 'w', 'side', 27] },   // Dock 11: B28-B44 (the corner by Dock 12 is open water)
-    { r2: 13, c: 2, dock: 'start', items: ['w', 60, 61, 'w', 62, 63, 'w', 64, 'w'] },                                                                                         // Dock 12: B27-B23
-    { r: 3, c: 48, dock: 'end', items: [1, 'w', 2, 3, 'w', 4, 5, 'w', 6, 'w'] }                                                                                               // Dock 1: A22-A17
+    { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'h', 9, 10, 'h', 11, 12, 'h', 13, 14, 'h', 15, 16, 'h', 17, 18, 'h', 19, 20, 'h', 21, 22] },                         // Dock 3: A1-A16
+    { x: 1, c: 29, c2: 32, r: 11, dock: 'end', items: [26, 'w', 25, 24, 'w', 23] },                                                                                            // Dock 6: B4-B1
+    { x: 1, c: 5, c2: 22, r: 16, dock: 'end', items: ['w', 28, 'w', 29, 30, 'w', 31, 32, 'w', 33, 34, 'w', 35, 36, 'w', 37, 38, 'w', 39, 40, 'w', 41, 42, 'w', 43, 44] },         // Dock 11: B22-B6
+    { x: 1, c: 5, c2: 23, r: 4, dock: 'start', items: ['w', 65, 59, 'w', 58, 57, 'w', 56, 55, 'w', 54, 53, 'w', 52, 51, 'w', 50, 49, 'w', 48, 47, 'w', 46, 45, 'w', 'side', 27] },   // Dock 12: B28-B44 (the corner by Dock 13 is open water)
+    { r2: 13, c: 2, dock: 'start', items: ['w', 60, 61, 'w', 62, 63, 'w', 64, 'w'] },                                                                                         // Dock 13: B27-B23
+    { r: 3, c: 48, dock: 'end', items: [1, 'w', 2, 3, 'w', 4, 5, 'w', 6, 'w'] }                                                                                               // Dock 2: A22-A17
   ];
   var WALK = 20, SIDE_W = 146, SIDE_H = 76, ROW = 56, places = {};
   function layout(port){

@@ -699,8 +699,8 @@
   .whoami-btn{ height:40px; padding:0 16px !important; font-size:14px !important; font-weight:600 !important; }
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612220915">
-<script src="slip-chart.js?v=202612220915"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612220930">
+<script src="slip-chart.js?v=202612220930"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1093,7 +1093,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612220915';
+const BUILD_VERSION = '202612220930';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2705,16 +2705,16 @@ const MM_PIERS_ = [
 ];
 const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'B23', 'F4': 'B24', 'F3': 'B25', 'F2': 'B26', 'F1': 'B27', 'J1': 'B28', 'E15': 'B29', 'E14': 'B30', 'E13': 'B31', 'E12': 'B32', 'E11': 'B33', 'E10': 'B34', 'E9': 'B35', 'E8': 'B36', 'E7': 'B37', 'E6': 'B38', 'E5': 'B39', 'E4': 'B40', 'E3': 'B41', 'E2': 'B42', 'E1': 'B43', 'K1': 'B44'};
 const MM_DECOR_ = [
-  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
-  { cls: 'mm-dock v to-edge', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-dock', label: 'Dock 2', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 3', row: 2, col: 14, w: 1, h: 16 },
+  { cls: 'mm-dock v to-edge', label: 'Dock 1', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
+  { cls: 'mm-dock thin top', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '5', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
   { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
-  { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 28, col: 3, w: 1, h: 23 },
+  { cls: 'mm-dock v', label: 'Dock 6', row: 19, col: 13, w: 1, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 7', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 8', row: 26, col: 13, w: 8, h: 1 },
+  { cls: 'mm-dock half', label: '9', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 10', row: 28, col: 13, w: 6, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 11', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 12', row: 28, col: 3, w: 1, h: 23 },
 { cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 47, col: 20, w: 2, h: 3 },
-  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
+  { cls: 'mm-dock', label: 'Dock 13', row: 50, col: 4, w: 14, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
