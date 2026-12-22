@@ -841,7 +841,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221200';
+const BUILD_VERSION = '202612221300';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2583,12 +2583,14 @@ let mvChain_ = Promise.resolve();
 const MV_JOB_ = {};   // boatId -> its newest move that is still being saved
 function moveBoatTo_(boatId, key){
   const boat = boatById(boatId), cur = slipForBoat(boatId), hadLoc = !!(boat && boat.locType), isSlip = key.indexOf('slip:') === 0, where = scDestName_(key), locType = locTypeOf_(key);
+  // Logged with each move, so the Office history can tell when a boat was simply put back.
+  const wasAt = cur ? 'slip:' + cur.slipId : (boat && boat.locType) || 'none';
   const from = cur ? cur.slipId : '', at = new Date().toISOString(), before = MV_JOB_[boatId], job = MV_JOB_[boatId] = { failed: false };
   if (cur) cur.boatId = '';
   if (isSlip){ const l = (DATA.locations || []).find(x => x.slipId === key.slice(5)); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
   else if (boat) boat.locType = locType;
   notePendingLoc_(boatId, key);
-  const log = () => postToSheet('logBoatLocation', { boatId, where, type: isSlip ? 'slip' : locType, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at }).catch(() => {});
+  const log = () => postToSheet('logBoatLocation', { boatId, where, type: (isSlip ? 'slip' : locType) + '@' + wasAt, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at }).catch(() => {});
   mvChain_ = mvChain_.then(async () => {
     try {
       if (before && before.failed) throw new Error('the move before it did not save');
@@ -2715,6 +2717,7 @@ async function setLandLocation_(boatId, key, quiet){
   if (!quiet) closeSheet_();
   const boat = (DATA.boats || []).find(x => x.boatId === boatId); if (!boat) return;
   const cur = slipForBoat(boatId), names = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', pad: 'Pad' };
+  const wasAt = cur ? 'slip:' + cur.slipId : boat.locType || 'none';
   if (cur) cur.boatId = '';
   boat.locType = key;
   notePendingLoc_(boatId, key);
@@ -2723,7 +2726,7 @@ async function setLandLocation_(boatId, key, quiet){
     if (cur) await postToSheet('clearSlip', { locationId: cur.slipId });
     await postToSheet('updateBoat', { id: boatId, locType: key });
     savedPendingLoc_(boatId);
-    try { await postToSheet('logBoatLocation', { boatId, where: names[key], type: key, slipId: '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
+    try { await postToSheet('logBoatLocation', { boatId, where: names[key], type: key + '@' + wasAt, slipId: '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData();
     if (window.ywOpen_) ywRender_();
   } catch (err){ dropPendingLoc_(boatId); if (window.ywOpen_) ywRender_(); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
@@ -3662,6 +3665,7 @@ async function scPickConfirm_(){
   mmSnd_('drop');
   const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
   const hadLoc = boat && boat.locType, whereName = scDestName_(key);
+  const wasAt = cur ? 'slip:' + cur.slipId : hadLoc || 'none';
   closeSlipChart_();
   if (cur) cur.boatId = '';
   if (key.indexOf('slip:') === 0){ const id = key.slice(5), l = (DATA.locations || []).find(x => x.slipId === id); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
@@ -3672,7 +3676,7 @@ async function scPickConfirm_(){
     if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' }); }
     else { if (cur) await postToSheet('clearSlip', { locationId: cur.slipId }); await postToSheet('updateBoat', { id: boatId, locType: key }); }
     savedPendingLoc_(boatId);
-    try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: key.indexOf('slip:') === 0 ? 'slip' : key, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
+    try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: (key.indexOf('slip:') === 0 ? 'slip' : key) + '@' + wasAt, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch (err){ dropPendingLoc_(boatId); refreshData(); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }

@@ -1098,7 +1098,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221200';
+const BUILD_VERSION = '202612221300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3454,10 +3454,12 @@ function applyDest_(boatId, key){
   const opt = destOptions_(boatId).find(o => o.key === key); if (!opt) return '';
   const boat = boatById(boatId), cur = slipForBoat(boatId);
   const hadLoc = !!(boat && boat.locType);
+  // Logged with the move, so the Office history can tell when a boat was simply put back.
+  const logType = opt.type + '@' + (cur ? 'slip:' + cur.slipId : (boat && boat.locType) || 'none');
   if (cur) cur.boatId = '';
   if (opt.type === 'slip'){ const l = (DATA.locations || []).find(x => x.slipId === opt.slipId); if (l) l.boatId = boatId; }
   if (boat) boat.locType = opt.type === 'slip' ? '' : opt.type;
-  (DATA.boatLocations = DATA.boatLocations || []).push({ boatId, where: opt.label, type: opt.type, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() });
+  (DATA.boatLocations = DATA.boatLocations || []).push({ boatId, where: opt.label, type: logType, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() });
   try{
     notePendingLoc_(boatId, key);
     // Saved in order, then one refresh so other pages (and this one) pick it up at once.
@@ -3466,7 +3468,7 @@ function applyDest_(boatId, key){
       : (cur ? postToSheet('clearSlip', { locationId: cur.slipId }) : Promise.resolve()).then(() => postToSheet('updateBoat', { id: boatId, locType: opt.type }))
     ).then(() => { savedPendingLoc_(boatId); refreshData(); }, () => { dropPendingLoc_(boatId); refreshData(); });
   }catch(e){}
-  postToSheet('logBoatLocation', { boatId, where: opt.label, type: opt.type, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() }).catch(()=>{});
+  postToSheet('logBoatLocation', { boatId, where: opt.label, type: logType, slipId: opt.slipId || '', employee: currentEmployee || '', at: new Date().toISOString() }).catch(()=>{});
   return opt.label;
 }
 function sbDone(taskId, who){
