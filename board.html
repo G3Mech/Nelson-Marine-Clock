@@ -484,6 +484,7 @@
   .pt-wo{ cursor:default; padding:14px; margin-bottom:16px; }
   .pt-wo.open{ border-color:var(--brass); }
   .pt-chev{ color:var(--muted); font-size:18px; padding:8px; }
+  .pt-newjob{ display:flex; gap:8px; padding-top:12px; } .pt-newjob input{ flex:1; min-width:0; min-height:48px; padding:0 12px; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:16px; }
   .pt-jobs{ margin-top:10px; border-top:1px solid var(--line); }
   .pt-card.flash{ border-color:#2e9e5b; box-shadow:0 0 0 3px rgba(46,158,91,.25); }
   .pt-toast{ position:fixed; left:50%; bottom:32px; transform:translate(-50%,20px); background:var(--nav); color:#fff; padding:16px 24px; border-radius:16px; font-size:17px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:900; box-shadow:0 8px 32px rgba(11,26,43,.4); border-left:6px solid var(--brass); }
@@ -1181,7 +1182,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221800';
+const BUILD_VERSION = '202612221900';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1302,9 +1303,10 @@ function loadCachedData(){ try{ const raw = localStorage.getItem(CACHE_KEY); ret
 
 function loadQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(e){ return []; } }
 function saveQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e){} }
-function enqueue(action, body){
+// tempId has to go in here, not after: flushQueue reads the item straight away.
+function enqueue(action, body, tempId){
   const q = loadQueue();
-  q.push({ action, body, tapAt: new Date().toISOString() });
+  q.push(Object.assign({ action, body, tapAt: new Date().toISOString() }, tempId ? { tempId } : {}));
   saveQueue(q);
   flushQueue();
 }
@@ -1480,6 +1482,7 @@ setInterval(flushQueue, 30000);
 function notifyActionFailed_(item){
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
+    ptJobId_(item.tempId, ''); // parts picked for it are still ordered, as stock
   } else if (item.action === 'addPart' && item.tempId){
     DATA.parts = (DATA.parts || []).filter(p => p.partId !== item.tempId);
   } else if (item.action === 'requestParts' || item.action === 'setPartOrder' || item.action === 'savePartInfo'){
@@ -1506,6 +1509,7 @@ function reconcileTempTaskId(tempId, realId){
   const q = loadQueue();
   q.forEach(item => { if (item.body && item.body.taskId === tempId) item.body.taskId = realId; });
   saveQueue(q);
+  ptJobId_(tempId, realId);
   saveLocalState();
   render();
 }
@@ -1697,17 +1701,21 @@ function openAddTask(boatId, custBoatLabel){
 document.getElementById('newTaskEst').addEventListener('click', e => { const b = e.target.closest('.sbp-chip'); if (!b) return; const was = b.classList.contains('on'); document.querySelectorAll('#newTaskEst .sbp-chip').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); });
 document.getElementById('newTaskInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('newTaskAddBtn').click(); });
 document.getElementById('newTaskCancelBtn').addEventListener('click', () => document.getElementById('newTaskOverlay').style.display = 'none');
+// Adds a job on screen at once and queues it for the Sheet. Returns its temporary id;
+// reconcileTempTaskId swaps in the real one when the Sheet answers.
+function addJob_(boatId, name, estimateMin){
+  // Every job is timed now (no check-off jobs); the estimate is optional.
+  const billMode = 'timed', tempId = 'temp_' + Date.now(), boat = boatById(boatId);
+  const existing = DATA.tasks.filter(t => t.boatId === boatId);
+  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode, priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
+  enqueue('addTask', Object.assign({ boatId, name, billMode }, estimateMin ? { estimateMin } : {}), tempId);
+  return tempId;
+}
 document.getElementById('newTaskAddBtn').addEventListener('click', () => {
   const name = document.getElementById('newTaskInput').value.trim();
   if (!name) return;
-  // Every job is timed now (no check-off jobs); the estimate is optional.
-  const billMode = 'timed', onEst = document.querySelector('#newTaskEst .sbp-chip.on'), estimateMin = onEst ? Number(onEst.dataset.min) : 0;
-  const tempId = 'temp_' + Date.now();
-  const boat = boatById(addTaskBoatId);
-  const existing = DATA.tasks.filter(t => t.boatId === addTaskBoatId);
-  DATA.tasks.push({ taskId: tempId, boatId: addTaskBoatId, name, status: 'pending', note: '', order: existing.length + 1, billMode, priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
-  enqueue('addTask', Object.assign({ boatId: addTaskBoatId, name, billMode }, estimateMin ? { estimateMin } : {}));
-  const q = loadQueue(); q[q.length - 1].tempId = tempId; saveQueue(q);
+  const onEst = document.querySelector('#newTaskEst .sbp-chip.on');
+  addJob_(addTaskBoatId, name, onEst ? Number(onEst.dataset.min) : 0);
   document.getElementById('newTaskOverlay').style.display = 'none';
   render();
 });
@@ -4434,14 +4442,34 @@ function ptRenderFor(){
 }
 function ptForList_(){
   const term = PT.forQ.trim().toLowerCase();
-  const jobsOf = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && String(t.taskId).indexOf('temp_') !== 0);
-  const boats = DATA.boats.filter(b => inView_(b.boatId) && jobsOf(b).length).filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, cu && cu.name].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; })
-    .sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
-  document.getElementById('ptForList').innerHTML = boats.map(b => {
-    const cust = customerById(b.customerId), jobs = jobsOf(b), open = PT.forBoat === b.boatId || boats.length === 1;
-    return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.forBoat=' + (open ? "''" : jsArg(b.boatId)) + ';ptForList_()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model) + '</div><div class="sb-sub">' + [b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : '', jobs.length + (jobs.length === 1 ? ' job' : ' jobs')].filter(Boolean).join(' · ') + '</div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
-      (open ? '<div class="pt-jobs">' + jobs.map(t => '<div class="sbp-row"><div class="grow"><b>' + esc(t.name) + '</b></div><button class="sbp-add" onclick="ptSetFor(' + jsArg(t.taskId) + ')">Pick</button></div>').join('') + '</div>' : '') + '</div>';
-  }).join('') || '<div class="empty-note">No boats with open jobs match.</div>';
+  const jobsOf = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done');
+  // Boats with open jobs, plus the test boat (last). A search looks through every
+  // boat, because the job can be added right here.
+  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || (!testView_ && (term || jobsOf(b).length)))
+    .filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, cu && cu.name, b.boatId === TEST_BOAT_ ? 'test boat' : ''].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; })
+    .sort((a, b) => (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || !jobsOf(a).length - !jobsOf(b).length || workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder) || 0);
+  document.getElementById('ptForList').innerHTML = boats.slice(0, 60).map(b => {
+    const cust = customerById(b.customerId), jobs = jobsOf(b), open = PT.forBoat === b.boatId || boats.length === 1, id = jsArg(b.boatId);
+    return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.forBoat=' + (open ? "''" : id) + ';ptForList_()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model || 'Test boat') + '</div><div class="sb-sub">' + [b.boatId === TEST_BOAT_ ? 'Test boat' : '', b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : '', jobs.length ? jobs.length + (jobs.length === 1 ? ' job' : ' jobs') : 'No open jobs'].filter(Boolean).join(' · ') + '</div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
+      (open ? '<div class="pt-jobs">' + jobs.map(t => '<div class="sbp-row"><div class="grow"><b>' + esc(t.name) + '</b></div><button class="sbp-add" onclick="ptSetFor(' + jsArg(t.taskId) + ')">Pick</button></div>').join('') +
+        '<div class="pt-newjob"><input id="ptNewJob" placeholder="New job name" aria-label="New job name" autocomplete="off" onkeydown="if(event.key===\'Enter\')ptAddJob(' + id + ')"><button class="sbp-add" onclick="ptAddJob(' + id + ')">Add job</button></div></div>' : '') + '</div>';
+  }).join('') + (term ? (boats.length ? '' : '<div class="empty-note">No boats match.</div>') : '<div class="sb-sub">Search to find a boat with no open jobs.</div>');
+}
+// Make the job on the spot and pick it. If that boat already has it open, pick that one.
+function ptAddJob(boatId){
+  const input = document.getElementById('ptNewJob'), name = input.value.trim();
+  if (!name){ input.focus(); return; }
+  const same = DATA.tasks.find(t => t.boatId === boatId && t.status !== 'done' && String(t.name).trim().toLowerCase() === name.toLowerCase());
+  ptSetFor(same ? same.taskId : addJob_(boatId, name, 0));
+}
+// A job added here gets its real id a moment later; carry it to everything that points at it.
+function ptJobId_(tempId, realId){
+  Object.keys(PT.sel).map(k => PT.sel[k].who).concat(PT.lastFor).forEach(w => { if (w && w.taskId === tempId){ w.taskId = realId; if (!realId) w.boatId = ''; } });
+  Object.keys(ptPending_).forEach(id => { const p = ptPending_[id].patch; if (p.taskId === tempId) p.taskId = realId; });
+  ptSavePend_();
+  const q = loadQueue();
+  q.forEach(item => ((item.body && item.body.items) || []).forEach(i => { if (i.taskId === tempId) i.taskId = realId; }));
+  saveQueue(q);
 }
 function ptSetFor(taskId){
   const t = taskId ? findTaskById(taskId) : null, b = t ? boatById(t.boatId) : null;
@@ -4653,7 +4681,7 @@ if (PARTS_ONLY_){
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221800'; sc.setAttribute('data-current', 'board.html?parts');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221900'; sc.setAttribute('data-current', 'board.html?parts');
   sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
   document.body.appendChild(sc);
 }
