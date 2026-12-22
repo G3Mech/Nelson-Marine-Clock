@@ -109,7 +109,7 @@
     { x: 1, c: 29, c2: 32, r: 11, dock: 'end', items: [26, 'w', 25, 24, 'w', 23] },                                                                                            // Dock 5: B4-B1
     { x: 1, c: 5, c2: 22, r: 16, dock: 'end', items: ['w', 28, 'w', 29, 30, 'w', 31, 32, 'w', 33, 34, 'w', 35, 36, 'w', 37, 38, 'w', 39, 40, 'w', 41, 42, 'w', 43, 44] },         // Dock 10: B22-B6
     { x: 1, c: 5, c2: 23, r: 4, dock: 'start', items: ['w', 65, 59, 'w', 58, 57, 'w', 56, 55, 'w', 54, 53, 'w', 52, 51, 'w', 50, 49, 'w', 48, 47, 'w', 46, 45, 'w', 'side', 27] },   // Dock 11: B28-B44 (the corner by Dock 12 is open water)
-    { r2: 15, c: 2, dock: 'start', items: ['w', 60, 61, 'w', 62, 63, 'w', 64, 'w'] },                                                                                         // Dock 12: B27-B23
+    { r2: 13, c: 2, dock: 'start', items: ['w', 60, 61, 'w', 62, 63, 'w', 64, 'w'] },                                                                                         // Dock 12: B27-B23
     { r: 3, c: 48, dock: 'end', items: [1, 'w', 2, 3, 'w', 4, 5, 'w', 6, 'w'] }                                                                                               // Dock 1: A22-A17
   ];
   var WALK = 20, SIDE_W = 146, SIDE_H = 76, ROW = 56, places = {};
