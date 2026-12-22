@@ -66,6 +66,8 @@
   .suggestion-section-label{ padding:12px 16px 4px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .suggestion-item{ padding:12px 16px; border-top:1px solid var(--soft); }
   .suggestion-item:active{ background:var(--soft); }
+  .suggestion-item.mine{ display:flex; align-items:center; gap:12px; }
+  .suggestion-item.mine > div{ min-width:0; }
   .s-main{ font-weight:600; color:var(--ink); }
   .s-sub{ font-size:13px; color:var(--muted); margin-top:4px; }
 
@@ -848,7 +850,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612222100';
+const BUILD_VERSION = '202612221140';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1712,7 +1714,7 @@ let currentProfileBoatId = null;
 // click-to-open handler -- shared by both the empty-search default view
 // (active work orders) and normal search matches below, so that wiring
 // only lives in one place.
-function renderSuggestionRows(boatsList, sectionLabel, subLineFn){
+function renderSuggestionRows(boatsList, sectionLabel, subLineFn, leadHtml){
   const box = document.getElementById('searchSuggestions');
   const rows = boatsList.map(b =>
     '<div class="suggestion-item" data-boat="'+esc(b.boatId)+'">' +
@@ -1720,11 +1722,61 @@ function renderSuggestionRows(boatsList, sectionLabel, subLineFn){
       '<div class="s-sub">' + esc(subLineFn(b)) + '</div>' +
     '</div>'
   ).join('');
-  box.innerHTML = (esc(sectionLabel) ? '<div class="suggestion-section-label">'+esc(sectionLabel)+'</div>' : '') + rows;
+  box.innerHTML = (leadHtml || '') + (esc(sectionLabel) ? '<div class="suggestion-section-label">'+esc(sectionLabel)+'</div>' : '') + rows;
   box.classList.add('show');
   box.querySelectorAll('.suggestion-item[data-boat]').forEach(el=>{
     el.addEventListener('click', ()=> openBoatProfile(el.dataset.boat));
   });
+}
+// Who added which task. Saved on this device so it works with the current
+// Code.gs; a createdBy column from the server covers other devices.
+const CREATED_KEY = 'nelsonMarineCreatedTasks_v1';
+function loadCreated_(){
+  try{ return JSON.parse(localStorage.getItem(CREATED_KEY) || '{}') || {}; } catch(e){ return {}; }
+}
+function noteCreated_(taskId, who){
+  if (!who) return;
+  const m = loadCreated_(); m[taskId] = who;
+  try{ localStorage.setItem(CREATED_KEY, JSON.stringify(m)); } catch(e){}
+}
+function renameCreated_(tempId, realId){
+  const m = loadCreated_();
+  if (!m[tempId]) return;
+  noteCreated_(realId, m[tempId]);
+}
+// This person's open tasks: the one their clock is on, then the ones they
+// left paused (most recently worked first), then ones they added that they
+// haven't worked on (newest first).
+function myTasks_(){
+  if (!currentUser) return [];
+  const created = loadCreated_();
+  return (DATA.tasks || []).map((t, i) => {
+    if (isMine_(t)) return { t, rank: 2, last: 0 };
+    // Already tapped Done on their part of a joint job.
+    const doneBy = String(t.doneRequested || '').split(',').map(x => x.trim());
+    if (t.status === 'done' || doneBy.indexOf(currentUser) !== -1 || doneBy[0] === 'yes') return null;
+    const segs = (DATA.timeSegments || []).filter(s => s.taskId === t.taskId && s.employee === currentUser);
+    if (segs.length) return { t, rank: 1, last: Math.max.apply(null, segs.map(s => new Date(s.endedAt || s.startedAt).getTime() || 0)) };
+    if (t.createdBy === currentUser || created[t.taskId] === currentUser) return { t, rank: 0, last: i };
+    return null;
+  }).filter(x => x && boatById(x.t.boatId)).sort((a, b) => b.rank - a.rank || b.last - a.last);
+}
+function myTaskRowsHtml_(){
+  const mine = myTasks_();
+  if (!mine.length) return '';
+  return '<div class="suggestion-section-label">Your tasks</div>' + mine.map(x => {
+    const t = x.t, b = boatById(t.boatId);
+    let dot = '', state = 'Not started';
+    if (x.rank === 2){ dot = 'running'; state = 'Timing'; }
+    else if (t.status === 'flagged'){ dot = 'flagged'; state = 'Flagged'; }
+    else if (t.status === 'active'){ dot = 'running'; state = (t.activeEmployee || 'Someone') + ' timing'; }
+    else if (x.rank === 1 || t.status === 'paused'){ dot = 'paused'; state = 'Paused'; }
+    const boatName = (b.model || '') + (b.boatName ? ' "' + b.boatName + '"' : '');
+    return '<div class="suggestion-item mine" data-boat="'+esc(b.boatId)+'">' +
+      '<span class="task-dot '+dot+'"></span>' +
+      '<div><div class="s-main">'+esc(t.name)+'</div>' +
+      '<div class="s-sub">'+esc(boatName)+' · '+esc(state)+(x.rank ? ' · '+esc(fmtShortTime(personMs_(t.taskId, currentUser))) : '')+'</div></div></div>';
+  }).join('');
 }
 function renderSearchSuggestions(){
   const term = document.getElementById('boatSearch').value.trim().toLowerCase();
@@ -1751,15 +1803,17 @@ function renderSearchSuggestions(){
     // list so it doesn't clutter real work orders. It's still fully
     // reachable below by explicitly typing its name/ID.
     const active = (DATA.boats || []).filter(b => boatIdsWithOpenTasks.has(b.boatId) && b.boatId !== 'b999');
+    const mineHtml = myTaskRowsHtml_();
     if (active.length === 0){
-      box.innerHTML = '<div class="suggestion-section-label">Active Work Orders</div><div class="suggestion-item"><div class="s-main">Nothing active right now.</div></div>';
+      box.innerHTML = mineHtml + '<div class="suggestion-section-label">Active Work Orders</div><div class="suggestion-item"><div class="s-main">Nothing active right now.</div></div>';
       box.classList.add('show');
+      box.querySelectorAll('.suggestion-item[data-boat]').forEach(el => el.addEventListener('click', () => openBoatProfile(el.dataset.boat)));
       return;
     }
     renderSuggestionRows(active, 'Active Work Orders', b => {
       const loc = slipForBoat(b.boatId);
       return (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order');
-    });
+    }, mineHtml);
     return;
   }
 
@@ -2533,8 +2587,9 @@ function addTaskBeta(andStart){
   const boat = boatById(boatId);
   const existing = DATA.tasks.filter(t => t.boatId === boatId);
   const estimateMin = (currentSheet_ && currentSheet_.est) || 0;
-  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
-  enqueueWithTemp_('addTask', Object.assign({ boatId, name, billMode: 'timed' }, estimateMin ? { estimateMin } : {}), tempId);
+  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '', createdBy: currentUser || '' });
+  noteCreated_(tempId, currentUser);
+  enqueueWithTemp_('addTask', Object.assign({ boatId, name, billMode: 'timed', employee: currentUser || '' }, estimateMin ? { estimateMin } : {}), tempId);
   closeSheet_();
   if (andStart) startTaskBeta(tempId); else renderBoatProfile();
 }
@@ -3477,6 +3532,7 @@ reconcileTempTaskId = function(tempId, realId){
   (DATA && DATA.parts || []).forEach(p => { if (p.taskId === tempId) p.taskId = realId; });
   (DATA && DATA.photos || []).forEach(p => { if (p.taskId === tempId) p.taskId = realId; });
   reconcileTempTaskIdClassic_(tempId, realId);
+  renameCreated_(tempId, realId);
 };
 
 // ======================= edit boat details =======================

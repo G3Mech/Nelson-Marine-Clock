@@ -1187,7 +1187,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612222100';
+const BUILD_VERSION = '202612221140';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1517,6 +1517,8 @@ function reconcileTempTaskId(tempId, realId){
   q.forEach(item => { if (item.body && item.body.taskId === tempId) item.body.taskId = realId; });
   saveQueue(q);
   ptJobId_(tempId, realId);
+  const made = loadCreated_()[tempId];
+  if (made) noteCreated_(realId, made);
   saveLocalState();
   render();
 }
@@ -1708,14 +1710,26 @@ function openAddTask(boatId, custBoatLabel){
 document.getElementById('newTaskEst').addEventListener('click', e => { const b = e.target.closest('.sbp-chip'); if (!b) return; const was = b.classList.contains('on'); document.querySelectorAll('#newTaskEst .sbp-chip').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); });
 document.getElementById('newTaskInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('newTaskAddBtn').click(); });
 document.getElementById('newTaskCancelBtn').addEventListener('click', () => document.getElementById('newTaskOverlay').style.display = 'none');
+// Who added which task, shared with Mobile (same key in index.html) so a
+// job added here shows under "Your tasks" in its search.
+const CREATED_KEY = 'nelsonMarineCreatedTasks_v1';
+function loadCreated_(){
+  try{ return JSON.parse(localStorage.getItem(CREATED_KEY) || '{}') || {}; } catch(e){ return {}; }
+}
+function noteCreated_(taskId, who){
+  if (!who) return;
+  const m = loadCreated_(); m[taskId] = who;
+  try{ localStorage.setItem(CREATED_KEY, JSON.stringify(m)); } catch(e){}
+}
 // Adds a job on screen at once and queues it for the Sheet. Returns its temporary id;
 // reconcileTempTaskId swaps in the real one when the Sheet answers.
 function addJob_(boatId, name, estimateMin){
   // Every job is timed now (no check-off jobs); the estimate is optional.
   const billMode = 'timed', tempId = 'temp_' + Date.now(), boat = boatById(boatId);
   const existing = DATA.tasks.filter(t => t.boatId === boatId);
-  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode, priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '' });
-  enqueue('addTask', Object.assign({ boatId, name, billMode }, estimateMin ? { estimateMin } : {}), tempId);
+  DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode, priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '', createdBy: currentEmployee || '' });
+  noteCreated_(tempId, currentEmployee);
+  enqueue('addTask', Object.assign({ boatId, name, billMode, employee: currentEmployee || '' }, estimateMin ? { estimateMin } : {}), tempId);
   return tempId;
 }
 document.getElementById('newTaskAddBtn').addEventListener('click', () => {
