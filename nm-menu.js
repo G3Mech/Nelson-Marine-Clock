@@ -42,7 +42,7 @@
       CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       HOUSE = '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
       YARD = '<circle cx="13" cy="4" r="2"/><path d="M12.5 8.5L11 14l3 3 1 4.5M11 14l-1.5 4-3 3M12.5 8.5L9 10.5 8 14M12.5 8.5l2.5 3 3.5 1"/>',
-      OFFICE = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+      OFFICE = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v7.5M12 14.5V22M2 12h7.5M14.5 12H22M5 5l5.23 5.23M13.77 13.77L19 19M19 5l-5.23 5.23M10.23 13.77L5 19"/>',
       SHOP = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
   function item(href, icon, label, extra){
     var here = href === cur && href.indexOf('#') < 0;
@@ -56,7 +56,7 @@
     '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
       item('board.html?parts', LIST, 'Parts') +
-      item('admin.html', OFFICE, 'Office (Admin Login)') +
+      item('admin.html', OFFICE, 'Office') +
     '</nav></div>';
   ov.className = 'nm-menu'; ov.innerHTML = html;
   var n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar');
