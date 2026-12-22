@@ -155,3 +155,21 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
     clearTimeout(wheelTimer); wheelTimer = setTimeout(commit, 160);
   }, { passive: false });
 }
+
+// Put the spot matching `sel` in the middle of the scrolling box, and keep it there while the box changes size
+// (going full screen, phone toolbars hiding), until someone touches the chart. Pass no `sel` to stop.
+function nmCenterOn_(vp, sel){
+  if (!vp._ctr){
+    const c = vp._ctr = { sel: '' };
+    c.go = () => {
+      const e = c.sel && vp.offsetWidth && vp.querySelector(c.sel); if (!e) return;
+      const v = vp.getBoundingClientRect(), r = e.getBoundingClientRect(), tn = window.scTurn_ || 0, s = (tn ? v.height : v.width) / vp.offsetWidth || 1;
+      const dx = (r.left + r.right - v.left - v.right) / 2 / s, dy = (r.top + r.bottom - v.top - v.bottom) / 2 / s;
+      vp.scrollLeft += tn === 1 ? dy : tn === -1 ? -dy : dx; vp.scrollTop += tn === 1 ? -dx : tn === -1 ? dx : dy;
+    };
+    const stop = () => { c.sel = ''; };
+    vp.addEventListener('pointerdown', stop, true); vp.addEventListener('wheel', stop, { capture: true, passive: true });
+    if (window.ResizeObserver) new ResizeObserver(c.go).observe(vp);
+  }
+  vp._ctr.sel = sel || ''; vp._ctr.go();
+}

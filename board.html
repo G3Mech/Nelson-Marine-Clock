@@ -698,7 +698,7 @@
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612212100"></script>
+<script src="slip-chart.js?v=202612212130"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1090,7 +1090,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612212100';
+const BUILD_VERSION = '202612212130';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2797,7 +2797,7 @@ function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
   else if (kind === 'no'){ tone(c, 220, t, 0.14); tone(c, 175, t + 0.12, 0.18); }
 } catch (e) {} }
 (function(){
-  let st = null, justDragged = false;
+  let st = null, justDragged = false, tapped = false;
   const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('.mm-slip[data-slip], [data-dest]') : null; };
   document.addEventListener('pointerdown', e => {
     // A second finger is a zoom, not a boat drag: drop any drag that started.
@@ -2824,7 +2824,8 @@ function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
     if (s.ghost) s.ghost.remove(); if (s.hot) s.hot.classList.remove('dropok', 'dropno');
     if (s.ghost){ justDragged = true; setTimeout(() => { justDragged = false; }, 80); }
     // A plain tap on a boat opens its profile (don't rely on the click event alone).
-    if (e.type === 'pointerup' && !s.ghost && s.open){ openBoatProfile(s.boatId); return; }
+    // Swallow the click that follows this tap, or it presses whatever the profile just put under the finger (Add Photo).
+    if (e.type === 'pointerup' && !s.ghost && s.open){ tapped = true; setTimeout(() => { tapped = false; }, 400); openBoatProfile(s.boatId); return; }
     if (e.type === 'pointerup' && s.ghost){
       const t = targetAt(e.clientX, e.clientY);
       if (t && !(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== s.boatId).length >= LOC_CAP_[t.dataset.dest])){
@@ -2834,7 +2835,7 @@ function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
     }
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-  document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('click', e => { if (justDragged || tapped){ tapped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 function renderMarinaMap_(){
   const canvas = document.getElementById('slipChartCanvas');
