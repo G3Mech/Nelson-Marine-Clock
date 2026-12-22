@@ -720,6 +720,7 @@
   .bp-name{ font-size:28px; font-weight:700; margin-top:16px; }
   .bp-h{ font-size:13px; font-weight:600; color:var(--muted); margin:16px 0 4px; }
   .bp-cols{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .bp-cols > div{ min-width:0; }
   .bp-top{ display:flex; justify-content:space-between; align-items:center; grid-column:1/-1; }
   .bp-title{ font-size:22px; font-weight:700; }
   .bp-close{ border:none; background:var(--tint); color:var(--blue); border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; }
@@ -727,6 +728,10 @@
   .bp-pin small, .bp-note small{ color:var(--muted); }
   .bp-note{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
   .bp-note .bp-nbody{ flex:1; white-space:pre-wrap; background:none; }
+  .bp-note .bp-nbody, .bp-pin > div, .bp-composer .row select{ min-width:0; }
+  .bp-nbody > div > .bp-jobpin, .bp-pin .bp-jobpin{ width:100%; }
+  .bp-jobpin{ max-width:100%; min-height:44px; margin-top:6px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font:inherit; font-size:14px; font-weight:600; text-overflow:ellipsis; }
+  .bp-jobpin.on{ border-color:#d9a441; color:#8a6417; }
   .bp-pinbtn{ border:none; background:none; cursor:pointer; color:var(--muted); font-size:12px; font-weight:600; }
   .bp-pinbtn.on{ background:var(--brass); color:var(--brass-ink); border-radius:999px; padding:2px 8px; }
   .bp-dash{ width:100%; border:2px dashed var(--blue); background:var(--tint); color:var(--blue); border-radius:12px; padding:10px; font-weight:600; cursor:pointer; margin-top:8px; }
@@ -1187,7 +1192,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221150';
+const BUILD_VERSION = '202612222245';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3917,10 +3922,35 @@ render = function(){
   if (keep) renderBoatProfile();
 };
 function isPinned_(n){ return String(n.pinned || '').toLowerCase() === 'yes' || n.pinned === true || n.pinned === 'TRUE'; }
-let sbNoteDraft_ = null;
+let sbNoteDraft_ = null, sbNoteJob_ = null, sbNoteJobBoat_ = '';
 function fmtWhen_(iso){ if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
 function taskName_(id){ const t = findTaskById(id) || (DATA.completedTasks || []).find(x => x.taskId === id); return t ? t.name : ''; }
 const PIN_SVG_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>';
+// "Pin to job" list: any job on the boat, open, paused or completed.
+function jobPick_(boatId, selected, attrs){
+  const ok = t => t.boatId === boatId && String(t.taskId).indexOf('temp_') !== 0;
+  const open = (DATA.tasks || []).filter(t => ok(t) && t.status !== 'done');
+  const done = (DATA.completedTasks || []).filter(t => ok(t) && !open.some(o => o.taskId === t.taskId))
+    .sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
+  if (!open.length && !done.length) return '';
+  const has = open.concat(done).some(t => t.taskId === selected);
+  const opt = t => '<option value="' + esc(t.taskId) + '"' + (t.taskId === selected ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+  return '<select class="bp-jobpin' + (has ? ' on' : '') + '" aria-label="Pin to job" ' + attrs + '><option value="">' + (has ? 'No job' : 'Pin to job') + '</option>' +
+    (open.length ? '<optgroup label="Open">' + open.map(opt).join('') + '</optgroup>' : '') +
+    (done.length ? '<optgroup label="Completed">' + done.map(opt).join('') + '</optgroup>' : '') + '</select>';
+}
+async function sbSetNoteJob(noteId, taskId){
+  const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  if (!n || (n.taskId || '') === taskId) return;
+  const before = n.taskId || '';
+  n.taskId = taskId; renderBoatProfile();
+  try{ await postToSheet('updateBoatNote', { noteId, taskId }); }
+  catch(err){ n.taskId = before; renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+}
+function noteJobLine_(n){
+  const pick = clocksOn_() && String(n.noteId).indexOf('temp_') !== 0 ? jobPick_(n.boatId, n.taskId || '', 'onchange="sbSetNoteJob(' + jsArg(n.noteId) + ', this.value)"') : '';
+  return pick || (n.taskId && taskName_(n.taskId) ? '<small>On: ' + esc(taskName_(n.taskId)) + '</small>' : '');
+}
 function pinBtn_(n){ return clocksOn_() ? '<button class="bp-pinbtn' + (isPinned_(n) ? ' on' : '') + '" title="' + (isPinned_(n) ? 'Unpin' : 'Pin to top') + '" aria-label="Pin" onclick="sbTogglePin(' + jsArg(n.noteId) + ')">' + PIN_SVG_ + '</button>' : ''; }
 renderBoatProfile = function(){
   const boat = boatById(currentProfileBoatId);
@@ -3937,6 +3967,10 @@ renderBoatProfile = function(){
   const hero = boat.thumbnailPhotoId ? photos.find(p => p.photoId === boat.thumbnailPhotoId) : null;
   const running = open.find(t => t.status === 'active' && personOn_(t, currentEmployee)) || open.find(t => t.status === 'active');
   const linkId = running ? running.taskId : '';
+  // The job a new note gets pinned to: the one picked, else the running one.
+  if (sbNoteDraft_ === null || sbNoteJobBoat_ !== boat.boatId) sbNoteJob_ = null;
+  sbNoteJobBoat_ = boat.boatId;
+  const noteJobId = sbNoteJob_ !== null ? sbNoteJob_ : (String(linkId).indexOf('temp_') === 0 ? '' : linkId);
   // parts already on this boat from earlier jobs, one line per part
   const openIds = open.map(t => t.taskId);
   const used = parts.filter(p => openIds.indexOf(p.taskId) !== -1 || (!p.taskId && boat.currentWorkOrder && String(p.workOrder || '') === String(boat.currentWorkOrder)));
@@ -3960,12 +3994,12 @@ renderBoatProfile = function(){
       '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
   }).join('');
   const noteRow = n => '<div class="bp-note"><span class="sb-av" style="margin:0">' + initial_(n.employee) + '</span><div class="bp-nbody"><b>' + esc(n.employee || '') + '</b> <small>' + fmtWhen_(n.loggedAt) + '</small><div>' + esc(n.text) + '</div>' +
-    (n.taskId && taskName_(n.taskId) ? '<small>On: ' + esc(taskName_(n.taskId)) + '</small>' : '') + '</div>' +
+    '<div>' + noteJobLine_(n) + '</div></div>' +
     pinBtn_(n) + '</div>';
   const composer = sbNoteDraft_ !== null
     ? '<div class="bp-composer"><textarea id="sbNoteText" placeholder="Note">' + esc(sbNoteDraft_) + '</textarea><div class="row">' +
-      (linkId && clocksOn_() ? '<small>On: ' + esc(running.name) + '</small>' : '') + '<span style="flex:1"></span>' +
-      '<button class="bp-close" onclick="sbNoteDraft_=null;renderBoatProfile()">Cancel</button><button class="bp-reopen" style="width:auto;padding:0 20px;margin:0" onclick="sbSaveNote(' + bid + ',' + jsArg(linkId) + ')">Save</button></div></div>'
+      (clocksOn_() ? jobPick_(boat.boatId, noteJobId, 'onchange="sbNoteJob_=this.value;this.classList.toggle(\'on\', !!this.value)"') : '') + '<span style="flex:1"></span>' +
+      '<button class="bp-close" onclick="sbNoteDraft_=null;renderBoatProfile()">Cancel</button><button class="bp-reopen" style="width:auto;padding:0 20px;margin:0" onclick="sbSaveNote(' + bid + ',' + jsArg(noteJobId) + ')">Save</button></div></div>'
     : '<button class="bp-dash" onclick="sbNoteDraft_=\'\';renderBoatProfile();setTimeout(()=>{const e=document.getElementById(\'sbNoteText\');if(e)e.focus();},0)">+ Add note</button>';
 
   wrap.innerHTML =
@@ -3981,7 +4015,7 @@ renderBoatProfile = function(){
     '</div>' +
     '<div class="bp-cols">' +
       '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
-        pinned.map(n => '<div class="bp-pin"><div style="flex:1"><b>' + esc(n.text) + '</b><br><small>' + esc(n.employee || '') + ' · ' + fmtWhen_(n.loggedAt) + '</small></div>' + pinBtn_(n) + '</div>').join('') +
+        pinned.map(n => '<div class="bp-pin"><div style="flex:1"><b>' + esc(n.text) + '</b><br><small>' + esc(n.employee || '') + ' · ' + fmtWhen_(n.loggedAt) + '</small><div>' + noteJobLine_(n) + '</div></div>' + pinBtn_(n) + '</div>').join('') +
         notes.filter(n => !isPinned_(n)).map(noteRow).join('') + composer + '</div>' +
       '<div><div class="bp-h">Parts</div>' +
         '<button class="bp-dash" onclick="sbAddPart(' + bid + ')">+ Add part</button>' +
@@ -3997,6 +4031,7 @@ renderBoatProfile = function(){
   if (ta) ta.addEventListener('input', () => { sbNoteDraft_ = ta.value; });
 };
 async function sbSaveNote(boatId, taskId){
+  if (sbNoteJob_ !== null) taskId = sbNoteJob_;
   const text = (sbNoteDraft_ || '').trim();
   if (!text) return;
   requireEmployee(async () => {
@@ -4004,7 +4039,7 @@ async function sbSaveNote(boatId, taskId){
     DATA.boatNotes = DATA.boatNotes || [];
     const tid = clocksOn_() ? taskId : '';
     DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentEmployee || '', loggedAt: new Date().toISOString(), taskId: tid, pinned: '' });
-    sbNoteDraft_ = null; renderBoatProfile();
+    sbNoteDraft_ = null; sbNoteJob_ = null; renderBoatProfile();
     try{
       const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentEmployee || '' }, tid ? { taskId: tid } : {}));
       const n = DATA.boatNotes.find(x => x.noteId === tempId); if (n && res && res.noteId) n.noteId = res.noteId;
