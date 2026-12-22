@@ -116,7 +116,10 @@
   .task-note .by{ color:var(--muted); flex-shrink:0; }
   .pin-btn{ height:32px; display:inline-flex; align-items:center; gap:4px; padding:0 8px; border:0; border-radius:999px; background:none; color:var(--faint); font-size:13px; font-weight:600; }
   .pin-btn.on{ color:var(--brass-dark); }
-  .pad-task{ display:flex; align-items:center; gap:4px; height:32px; font-size:13px; font-weight:600; color:var(--brass-dark); }
+  .pad-task{ display:flex; align-items:center; gap:4px; height:32px; max-width:100%; padding:0; border:0; background:none; text-align:left; font-size:13px; font-weight:600; color:var(--brass-dark); }
+  .pad-task svg{ flex-shrink:0; }
+  .pad-task span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pad-task.none{ color:var(--muted); }
   .timing-tag{ font-size:13px; font-weight:600; letter-spacing:.08em; color:var(--blue); flex-shrink:0; font-variant-numeric:tabular-nums; }
   .add-row{ width:100%; height:48px; margin-top:8px; border-radius:12px; border:2px dashed var(--line); background:none; color:var(--muted); font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
 
@@ -850,7 +853,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221140';
+const BUILD_VERSION = '202612222240';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2612,6 +2615,7 @@ function taskActionsSheetHtml_(){
   const statusLine = t.status === 'active' ? 'Timing · ' + (t.activeEmployee || '') : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : 'Not started';
   return sheetHead_(esc(t.name)) +
     (isTimed_(t) ? '<div class="summary"><div class="muted">'+esc(statusLine)+'</div><div class="summary-time" data-task="'+esc(t.taskId)+'">'+fmtElapsed(ms)+'</div></div>' : '') +
+    jobNotesHtml_(t.taskId) +
     (jobOrders_(t.taskId).some(o => o.status !== 'stock') ? '<div class="boxed"><span class="label">Parts for this job</span>' + heldPartsHtml_(t, true) + '</div>' : '') +
     btns.join('');
 }
@@ -2879,6 +2883,7 @@ function completedSheetHtml_(){
       (isTimed_(t) ? '<div class="summary-time">'+fmtShortTime(ms)+'</div>' : '') +
       (t.note ? '<div>'+esc(t.note)+'</div>' : '') +
     '</div>' +
+    jobNotesHtml_(t.taskId) +
     (parts.length ? '<div><span class="label">Parts · '+parts.length+'</span>' + parts.map(p => partRowStatic_(p)).join('') + '</div>' : '') +
     (photos.length ? '<div class="field"><span class="label">Photos · '+photos.length+'</span><div class="photo-grid">'+photos.map(photoTile_).join('')+'</div></div>' : '') +
     '<button class="btn navy" onclick="reopenTask_('+jsArg(t.taskId)+')">Reopen task</button>';
@@ -3124,11 +3129,64 @@ function latestTaskNote_(taskId){
   return (DATA.boatNotes || []).filter(n => n.taskId === taskId).sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''))[0] || null;
 }
 function fmtEstimate_(min){ min = Number(min) || 0; return min < 60 ? min + ' min' : (min % 60 ? (min / 60).toFixed(1) : (min / 60)) + ' hr'; }
+// Any job on the boat can hold a note: open, paused or completed. A job
+// still waiting for its real id (temp_) can't be linked yet.
+function noteJobs_(boatId){
+  const ok = t => t.boatId === boatId && String(t.taskId).indexOf('temp_') !== 0;
+  const open = (DATA.tasks || []).filter(t => ok(t) && t.status !== 'done');
+  const done = (DATA.completedTasks || []).filter(t => ok(t) && !open.some(o => o.taskId === t.taskId))
+    .sort((a,b)=> String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
+  return { open, done };
+}
+function noteJob_(taskId){
+  return taskId ? (findTaskById(taskId) || (DATA.completedTasks || []).find(x => x.taskId === taskId) || null) : null;
+}
+// The job a new note will be pinned to: the one picked, else the job
+// being timed on this boat.
+function newNoteJobId_(boatId){
+  if (currentSheet_ && currentSheet_.jobId !== undefined) return currentSheet_.jobId;
+  const t = linkTaskForBoat_(boatId);
+  return t && String(t.taskId).indexOf('temp_') !== 0 ? t.taskId : '';
+}
+function pickNoteJob_(target){ currentSheet_.pick = target; renderSheet_(); sheetEl_.scrollTop = 0; }
+function chooseNoteJob_(taskId){
+  const target = currentSheet_.pick;
+  currentSheet_.pick = null;
+  if (target === 'new'){ currentSheet_.jobId = taskId; renderSheet_(); }
+  else setNoteJob_(target, taskId);
+}
+async function setNoteJob_(noteId, taskId){
+  const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  if (!n || (n.taskId || '') === taskId){ renderSheet_(); return; }
+  const before = n.taskId || '';
+  n.taskId = taskId;
+  renderSheet_(); renderBoatProfile();
+  try{ await postToSheet('updateBoatNote', { noteId, taskId }); }
+  catch(err){ n.taskId = before; renderSheet_(); renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+}
+function noteJobPickerHtml_(boatId){
+  const target = currentSheet_.pick;
+  const note = target === 'new' ? null : (DATA.boatNotes || []).find(x => x.noteId === target);
+  const cur = target === 'new' ? newNoteJobId_(boatId) : ((note && note.taskId) || '');
+  const jobs = noteJobs_(boatId);
+  const row = (id, name, sub) => '<button class="done-row" aria-pressed="'+(id === cur)+'" onclick="chooseNoteJob_('+jsArg(id)+')"><span class="check">'+(id === cur ? ic_(I_.check, 18, 2.5) : '<span style="display:inline-block;width:18px"></span>')+'</span>' +
+    '<span class="grow">'+esc(name)+'</span><span class="date">'+esc(sub)+'</span></button>';
+  return sheetHead_('Pin to job', { back: 'pickNoteJob_(null)' }) + '<div>' +
+    row('', 'No job', '') +
+    (jobs.open.length ? '<span class="label">Open</span>' + jobs.open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
+    (jobs.done.length ? '<span class="label">Completed</span>' + jobs.done.map(t => row(t.taskId, t.name, fmtDay(t.completedAt))).join('') : '') +
+    '</div>';
+}
+function jobNotesHtml_(taskId){
+  const notes = (DATA.boatNotes || []).filter(n => n.taskId === taskId).sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''));
+  return notes.length ? '<div><span class="label">Notes · '+notes.length+'</span>' + notes.map(n => '<div class="note-card"><ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
+    '<div class="note-meta">'+[esc(n.employee), esc(fmtStamp(n.loggedAt))].filter(Boolean).join(' · ')+'</div></div>').join('') + '</div>' : '';
+}
 function noteOptionsHtml_(){
-  const linkTask = linkTaskForBoat_(currentProfileBoatId);
-  const linked = linkTask && currentSheet_.linkTask !== false;
+  const jobs = noteJobs_(currentProfileBoatId);
+  const job = noteJob_(newNoteJobId_(currentProfileBoatId));
   return '<div class="chip-row">' +
-    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" aria-pressed="'+!!linked+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'<span>Pin to '+esc(linkTask.name)+'</span></button>' : '') +
+    (jobs.open.length || jobs.done.length ? '<button class="chip'+(job ? ' on' : '')+'" aria-pressed="'+!!job+'" onclick="pickNoteJob_(\'new\')">'+ic_(I_.pin, 14, 2.25)+'<span>'+(job ? 'Pin to '+esc(job.name) : 'Pin to job')+'</span></button>' : '') +
     '<button class="chip'+(currentSheet_.pin ? ' on' : '')+'" aria-pressed="'+!!currentSheet_.pin+'" onclick="currentSheet_.pin=!currentSheet_.pin;renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to boat</button></div>';
 }
 async function togglePin_(noteId){
@@ -3146,15 +3204,19 @@ function notesSheetHtml_(){
   const notes = (DATA.boatNotes || []).filter(n => n.boatId === boatId)
     .sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''));
   const draft = currentSheet_.draft || '';
+  if (currentSheet_.pick) return noteJobPickerHtml_(boatId);
+  const jobs = noteJobs_(boatId), hasJobs = jobs.open.length || jobs.done.length;
   const pad = notes.length ? notes.map(n => {
       const who = n.employee || '?';
-      const task = n.taskId ? (findTaskById(n.taskId) || (DATA.completedTasks || []).find(x => x.taskId === n.taskId)) : null;
+      const task = noteJob_(n.taskId);
+      const canPin = clocksOn_() && hasJobs && String(n.noteId).indexOf('temp_') !== 0;
       return '<div class="pad-note"><div class="pad-meta"><span class="initial">'+esc(who.charAt(0).toUpperCase())+'</span>' +
         '<span class="who">'+esc(who)+'</span><span class="when">'+esc(fmtStamp(n.loggedAt))+'</span>' +
         (clocksOn_() ? '<button class="pin-btn'+(isPinned_(n) ? ' on' : '')+'" aria-pressed="'+isPinned_(n)+'" aria-label="Pin to boat" onclick="togglePin_('+jsArg(n.noteId)+')">'+ic_(I_.pin, 14, 2.25)+(isPinned_(n) ? 'Pinned' : '')+'</button>' : '') +
         '<button class="x-btn" aria-label="Delete note" onclick="deleteNoteBeta_('+jsArg(n.noteId)+')">'+ic_(I_.x, 14, 2.25)+'</button></div>' +
         '<ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
-        (task ? '<div class="pad-task">'+ic_(I_.clock, 12, 2.25)+esc(task.name)+'</div>' : '') + '</div>';
+        (canPin ? '<button class="pad-task'+(task ? '' : ' none')+'" aria-label="'+(task ? 'Pinned to '+esc(task.name)+', change job' : 'Pin to job')+'" onclick="pickNoteJob_('+jsArg(n.noteId)+')">'+ic_(I_.pin, 12, 2.25)+'<span>'+(task ? esc(task.name) : 'Pin to job')+'</span></button>'
+          : task ? '<div class="pad-task">'+ic_(I_.pin, 12, 2.25)+'<span>'+esc(task.name)+'</span></div>' : '') + '</div>';
     }).join('') : '<div class="pad-empty">No notes yet.</div>';
   return sheetHead_('Notes · ' + notes.length) +
     '<div class="pad"><div class="pad-top"></div><div class="pad-body"><div class="pad-paper">'+pad+'</div></div></div>' +
@@ -3174,11 +3236,10 @@ async function addNoteBeta_(){
     const boatId = currentProfileBoatId;
     const tempId = 'temp_' + Date.now();
     DATA.boatNotes = DATA.boatNotes || [];
-    const linkTask = linkTaskForBoat_(boatId);
-    const taskId = (clocksOn_() && linkTask && currentSheet_ && currentSheet_.linkTask !== false && String(linkTask.taskId).indexOf('temp_') !== 0) ? linkTask.taskId : '';
+    const taskId = clocksOn_() ? newNoteJobId_(boatId) : '';
     const pinned = !!(clocksOn_() && currentSheet_ && currentSheet_.pin);
     DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentUser || '', loggedAt: new Date().toISOString(), taskId, pinned: pinned ? 'yes' : '' });
-    if (currentSheet_){ currentSheet_.draft = ''; currentSheet_.pin = false; currentSheet_.linkTask = true; }
+    if (currentSheet_){ currentSheet_.draft = ''; currentSheet_.pin = false; currentSheet_.jobId = undefined; }
     renderSheet_(); renderBoatProfile();
     try{
       const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentUser || '' }, taskId ? { taskId } : {}, pinned ? { pinned: true } : {}));
