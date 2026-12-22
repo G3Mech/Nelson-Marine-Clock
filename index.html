@@ -386,7 +386,7 @@
   .toast.show{ display:flex; }
   .toast svg{ color:var(--brass); }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
-  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 136px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 184px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
   .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
   .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
@@ -485,7 +485,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   #scPeekX{ top:2px; right:max(10px, calc(50% - 450px + 10px)); width:36px; height:36px; font-size:24px; background:var(--navy); box-shadow:none; z-index:130; }
 }
 .sc-btns{ display:flex; gap:8px; }
-.sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 136px repeat(32,46px); }
+.sc-vp .slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:repeat(17,46px) 184px repeat(32,46px); }
 .port .mm-lbl.zones{ display:grid; grid-template-columns:repeat(var(--zn,1),minmax(0,1fr)); grid-template-rows:auto 1fr; }
 .port .mm-lbl.zones .mm-ttl{ grid-column:1 / -1; grid-row:1; }
 .port .mm-lbl.zones .mm-sec{ grid-row:2; }
@@ -575,8 +575,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612220630"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612220700">
+<script src="slip-chart.js?v=202612220700"></script>
 </head>
 <body>
 <div class="app">
@@ -820,7 +820,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612220630';
+const BUILD_VERSION = '202612220700';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3473,13 +3473,13 @@ const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4':
 const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
   { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
   { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
   { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
-{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
+{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 47, col: 20, w: 2, h: 4 },
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }

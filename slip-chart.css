@@ -5,6 +5,17 @@
 .mv-map{ background:#6aa6d0; border-color:#3f7ba8; }
 .mm-dock{ background:repeating-linear-gradient(90deg,#b99359 0 22px,#a6824c 22px 24px); box-shadow:0 3px 5px rgba(8,30,50,.45), inset 0 -2px 0 rgba(43,29,0,.25); color:#fff; text-shadow:0 1px 1px rgba(43,29,0,.5); }
 .mm-dock.v{ background:repeating-linear-gradient(180deg,#b99359 0 22px,#a6824c 22px 24px); }
+/* Lift well, from the middle out: the well, the metal tracks the lift's tires drive on, then docks 3 and 4. The Pad is as wide as the tracks. */
+.mm-lbl.well{ margin:0 48px; }
+.mm-lbl.pad{ margin:0 24px; }
+.port .mm-lbl.well{ margin:46px 12px; }
+.port .mm-lbl.pad{ margin:24px 0; }
+.mm-track{ width:20px; margin:0 24px; border-radius:2px; box-shadow:0 3px 5px rgba(8,30,50,.45); background:linear-gradient(90deg,#4d555d 0 1px,#e4e9ed 1px 4px,#7c868f 4px 5px,transparent 5px 15px,#7c868f 15px 16px,#e4e9ed 16px 19px,#4d555d 19px), repeating-linear-gradient(180deg,#a7b0b8 0 10px,#8a949d 10px 12px); }
+.mm-track.top{ justify-self:end; }
+.mm-track.bottom{ justify-self:start; }
+.port .mm-track{ width:auto; height:20px; margin:24px 12px; background:linear-gradient(180deg,#4d555d 0 1px,#e4e9ed 1px 4px,#7c868f 4px 5px,transparent 5px 15px,#7c868f 15px 16px,#e4e9ed 16px 19px,#4d555d 19px), repeating-linear-gradient(90deg,#a7b0b8 0 10px,#8a949d 10px 12px); justify-self:stretch; }
+.port .mm-track.top{ align-self:start; }
+.port .mm-track.bottom{ align-self:end; }
 .mm-slip{ box-shadow:0 2px 4px rgba(8,30,50,.35); border-color:#1d5fa8; }
 .mm-lbl.channel{ color:#eaf6ff; text-shadow:0 1px 2px rgba(8,30,50,.6); }
 .mm-lbl.sluice{ background:rgba(169,200,232,.55); border:2px dashed #eaf6ff; color:#0b2a4a; }
