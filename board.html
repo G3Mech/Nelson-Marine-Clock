@@ -512,6 +512,8 @@
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   .od-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:var(--muted); }
   .od-opts{ display:flex; flex-wrap:wrap; gap:0 18px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
+  .od-setup{ min-height:44px; padding:0; border:0; background:none; color:var(--navy); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer; }
+  .od-steps{ margin:0; padding-left:22px; font-size:16px; line-height:1.45; color:var(--ink); } .od-steps li{ margin-bottom:12px; } .od-steps a{ color:var(--navy); font-weight:700; }
   .od-opts input{ width:18px; height:18px; margin:0; accent-color:var(--navy); }
   .od-sec{ background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
@@ -1197,7 +1199,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612222315';
+const BUILD_VERSION = '202612222345';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4647,7 +4649,7 @@ function odRender(){
     return '<div class="od-row wait' + (OD.fresh === o.orderId ? ' fresh' : '') + '">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
       ? '<span class="od-ok" style="align-self:center">&#10003; In stock' + (o.status === 'held' ? ', held for ' + esc(ptForName_(o).boat) : '') + '</span><button class="od-b" onclick="ptUnreceive_(' + id + ')">Undo</button>'
       : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
-  v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + '</div></div>' +
+  v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs ? '' : '<button class="od-setup" onclick="odTabsHelp()">Set up grouped tabs</button>') + '</div></div>' +
     (OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '') +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
@@ -4655,18 +4657,30 @@ function odRender(){
     (way.length || today.length ? '<section class="od-sec"><div class="od-head wait"><h2>Waiting to arrive · ' + way.length + '</h2></div>' + way.concat(today).map(wait).join('') + '</section>' : '');
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
-// Supplier pages open in their own window on the right half of the screen, so Inlet can
-// sit on the left. "Open in New Tab" gives each part its own page; off, one page shows
+// Supplier pages open in their own window, filling the space beside Inlet (see odSpot_).
+// With the Inlet Tabs extension (inlet-tabs/) they are real tabs, grouped by supplier.
+// "Open in New Tab" gives each part its own page; off, one page shows
 // each part in turn and stays wherever it was dragged. A web page can't make tab groups.
 // A browser only lets a page steer or close a window that keeps its link back (opener),
 // so saved supplier links keep it. Web searches get no link back here.
+// Left edge and width for a supplier window: all the space on the wider side of Inlet's
+// own window. With no real room there (Inlet is full width), the right half of the screen.
+// Windows draws about 6 invisible pixels around each window, so lap covers that gap.
+function odSpot_(x0, w, inX, inW, lap){
+  const right = x0 + w - (inX + inW), left = inX - x0;
+  if (Math.max(right, left) < 400) return [x0 + w - Math.floor(w / 2), Math.floor(w / 2)];
+  return right >= left ? [inX + inW - lap, right + lap] : [x0, left + lap];
+}
+function odExt_(m){ if (!document.documentElement.dataset.inletTabs) return false; window.postMessage({ inletTabs: m }, location.origin); return true; }
 function odGo_(url, key, search){
+  const S = window.screen, H = S.availHeight, top = S.availTop || 0, spot = odSpot_(S.availLeft || 0, S.availWidth, window.screenX, window.outerWidth, /Windows/.test(navigator.userAgent) ? 12 : 0), left = spot[0], wide = spot[1];
+  const o = odFind_(key);
+  if (odExt_({ key: OD.tabs ? key : 'one', url, group: (o && o.supplier) || odHost_(url) || 'Parts', spot: { left, top, width: wide, height: H } })){ OD.winKey = OD.tabs ? '' : key; return true; }
   const old = search ? null : OD.tabs ? OD.wins[key] : OD.win;
   try{ if (old && !old.closed){ old.location.href = url; old.focus(); if (!OD.tabs) OD.winKey = key; return true; } } catch(e){}
-  const S = window.screen, wide = Math.floor(S.availWidth / 2), left = (S.availLeft || 0) + S.availWidth - wide, top = S.availTop || 0;
-  const w = window.open('', '_blank', 'popup,left=' + left + ',top=' + top + ',width=' + wide + ',height=' + S.availHeight);
+  const w = window.open('', '_blank', 'popup,left=' + left + ',top=' + top + ',width=' + wide + ',height=' + H);
   if (!w) return false;
-  try{ w.resizeTo(wide, S.availHeight); w.moveTo(left, top); } catch(e){}
+  try{ w.resizeTo(wide, H); w.moveTo(left, top); } catch(e){}
   if (search) w.opener = null;
   else if (OD.tabs) OD.wins[key] = w;
   else { OD.win = w; OD.winKey = key; }
@@ -4674,9 +4688,20 @@ function odGo_(url, key, search){
 }
 // Some sites cut the link back to Inlet. Their page can't be closed from here and stays open.
 function odCloseTab_(id){
+  if (OD.close) odExt_({ close: true, keys: OD.winKey === id ? [id, 'one'] : [id] });
   const list = [OD.wins[id]]; if (OD.winKey === id){ list.push(OD.win); OD.win = null; OD.winKey = ''; }
   delete OD.wins[id];
   if (OD.close) list.forEach(w => { try{ if (w && !w.closed) w.close(); } catch(e){} });
+}
+function odTabsHelp(){
+  const edge = /Edg\//.test(navigator.userAgent), at = (edge ? 'edge' : 'chrome') + '://extensions';
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Set up grouped tabs</div><div class="sbp-sub">Once on this computer. Supplier pages then open as normal tabs, grouped by supplier.</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body"><ol class="od-steps">' +
+    '<li><a href="inlet-tabs.zip" download>Download Inlet Tabs</a></li>' +
+    '<li>In Downloads, right-click <b>inlet-tabs</b>, choose <b>Extract All</b>, and extract it to <b>Documents</b>. Keep that folder. The tabs stop working if it is deleted.</li>' +
+    '<li>Open a new tab, type <b>' + at + '</b> and press Enter.</li>' +
+    '<li>Turn on <b>Developer mode</b>.</li>' +
+    '<li>Click <b>Load unpacked</b> and pick the <b>inlet-tabs</b> folder that has <b>manifest</b> in it.</li>' +
+    '<li>Come back here and refresh the page.</li></ol></div></div>');
 }
 function odOpt_(k, label){ return '<label><input type="checkbox" id="odOpt_' + k + '"' + (OD[k] ? ' checked' : '') + ' onchange="odSetOpt(\'' + k + '\',this.checked)">' + label + '</label>'; }
 function odSetOpt(k, on){

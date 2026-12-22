@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Inlet Tabs",
+  "version": "1.0",
+  "description": "Opens supplier pages from the Inlet Parts Catalog as real tabs beside Inlet, grouped by supplier.",
+  "permissions": ["tabGroups", "storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://g3mech.github.io/*"], "js": ["inlet.js"], "run_at": "document_start" }
+  ]
+}
