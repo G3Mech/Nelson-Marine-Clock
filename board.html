@@ -523,7 +523,7 @@
   .od-b{ height:44px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; }
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
-  .od-link{ grid-column:1 / -1; display:flex; gap:8px; } .od-link input{ flex:1; }
+  .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @media (min-width:1200px){
@@ -4405,7 +4405,7 @@ function ptRenderCat(){
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
         '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
       (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info"><span>In stock</span><div class="sbp-step"><button onclick="ptCount(' + k + ',-1)" aria-label="One less in stock">&minus;</button><span>' + c.stock + '</span><button onclick="ptCount(' + k + ',1)" aria-label="One more in stock">+</button></div>' +
-          (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href);odRender()}">Supplier page</a>' : '<span>No link yet</span>') + '</div>' : '') +
+          (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
   }).join('') || '<div class="empty-note">No parts match.</div>');
@@ -4526,7 +4526,21 @@ function ptRenderOrders(){
 // ======================= Orders and arrivals on the shop PC's page =======================
 const OD = { draft: {}, link: {}, opened: {}, win: null, ownWin: (function(){ try{ return localStorage.getItem('nmb_order_window') === '1'; } catch(e){ return false; } })() };
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
-function odLinkOf_(o){ const i = ptInventory_()[ptKey_(o)]; return ptWeb_(o.link) || ptWeb_(i && i.link); }
+// The part's own link counts, not the copy on the order, so removing it once clears
+// it everywhere. The order's copy only fills in until the Sheet has saved the part.
+function odLinkOf_(o){
+  const i = ptInventory_()[ptKey_(o)], p = ptPending_[o.orderId];
+  return ptWeb_(i && i.link) || ptWeb_(i ? p && p.patch.link : o.link);
+}
+function ptDropLink(key){
+  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
+  ptOrders_().filter(o => ptKey_(o) === key).forEach(o => { delete OD.link[o.orderId]; delete OD.opened[o.orderId]; if (ptPending_[o.orderId]) delete ptPending_[o.orderId].patch.link; });
+  PT.extra.forEach(x => { if (ptKey_(x) === key) delete x.link; });
+  ptPend_('part:' + key, { partName: c.name, link: '' });
+  enqueue('savePartInfo', { partName: c.name, partNumber: c.number, supplier: c.supplier, link: '' });
+  if (document.activeElement) document.activeElement.blur();
+  render(); ptToast_('Link removed from ' + c.name);
+}
 function odPriceOf_(o){ const d = OD.draft[o.orderId]; if (d && d.price !== undefined) return d.price; if (o.listPrice) return String(o.listPrice); const i = ptInventory_()[ptKey_(o)]; return String((i && i.listPrice) || ''); }
 function odSetDraft(id, k, v){ (OD.draft[id] = OD.draft[id] || {})[k] = v; }
 function odRender(){
@@ -4549,7 +4563,7 @@ function odRender(){
       '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">' +
       '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
       '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Link' : 'Paste link') + '</button><button class="od-b" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
-      (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button></div>' : '') + '</div>';
+      (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
     return '<div class="od-row wait">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
