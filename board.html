@@ -504,6 +504,7 @@
   .pt-note{ padding:16px; border:1px solid var(--brass); border-radius:14px; background:var(--brass-tint); color:var(--brass-ink); font-size:16px; }
   .pt-link{ color:var(--blue); font-weight:700; }
   .pc{ display:flex; flex-direction:column; gap:28px; padding:20px; }
+  body.parts-pc #partsView{ padding:0; }
   .pc .od{ order:-1; }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   .od-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:var(--muted); }
@@ -523,7 +524,7 @@
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @media (min-width:1200px){
-    body.parts-only.orders-only .parts-view{ overflow:hidden; padding:0; }
+    body.parts-pc #partsView{ overflow:hidden; }
     .pc{ display:grid; grid-template-columns:minmax(380px,2fr) minmax(0,3.6fr); gap:0; padding:0; height:100%; }
     .pc .od{ order:0; } .pc > div{ min-height:0; overflow:auto; padding:20px; }
     .pc .pt-main{ border-right:1px solid var(--line); } .pc #ptSend{ bottom:-12px; }
@@ -820,7 +821,7 @@
 <div class="tab-bar">
   <button class="tab-btn active" id="tabWorkOrdersBtn" onclick="showTab('workorders')">Shop <span class="count" id="tabWoCount">0</span></button>
   <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart <span class="count alert" id="slipAlert" style="display:none">0</span></button>
-  <button class="tab-btn" id="tabPartsBtn" onclick="showTab('parts')">Parts</button>
+  <button class="tab-btn" id="tabPartsBtn" onclick="showTab('parts')">Parts <span class="count" id="tabPartsCount" style="display:none">0</span></button>
 </div>
 
 <div class="sub-tab-bar" id="shopSubBar">
@@ -1185,12 +1186,11 @@ const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= ve
 
 let DATA = null;
 // board.html?parts is the parts catalogue on its own (replaced view.html).
-// On a computer with a mouse it also takes in the order list and arrivals (the shop
-// PC's page); phones and tablets get the catalogue with Send to PC. ?orders opens the
-// PC layout on any device.
-const PARTS_PC_ = new URLSearchParams(location.search).has('orders') ||
-  (new URLSearchParams(location.search).has('parts') && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-const PARTS_ONLY_ = PARTS_PC_ || new URLSearchParams(location.search).has('parts');
+// On a computer with a mouse, Parts (that page and Shop's Parts tab) also takes in the
+// order list and arrivals; phones and tablets get the catalogue with Send to PC.
+// ?orders opens the computer layout on any device.
+const PARTS_PC_ = new URLSearchParams(location.search).has('orders') || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const PARTS_ONLY_ = ['parts', 'orders'].some(k => new URLSearchParams(location.search).has(k));
 let lastFetchOk = null;
 let lastFetchAt = null;
 let currentEmployee = null;
@@ -3004,6 +3004,7 @@ function toggleEditMode(){
 }
 
 function render(){
+  { const n = ptOrders_().filter(o => o.status === 'toorder').length, c = document.getElementById('tabPartsCount'); c.textContent = n; c.style.display = n ? '' : 'none'; } // parts waiting to be ordered
   if (!DATA) return;
   saveLocalState();
   updateUnassigned_();
@@ -4326,7 +4327,7 @@ function ptForName_(o){
 function ptPutOrder_(id, patch, body){
   ptPend_(id, patch);
   enqueue('setPartOrder', Object.assign({ orderId: id, employee: currentEmployee || '' }, body));
-  ptRender();
+  render();
   setTimeout(refreshData, 1500); // stock is counted by the Sheet; show it soon after
 }
 function ptReceive_(id){
@@ -4420,7 +4421,7 @@ function ptSendPicked(){
     return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier: c.supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice: c.price || '', link: ptWeb_(c.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
   enqueue('requestParts', { items, employee: currentEmployee || '' });
-  PT.sel = {}; PT.extra = []; ptRender();
+  PT.sel = {}; PT.extra = []; render();
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
@@ -4502,7 +4503,7 @@ function odRender(){
   OD.dirty = false;
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const today = all.filter(o => ptHere_(o) && (!o.receivedAt || Date.now() - new Date(o.receivedAt).getTime() < 86400000));
-  document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts';
+  if (PARTS_ONLY_) document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts';
   // One group per website, so everything from one place is ordered together.
   const groups = {};
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
@@ -4642,12 +4643,13 @@ function ptToast_(msg){
 }
 renderPartsTab = function(){ ptRender(); };
 
+if (PARTS_PC_) document.body.classList.add('parts-pc');
 if (PARTS_ONLY_){
   document.title = 'Inlet — Parts';
   document.getElementById('poTitle').textContent = 'Parts';
   // Left open in the background on the PC: catch up the moment someone comes back to it.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
-  document.body.classList.add('parts-only'); if (PARTS_PC_) document.body.classList.add('orders-only');
+  document.body.classList.add('parts-only');
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
