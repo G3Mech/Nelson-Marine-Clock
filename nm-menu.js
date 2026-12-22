@@ -23,7 +23,6 @@
   '.nm-lab{font-size:13px;color:#b8cde6}' +
   '.nm-name{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
   '.nm-sw{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid #b8cde6;background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}' +
-  '.nm-sec{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b8cde6;margin:8px 8px}' +
   '.nm-list{display:flex;flex-direction:column;border-radius:20px;background:#16365c;overflow:hidden;margin-bottom:24px}' +
   '.nm-item{display:flex;align-items:center;gap:16px;min-height:64px;padding:0 16px;color:#fff;text-decoration:none;font-size:17px;font-weight:600}' +
   '.nm-item+.nm-item{border-top:1px solid rgba(255,255,255,.1)}' +
@@ -40,7 +39,8 @@
   var MAP = '<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>';
   var LIST = '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
       CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-      PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+      HOUSE = '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+      YARD = '<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><path d="M9.5 11l2 2 3-3.5"/>',
       OFFICE = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
       SHOP = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
   function item(href, icon, label, extra){
@@ -49,10 +49,10 @@
   }
   var html = '<div class="nm-in"><div class="nm-top"><span class="nm-title">Menu</span><button class="nm-close" id="menuCloseBtn" aria-label="Close menu">&times;</button></div>' +
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
-    '<div class="nm-sec">Yard</div><nav class="nm-list">' +
-      item('index.html#slipchart', MAP, 'Slip Chart') + item('board.html?parts', LIST, 'Parts Catalogue') + item('task-history.html', CLOCK, 'Task History') +
-    '</nav><div class="nm-sec">Modes</div><nav class="nm-list">' +
-      item('index.html', PHONE, 'Mobile') +
+    '<nav class="nm-list">' + item('index.html', HOUSE, 'Home') +
+    '</nav><nav class="nm-list">' +
+      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('board.html?parts', LIST, 'Parts Catalogue') + item('task-history.html', CLOCK, 'Task History') +
+    '</nav><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
       item('admin.html', OFFICE, 'Office (Admin Login)') +
     '</nav></div>';
