@@ -786,6 +786,10 @@
   @media (max-width:700px){
     .parts-only header{ padding:10px 12px !important; }
     .parts-only .brand .beta-pill{ display:none; }
+    /* long status words (Connecting) need the room: let the title drop to two lines */
+    .parts-only header{ grid-template-columns:minmax(0,1fr) auto !important; }
+    .parts-only .brand{ min-width:0; }
+    .parts-only .po-title{ min-width:0; font-size:16px; line-height:1.15; white-space:normal; overflow:hidden; text-overflow:ellipsis; }
     .parts-only .pt{ flex-direction:column; align-items:stretch; gap:16px; padding:12px; }
     .parts-only .pt-side{ flex:none; }
     .parts-only .pt-side:has(.pt-order){ order:-1; }
