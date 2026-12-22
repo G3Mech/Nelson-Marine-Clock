@@ -1197,7 +1197,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612222315';
+const BUILD_VERSION = '202612222345';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4655,15 +4655,22 @@ function odRender(){
     (way.length || today.length ? '<section class="od-sec"><div class="od-head wait"><h2>Waiting to arrive · ' + way.length + '</h2></div>' + way.concat(today).map(wait).join('') + '</section>' : '');
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
-// Supplier pages open in their own window on the right half of the screen, so Inlet can
-// sit on the left. "Open in New Tab" gives each part its own page; off, one page shows
+// Supplier pages open in their own window, filling the space beside Inlet (see odSpot_). "Open in New Tab" gives each part its own page; off, one page shows
 // each part in turn and stays wherever it was dragged. A web page can't make tab groups.
 // A browser only lets a page steer or close a window that keeps its link back (opener),
 // so saved supplier links keep it. Web searches get no link back here.
+// Left edge and width for a supplier window: all the space on the wider side of Inlet's
+// own window. With no real room there (Inlet is full width), the right half of the screen.
+// Windows draws about 6 invisible pixels around each window, so lap covers that gap.
+function odSpot_(x0, w, inX, inW, lap){
+  const right = x0 + w - (inX + inW), left = inX - x0;
+  if (Math.max(right, left) < 400) return [x0 + w - Math.floor(w / 2), Math.floor(w / 2)];
+  return right >= left ? [inX + inW - lap, right + lap] : [x0, left + lap];
+}
 function odGo_(url, key, search){
   const old = search ? null : OD.tabs ? OD.wins[key] : OD.win;
   try{ if (old && !old.closed){ old.location.href = url; old.focus(); if (!OD.tabs) OD.winKey = key; return true; } } catch(e){}
-  const S = window.screen, wide = Math.floor(S.availWidth / 2), left = (S.availLeft || 0) + S.availWidth - wide, top = S.availTop || 0;
+  const S = window.screen, top = S.availTop || 0, spot = odSpot_(S.availLeft || 0, S.availWidth, window.screenX, window.outerWidth, /Windows/.test(navigator.userAgent) ? 12 : 0), left = spot[0], wide = spot[1];
   const w = window.open('', '_blank', 'popup,left=' + left + ',top=' + top + ',width=' + wide + ',height=' + S.availHeight);
   if (!w) return false;
   try{ w.resizeTo(wide, S.availHeight); w.moveTo(left, top); } catch(e){}
