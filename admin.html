@@ -369,7 +369,7 @@
   #panel-chart{ --label:#b8cde6; --blue:#1d5fa8; --tint:#e3edf8; }
   #panel-chart.panel{ max-width:none; }
   #marinaVp{ height:calc(100vh / 1.15 - 330px); min-height:420px; background:#d3e3f3; border:2px solid #9fbbd8; }
-  .slip-chart-canvas.marina{ display:inline-grid; grid-template-columns:repeat(32,46px) 136px repeat(17,46px); grid-template-rows:repeat(21,56px); gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
+  .slip-chart-canvas.marina{ display:inline-grid; gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
   .mm-slip{ width:auto; height:auto; border-radius:8px; border:2px solid #9fb6cf; background:#fff; color:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:800; font-size:13px; cursor:default; padding:1px 2px; overflow:hidden; }
   .mm-slip small{ font-size:9.5px; font-weight:600; max-width:calc(100% - 8px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mm-slip.occ{ background:var(--navy); border-color:var(--navy); color:#fff; cursor:pointer; }
@@ -457,8 +457,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612220630"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612220945">
+<script src="slip-chart.js?v=202612220945"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -803,11 +803,13 @@ const MM_PIERS_ = [
   { pier: 'C', labels: [1, 2, 3, 4], base: 22, dir: 'v', row: 19, col: 12, ext: 'left' },
   { pier: 'D', labels: [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], base: 26, dir: 'v', row: 29, col: 17, ext: 'left' },
   { pier: 'E', labels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], base: 44, dir: 'v', row: 32, col: 4, ext: 'right' },
-  { pier: 'F', labels: [6, 1, 2, 3, 4, 5], base: 59, dir: 'h', row: 49, col: 7, ext: 'up' },
+  { pier: 'F', labels: [1, 2, 3, 4, 5], base: 59, dir: 'h', row: 49, col: 7, ext: 'up' },
+  { pier: 'J', labels: [1], base: 64, dir: 'v', row: 47, col: 4, ext: 'right' },
+  { pier: 'K', labels: [1], base: 26, dir: 'v', row: 31, col: 4, ext: 'right' },
   { pier: 'G', labels: [1], base: 65, dir: 'v', row: 27, col: 14, ext: 'left' },
   { pier: 'H', labels: [1], base: 66, dir: 'v', row: 47, col: 16, ext: 'right', rs: 3, cs: 2 }
 ];
-const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'B23', 'F4': 'B24', 'F3': 'B25', 'F2': 'B26', 'F1': 'B27', 'F6': 'B28', 'E15': 'B29', 'E14': 'B30', 'E13': 'B31', 'E12': 'B32', 'E11': 'B33', 'E10': 'B34', 'E9': 'B35', 'E8': 'B36', 'E7': 'B37', 'E6': 'B38', 'E5': 'B39', 'E4': 'B40', 'E3': 'B41', 'E2': 'B42', 'E1': 'B43'};
+const MM_NAMES_ = {'H1': 'Crane Well', 'B1': 'A1', 'B2': 'A2', 'B3': 'A3', 'B4': 'A4', 'B5': 'A5', 'B6': 'A6', 'B7': 'A7', 'B8': 'A8', 'B9': 'A9', 'B10': 'A10', 'B11': 'A11', 'B12': 'A12', 'B13': 'A13', 'B14': 'A14', 'B15': 'A15', 'B16': 'A16', 'A6': 'A17', 'A5': 'A18', 'A4': 'A19', 'A3': 'A20', 'A2': 'A21', 'A1': 'A22', 'C1': 'B1', 'C2': 'B2', 'C3': 'B3', 'C4': 'B4', 'G1': 'B5', 'D18': 'B6', 'D17': 'B7', 'D16': 'B8', 'D15': 'B9', 'D14': 'B10', 'D13': 'B11', 'D12': 'B12', 'D11': 'B13', 'D10': 'B14', 'D9': 'B15', 'D8': 'B16', 'D7': 'B17', 'D6': 'B18', 'D5': 'B19', 'D4': 'B20', 'D3': 'B21', 'D2': 'B22', 'F5': 'C22', 'F4': 'C21', 'F3': 'C20', 'F2': 'C19', 'F1': 'C18', 'J1': 'C17', 'E15': 'C16', 'E14': 'C15', 'E13': 'C14', 'E12': 'C13', 'E11': 'C12', 'E10': 'C11', 'E9': 'C10', 'E8': 'C9', 'E7': 'C8', 'E6': 'C7', 'E5': 'C6', 'E4': 'C5', 'E3': 'C4', 'E2': 'C3', 'E1': 'C2', 'K1': 'C1'};
 const LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3' };
 // The Pad (travelift pad) is out of the water: a boat in the slings, or on a trailer on the pad. One boat.
 const LAND_NAME_ = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', pad: 'Pad' };
@@ -1134,16 +1136,16 @@ async function addMoveToBoat(boatId){
 // changes there, copy it here too. A saved custom Pier Layout falls back to
 // the plain grid below the map.
 const MM_DECOR_ = [
-  { cls: 'mm-dock', label: 'Dock 1', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 2', row: 2, col: 14, w: 1, h: 16 },
-  { cls: 'mm-dock v', label: 'Dock 13', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
-  { cls: 'mm-dock thin top', label: '3', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
+  { cls: 'mm-dock', label: 'Dock 2', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 3', row: 2, col: 14, w: 1, h: 16 },
+  { cls: 'mm-dock v to-edge', label: 'Dock 1', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
+  { cls: 'mm-dock thin top', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '5', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
   { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 5', row: 19, col: 13, w: 1, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
-  { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
-  { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
-{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 46, col: 20, w: 2, h: 4 },
-  { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
+  { cls: 'mm-dock v', label: 'Dock 6', row: 19, col: 13, w: 1, h: 4 },
+  { cls: 'mm-dock', label: 'Dock 7', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 8', row: 26, col: 13, w: 8, h: 1 },
+  { cls: 'mm-dock half', label: '9', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 10', row: 28, col: 13, w: 6, h: 1 },
+  { cls: 'mm-dock v', label: 'Dock 11', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 12', row: 28, col: 3, w: 1, h: 23 },
+{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 47, col: 20, w: 2, h: 3 },
+  { cls: 'mm-dock', label: 'Dock 13', row: 50, col: 4, w: 14, h: 1 }
 ];
 const MM_ROWS_ = 50;
 const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 };
@@ -1173,7 +1175,7 @@ function marinaHtml_(pick){
       const num = pr.base + k, l = byNum[num], boat = l && l.boatId ? boatById(l.boatId) : null;
       const r0 = pr.dir === 'v' ? pr.row + i : (pr.ext === 'up' ? pr.row - 1 : pr.row), c0 = pr.dir === 'h' ? pr.col + i : (pr.ext === 'left' ? pr.col - 1 : pr.col);
       const rs0 = pr.rs || (pr.dir === 'h' ? 2 : 1), cs0 = pr.cs || (pr.dir === 'v' ? 2 : 1);
-      const g = T(r0, c0, rs0, cs0);
+      const g = nmSlipPlace_(num, !!window.MM_PORTRAIT_) || T(r0, c0, rs0, cs0);
       let cls = 'mm-slip' + (pr.pier === 'H' ? ' crane-well' : ''), click = '', extra = '';
       if (l && !boat && slipOOO_(l)){
         // Out of Order: X'd out, not a place a boat can go.
@@ -1188,11 +1190,11 @@ function marinaHtml_(pick){
         if (l && !boat){ extra = ' data-slip="' + esc(l.slipId) + '"'; click = ' onclick="toggleSlipOOO_(' + jsArg(l.slipId) + ')"'; }
         if (boat) click = ' data-boat="' + esc(l.boatId) + '" onclick="jumpToSlipBoat(' + jsArg(l.boatId) + ')"';
       }
-      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + '"' + click + extra + '>' + (pr.pier === 'H' ? '<div class="mm-ttl">' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + '</div>' : (MM_NAMES_[pr.pier + k] || (pr.pier + k))) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
+      out += '<div class="' + cls + '" style="grid-row:' + g.r + ' / span ' + g.rs + ';grid-column:' + g.c + ' / span ' + g.cs + (g.css || '') + '"' + click + extra + '>' + (pr.pier === 'H' ? '<div class="mm-ttl">' + (MM_NAMES_[pr.pier + k] || (pr.pier + k)) + '</div>' : (MM_NAMES_[pr.pier + k] || (pr.pier + k))) + (boat ? '<small>' + esc(boat.boatName || boat.model || '') + '</small>' : '') + '</div>';
     });
     return out;
   }).join('');
-  return (window.nmSlipScenery_ ? nmSlipScenery_(!!window.MM_PORTRAIT_) : '') + decor + slips;
+  return nmSlipScenery_(!!window.MM_PORTRAIT_) + nmCatwalks_(!!window.MM_PORTRAIT_) + decor + slips;
 }
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 function slipForBoat(boatId){ return DATA.locations.find(l => l.boatId === boatId); }
@@ -1344,7 +1346,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612220630';
+const BUILD_VERSION = '202612220945';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is

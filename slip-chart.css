@@ -1,10 +1,30 @@
 /* Shared slip chart look: water, rocks on the land side, wooden docks. Loaded by every page that shows the yard map. */
+/* Column widths must match COLS in slip-chart.js. The portrait (Mobile) chart is the same map turned, so its rows are these columns in reverse. */
+.slip-chart-canvas.marina{ grid-template-columns:repeat(4,46px) repeat(18,56px) 46px 78px repeat(4,46px) repeat(4,56px) 184px repeat(16,56px) 46px; grid-template-rows:repeat(21,56px); }
+.slip-chart-canvas.marina.port{ grid-template-columns:repeat(21,56px); grid-template-rows:46px repeat(16,56px) 184px repeat(4,56px) repeat(4,46px) 78px 46px repeat(18,56px) repeat(4,46px); }
 .slip-chart-canvas.marina{ position:relative; padding:16px 84px 80px 70px; background:#6aa6d0; border:2px solid #3f7ba8; border-radius:18px; overflow:hidden; isolation:isolate; }
 .slip-chart-canvas.marina.port{ padding:84px 80px 70px 16px; }
 .slip-chart-canvas.marina > .nm-scenery{ position:absolute; left:0; top:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
 .mv-map{ background:#6aa6d0; border-color:#3f7ba8; }
 .mm-dock{ background:repeating-linear-gradient(90deg,#b99359 0 22px,#a6824c 22px 24px); box-shadow:0 3px 5px rgba(8,30,50,.45), inset 0 -2px 0 rgba(43,29,0,.25); color:#fff; text-shadow:0 1px 1px rgba(43,29,0,.5); }
 .mm-dock.v{ background:repeating-linear-gradient(180deg,#b99359 0 22px,#a6824c 22px 24px); }
+/* Lift well, from the middle out: the well, the metal tracks the lift's tires drive on, then docks 4 and 5. The Pad is as wide as the tracks. */
+.mm-lbl.well{ margin:0 48px; }
+.mm-lbl.pad{ margin:0 24px; }
+.port .mm-lbl.well{ margin:46px 12px; }
+.port .mm-lbl.pad{ margin:24px 0; }
+/* Dock 1 runs off the edge of the chart, between the channel and the beach. */
+.mm-dock.to-edge{ margin-right:-90px; border-top-right-radius:0; border-bottom-right-radius:0; }
+.port .mm-dock.to-edge{ margin:-90px 0 0; }
+.mm-track{ width:20px; margin:0 24px; border-radius:2px; box-shadow:0 3px 5px rgba(8,30,50,.45); background:linear-gradient(90deg,#4d555d 0 1px,#e4e9ed 1px 4px,#7c868f 4px 5px,transparent 5px 15px,#7c868f 15px 16px,#e4e9ed 16px 19px,#4d555d 19px), repeating-linear-gradient(180deg,#a7b0b8 0 10px,#8a949d 10px 12px); }
+.mm-track.top{ justify-self:end; }
+.mm-track.bottom{ justify-self:start; }
+.port .mm-track{ width:auto; height:20px; margin:24px 12px; background:linear-gradient(180deg,#4d555d 0 1px,#e4e9ed 1px 4px,#7c868f 4px 5px,transparent 5px 15px,#7c868f 15px 16px,#e4e9ed 16px 19px,#4d555d 19px), repeating-linear-gradient(90deg,#a7b0b8 0 10px,#8a949d 10px 12px); justify-self:stretch; }
+.port .mm-track.top{ align-self:start; }
+.port .mm-track.bottom{ align-self:end; }
+/* Catwalks between slips, as narrow as docks 4 and 5. */
+.mm-catwalk{ border-radius:3px; background:repeating-linear-gradient(90deg,#c29c62 0 10px,#a6824c 10px 11px); box-shadow:0 2px 4px rgba(8,30,50,.4); }
+.mm-catwalk.v{ background:repeating-linear-gradient(180deg,#c29c62 0 10px,#a6824c 10px 11px); }
 .mm-slip{ box-shadow:0 2px 4px rgba(8,30,50,.35); border-color:#1d5fa8; }
 .mm-lbl.channel{ color:#eaf6ff; text-shadow:0 1px 2px rgba(8,30,50,.6); }
 .mm-lbl.sluice{ background:rgba(169,200,232,.55); border:2px dashed #eaf6ff; color:#0b2a4a; }

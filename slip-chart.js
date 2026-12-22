@@ -1,32 +1,44 @@
 // Shared slip chart scenery: water behind the docks, grey rocks on the land side.
 // Pages call nmSlipScenery_() and put the result first inside the .slip-chart-canvas.marina element.
-// Coordinates are in map cells: x = column, y = row (the map is 50 columns x 21 rows; column 33 is the wide lift-well column).
+// Coordinates are in map cells: x = column, y = row (the map is 50 columns x 21 rows).
+// Column widths must match the grid templates in slip-chart.css.
 (function(){
   var PAD = { l: 70, r: 84, t: 16, b: 80 };
-  var COLS_W = 2586, ROWS_H = 1256;                       // size of the grid itself
+  var GAP = 4, COLS = [];
+  for (var ci = 1; ci <= 50; ci++) COLS.push(ci === 24 ? 78 : ci === 33 ? 184 : (ci >= 5 && ci <= 22) || (ci >= 29 && ci <= 32) || (ci >= 34 && ci <= 49) ? 56 : 46);   // 24 = B5 and Dock 9, 33 = lift well with its tracks and docks, 56 = room for catwalks
+  var COLS_W = COLS.reduce(function(a, w){ return a + w + GAP; }, -GAP), ROWS_H = 1256;   // size of the grid itself
+  // Distance from the grid's edge to cell position f (1 = start of the first cell). Past either end, cells are the usual size.
+  function along(cols, f){
+    var x = 0, i = 1;
+    for (; i <= 50 && f >= i + 1; i++) x += cols[i - 1] + GAP;
+    return x + (f - i) * ((i >= 1 && i <= 50 && f > 1 ? cols[i - 1] : 46) + GAP);
+  }
   var W, H, PT;
   // PT(col, row) turns a point of the landscape map (in cells) into pixels on the canvas.
   function setup(port){
     if (!port){
       W = PAD.l + COLS_W + PAD.r; H = PAD.t + ROWS_H + PAD.b;
-      PT = function(c, r){ return [c <= 33 ? PAD.l + (c - 1) * 50 : c <= 34 ? PAD.l + 1600 + (c - 33) * 140 : PAD.l + 1740 + (c - 34) * 50, PAD.t + (r - 1) * 60]; };
+      PT = function(c, r){ return [PAD.l + along(COLS, c), PAD.t + (r - 1) * 60]; };
     } else {
       // Portrait (Mobile): the same map turned a quarter turn, so its top is the top of the screen.
       W = PAD.t + ROWS_H + PAD.b; H = PAD.r + COLS_W + PAD.l;
-      var py = function(f){ return f <= 18 ? PAD.r + (f - 1) * 50 : f <= 19 ? PAD.r + 850 + (f - 18) * 140 : PAD.r + 990 + (f - 19) * 50; };
-      PT = function(c, r){ return [PAD.t + (r - 1) * 60, py(52 - c)]; };
+      var turned = COLS.slice().reverse();
+      PT = function(c, r){ return [PAD.t + (r - 1) * 60, PAD.r + along(turned, 52 - c)]; };
     }
   }
   function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // The water outline (the Sluethway water stops at the bottom of S1, per Gordon Dec 21). Points marked 1 are free shoreline (drawn rough); the rest sit flush under a dock.
   var WATER = [
-    [50.2,-3,0],[21.1,-3,0],[21.1,3.1,0],[1.15,3.1,0],[1.15,18.95,0],[23.9,18.95,0],[23.9,16.0,0],[25.1,16.0,1],[25.1,20.9,0],
-    [26.0,20.9,0],[26.0,21.0,0],[28.0,21.0,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,16.0,0],[33.0,16.0,1],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0]
+    [54,-3,0],[24.07,-3,0],[24.07,3.1,0],[1.15,3.1,0],[1.15,18.95,0],[23.9,18.95,0],[23.9,15.25,0],[25.1,15.25,0],[25.1,20.9,0],
+    [26.0,20.9,0],[26.0,21.0,0],[28.0,21.0,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,15.0,0],[33.05,15.0,1],[33.05,16.0,0],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0],
+    [50.2,2.5,0],[54,2.5,0]
   ];
-  function outline(){
-    var r = rng(7), pts = [];
-    for (var i = 0; i < WATER.length; i++){
-      var a = WATER[i], b = WATER[(i + 1) % WATER.length];
+  // The beach to the right of Dock 2, from Dock 1 (which cuts it off from the channel) running down past its end to the edge of the map.
+  var SAND = [[50.2,2.5,0],[50.2,15.4,0],[51.2,17.2,1],[53.5,18.6,1],[53.5,2.5,0]];
+  function outline(shape, seed){
+    var r = rng(seed), pts = [];
+    for (var i = 0; i < shape.length; i++){
+      var a = shape[i], b = shape[(i + 1) % shape.length];
       var p1 = PT(a[0], a[1]), p2 = PT(b[0], b[1]), x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
       pts.push([x1, y1]);
       if (b[2]){
@@ -37,33 +49,101 @@
     return pts;
   }
   function inside(p, x, y){ var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++){ if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; }
-  window.nmSlipScenery_ = function(port){
-    setup(!!port);
-    var pts = outline(), d = 'M' + pts.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z';
-    var r = rng(21), rocks = '', n = 0;
-    while (n < 520){
-      var x = r() * W, y = r() * H;
-      if (inside(pts, x, y)) continue;
-      var big = r() < .35, s = big ? 26 + r() * 30 : 10 + r() * 16, k = 6 + Math.floor(r() * 3), sh = r(), q = [], tq = [];
-      var fill = sh < .3 ? '#666c72' : sh < .65 ? '#7f858b' : '#979da3';
-      for (var i = 0; i < k; i++){ var an = i / k * 6.2832 + r() * .5, rr = s * (.65 + r() * .45); q.push([Math.cos(an) * rr, Math.sin(an) * rr * .75]); }
-      rocks += '<g transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') rotate(' + Math.floor(r() * 360) + ')">' +
-        '<polygon points="' + q.map(function(p){ return p[0].toFixed(0) + ',' + p[1].toFixed(0); }).join(' ') + '" fill="' + fill + '" stroke="#464b50" stroke-width="2" stroke-linejoin="round"/>' +
-        '<polygon points="' + q.slice(0, 3).map(function(p){ return (p[0] * .7).toFixed(0) + ',' + (p[1] * .7).toFixed(0); }).join(' ') + ' 0,0" fill="#fff" fill-opacity=".16"/>' +
-        '<polyline points="' + (q[3][0] * .2).toFixed(0) + ',' + (q[3][1] * .2).toFixed(0) + ' ' + (q[4][0] * .8).toFixed(0) + ',' + (q[4][1] * .8).toFixed(0) + '" stroke="#3b4044" stroke-opacity=".5" stroke-width="1.5" fill="none"/></g>';
-      n++;
+  function path(p){ return 'M' + p.map(function(q){ return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z'; }
+  // Small rocks packed over the land. They are joined into a few shapes per 100px block, so thousands of rocks stay cheap to draw.
+  function rocksSvg(water, sand){
+    var r = rng(21), cell = 24, grid = {}, blocks = {}, FILL = ['#666c72', '#7f858b', '#979da3'], tries = W * H / 90;
+    for (var n = 0; n < tries; n++){
+      var x = r() * W, y = r() * H, s = r() < .22 ? 13 + r() * 9 : 5 + r() * 7, sh = r(), rot = r() * 6.2832, k = 6 + Math.floor(r() * 3);
+      if (inside(water, x, y) || inside(sand, x, y)) continue;
+      var gx = Math.floor(x / cell), gy = Math.floor(y / cell), hit = false;
+      for (var ix = gx - 2; ix <= gx + 2 && !hit; ix++) for (var iy = gy - 2; iy <= gy + 2 && !hit; iy++){
+        var l = grid[ix + ',' + iy]; if (l) for (var m = 0; m < l.length; m++) if (Math.hypot(l[m][0] - x, l[m][1] - y) < (l[m][2] + s) * .86){ hit = true; break; }
+      }
+      if (hit) continue;
+      (grid[gx + ',' + gy] = grid[gx + ',' + gy] || []).push([x, y, s]);
+      var q = [], c = Math.cos(rot), t = Math.sin(rot);
+      for (var i = 0; i < k; i++){ var an = i / k * 6.2832 + r() * .5, rr = s * (.7 + r() * .4), px = Math.cos(an) * rr, py = Math.sin(an) * rr * .8; q.push([px * c - py * t, px * t + py * c]); }
+      var at = function(p, f){ return (x + p[0] * f).toFixed(1) + ' ' + (y + p[1] * f).toFixed(1); };
+      var id = Math.floor(x / 100) + ',' + Math.floor(y / 100), bl = blocks[id] = blocks[id] || ['', '', '', '', ''];
+      bl[sh < .3 ? 0 : sh < .65 ? 1 : 2] += 'M' + q.map(function(p){ return at(p, 1); }).join('L') + 'Z';
+      bl[3] += 'M' + at(q[0], .7) + 'L' + at(q[1], .7) + 'L' + at(q[2], .7) + 'L' + at([0, 0], 0) + 'Z';
+      if (s > 9) bl[4] += 'M' + at(q[3], .2) + 'L' + at(q[4], .8);
     }
+    return '<g stroke="#464b50" stroke-width="1.3" stroke-linejoin="round">' + Object.keys(blocks).map(function(b){
+      return blocks[b].slice(0, 3).map(function(d, i){ return d ? '<path d="' + d + '" fill="' + FILL[i] + '"/>' : ''; }).join('') +
+        '<path d="' + blocks[b][3] + '" fill="#fff" fill-opacity=".16" stroke="none"/>' + (blocks[b][4] ? '<path d="' + blocks[b][4] + '" fill="none" stroke="#3b4044" stroke-opacity=".5" stroke-width="1"/>' : '');
+    }).join('') + '</g>';
+  }
+  function sandSvg(sand){
+    var r = rng(5), dots = ['', '', ''], d = path(sand);
+    for (var i = 0; i < 150; i++) dots[i % 3] += 'M' + (2 + r() * 116).toFixed(1) + ' ' + (2 + r() * 116).toFixed(1) + 'h.01';
+    return '<path d="' + d + '" fill="#e6d2a2" stroke="#c9b27d" stroke-width="5" stroke-linejoin="round"/><path d="' + d + '" fill="url(#nmSand)"/>|' +
+      '<pattern id="nmSand" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M0 34q30 -9 60 0t60 0M0 92q30 9 60 0t60 0" fill="none" stroke="#cdb581" stroke-opacity=".55" stroke-width="2"/><g fill="none" stroke-linecap="round">' +
+      '<path d="' + dots[0] + '" stroke="#b79a62" stroke-width="2"/><path d="' + dots[1] + '" stroke="#fff5d8" stroke-width="2.4"/><path d="' + dots[2] + '" stroke="#cbb07a" stroke-width="3"/></g></pattern>';
+  }
+  var cache = {};   // the scenery never changes, and pages redraw the chart often
+  window.nmSlipScenery_ = function(port){
+    port = !!port;
+    return cache[port] || (cache[port] = draw(port));
+  };
+  function draw(port){
+    setup(port);
+    var pts = outline(WATER, 7), d = path(pts), beach = outline(SAND, 11), rocks = rocksSvg(pts, beach), sand = sandSvg(beach).split('|');
     // Painted back to front (land, rocks, water, shoreline) so nothing needs a clip or a blur filter: those cost more
     // the further the chart is zoomed in. The soft shoreline glow is a stack of see-through strokes, widest first.
     var glow = [[54,.013],[48,.017],[42,.027],[36,.04],[30,.055],[24,.07],[18,.09],[12,.09],[6,.06]].map(function(g){ return '<path d="' + d + '" stroke-width="' + g[0] + '" stroke-opacity="' + g[1] + '"/>'; }).join('');
     return '<svg class="nm-scenery" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="nmW" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '"><stop offset="0" stop-color="#7fb6dc"/><stop offset="1" stop-color="#4f93c4"/></linearGradient>' +
-      '<pattern id="nmWave" width="90" height="34" patternUnits="userSpaceOnUse"><path d="M0 17Q22 7 45 17T90 17" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/></pattern></defs>' +
-      '<rect width="' + W + '" height="' + H + '" fill="#6c7278"/>' + rocks +
+      '<pattern id="nmWave" width="90" height="34" patternUnits="userSpaceOnUse"><path d="M0 17Q22 7 45 17T90 17" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/></pattern>' + sand[1] + '</defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="#666c72"/>' + rocks + sand[0] +
       '<path d="' + d + '" fill="url(#nmW)"/><path d="' + d + '" fill="url(#nmWave)"/>' +
       '<g fill="none" stroke="#d8f0fb">' + glow + '</g>' +
       '<path d="' + d + '" fill="none" stroke="#e9f7fd" stroke-opacity=".9" stroke-width="3"/></svg>';
-  };
+  }
+  // Slips along each dock, from Gordon's yard walk (Dec 21 2026). Numbers are slip numbers in the Slips sheet, in map order
+  // (left to right, or top to bottom). 'w' is a catwalk as long as the slip, 'h' one half as long, 'side' a slip lying along the dock.
+  // x runs fill columns c to c2; y runs start at row r (or end at row r2). dock = the side of the slips the dock is on.
+  var RUNS = [
+    { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'h', 9, 10, 'h', 11, 12, 'h', 13, 14, 'h', 15, 16, 'h', 17, 18, 'h', 19, 20, 'h', 21, 22] },                         // Dock 3: A1-A16
+    { x: 1, c: 29, c2: 32, r: 11, dock: 'end', items: [26, 'w', 25, 24, 'w', 23] },                                                                                            // Dock 6: B4-B1
+    { x: 1, c: 5, c2: 22, r: 16, dock: 'end', items: ['w', 28, 'w', 29, 30, 'w', 31, 32, 'w', 33, 34, 'w', 35, 36, 'w', 37, 38, 'w', 39, 40, 'w', 41, 42, 'w', 43, 44] },         // Dock 11: B22-B6
+    { x: 1, c: 5, c2: 23, r: 4, dock: 'start', items: ['w', 65, 59, 'w', 58, 57, 'w', 56, 55, 'w', 54, 53, 'w', 52, 51, 'w', 50, 49, 'w', 48, 47, 'w', 46, 45, 'w', 'side', 27] },   // Dock 12: C17-C1 (the corner by Dock 13 is open water)
+    { r2: 13, c: 2, dock: 'start', items: ['w', 60, 61, 'w', 62, 63, 'w', 64, 'w'] },                                                                                         // Dock 13: C18-C22
+    { r: 3, c: 48, dock: 'end', items: [1, 'w', 2, 3, 'w', 4, 5, 'w', 6, 'w'] }                                                                                               // Dock 2: A22-A17
+  ];
+  var WALK = 20, SIDE_W = 146, SIDE_H = 76, ROW = 56, places = {};
+  function layout(port){
+    if (places[port]) return places[port];
+    var out = { slips: {}, walks: '' };
+    RUNS.forEach(function(run){
+      var it = run.items.filter(function(i){ return i !== 'side'; }), side = run.items.indexOf('side') >= 0 ? it[it.length - 1] : 0;
+      var len, depth, slip, gaps = 0, walks = 0, slips = 0;
+      it.forEach(function(i, k){ if (typeof i === 'string') walks++; else if (i !== side) slips++; if (k) gaps += typeof i === 'number' && typeof it[k - 1] === 'number' ? 4 : 2; });
+      if (run.x){ len = 0; for (var c = run.c; c <= run.c2; c++) len += COLS[c - 1] + GAP; len -= GAP; depth = 2 * ROW + GAP; slip = (len - walks * WALK - gaps - (side ? SIDE_W : 0)) / slips; }
+      else { slip = ROW; len = slips * ROW + walks * WALK + gaps; depth = COLS[run.c - 1] + COLS[run.c] + GAP; }
+      // y runs cover whole rows; one that ends at row r2 is pushed to the bottom of them.
+      var rows = run.x ? 2 : Math.ceil((len + GAP) / (ROW + GAP)), r = run.r || run.r2 - rows + 1, pos = run.r2 ? rows * (ROW + GAP) - GAP - len : 0;
+      var cs = run.x ? run.c2 - run.c + 1 : 2, area = port ? { r: 52 - run.c - cs, c: r, rs: cs, cs: rows } : { r: r, c: run.c, rs: rows, cs: cs };
+      it.forEach(function(i, k){
+        if (k) pos += typeof i === 'number' && typeof it[k - 1] === 'number' ? 4 : 2;
+        var walk = typeof i === 'string', w = walk ? WALK : i === side ? SIDE_W : slip;
+        // d = how far it reaches out from the dock. Catwalks also cross the small gap to the dock.
+        var d = i === 'h' ? depth / 2 + GAP : walk ? depth + GAP : i === side ? SIDE_H : depth, o = run.dock === 'end' ? depth - d + (walk ? GAP : 0) : walk ? -GAP : 0;
+        // Along the dock (a) and out from it (o), as x/y on the page. Turned, x runs go bottom to top.
+        var a = run.x && port ? len - pos - w : pos, flat = !!run.x === !port;
+        // Along the page's x axis when the run is flat; the depth then runs down the page.
+        var css = ';justify-self:start;align-self:start;box-sizing:border-box;' + (flat ? 'margin:' + o.toFixed(1) + 'px 0 0 ' + a.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px' : 'margin:' + a.toFixed(1) + 'px 0 0 ' + o.toFixed(1) + 'px;width:' + d.toFixed(1) + 'px;height:' + w.toFixed(1) + 'px');
+        if (walk) out.walks += '<div class="mm-catwalk' + (flat ? ' v' : '') + '" style="grid-row:' + area.r + ' / span ' + area.rs + ';grid-column:' + area.c + ' / span ' + area.cs + css + '"></div>';
+        else out.slips[i] = { r: area.r, c: area.c, rs: area.rs, cs: area.cs, css: css };
+        pos += w;
+      });
+    });
+    return places[port] = out;
+  }
+  // Where a slip goes on the chart's grid, or undefined for the ones each page places itself (B5 and the Crane Well).
+  window.nmSlipPlace_ = function(num, port){ return layout(!!port).slips[num]; };
+  window.nmCatwalks_ = function(port){ return layout(!!port).walks; };
   window.NM_SLIP_PAD_ = PAD;
 })();
 
