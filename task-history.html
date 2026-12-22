@@ -11,113 +11,96 @@
 <meta http-equiv="Expires" content="0">
 <title>Nelson Marine Databasin — Task History</title>
 <style>
-  :root{
-    --ink:#0f2438; --deep:#0a1a2b; --slate:#3d5568; --line:#d7dfe4; --paper:#f3f6f7; --white:#ffffff;
-    --go:#1c6e4a; --go-bg:#e3f2ea; --stop:#8a2f1f; --stop-bg:#fbeceb; --pause-blue:#1565a8;
-    --amber:#a5690a; --amber-bg:#fbf1de;
-  }
+  :root{ --nav:#0b1a2b; --navy:#16365c; --label:#b8cde6; --blue:#1d5fa8; --tint:#e3edf8; --brass:#d9a441; --brass-ink:#2b1d00; --brass-tint:#f8ecd2;
+    --line:#dde3ea; --ink:#0b1a2b; --muted:#5b6777; --bg:#f6f5f1; --warn:#a33a22; --warn-bg:#fbeae6; --amber:#a5690a; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
-  body{
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background:var(--paper); color:var(--ink); min-height:100vh;
-    display:flex; flex-direction:column; align-items:center;
-  }
-  .frame{ width:100%; max-width:460px; min-height:100vh; background:var(--white); position:relative; }
-  .page-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px 10px; }
-  .page-head .yard{ font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--slate); text-transform:uppercase; }
-  .hamburger-btn{ background:none; border:none; padding:8px; cursor:pointer; }
-  .hamburger-btn span{ display:block;width:26px;height:3px;border-radius:2px;background:var(--ink); margin:5px 0; }
-
-  .menu-overlay{ display:none; position:fixed; inset:0; background:var(--white); z-index:30; flex-direction:column; padding:20px; }
-  .menu-overlay.show{ display:flex; }
-  .menu-close{ align-self:flex-end; background:none; border:none; font-size:30px; cursor:pointer; color:var(--slate); padding:6px; }
-  .menu-item{ display:block; padding:16px 6px; font-size:17px; font-weight:700; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); }
-  .menu-item:active{ background:var(--paper); }
-
-  .intro{ padding:0 20px 6px; font-size:12.5px; color:var(--slate); line-height:1.5; }
-
-  .search-row{ padding:10px 20px 14px; }
-  .search-row label{ display:block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--slate); margin-bottom:6px; }
-  .search-row input{
-    width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:9px; font-size:15px;
-    font-family:inherit; background:var(--white); color:var(--ink);
-  }
-
-  .result-list{ padding:0 12px 30px; display:flex; flex-direction:column; gap:10px; }
-  .result-card{ border:1px solid var(--line); border-left:5px solid var(--slate); border-radius:10px; padding:12px 14px; background:var(--white); cursor:pointer; }
-  .result-card:active{ background:var(--paper); }
-  .result-card.status-active{ border-left-color:var(--go); }
-  .result-card.status-paused{ border-left-color:var(--pause-blue); }
-  .result-card.status-done{ border-left-color:var(--slate); }
-  .result-card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
-  .result-task{ font-weight:800; font-size:14.5px; line-height:1.3; }
-  .result-boat{ font-size:12px; color:var(--slate); margin-top:2px; }
-  .result-badge{ font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; padding:3px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0; background:var(--paper); color:var(--slate); }
-  .result-badge.status-active{ background:var(--go-bg); color:var(--go); }
-  .result-badge.status-paused{ background:#e1edf7; color:var(--pause-blue); }
-  .result-meta{ margin-top:8px; font-size:12.5px; color:var(--ink); line-height:1.5; }
-
-  .col-empty{ font-size:13px; color:var(--slate); padding:30px 20px; text-align:center; line-height:1.5; }
-
-  .overlay{ display:none; position:fixed; inset:0; background:rgba(10,26,43,0.55); align-items:flex-end; justify-content:center; z-index:40; }
+  body{ background:var(--bg); color:var(--ink); font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height:100vh; }
+  .top{ position:sticky; top:0; z-index:10; background:var(--nav); border-bottom:4px solid var(--brass); }
+  .top-in, .wrap{ max-width:720px; margin:0 auto; padding-left:16px; padding-right:16px; }
+  .top-in{ padding-top:12px; padding-bottom:14px; }
+  .title-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  h1{ margin:0; color:#fff; font-size:24px; font-weight:700; }
+  .hamburger-btn{ width:48px; height:48px; border:0; border-radius:12px; background:var(--navy); display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0 11px; cursor:pointer; }
+  .hamburger-btn span{ display:block; height:3px; border-radius:2px; background:#fff; }
+  #taskSearch{ width:100%; min-height:52px; padding:0 18px; border-radius:16px; border:2px solid transparent; background:var(--navy); color:#fff; font:inherit; font-size:17px; }
+  #taskSearch::placeholder{ color:var(--label); }
+  #taskSearch:focus{ outline:none; border-color:var(--brass); }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; padding:14px 0 6px; }
+  .chip{ flex:none; min-height:44px; padding:0 11px; border-radius:999px; border:2px solid var(--line); background:#fff; color:var(--navy); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .wrap{ padding-bottom:40px; }
+  .day{ font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:16px 4px 8px; }
+  .card{ display:block; width:100%; text-align:left; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; cursor:pointer; }
+  .card-top{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .card b{ font-size:17px; line-height:1.3; }
+  .card small{ display:block; color:var(--muted); font-size:14px; margin-top:3px; line-height:1.4; }
+  .time{ flex:none; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .pills{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .pill{ border-radius:999px; padding:4px 12px; font-size:13px; font-weight:700; background:var(--tint); color:var(--navy); }
+  .pill.run{ background:var(--blue); color:#fff; }
+  .pill.done{ background:var(--brass-tint); color:var(--brass-ink); }
+  .pill.warn{ background:var(--warn-bg); color:var(--warn); }
+  .col-empty{ color:var(--muted); font-size:15px; text-align:center; padding:36px 16px; line-height:1.5; }
+  .more{ width:100%; min-height:52px; border-radius:14px; border:2px solid var(--navy); background:#fff; color:var(--navy); font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  .overlay{ display:none; position:fixed; inset:0; z-index:40; background:rgba(11,26,43,.55); align-items:flex-end; justify-content:center; }
   .overlay.show{ display:flex; }
-  .sheet{ background:var(--white); width:100%; max-width:460px; border-radius:16px 16px 0 0; padding:22px 20px 30px; max-height:82vh; overflow-y:auto; position:relative; }
-  .sheet-close{ position:absolute; top:14px; right:14px; width:38px; height:38px; border-radius:50%; border:none; background:var(--paper); color:var(--ink); font-size:20px; cursor:pointer; }
-  .detail-title{ font-size:18px; font-weight:800; margin:0 40px 4px 0; }
-  .detail-sub{ font-size:12.5px; color:var(--slate); margin:0 40px 16px 0; }
-  .timeline{ border-left:2px solid var(--line); margin-left:6px; padding-left:16px; display:flex; flex-direction:column; gap:16px; }
-  .timeline-row{ position:relative; }
-  .timeline-row::before{ content:''; position:absolute; left:-21px; top:3px; width:9px; height:9px; border-radius:50%; background:var(--slate); }
-  .timeline-action{ font-weight:800; font-size:13.5px; text-transform:capitalize; }
-  .timeline-time{ font-size:11.5px; color:var(--slate); margin-top:1px; }
-  .timeline-detail{ font-size:12.5px; color:var(--ink); margin-top:4px; line-height:1.45; }
-  .timeline-gap{ font-size:11.5px; color:var(--stop); font-weight:700; margin-top:6px; padding-left:16px; margin-left:-16px; border-left:2px dashed var(--stop); }
-
-  .loading{ text-align:center; padding:40px 20px; color:var(--slate); font-size:14px; }
-
-  /* See checkForStaleBuild_ in the boot script -- same banner used
-     across all four other frontends. */
-  .build-stale-strip{ width:100%; box-sizing:border-box; display:none; align-items:center; justify-content:space-between; gap:10px; background:var(--amber); color:#fff8ea; font-size:12.5px; padding:9px 14px; }
+  .sheet{ width:100%; max-width:640px; max-height:90vh; background:#fff; border-radius:24px 24px 0 0; overflow:hidden; display:flex; flex-direction:column; }
+  @media (min-width:700px){ .overlay{ align-items:center; } .sheet{ border-radius:24px; max-height:86vh; } }
+  .sheet-head{ display:flex; gap:12px; align-items:flex-start; padding:16px 16px 14px 20px; background:var(--nav); border-bottom:4px solid var(--brass); color:#fff; }
+  .sheet-head .grow{ flex:1; min-width:0; }
+  .detail-title{ font-size:21px; font-weight:700; line-height:1.25; }
+  .detail-sub{ font-size:14px; color:var(--label); margin-top:4px; }
+  .sheet-close{ flex:none; width:48px; height:48px; border:0; border-radius:50%; background:var(--navy); color:#fff; font-size:30px; line-height:1; cursor:pointer; }
+  .sheet-body{ overflow-y:auto; padding:16px 20px 28px; }
+  .totals{ background:var(--brass-tint); border:2px solid var(--brass); border-radius:16px; padding:6px 16px; color:var(--brass-ink); }
+  .tot{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; font-size:16px; font-variant-numeric:tabular-nums; }
+  .tot + .tot{ border-top:1px solid #ecc979; }
+  .tot.all{ font-weight:700; font-size:18px; }
+  .row{ display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .row b{ font-size:16px; }
+  .row small{ display:block; color:var(--muted); font-size:14px; margin-top:2px; }
+  .row .time{ font-size:16px; }
+  .row .flag{ color:var(--warn); font-weight:700; }
+  .row.mark{ color:var(--muted); font-size:14px; justify-content:flex-start; }
+  .build-stale-strip{ display:none; align-items:center; justify-content:space-between; gap:10px; background:var(--amber); color:#fff8ea; font-size:13px; padding:9px 14px; }
   .build-stale-strip.show{ display:flex; }
-  .build-stale-strip button{ background:#fff8ea; color:var(--amber); border:none; border-radius:14px; padding:5px 12px; font-size:11.5px; font-weight:800; cursor:pointer; flex-shrink:0; }
+  .build-stale-strip button{ background:#fff8ea; color:var(--amber); border:0; border-radius:14px; padding:6px 14px; font-weight:800; cursor:pointer; }
 </style>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-bar="1"></script>
 </head>
 <body>
-<div class="frame">
-
-  <div class="build-stale-strip" id="buildStaleStrip">
-    <span>A newer version of this page is available.</span>
-    <button id="buildStaleReloadBtn">Reload Now</button>
-  </div>
-
-  <header class="page-head">
-    <span class="yard">Nelson Marine Databasin · Task History</span>
-    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
-  </header>
-
-  <p class="intro">Look up the full start/pause/resume/complete history for any task, straight from the Event Log — same data "I Lost My Time!" uses, without waiting for something to get flagged first. Search by boat, customer, task name, or work order.</p>
-
-  <div class="search-row">
-    <label for="taskSearch">Search</label>
-    <input id="taskSearch" type="text" placeholder="e.g. Fair Winds, fuel gauge, WO 4021…" autocomplete="off">
-  </div>
-
-  <div id="resultsWrap"><div class="col-empty">Loading…</div></div>
-
+<div class="build-stale-strip" id="buildStaleStrip">
+  <span>A newer version of this page is available.</span>
+  <button id="buildStaleReloadBtn">Reload Now</button>
 </div>
 
+<header class="top">
+  <div class="top-in">
+    <div class="title-row">
+      <h1>Task History</h1>
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+    <input id="taskSearch" type="search" placeholder="Boat, customer, task, WO or name" aria-label="Search tasks" autocomplete="off">
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="chips" id="chips"></div>
+  <div id="resultsWrap"><div class="col-empty">Loading…</div></div>
+</main>
+
 <div class="menu-overlay" id="menuOverlay"></div>
-<script src="nm-menu.js?v=202612221000" data-current="task-history.html"></script>
+<script src="nm-menu.js?v=202612221400" data-current="task-history.html"></script>
 
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
-    <button class="sheet-close" id="detailCloseBtn" title="Close">&times;</button>
-    <div class="detail-title" id="detailTitle"></div>
-    <div class="detail-sub" id="detailSub"></div>
-    <div class="timeline" id="detailTimeline"></div>
+    <div class="sheet-head">
+      <div class="grow"><div class="detail-title" id="detailTitle"></div><div class="detail-sub" id="detailSub"></div></div>
+      <button class="sheet-close" id="detailCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-body" id="detailBody"></div>
   </div>
 </div>
 
@@ -126,11 +109,12 @@
  * NELSON MARINE DATABASIN — TASK HISTORY  (this file: task-history.html)
  * ==========================================================================
  * WHAT THIS FILE IS
- *   A read-only report, same family as view.html: no offline queue, no
+ *   A read-only report, a plain lookup page: no offline queue, no
  *   local cache, nothing here is ever edited. It fetches the Event Log
  *   (?action=getEventLog) plus Active + Completed Tasks, and lets you
- *   search for ANY task by boat, customer, task name, or work order,
- *   then shows that task's full start/pause/resume/complete timeline.
+ *   lists every task, newest activity first, searchable by boat, customer,
+ *   task, work order or who worked on it. Tapping one shows each person's
+ *   sessions, with missing time and left-running clocks called out.
  *
  * HISTORY
  *   This page replaced an earlier one, "I Lost My Time!" (lost-time.html,
@@ -227,7 +211,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612221310';
+const BUILD_VERSION = '202612221400';
 
 // ======================= build-staleness check =======================
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
@@ -247,154 +231,196 @@ document.getElementById('buildStaleReloadBtn').addEventListener('click', () => {
 checkForStaleBuild_();
 setInterval(checkForStaleBuild_, 5 * 60000);
 
-// Same slack window the old lost-time.html anomaly report used -- a gap
-// between wall-clock time passed and time actually credited smaller than
-// this is normal network/tap delay, not a real incident worth calling out
-// inline.
+// A stretch where the clock ran this much longer than what was credited is
+// "missing time"; anything closer is normal tap and network delay.
 const GAP_THRESHOLD_MS = 3 * 60 * 1000;
+// One stretch longer than this usually means a clock was left running.
+const LONG_SESSION_MS = 10 * 3600000;
+const PAGE_SIZE = 30;
 
-let DATA = null;      // { boats, customers, tasks (Active), completedTasks, employees, ... }
-let EVENTS = [];      // full Event Log, oldest first
-let ALL_TASKS = [];   // tasks + completedTasks, merged, for search
+let DATA = null;      // getAll
+let ITEMS = [];       // one per task: task, its sessions and notes, newest activity first
+let filter = 'all', limit = PAGE_SIZE;
 
 function confirmShopMode(){
   return confirm('Switch to Shop Mode?\n\nTo get back, use your browser\'s Back button — there\'s no menu button once you\'re there.');
 }
-const hamburgerBtn = document.getElementById('hamburgerBtn');
 const menuOverlay = document.getElementById('menuOverlay');
-hamburgerBtn.addEventListener('click', ()=> menuOverlay.classList.add('show'));
+document.getElementById('hamburgerBtn').addEventListener('click', ()=> menuOverlay.classList.add('show'));
 document.getElementById('menuCloseBtn').addEventListener('click', ()=> menuOverlay.classList.remove('show'));
 
-function boatLabel(boatId){
-  const boat = (DATA.boats || []).find(b => b.boatId === boatId);
-  if (!boat) return '—';
-  const cust = boat.customerId ? (DATA.customers || []).find(c => c.customerId === boat.customerId) : null;
-  return (cust ? cust.name : (boat.model || '—')) + (boat.model && cust ? ' — ' + boat.model : '');
-}
-function fmtDT(iso){
-  if (!iso) return '—';
-  const d = new Date(iso);
-  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-}
 function fmtDur(ms){
   if (ms == null || isNaN(ms)) return '—';
-  const totalMin = Math.round(Math.abs(ms) / 60000);
-  const h = Math.floor(totalMin / 60), m = totalMin % 60;
-  return h > 0 ? (h + 'h ' + m + 'm') : (m + 'm');
+  const min = Math.round(Math.abs(ms) / 60000), h = Math.floor(min / 60), m = min % 60;
+  return h ? h + 'h ' + m + 'm' : m + 'm';
+}
+function fmtTime(iso){ return iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '?'; }
+function fmtDay(iso){
+  if (!iso) return 'No date';
+  const d = new Date(iso), now = new Date(), y = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString([], opts);
+}
+// Same rule as the boat cards: no boat name means the model is the name.
+function boatInfo(boatId){
+  const boat = (DATA.boats || []).find(b => b.boatId === boatId);
+  if (!boat) return { name: 'No boat', sub: '' };
+  const cust = (DATA.customers || []).find(c => c.customerId === boat.customerId);
+  const named = String(boat.boatName || '').trim();
+  return { name: named || boat.model || 'Boat', sub: [named ? boat.model : '', cust ? cust.name : ''].filter(Boolean).join(' · ') };
 }
 
-// ======================= search =======================
-function matches(task, q){
-  if (!q) return false;
-  const hay = [
-    task.name,
-    task.workOrder,
-    boatLabel(task.boatId)
-  ].filter(Boolean).join(' ').toLowerCase();
-  return hay.includes(q);
-}
-function renderResults(){
-  const q = document.getElementById('taskSearch').value.trim().toLowerCase();
-  const wrap = document.getElementById('resultsWrap');
-  if (!q){
-    wrap.innerHTML = '<div class="col-empty">Start typing a boat, customer, task, or work order to find a task\'s history.</div>';
-    return;
-  }
-  const found = ALL_TASKS.filter(t => matches(t, q)).slice(0, 25);
-  if (found.length === 0){
-    wrap.innerHTML = '<div class="col-empty">No tasks match "' + esc(q) + '".</div>';
-    return;
-  }
-  wrap.innerHTML = '<div class="result-list">' + found.map((t, idx) => {
-    const statusClass = t.status === 'active' ? 'status-active' : (t.status === 'paused' ? 'status-paused' : 'status-done');
-    const statusLabel = t.status === 'active' ? 'Active' : (t.status === 'paused' ? 'Paused' : 'Done');
-    return '<div class="result-card ' + statusClass + '" data-idx="' + idx + '">' +
-      '<div class="result-card-top">' +
-        '<div><div class="result-task">' + esc(t.name || '(unnamed task)') + '</div>' +
-        '<div class="result-boat">' + esc(boatLabel(t.boatId)) + (t.workOrder ? ' · WO ' + esc(t.workOrder) : '') + '</div></div>' +
-        '<span class="result-badge ' + statusClass + '">' + statusLabel + '</span>' +
-      '</div>' +
-      '<div class="result-meta">Accumulated: ' + fmtDur(Number(t.accumulatedMs) || 0) + '</div>' +
-    '</div>';
-  }).join('') + '</div>';
-
-  wrap.querySelectorAll('.result-card').forEach(el => {
-    el.addEventListener('click', () => openTaskDetail(found[parseInt(el.dataset.idx, 10)]));
+// ======================= sessions from the Event Log =======================
+// Phones and the shop tablet log clockIn/clockOut, one clock per person.
+// Older entries (and the office) log start/resume then pause/complete on the
+// task's single clock. Both become the same list of sessions.
+function buildSessions(events, task){
+  const sessions = [], marks = [], open = {};
+  const session = (who, from, to, ms) => {
+    const wall = from && to ? new Date(to) - new Date(from) : null;
+    sessions.push({ who, from, to, ms,
+      missing: wall != null && wall - ms > GAP_THRESHOLD_MS ? wall - ms : 0,
+      long: ms > LONG_SESSION_MS });
+  };
+  events.forEach(e => {
+    const who = e.employee || '';
+    const credited = Math.max(0, (Number(e.accumulatedMsAfter) || 0) - (Number(e.accumulatedMsBefore) || 0));
+    if (e.action === 'clockIn') open['p:' + who] = e;
+    else if (e.action === 'clockOut'){
+      const s = open['p:' + who]; delete open['p:' + who];
+      if (s || credited) session(who, s && s.timestamp, e.timestamp, credited);
+    }
+    else if (e.action === 'start' || e.action === 'resume') open.task = e;
+    else if (e.action === 'pause' || e.action === 'complete' || e.action === 'flag'){
+      const s = open.task; delete open.task;
+      if (s || credited) session((s && s.employee) || who, s && s.timestamp, e.timestamp, credited);
+      if (e.action !== 'pause') marks.push({ at: e.timestamp, text: (e.action === 'complete' ? 'Finished' : 'Flagged') + (who ? ' by ' + who : '') });
+    }
+    else {
+      const label = { add: 'Added', delete: 'Deleted', undo: 'Reopened', archive: 'Archived', unflag: 'Unflagged' }[e.action] || e.action;
+      marks.push({ at: e.timestamp, text: label + (who ? ' by ' + who : '') + (e.note ? ' — ' + e.note : '') });
+    }
   });
+  // Clocks with no stop: running now, or never stopped.
+  Object.keys(open).forEach(k => sessions.push({ who: open[k].employee || '', from: open[k].timestamp, to: '', ms: null,
+    running: task.status === 'active', stuck: task.status !== 'active' }));
+  return { sessions, marks };
 }
-document.getElementById('taskSearch').addEventListener('input', renderResults);
 
-// ======================= detail popup: full task timeline =======================
-// Same rendering approach the old lost-time.html's openFlagDetail() used,
-// minus the flag-specific pair highlighting (there's no single flagged
-// pair here -- this can be any task), keeping the inline gap-highlighting
-// since it's useful context regardless of whether the task was ever
-// formally flagged.
-document.getElementById('detailCloseBtn').addEventListener('click', ()=> document.getElementById('detailOverlay').classList.remove('show'));
-function openTaskDetail(task){
-  const taskEvents = EVENTS.filter(e => e.taskId === task.taskId).sort((a,b) => String(a.timestamp).localeCompare(String(b.timestamp)));
-  document.getElementById('detailTitle').textContent = task.name || '(unnamed task)';
-  document.getElementById('detailSub').textContent = boatLabel(task.boatId) + (task.workOrder ? ' · WO ' + task.workOrder : '') + ' · full history for this task';
+function buildItems(events){
+  const byTask = {};
+  events.forEach(e => { (byTask[e.taskId] = byTask[e.taskId] || []).push(e); });
+  const seen = {};
+  // Completed first: a task that was just finished can briefly be in both lists.
+  return (DATA.completedTasks || []).concat(DATA.tasks || []).filter(t => !seen[t.taskId] && (seen[t.taskId] = 1)).map(t => {
+    const ev = (byTask[t.taskId] || []).slice().sort((a,b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+    const built = buildSessions(ev, t);
+    const last = ev.length ? String(ev[ev.length - 1].timestamp) : String(t.completedAt || t.createdAt || '');
+    // Completed Tasks has a blank header in column J, so read either key.
+    const total = Number(t.accumulatedMs) || Number(t['']) || 0;
+    const people = [];
+    built.sessions.map(s => s.who).concat(t.employee || []).forEach(n => String(n || '').split(',').forEach(x => { x = x.trim(); if (x && people.indexOf(x) === -1) people.push(x); }));
+    const boat = boatInfo(t.boatId);
+    return { task: t, boat, total, people, last, sessions: built.sessions, marks: built.marks,
+      done: t.status === 'done',
+      check: built.sessions.some(s => s.missing || s.long || s.stuck),
+      hay: [t.name, t.workOrder, boat.name, boat.sub, people.join(' ')].filter(Boolean).join(' ').toLowerCase() };
+  }).sort((a,b) => b.last.localeCompare(a.last));
+}
 
-  const rows = taskEvents.map((e, i) => {
-    const creditedMs = (Number(e.accumulatedMsAfter) || 0) - (Number(e.accumulatedMsBefore) || 0);
-    let detailLine = '';
-    if (e.action === 'pause' || e.action === 'complete' || e.action === 'flag'){
-      detailLine = 'Credited ' + fmtDur(creditedMs) + ' this segment · total now ' + fmtDur(Number(e.accumulatedMsAfter) || 0);
-    } else if (e.action === 'start' || e.action === 'resume'){
-      detailLine = 'Total before this: ' + fmtDur(Number(e.accumulatedMsBefore) || 0);
-    } else if (e.action === 'add'){
-      detailLine = 'Task added' + (e.note ? ' — ' + e.note : '');
-    } else if (e.action === 'delete'){
-      detailLine = 'Task deleted' + (e.note ? ' — ' + e.note : '');
-    } else if (e.note){
-      detailLine = e.note;
-    }
-    let gapHtml = '';
-    const next = taskEvents[i + 1];
-    if (next && (e.action === 'start' || e.action === 'resume') && (next.action === 'pause' || next.action === 'complete' || next.action === 'flag')){
-      const wallMs = new Date(next.timestamp).getTime() - new Date(e.timestamp).getTime();
-      const nextCredited = (Number(next.accumulatedMsAfter) || 0) - (Number(next.accumulatedMsBefore) || 0);
-      const gapMs = wallMs - nextCredited;
-      if (gapMs > GAP_THRESHOLD_MS){
-        gapHtml = '<div class="timeline-gap">' + fmtDur(gapMs) + ' unaccounted for before the next entry</div>';
-      }
-    }
-    return '<div class="timeline-row">' +
-      '<div class="timeline-action">' + esc(e.action) + (e.employee ? ' — ' + esc(e.employee) : '') + '</div>' +
-      '<div class="timeline-time">' + esc(fmtDT(e.timestamp)) + '</div>' +
-      (detailLine ? '<div class="timeline-detail">' + esc(detailLine) + '</div>' : '') +
-    '</div>' + gapHtml;
+// ======================= list =======================
+const FILTERS = [['all', 'All', () => true], ['open', 'Open', i => !i.done], ['done', 'Finished', i => i.done], ['check', 'Check time', i => i.check]];
+function pills(i){
+  const p = [];
+  if (i.task.status === 'active') p.push('<span class="pill run">Running</span>');
+  else if (i.task.status === 'paused') p.push('<span class="pill">Paused</span>');
+  else if (i.done) p.push('<span class="pill done">Finished</span>');
+  if (i.check) p.push('<span class="pill warn">Check time</span>');
+  if (i.task.workOrder) p.push('<span class="pill">WO ' + esc(i.task.workOrder) + '</span>');
+  return p.join('');
+}
+function render(){
+  const words = document.getElementById('taskSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matched = ITEMS.filter(i => words.every(w => i.hay.indexOf(w) !== -1));
+  document.getElementById('chips').innerHTML = FILTERS.map(f => '<button class="chip' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + ' · ' + matched.filter(f[2]).length + '</button>').join('');
+  const found = matched.filter(FILTERS.find(f => f[0] === filter)[2]);
+  let day = '';
+  const html = found.slice(0, limit).map(i => {
+    const d = fmtDay(i.last), head = d !== day ? '<div class="day">' + esc(day = d) + '</div>' : '';
+    return head + '<button class="card" data-id="' + esc(i.task.taskId) + '">' +
+      '<div class="card-top"><div><b>' + esc(i.task.name || '(unnamed task)') + '</b>' +
+      '<small>' + [i.boat.name, i.boat.sub].filter(Boolean).map(esc).join(' · ') + '</small>' +
+      (i.people.length ? '<small>' + esc(i.people.join(', ')) + '</small>' : '') + '</div>' +
+      '<span class="time">' + (i.total ? fmtDur(i.total) : '') + '</span></div>' +
+      '<div class="pills">' + pills(i) + '</div></button>';
   }).join('');
+  document.getElementById('resultsWrap').innerHTML = found.length
+    ? html + (found.length > limit ? '<button class="more" id="moreBtn">Show more · ' + (found.length - limit) + ' left</button>' : '')
+    : '<div class="col-empty">No tasks match.</div>';
+}
+document.getElementById('taskSearch').addEventListener('input', () => { limit = PAGE_SIZE; if (DATA) render(); });
+document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ filter = b.dataset.f; limit = PAGE_SIZE; render(); } });
+document.getElementById('resultsWrap').addEventListener('click', e => {
+  if (e.target.id === 'moreBtn'){ limit += PAGE_SIZE; render(); return; }
+  const c = e.target.closest('.card');
+  if (c) openDetail(ITEMS.find(i => i.task.taskId === c.dataset.id));
+});
 
-  document.getElementById('detailTimeline').innerHTML = rows || '<div class="col-empty">No log entries found for this task.</div>';
-  document.getElementById('detailOverlay').classList.add('show');
+// ======================= one task =======================
+const overlay = document.getElementById('detailOverlay');
+document.getElementById('detailCloseBtn').addEventListener('click', ()=> overlay.classList.remove('show'));
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('show'); });
+function openDetail(i){
+  document.getElementById('detailTitle').textContent = i.task.name || '(unnamed task)';
+  document.getElementById('detailSub').textContent = [i.boat.name, i.boat.sub, i.task.workOrder ? 'WO ' + i.task.workOrder : ''].filter(Boolean).join(' · ');
+  const per = {};
+  i.sessions.forEach(s => { if (s.ms) per[s.who || 'Unknown'] = (per[s.who || 'Unknown'] || 0) + s.ms; });
+  const totals = '<div class="totals"><div class="tot all"><span>Total time</span><span>' + fmtDur(i.total) + '</span></div>' +
+    Object.keys(per).map(n => '<div class="tot"><span>' + esc(n) + '</span><span>' + fmtDur(per[n]) + '</span></div>').join('') + '</div>';
+  const rows = i.sessions.map(s => ({ at: s.to || s.from, s })).concat(i.marks.map(m => ({ at: m.at, m })))
+    .sort((a,b) => String(a.at).localeCompare(String(b.at)));
+  let day = '';
+  const body = rows.map(r => {
+    const d = fmtDay(r.at), head = d !== day ? '<div class="day">' + esc(day = d) + '</div>' : '';
+    if (r.m) return head + '<div class="row mark">' + esc(fmtTime(r.at)) + ' · ' + esc(r.m.text) + '</div>';
+    const s = r.s;
+    const flag = s.missing ? fmtDur(s.missing) + ' missing' : s.long ? 'Long stretch. Was the clock left on?' : s.stuck ? 'Never stopped' : '';
+    // A session that ran past midnight shows the day it started.
+    const fromDay = s.from && s.to && fmtDay(s.from) !== fmtDay(s.to) ? fmtDay(s.from) + ' ' : '';
+    return head + '<div class="row"><div><b>' + esc(s.who || 'Unknown') + '</b>' +
+      '<small>' + esc(fromDay + fmtTime(s.from)) + ' to ' + (s.to ? esc(fmtTime(s.to)) : s.running ? 'now' : '?') + '</small>' +
+      (flag ? '<small class="flag">' + esc(flag) + '</small>' : '') + '</div>' +
+      '<span class="time">' + (s.ms != null ? fmtDur(s.ms) : s.running ? 'Running' : '—') + '</span></div>';
+  }).join('');
+  document.getElementById('detailBody').innerHTML = totals + (body || '<div class="col-empty">Nothing logged for this task.</div>');
+  overlay.classList.add('show');
 }
 
 // ======================= boot =======================
 async function boot(){
+  let events;
   try{
-    // Fetched sequentially, not via Promise.all -- concurrent requests to
-    // this same Apps Script web app were observed to contend with each
-    // other (getAll stalling 15-20s+ behind getEventLog) under load,
-    // apparently from Apps Script serializing simultaneous invocations.
-    // One after another is slightly slower in the best case but doesn't
-    // have that stall risk.
+    // One after the other on purpose: run together, getAll was seen to stall
+    // 15-20s+ behind getEventLog.
     const allRes = await fetch(crewUrl_('getAll'));
-    DATA = await allRes.json();
-    if (DATA.authRequired) crewKeyRejected_();
-    if (DATA.error) throw new Error(DATA.error);
+    const all = await allRes.json();
+    if (all.authRequired) crewKeyRejected_();
+    if (all.error) throw new Error(all.error);
     const logRes = await fetch(crewUrl_('getEventLog'));
     const logJson = await logRes.json();
     if (logJson.authRequired) crewKeyRejected_();
     if (logJson.error) throw new Error(logJson.error);
-    EVENTS = logJson.events || [];
+    DATA = all;
+    events = logJson.events || [];
   } catch(err){
     document.getElementById('resultsWrap').innerHTML = '<div class="col-empty">Could not load: ' + esc(err && err.message ? err.message : err) + '</div>';
     return;
   }
-  ALL_TASKS = (DATA.tasks || []).concat(DATA.completedTasks || []);
-  renderResults();
+  ITEMS = buildItems(events);
+  render();
 }
 boot();
 </script>
