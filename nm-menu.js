@@ -23,6 +23,7 @@
   '.nm-lab{font-size:13px;color:#b8cde6}' +
   '.nm-name{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
   '.nm-sw{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid #b8cde6;background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}' +
+  '.nm-sec{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b8cde6;margin:8px 8px}' +
   '.nm-list{display:flex;flex-direction:column;border-radius:20px;background:#16365c;overflow:hidden;margin-bottom:24px}' +
   '.nm-item{display:flex;align-items:center;gap:16px;min-height:64px;padding:0 16px;color:#fff;text-decoration:none;font-size:17px;font-weight:600}' +
   '.nm-item+.nm-item{border-top:1px solid rgba(255,255,255,.1)}' +
@@ -52,7 +53,7 @@
     '<nav class="nm-list">' + item('index.html', HOUSE, 'Home') +
     '</nav><nav class="nm-list">' +
       item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('board.html?parts', LIST, 'Parts Catalogue') + item('task-history.html', CLOCK, 'Task History') +
-    '</nav><nav class="nm-list">' +
+    '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
       item('admin.html', OFFICE, 'Office (Admin Login)') +
     '</nav></div>';
