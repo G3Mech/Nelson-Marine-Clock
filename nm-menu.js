@@ -55,7 +55,7 @@
       item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('task-history.html', CLOCK, 'Task History') +
     '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
-      item('board.html?parts', LIST, 'Parts') +
+      item('board.html?parts', LIST, 'Parts Catalog') +
       item('admin.html', OFFICE, 'Office (Admin Login)') +
     '</nav></div>';
   ov.className = 'nm-menu'; ov.innerHTML = html;
