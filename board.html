@@ -1127,7 +1127,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221500';
+const BUILD_VERSION = '202612221600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1261,8 +1261,15 @@ async function postToSheet(action, body){
   } catch(networkErr){
     const e = new Error(networkErr.message || 'Network error'); e.isNetworkError = true; throw e;
   }
-  const json = await res.json();
-  if (json && json.error){
+  // An answer that isn't our own JSON (a Google error page, a reply cut off by a
+  // weak signal) says nothing about whether the save happened: flagged so
+  // flushQueue keeps the tap and tries again instead of dropping it.
+  let json = null;
+  try{ json = await res.json(); } catch(_){}
+  if (!json || typeof json !== 'object'){
+    const e = new Error('The marina system gave an unreadable answer'); e.isGarbled = true; throw e;
+  }
+  if (json.error){
     const e = new Error(json.error);
     // Wrong/missing crew passcode: nothing ran. Flagged separately so
     // flushQueue keeps the action queued instead of dropping it.
@@ -1279,6 +1286,11 @@ async function postToSheet(action, body){
   }
   return json;
 }
+// How long a waiting change is kept when the server keeps answering "busy" or
+// something unreadable. Long enough to ride out an outage or a night with the
+// phone in a drawer; the limit only exists so one bad item can't block every
+// later tap forever.
+const HOLD_LIMIT_MS = 24 * 60 * 60 * 1000;
 let flushing = false;
 // BUG THIS FIXES: an employee could tap Start on this board, have that
 // request hit lock contention (several devices clocking in within the
@@ -1295,7 +1307,7 @@ let flushing = false;
 // mismatch completely. Hours later, Pause would finally reach a server
 // that had no record this task was ever started, and correctly compute
 // zero elapsed time. The fix is two-sided: this function keeps a
-// transient failure in the queue and retries it (see maxAttempts below)
+// transient failure in the queue and retries it (see HOLD_LIMIT_MS above)
 // instead of discarding it, and staleOverrideWatchdog() elsewhere in
 // this file stops trusting an unconfirmed override after a couple of
 // minutes and warns visibly rather than silently masking a mismatch for
@@ -1308,8 +1320,11 @@ async function flushQueue(){
       const q = loadQueue();
       if (q.length === 0) break;
       const item = q[0];
+      // One id per change, saved with it, so the server can tell a repeat
+      // (the first answer got lost) from a new change. See doPost in Code.gs.
+      if (!item.opId){ item.opId = 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); q[0].opId = item.opId; saveQueue(q); }
       try{
-        const result = await postToSheet(item.action, item.body);
+        const result = await postToSheet(item.action, Object.assign({ opId: item.opId }, item.body));
         if (item.action === 'addTask' && item.tempId && result && result.id){
           reconcileTempTaskId(item.tempId, result.id);
         }
@@ -1367,20 +1382,16 @@ async function flushQueue(){
         const remaining = loadQueue(); remaining.shift(); saveQueue(remaining);
       } catch(err){
         if (err.isAuthError || err.isNetworkError){ break; }
-        if (err.isTransientError){
-          // Never attempted server-side -- leave it at the front of the
-          // queue so the next flush (retryTick below, or the next
-          // enqueue call) tries it again. Capped at 8 attempts (roughly
-          // 4 minutes of retrying at the 30s retry interval) purely as a
-          // last-resort safety valve against a genuinely stuck item
-          // spinning forever; staleOverrideWatchdog will have already
-          // surfaced a visible warning well before that cap is reached.
-          item.attempts = (item.attempts || 0) + 1;
-          if (item.attempts < 8){
-            const requeued = loadQueue(); requeued[0] = item; saveQueue(requeued);
-            break;
-          }
-          console.warn('Giving up on a queued action after repeated "system busy" errors:', item, err.message);
+        if (err.isTransientError || err.isGarbled){
+          // Busy (never attempted) or no readable answer (nobody knows): leave
+          // it at the front of the queue and try again on the next flush.
+          // Changed in place, not replaced: a tempId may have been added to
+          // the saved copy since this one was read.
+          const held = loadQueue();
+          if (held[0] && !held[0].heldSince){ held[0].heldSince = Date.now(); saveQueue(held); }
+          if (!held[0] || Date.now() - held[0].heldSince < HOLD_LIMIT_MS) break;
+          console.warn('Giving up on a queued action after a day of failed tries:', item, err.message);
+          notifyActionFailed_(item);
         } else {
           console.warn('Dropping a queued action the server rejected:', item, err.message);
           notifyActionFailed_(item);
@@ -2969,7 +2980,7 @@ function updateStatusBar(){
     statusText.textContent = waiting ? 'Syncing…' : 'Online';
   }
 }
-window.addEventListener('online', () => { updateStatusBar(); if (typeof refreshData === 'function') refreshData(); });
+window.addEventListener('online', () => { updateStatusBar(); flushQueue(); if (typeof refreshData === 'function') refreshData(); });
 window.addEventListener('offline', updateStatusBar);
 
 // ======================= stale-override watchdog =======================
@@ -2995,6 +3006,12 @@ function staleOverrideWatchdog(){
     return setAt && (now - setAt) > STALE_OVERRIDE_MS;
   });
   if (staleIds.length === 0){
+    const head = loadQueue()[0];
+    if (head && head.heldSince && now - head.heldSince > STALE_OVERRIDE_MS){
+      textEl.textContent = 'The marina system isn\'t answering properly. Your changes are kept here and will keep trying.';
+      strip.classList.add('show');
+      return;
+    }
     strip.classList.remove('show');
     return;
   }
@@ -3114,12 +3131,13 @@ function refreshData(){
   return refreshing_;
 }
 async function refreshData_(){
+  const wasOk = lastFetchOk;
   try{
     const res = await fetch(crewUrl_('getAll') + (DATA_VER_ && DATA ? '&since=' + encodeURIComponent(DATA_VER_) : ''));
     const json = await res.json();
     if (json.authRequired) crewKeyRejected_();
     if (json.error) throw new Error(json.error);
-    if (json.unchanged){ lastFetchOk = true; lastFetchAt = Date.now(); updateStatusBar(); return; }
+    if (json.unchanged){ lastFetchOk = true; lastFetchAt = Date.now(); updateStatusBar(); if (!wasOk) flushQueue(); return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
     applyPendingLocs_(json);
@@ -3127,6 +3145,7 @@ async function refreshData_(){
     cacheData();
     lastFetchOk = true;
     lastFetchAt = Date.now();
+    if (!wasOk) flushQueue();   // signal is back: send what's waiting now
   } catch (e){
     console.warn('Shop Mode: could not refresh from the sheet:', e);
     lastFetchOk = false;
@@ -4349,7 +4368,7 @@ if (PARTS_ONLY_){
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221500'; sc.setAttribute('data-current', 'board.html?parts');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221600'; sc.setAttribute('data-current', 'board.html?parts');
   sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
   document.body.appendChild(sc);
 }
