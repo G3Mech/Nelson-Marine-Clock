@@ -1127,7 +1127,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221400';
+const BUILD_VERSION = '202612221500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4349,7 +4349,7 @@ if (PARTS_ONLY_){
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221400'; sc.setAttribute('data-current', 'board.html?parts');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221500'; sc.setAttribute('data-current', 'board.html?parts');
   sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
   document.body.appendChild(sc);
 }
