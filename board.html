@@ -524,6 +524,14 @@
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
   .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
+  .od-row{ position:relative; }
+  .od-placed{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px; background:#1f6b3a; color:#fff; font-size:20px; font-weight:800; animation:odWipe .28s cubic-bezier(.2,.8,.2,1); }
+  .od-placed svg{ animation:drPop .4s .12s both; } .od-placed path{ stroke-dasharray:26; animation:odDraw .35s .16s both; }
+  .od-row.fresh{ animation:odFresh 1.6s ease-out; }
+  @keyframes odWipe{ from{ clip-path:inset(0 0 0 100%); } to{ clip-path:inset(0); } }
+  @keyframes odDraw{ from{ stroke-dashoffset:26; } to{ stroke-dashoffset:0; } }
+  @keyframes odFresh{ from{ background:#cfead8; } to{ background:#fff; } }
+  @media (prefers-reduced-motion: reduce){ .od-placed, .od-placed svg, .od-placed path, .od-row.fresh{ animation:none; } }
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @media (min-width:1200px){
@@ -1268,6 +1276,8 @@ function tone(ctx, freq, startAt, dur){
 }
 function playStartSound(){ tone(getCtx(), 880, getCtx().currentTime, 0.16); }
 function playPauseSound(){ tone(getCtx(), 550, getCtx().currentTime, 0.16); }
+// A part was ordered: four quick rising notes, the last one held.
+function playOrderedSound(){ try{ const ctx = getCtx(); [784, 1047, 1319, 1568].forEach((f, i) => tone(ctx, f, ctx.currentTime + i * 0.085, i === 3 ? 0.32 : 0.1)); } catch(e){} }
 function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14); tone(ctx,440,ctx.currentTime+0.13,0.20); }
 
 const statusDot = document.getElementById('statusDot');
@@ -4261,6 +4271,7 @@ sbAddPart = function(boatId){
   function kind(b){
     const c = b.classList, txt = (b.textContent || '').trim().toLowerCase();
     if (c.contains('tc-done')) return 'open';                                                                    // Done now opens the review; the finish sound plays on submit
+    if (c.contains('od-ordered')) return null;                                         // plays its own sound once the order is saved
     if (c.contains('tc-pause') || c.contains('tc-resume')) return null;               // timer cards: own sounds
     if (c.contains('sb-act')) return /^reopen/.test(txt) ? 'reopen' : null;                                                                       // Start / Resume / Join / Done: own sounds
     if (c.contains('name-btn')) return 'pick';
@@ -4349,6 +4360,19 @@ function ptReceive_(id){
 }
 function ptUnreceive_(id){ ptPutOrder_(id, { status: 'ordered' }, { status: 'ordered' }); }
 function ptUnorder_(id){ ptPutOrder_(id, { status: 'toorder' }, { status: 'toorder' }); }
+// Something already ordered: back to the list (a wrong tap, or order it elsewhere) or off it for good.
+function ptCancelOrder(id){
+  const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
+  const f = ptForName_(o), k = jsArg(id);
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Cancel this order?</div><div class="sbp-sub">' + esc(o.partName) + ' · ' + esc(ptQty_(o)) + ' · ' + esc(f.boat) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+    '<p style="margin:0;font-size:16px">This only changes the list here. If the supplier already has the order, cancel it with them too.</p>' +
+    '<div class="sbp-actions" style="flex-wrap:wrap"><button class="sbp-cancel" onclick="ptCloseOv();ptUnorder_(' + k + ')">Put back on To order</button><button class="sbp-save" onclick="ptCloseOv();ptDropOrder_(' + k + ')">Cancel order</button></div></div></div>');
+}
+function ptDropOrder_(id){
+  const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
+  ptPutOrder_(id, { status: 'cancelled' }, { status: 'cancelled' });
+  ptToast_('Order cancelled: ' + o.partName);
+}
 function ptCancel_(id){
   const o = ptOrders_().find(x => x.orderId === id); if (!o || !confirm('Take ' + o.partName + ' off the order list?')) return;
   ptPutOrder_(id, { status: 'cancelled' }, { status: 'cancelled' });
@@ -4519,7 +4543,7 @@ function ptRenderOrders(){
   document.getElementById('ptOrders').innerHTML = '<div class="panel-title">To order <span class="count">' + want.length + '</span></div>' +
     (want.length ? want.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancel_(' + jsArg(o.orderId) + ')">Remove</button>')).join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
     '<div class="panel-title" style="margin-top:20px">On the way <span class="count">' + way.length + '</span></div>' +
-    (way.length ? way.map(o => card(o, '<button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on the way.</div>') +
+    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on the way.</div>') +
     (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '');
 }
 
@@ -4545,6 +4569,7 @@ function odPriceOf_(o){ const d = OD.draft[o.orderId]; if (d && d.price !== unde
 function odSetDraft(id, k, v){ (OD.draft[id] = OD.draft[id] || {})[k] = v; }
 function odRender(){
   const v = document.getElementById('odBody');
+  if (OD.playing) return; // an Ordered animation is running; it redraws when it ends
   const f = document.activeElement; if (f && f.tagName === 'INPUT' && v.contains(f)){ OD.dirty = true; return; }
   OD.dirty = false;
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
@@ -4562,13 +4587,13 @@ function odRender(){
       '<label><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</label>' +
       '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">' +
       '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
-      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Link' : 'Paste link') + '</button><button class="od-b" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
+      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Link' : 'Paste link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ',this)">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
       (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
-    return '<div class="od-row wait">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
+    return '<div class="od-row wait' + (OD.fresh === o.orderId ? ' fresh' : '') + '">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
       ? '<span class="od-ok" style="align-self:center">&#10003; In stock' + (o.status === 'held' ? ', held for ' + esc(ptForName_(o).boat) : '') + '</span><button class="od-b" onclick="ptUnreceive_(' + id + ')">Undo</button>'
-      : '<button class="od-b" onclick="ptUnorder_(' + id + ')">Not ordered</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
+      : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
   v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><button class="sbp-chip' + (OD.ownWin ? ' on' : '') + '" aria-pressed="' + OD.ownWin + '" onclick="odOwnWin()">Use a second window for supplier pages</button></div>' +
     (OD.blocked ? '<div class="pt-note">Chrome blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '') +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
@@ -4611,7 +4636,7 @@ function odSaveLink(id){
   ptPend_('part:' + ptKey_(o), { partName: o.partName, link: url });
   ptPutOrder_(id, { link: url }, { link: url });
 }
-function odOrdered(id){
+function odOrdered(id, btn){
   const o = odFind_(id); if (!o) return;
   const price = odPriceOf_(o).replace(/[$,\s]/g, ''), d = OD.draft[id] || {}, qty = d.qty !== undefined ? Number(d.qty) : Number(o.quantity) || 1;
   if (price && !(Number(price) > 0)){ alert('Enter the price as a number, like 12.50.'); return; }
@@ -4620,6 +4645,19 @@ function odOrdered(id){
   delete OD.draft[id]; delete OD.link[id]; delete OD.opened[id];
   const body = { status: 'ordered', quantity: qty };
   if (price) body.listPrice = price;
+  playOrderedSound();
+  // The order is saved right away. Only the redraw waits for the row to show its
+  // check and fold away; then the part lights up under Waiting to arrive.
+  const row = btn && btn.closest('.od-row');
+  if (row && row.animate){
+    OD.playing = (OD.playing || 0) + 1;
+    const ok = document.createElement('div'); ok.className = 'od-placed';
+    ok.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg><span>Ordered</span>';
+    row.appendChild(ok); row.style.overflow = 'hidden';
+    const h = row.offsetHeight + 'px';
+    row.animate([{ height: h, opacity: 1 }, { height: '0px', minHeight: '0px', paddingTop: 0, paddingBottom: 0, opacity: 0 }], { delay: 750, duration: 250, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => { OD.playing--; OD.fresh = id; render(); OD.fresh = ''; }, 1020);
+  }
   ptPutOrder_(id, body, body);
 }
 function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
