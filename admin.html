@@ -905,11 +905,32 @@ function loadBoatLocations_(force){
   return boatLocsLoading;
 }
 // Office moves (slip chart, new work order) go into the same log as the crew's.
-function logOfficeMove_(boatId, key){
+// `from` is where the boat was: a slip id, a spot (locType), or nothing.
+function logOfficeMove_(boatId, key, from){
+  const wasAt = isSlipKey_(from) ? 'slip:' + from : (LOC_NAME_[from] || LAND_NAME_[from]) ? from : 'none';
   const isSlip = key && key !== '__yard__' && !LOC_NAME_[key] && !LAND_NAME_[key];
-  const row = { boatId, where: placeName_(key), type: isSlip ? 'slip' : (key === '__yard__' ? 'land' : key), slipId: isSlip ? key : '', employee: 'Office', at: new Date().toISOString() };
+  const row = { boatId, where: placeName_(key), type: (isSlip ? 'slip' : (key === '__yard__' ? 'land' : key)) + '@' + wasAt, slipId: isSlip ? key : '', employee: 'Office', at: new Date().toISOString() };
   if (BOAT_LOCS) BOAT_LOCS.push(row);
   return crewPost_('logBoatLocation', row).catch(() => {});
+}
+// The history records where a boat settled. Moves less than 5 minutes apart
+// count as one: only the last shows, and none if the boat ended up back where it
+// started. The Sheet keeps every move.
+const SETTLE_MS_ = 5 * 60 * 1000;
+function visibleMoves_(rows){
+  const byBoat = {};
+  rows.slice().sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(r => {
+    const bursts = byBoat[r.boatId] || (byBoat[r.boatId] = []), burst = bursts[bursts.length - 1];
+    if (burst && Date.parse(r.at) - Date.parse(burst[burst.length - 1].at) <= SETTLE_MS_) burst.push(r);
+    else bursts.push([r]);
+  });
+  const out = [];
+  Object.keys(byBoat).forEach(id => byBoat[id].forEach(burst => {
+    const last = burst[burst.length - 1], type = String(last.type || '').split('@')[0];
+    const to = type === 'slip' ? 'slip:' + last.slipId : (!type || type === 'land') ? 'none' : type;
+    if (String(burst[0].type || '').split('@')[1] !== to) out.push(last);
+  }));
+  return out;
 }
 function fmtWhen_(iso){
   const d = new Date(iso); if (isNaN(d)) return '';
@@ -1088,7 +1109,7 @@ function renderBoatHistory_(){
   const el = document.getElementById('bpHistory');
   if (!el || !openBoatId) return;
   if (BOAT_LOCS === null){ el.innerHTML = '<div class="loading">Loading…</div>'; return; }
-  const rows = BOAT_LOCS.filter(r => r.boatId === openBoatId).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const rows = visibleMoves_(BOAT_LOCS.filter(r => r.boatId === openBoatId)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   if (rows.length === 0){ el.innerHTML = '<div class="empty-note">No moves recorded yet. It is now at <b>' + esc(boatWhere_(openBoatId)) + '</b>.</div>'; return; }
   el.innerHTML = rows.slice(0, 60).map((r, i) => historyItem_(r, i === 0)).join('');
 }
@@ -1097,7 +1118,7 @@ function historyItem_(r, isNow, showBoat){
   return '<div class="hist-item' + (isNow ? ' now' : '') + '"><div class="hist-rail"><span class="hist-dot"></span><span class="hist-line"></span></div>' +
     '<div class="hist-body"><div class="hist-top">' +
       (d ? '<a href="#" onclick="openBoat(' + jsArg(r.boatId) + ');return false;">' + esc(d.boatName || d.model || '—') + '</a> to ' : '') +
-      pinHtml_(r.where || placeName_(r.slipId || r.type)) +
+      pinHtml_(r.where || placeName_(r.slipId || String(r.type || '').split('@')[0])) +
       '<span class="when">' + esc(fmtWhen_(r.at)) + '</span></div>' +
     '<div class="hist-who">' + esc(r.employee || '') + (d && d.customerName ? ' · ' + esc(d.customerName) : '') + '</div></div></div>';
 }
@@ -1253,7 +1274,7 @@ async function officeMoveTo_(boatId, key){
       await run('adminUpdateBoat', { id: boatId, locType: key });
     }
     savedPendingLoc_(boatId);
-    logOfficeMove_(boatId, isSlip ? slipId : key);
+    logOfficeMove_(boatId, isSlip ? slipId : key, cur ? cur.slipId : hadLoc);
   } catch (e) { dropPendingLoc_(boatId); DATA_VERSION = ''; mmSnd_('no'); alert('Could not move the boat: ' + (e && e.message ? e.message : e)); }
   await loadAll();
 }
@@ -1324,12 +1345,12 @@ function renderMoves(){
   if (!document.getElementById('panel-moves').classList.contains('show')) return;
   if (BOAT_LOCS === null){ el.innerHTML = '<div class="empty-note">Could not load the moves. Press Refresh to try again.</div>'; return; }
   const q = (document.getElementById('movesSearch').value || '').trim().toLowerCase();
-  const rows = BOAT_LOCS.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).filter(r => {
+  const rows = visibleMoves_(BOAT_LOCS).sort((a, b) => String(b.at).localeCompare(String(a.at))).filter(r => {
     if (!q) return true;
     const d = describeBoat(boatById(r.boatId));
     return (d.customerName + ' ' + d.model + ' ' + d.boatName + ' ' + (r.where || '') + ' ' + (r.employee || '')).toLowerCase().includes(q);
   });
-  el.innerHTML = rows.length === 0 ? '<div class="empty-note">' + (BOAT_LOCS.length ? 'No moves match.' : 'No moves recorded yet. They show here once a tech finishes a move, haul or launch, or the office moves a boat.') + '</div>'
+  el.innerHTML = rows.length === 0 ? '<div class="empty-note">' + (q && BOAT_LOCS.length ? 'No moves match.' : 'No moves recorded yet. They show here once a tech finishes a move, haul or launch, or the office moves a boat.') + '</div>'
     : rows.slice(0, 200).map(r => historyItem_(r, false, true)).join('');
 }
 
@@ -1346,7 +1367,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612221200';
+const BUILD_VERSION = '202612221310';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1797,7 +1818,7 @@ function assignedSlip_(){
   const boatId = document.getElementById('assignBoatSelect').value;
   if (!boatId || boatId === '__new__') return '';
   if (boatOriginalLocation && isSlipKey_(boatOriginalLocation)) return boatOriginalLocation;
-  const hist = (BOAT_LOCS || []).filter(r => r.boatId === boatId && r.slipId && isSlipKey_(r.slipId))
+  const hist = visibleMoves_(BOAT_LOCS || []).filter(r => r.boatId === boatId && r.slipId && isSlipKey_(r.slipId))
     .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
   return hist.length ? hist[0].slipId : '';
 }
@@ -2347,6 +2368,7 @@ async function confirmAssign(){
       boatId = res.id;
     }
 
+    const wasType = (boatById(boatId) || {}).locType;
     const result = await run('adminAssignWorkOrder', { locationId, boatId, workOrder, tasks });
     if (result && result.error){
       alert('Could not post this work order: ' + result.error);
@@ -2360,7 +2382,7 @@ async function confirmAssign(){
     if ((boatNow ? (boatNow.locType || '') : '') !== wantType || !boatNow){
       await run('adminUpdateBoat', { id: boatId, locType: wantType });
     }
-    if (fromLoc !== rawLoc) logOfficeMove_(boatId, rawLoc);
+    if (fromLoc !== rawLoc) logOfficeMove_(boatId, rawLoc, isSlipKey_(fromLoc) ? fromLoc : wasType);
 
     ['newCustName','newCustPhone','newCustPhoneType','newCustEmail','newCustAddress','newBoatModel','newBoatName','newBoatLoa','assignWO','assignCustomerSearch'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('assignCustomerSearch').placeholder = 'Search customers…';
@@ -3398,14 +3420,14 @@ async function moveBoatUI(fromLocId, toLocId){
   const from = DATA.locations.find(l => l.slipId === fromLocId), boatId = from && from.boatId;
   const res = await run('adminMoveBoat', { fromLocationId: fromLocId, toLocationId: toLocId });
   if (res && res.error){ alert(res.error); return; }
-  if (boatId) logOfficeMove_(boatId, toLocId);
+  if (boatId) logOfficeMove_(boatId, toLocId, fromLocId);
   await loadAll();
 }
 async function clearSlipUI(locId){
   const from = DATA.locations.find(l => l.slipId === locId), boatId = from && from.boatId;
   const res = await run('adminClearSlip', { locationId: locId });
   if (res && res.error){ alert(res.error); return; }
-  if (boatId) logOfficeMove_(boatId, '__yard__');
+  if (boatId) logOfficeMove_(boatId, '__yard__', locId);
   await loadAll();
 }
 async function placeBoatInSlipUI(boatId, toLocId){
@@ -3414,7 +3436,7 @@ async function placeBoatInSlipUI(boatId, toLocId){
   // A boat in a slip is no longer on stands or in the lift well.
   const b = boatById(boatId);
   if (b && b.locType) await run('adminUpdateBoat', { id: boatId, locType: '' });
-  logOfficeMove_(boatId, toLocId);
+  logOfficeMove_(boatId, toLocId, b && b.locType);
   await loadAll();
 }
 // A typed slip: its crew name (B4) or its number in the Sheet.
