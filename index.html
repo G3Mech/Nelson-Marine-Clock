@@ -120,6 +120,8 @@
   .pad-task svg{ flex-shrink:0; }
   .pad-task span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .pad-task.none{ color:var(--muted); }
+  .pt-job{ height:44px; }
+  .pt-job b{ flex-shrink:0; margin-left:4px; font-weight:600; color:var(--panel); text-decoration:underline; }
   .timing-tag{ font-size:13px; font-weight:600; letter-spacing:.08em; color:var(--blue); flex-shrink:0; font-variant-numeric:tabular-nums; }
   .add-row{ width:100%; height:48px; margin-top:8px; border-radius:12px; border:2px dashed var(--line); background:none; color:var(--muted); font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
 
@@ -853,7 +855,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612222255';
+const BUILD_VERSION = '202612222315';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1579,7 +1581,7 @@ async function refreshData_(){
     if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
-    applyPendingLocs_(json);
+    applyPendingLocs_(json); applyQueuedParts_(json);
     reconcilePendingMoves_(json);
     applyQueuedClocks_(json);
     DATA = json;
@@ -1591,7 +1593,7 @@ async function refreshData_(){
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     // Keep what's already on screen: it holds this phone's own waiting
     // clock taps, which the saved copy from the last good refresh doesn't.
-    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); DATA = cached; } }
+    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
@@ -3300,6 +3302,7 @@ function partsSheetHtml_(){
   // on focus used to swallow the first tap on iPhones).
   if (s.view === 'search'){ s.view = 'main'; s.searching = true; }
   if (s.view === 'new') return partsNewHtml_();
+  if (s.jobFor) return partJobPickerHtml_();
   const boatId = currentProfileBoatId;
   const linkTask = linkTaskForBoat_(boatId);
   const boatParts = (DATA.parts || []).filter(p => p.boatId === boatId).sort((a,b)=> (b.loggedAt||'').localeCompare(a.loggedAt||''));
@@ -3307,14 +3310,7 @@ function partsSheetHtml_(){
   const current = linkTask
     ? boatParts.filter(p => p.taskId === linkTask.taskId)
     : boatParts.filter(p => p.loggedAt && new Date(p.loggedAt).toDateString() === today);
-  const currentKeys = new Set(current.map(partKey_));
-  const seen = new Set();
-  const before = boatParts.filter(p => {
-    if (current.indexOf(p) !== -1) return false;
-    const k = partKey_(p);
-    if (currentKeys.has(k) || seen.has(k)) return false;
-    seen.add(k); return true;
-  }).slice(0, 10);
+  const before = boatParts.filter(p => current.indexOf(p) === -1);
   const heading = linkTask ? ic_(I_.clock, 14, 2.25) + esc(linkTask.name) + ' · ' + current.length : 'Added today · ' + current.length;
   return sheetHead_('Parts · ' + boatParts.length, s.ret ? { back: 'openConfirmDone(' + jsArg(s.ret) + ')' } : null) +
     '<div class="pt-wrap'+(s.searching ? ' searching' : '')+'" id="ptWrap"><div class="pt-top">' + partsSearchBar_(!!s.searching) +
@@ -3324,12 +3320,55 @@ function partsSheetHtml_(){
     '<div><span class="label">'+heading+'</span>' +
       (current.length ? current.map(partRowEditable_).join('') : '<div class="empty">Nothing yet. Search or scan to add a part.</div>') +
     '</div>' +
-    (before.length ? '<div class="boxed"><span class="label">Used on this boat before</span>' +
+    (before.length ? '<div class="boxed"><span class="label">Already on this boat · ' + before.length + '</span>' +
       before.map(p => {
         const q = parseQty_(p.quantity);
-        return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), p.quantity ? esc(qtyStr_(q.n, q.unit)) : ''].filter(Boolean).join(' · ')+'</div></div>' +
-          '<button class="plus-btn" aria-label="Add '+esc(p.partName)+'" onclick="addPartFrom_('+jsArg(p.partId)+')">'+ic_(I_.plus, 18, 2.5)+'</button></div>';
+        return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), p.quantity ? esc(qtyStr_(q.n, q.unit)) : ''].filter(Boolean).join(' · ')+'</div>'+partJobBtn_(p)+'</div>' +
+          '<button class="plus-btn" aria-label="Add '+esc(p.partName)+' again" onclick="addPartFrom_('+jsArg(p.partId)+')">'+ic_(I_.plus, 18, 2.5)+'</button>' +
+          '<button class="x-btn" aria-label="Remove '+esc(p.partName)+'" onclick="removePart_('+jsArg(p.partId)+')">'+ic_(I_.x, 16, 2.25)+'</button></div>';
       }).join('') + '</div>' : '') + '</div></div>';
+}
+// ---- which job a logged part is on: tap the job under the part to change it ----
+function partJobBtn_(p){
+  const id = String(p.partId), job = noteJob_(p.taskId), name = job ? esc(job.name) : p.taskId ? 'Another job' : 'No job';
+  // Still being saved: it can be moved once the Sheet has given it an id.
+  if (id.indexOf('temp_') === 0) return '<div class="pad-task none"><span>'+name+'</span></div>';
+  return '<button class="pad-task pt-job'+(job ? '' : ' none')+'" aria-label="On '+name+', change job" onclick="pickPartJob_('+jsArg(id)+')"><span>'+name+'</span><b>Change</b></button>';
+}
+function pickPartJob_(partId){ currentSheet_.jobFor = partId; renderSheet_(); sheetEl_.scrollTop = 0; }
+function partJobPickerHtml_(){
+  const p = (DATA.parts || []).find(x => x.partId === currentSheet_.jobFor);
+  if (!p){ currentSheet_.jobFor = null; return partsSheetHtml_(); }
+  const cur = p.taskId || '', jobs = noteJobs_(p.boatId), ok = t => t.taskId === cur || !isMoveTask_(t);
+  const row = (id, name, sub) => '<button class="done-row" aria-pressed="'+(id === cur)+'" onclick="setPartJob_('+jsArg(id)+')"><span class="check">'+(id === cur ? ic_(I_.check, 18, 2.5) : '<span style="display:inline-block;width:18px"></span>')+'</span>' +
+    '<span class="grow">'+esc(name)+'</span><span class="date">'+esc(sub)+'</span></button>';
+  const open = jobs.open.filter(ok), done = jobs.done.filter(ok);
+  return sheetHead_('Which job is it for?', { back: 'pickPartJob_(null)' }) + '<div><div class="sub" style="font-size:15px;color:var(--muted);margin-bottom:8px">'+esc(p.partName)+'</div>' +
+    row('', 'No job, just this boat', '') +
+    (open.length ? '<span class="label">Open</span>' + open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
+    (done.length ? '<span class="label">Completed</span>' + done.map(t => row(t.taskId, t.name, fmtDay(t.completedAt))).join('') : '') + '</div>';
+}
+function setPartJob_(taskId){
+  const p = (DATA.parts || []).find(x => x.partId === currentSheet_.jobFor);
+  currentSheet_.jobFor = null;
+  if (p && (p.taskId || '') !== taskId){
+    const open = taskId && findTaskById(taskId), job = noteJob_(taskId), boat = boatById(p.boatId);
+    p.taskId = taskId; p.workOrder = String((taskId ? job && job.workOrder : boat && boat.currentWorkOrder) || '');
+    enqueue('updatePart', { partId: p.partId, taskId });
+    // The Sheet only looks up the work order for open jobs, and blanks it for a
+    // finished job or no job, which would drop the part off the bill. Send it too.
+    if (!open && p.workOrder) enqueue('updatePart', { partId: p.partId, workOrder: p.workOrder });
+    toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(p.partName) + (job ? ' moved to ' + esc(job.name) : ' is on the boat, no job') + '</span>');
+  }
+  renderSheet_(); renderBoatProfile();
+}
+// A refresh that lands before a part change is sent must not undo it on screen.
+function applyQueuedParts_(json){
+  loadQueue().forEach(item => {
+    if (item.action !== 'updatePart') return;
+    const p = (json.parts || []).find(x => x.partId === item.body.partId);
+    if (p) ['taskId', 'workOrder', 'quantity'].forEach(k => { if (item.body[k] !== undefined) p[k] = item.body[k]; });
+  });
 }
 function partNewLabel_(){ const q = (currentSheet_.query || '').trim(); return q ? 'New part "' + esc(q.length > 24 ? q.slice(0, 24) + '…' : q) + '"' : 'New part'; }
 function partSearchCancel_(){
@@ -3365,7 +3404,7 @@ function partRowStatic_(p){
 function partRowEditable_(p){
   const q = parseQty_(p.quantity);
   const id = jsArg(p.partId);
-  return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), esc(p.employee)].filter(Boolean).join(' · ')+'</div></div>' +
+  return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), esc(p.employee)].filter(Boolean).join(' · ')+'</div>'+partJobBtn_(p)+'</div>' +
     '<div class="stepper"><button class="step" aria-label="Less" onclick="bumpPart_('+id+', -1)">'+ic_(I_.minus, 18, 2.5)+'</button>' +
     '<span class="step-val">'+esc(String(q.n))+' <small>'+esc(q.unit)+'</small></span>' +
     '<button class="step" aria-label="More" onclick="bumpPart_('+id+', 1)">'+ic_(I_.plus, 18, 2.5)+'</button></div>' +
@@ -3762,7 +3801,7 @@ function boot(){
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   // Ask the server and start the timers first, so a drawing problem with
   // the saved copy can never stop the page from connecting.
-  if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); DATA = cached; }
+  if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; }
   refreshData().then(() => {
     try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); }
     // The names arrive with the data: fill in the picker if it's already up.
