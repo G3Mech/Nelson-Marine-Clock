@@ -846,7 +846,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221600';
+const BUILD_VERSION = '202612221700';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1043,7 +1043,7 @@ function keep_(key, v){
 function saveQueue(q){ keep_(QUEUE_KEY, q); }
 function enqueue(action, body){
   const q = loadQueue();
-  q.push({ action, body });
+  q.push({ action, body, tapAt: new Date().toISOString() });
   saveQueue(q);
   flushQueue();
 }
@@ -1140,7 +1140,7 @@ async function flushQueue(){
       // (the first answer got lost) from a new change. See doPost in Code.gs.
       if (!item.opId){ item.opId = 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); q[0].opId = item.opId; saveQueue(q); }
       try{
-        const result = await postToSheet(item.action, Object.assign({ opId: item.opId }, item.body));
+        const result = await postToSheet(item.action, Object.assign({ opId: item.opId, tapAt: item.tapAt }, item.body));
         if (item.action === 'addTask' && item.tempId && result && result.id){
           reconcileTempTaskId(item.tempId, result.id);
         }
@@ -3424,7 +3424,7 @@ document.getElementById('scanInput').addEventListener('change', async (e) => {
 // never gets matched back to the temp id. The beta tags it first.
 function enqueueWithTemp_(action, body, tempId){
   const q = loadQueue();
-  q.push({ action, body, tempId });
+  q.push({ action, body, tempId, tapAt: new Date().toISOString() });
   saveQueue(q);
   flushQueue();
 }
