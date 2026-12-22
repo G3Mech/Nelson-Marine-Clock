@@ -163,7 +163,17 @@
   .sheet.full{ overflow:hidden; }
   .sheet.full > .pad{ flex:1 1 0; min-height:96px; display:flex; flex-direction:column; }
   .sheet.full .pad-top{ flex-shrink:0; }
-  .sheet.full .pad-body{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background-attachment:local; }
+  .sheet.full .pad-body{ flex:1; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  .sheet.full .pad-paper{ min-height:100%; }
+  /* Notes pop-up: tighter spacing below the pad so more of it shows. */
+  .sheet.full{ gap:12px; padding-bottom:calc(16px + env(safe-area-inset-bottom)); touch-action:pan-y; }
+  .sheet.full > .grab{ margin-bottom:-16px; }
+  .sheet.full .composer{ height:72px; min-height:72px; flex-shrink:0; resize:none; }
+  .sheet.full > .btn{ height:56px; }
+  .sheet.full .chip-row{ flex-wrap:nowrap; }
+  .sheet.full .chip-row .chip{ min-width:0; padding:0 12px; white-space:nowrap; }
+  .sheet.full .chip-row .chip svg, .sheet.full .chip-row .chip:last-child{ flex-shrink:0; }
+  .sheet.full .chip span{ overflow:hidden; text-overflow:ellipsis; }
   html:has(.overlay.show), body:has(.overlay.show), html:has(.dn-ov.show), body:has(.dn-ov.show){ overflow:hidden; }
   .sheet{ width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow-y:auto; background:var(--white); border-radius:24px 24px 0 0; padding:12px 24px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:24px; box-shadow:0 -8px 32px rgba(11,26,43,.25); }
   .grab, .sheet-head{ touch-action:none; cursor:grab; }
@@ -245,7 +255,9 @@
   /* notepad */
   .pad{ border-radius:12px; overflow:hidden; border:1px solid var(--brass); }
   .pad-top{ height:12px; background:var(--panel); }
-  .pad-body{ background-color:var(--note); background-image:linear-gradient(90deg, transparent 39px, var(--margin) 39px, var(--margin) 41px, transparent 41px), repeating-linear-gradient(transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px); padding:0 16px 32px 56px; }
+  .pad-body{ background-color:var(--note); }
+  /* The lines are painted on the scrolling content itself, so they move exactly with the text. */
+  .pad-paper{ background-image:linear-gradient(90deg, transparent 39px, var(--margin) 39px, var(--margin) 41px, transparent 41px), repeating-linear-gradient(transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px); padding:0 16px 32px 56px; overflow:hidden; }
   .pad-note{ padding-top:32px; }
   .pad-meta{ display:flex; align-items:center; gap:8px; height:32px; }
   .initial{ width:28px; height:28px; border-radius:50%; background:var(--panel); color:var(--white); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-left:-46px; margin-right:6px; flex-shrink:0; }
@@ -564,7 +576,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612212130"></script>
+<script src="slip-chart.js?v=202612220230"></script>
 </head>
 <body>
 <div class="app">
@@ -808,7 +820,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612212130';
+const BUILD_VERSION = '202612220230';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2863,7 +2875,7 @@ function noteOptionsHtml_(){
   const linkTask = linkTaskForBoat_(currentProfileBoatId);
   const linked = linkTask && currentSheet_.linkTask !== false;
   return '<div class="chip-row">' +
-    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" aria-pressed="'+!!linked+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to '+esc(linkTask.name)+'</button>' : '') +
+    (linkTask ? '<button class="chip'+(linked ? ' on' : '')+'" aria-pressed="'+!!linked+'" onclick="currentSheet_.linkTask='+(linked ? 'false' : 'true')+';renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'<span>Pin to '+esc(linkTask.name)+'</span></button>' : '') +
     '<button class="chip'+(currentSheet_.pin ? ' on' : '')+'" aria-pressed="'+!!currentSheet_.pin+'" onclick="currentSheet_.pin=!currentSheet_.pin;renderSheet_()">'+ic_(I_.pin, 14, 2.25)+'Pin to boat</button></div>';
 }
 async function togglePin_(noteId){
@@ -2892,9 +2904,9 @@ function notesSheetHtml_(){
         (task ? '<div class="pad-task">'+ic_(I_.clock, 12, 2.25)+esc(task.name)+'</div>' : '') + '</div>';
     }).join('') : '<div class="pad-empty">No notes yet.</div>';
   return sheetHead_('Notes · ' + notes.length) +
-    '<div class="pad"><div class="pad-top"></div><div class="pad-body">'+pad+'</div></div>' +
-    '<div class="field"><span class="label">New note</span>' +
-      '<textarea class="composer" id="noteInput" placeholder="• Write a note…" oninput="currentSheet_.draft=this.value">'+esc(draft)+'</textarea>' +
+    '<div class="pad"><div class="pad-top"></div><div class="pad-body"><div class="pad-paper">'+pad+'</div></div></div>' +
+    '<div class="field">' +
+      '<textarea class="composer" id="noteInput" aria-label="New note" placeholder="• Write a note…" oninput="currentSheet_.draft=this.value">'+esc(draft)+'</textarea>' +
       (clocksOn_() ? noteOptionsHtml_() : '') + '</div>' +
     '<button class="btn navy" id="noteSaveBtn" onclick="addNoteBeta_()">Add note</button>';
 }
