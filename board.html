@@ -27,6 +27,7 @@
     font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--paper); color:var(--ink);
     display:flex; flex-direction:column; height:100vh; width:100vw;
+    height:100dvh; /* 100vh runs under a tablet or phone browser's own bars and hides the bottom of the page */
   }
 
   header{
@@ -498,7 +499,8 @@
   .pt-unit{ min-height:48px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:16px; padding:0 10px; }
   .pt-tools{ display:flex; gap:12px; align-items:flex-start; } .pt-tools .pt-search{ flex:1; min-width:0; }
   .pt-newbtn{ min-height:60px; padding:0 20px; border:0; border-radius:14px; background:var(--navy); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; white-space:nowrap; }
-  #ptSend{ position:sticky; bottom:-28px; z-index:5; }
+  #ptSend{ position:sticky; bottom:calc(-28px + env(safe-area-inset-bottom, 0px)); z-index:5; } /* sits 12px up: the page has 40px of padding below */
+  .pc #ptSend{ bottom:12px; }
   .pt-send{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:16px 0 0; padding:12px 16px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 -4px 20px rgba(11,26,43,.12); font-size:16px; font-weight:600; }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
@@ -1182,7 +1184,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221900';
+const BUILD_VERSION = '202612222000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4112,8 +4114,9 @@ const sbp = { boatId: '', taskId: '', q: '', form: null, qty: {} };
 const UNITS_ = ['ea', 'qt', 'gal', 'ft', 'in'];
 // Jobs that never need parts (until job types exist with a "uses parts" setting).
 function noParts_(t){ return /\b(wash|wash[- ]?down|clean|cleaning|polish|wax|detail|buff)/i.test(String(t.name || '')); }
+// Hauls, launches and moves never take parts, so they aren't offered at all.
 function partTasks_(boatId){
-  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done');
+  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done' && !isMoveTask_(t));
   const ok = open.filter(t => !noParts_(t));
   return ok.length ? ok : open;
 }
@@ -4442,7 +4445,7 @@ function ptRenderFor(){
 }
 function ptForList_(){
   const term = PT.forQ.trim().toLowerCase();
-  const jobsOf = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done');
+  const jobsOf = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !isMoveTask_(t));
   // Boats with open jobs, plus the test boat (last). A search looks through every
   // boat, because the job can be added right here.
   const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || (!testView_ && (term || jobsOf(b).length)))
@@ -4450,15 +4453,16 @@ function ptForList_(){
     .sort((a, b) => (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || !jobsOf(a).length - !jobsOf(b).length || workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder) || 0);
   document.getElementById('ptForList').innerHTML = boats.slice(0, 60).map(b => {
     const cust = customerById(b.customerId), jobs = jobsOf(b), open = PT.forBoat === b.boatId || boats.length === 1, id = jsArg(b.boatId);
-    return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.forBoat=' + (open ? "''" : id) + ';ptForList_()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model || 'Test boat') + '</div><div class="sb-sub">' + [b.boatId === TEST_BOAT_ ? 'Test boat' : '', b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : '', jobs.length ? jobs.length + (jobs.length === 1 ? ' job' : ' jobs') : 'No open jobs'].filter(Boolean).join(' · ') + '</div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
+    return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.forBoat=' + (open ? "''" : id) + ';ptForList_()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model || 'Test boat') + '</div><div class="sb-sub">' + [b.boatId === TEST_BOAT_ ? 'Test boat' : '', b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : '', jobs.length ? jobs.length + (jobs.length === 1 ? ' job' : ' jobs') : 'No jobs yet'].filter(Boolean).join(' · ') + '</div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
       (open ? '<div class="pt-jobs">' + jobs.map(t => '<div class="sbp-row"><div class="grow"><b>' + esc(t.name) + '</b></div><button class="sbp-add" onclick="ptSetFor(' + jsArg(t.taskId) + ')">Pick</button></div>').join('') +
         '<div class="pt-newjob"><input id="ptNewJob" placeholder="New job name" aria-label="New job name" autocomplete="off" onkeydown="if(event.key===\'Enter\')ptAddJob(' + id + ')"><button class="sbp-add" onclick="ptAddJob(' + id + ')">Add job</button></div></div>' : '') + '</div>';
-  }).join('') + (term ? (boats.length ? '' : '<div class="empty-note">No boats match.</div>') : '<div class="sb-sub">Search to find a boat with no open jobs.</div>');
+  }).join('') + (term ? (boats.length ? '' : '<div class="empty-note">No boats match.</div>') : '<div class="sb-sub">Search to find any other boat.</div>');
 }
 // Make the job on the spot and pick it. If that boat already has it open, pick that one.
 function ptAddJob(boatId){
   const input = document.getElementById('ptNewJob'), name = input.value.trim();
   if (!name){ input.focus(); return; }
+  if (isMoveTask_({ name })){ alert('Parts can\'t go on a haul, launch or move. Name the job the part is for.'); return; }
   const same = DATA.tasks.find(t => t.boatId === boatId && t.status !== 'done' && String(t.name).trim().toLowerCase() === name.toLowerCase());
   ptSetFor(same ? same.taskId : addJob_(boatId, name, 0));
 }
@@ -4681,7 +4685,7 @@ if (PARTS_ONLY_){
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221900'; sc.setAttribute('data-current', 'board.html?parts');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612222000'; sc.setAttribute('data-current', 'board.html?parts');
   sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
   document.body.appendChild(sc);
 }
