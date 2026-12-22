@@ -457,8 +457,8 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612220730">
-<script src="slip-chart.js?v=202612220730"></script>
+<link rel="stylesheet" href="slip-chart.css?v=202612220745">
+<script src="slip-chart.js?v=202612220745"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1142,7 +1142,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 6', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 7', row: 26, col: 13, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '8', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 9', row: 28, col: 13, w: 6, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 10', row: 29, col: 18, w: 1, h: 22 }, { cls: 'mm-dock v', label: 'Dock 11', row: 31, col: 3, w: 1, h: 20 },
-{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 47, col: 20, w: 2, h: 4 },
+{ cls: 'mm-lbl office', label: 'Office', row: 30, col: 19, w: 2, h: 2 }, { cls: 'mm-lbl crane', label: 'Crane', row: 47, col: 20, w: 2, h: 3 },
   { cls: 'mm-dock', label: 'Dock 12', row: 50, col: 4, w: 14, h: 1 }
 ];
 const MM_ROWS_ = 50;
@@ -1344,7 +1344,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612220730';
+const BUILD_VERSION = '202612220745';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
