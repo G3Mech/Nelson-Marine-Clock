@@ -503,7 +503,9 @@
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
   .pt-note{ padding:16px; border:1px solid var(--brass); border-radius:14px; background:var(--brass-tint); color:var(--brass-ink); font-size:16px; }
   .pt-link{ color:var(--blue); font-weight:700; }
-  .od{ max-width:1400px; margin:0 auto; padding:20px; display:flex; flex-direction:column; gap:20px; }
+  .pc{ display:flex; flex-direction:column; gap:28px; padding:20px; }
+  .pc .od{ order:-1; }
+  .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   .od-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:var(--muted); }
   .od-bar .sbp-chip{ min-height:44px; }
   .od-sec{ background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
@@ -520,11 +522,21 @@
   .od-link{ grid-column:1 / -1; display:flex; gap:8px; } .od-link input{ flex:1; }
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
-  @media (max-width:980px){
-    .od-row, .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .od-btns{ grid-column:1 / -1; justify-content:stretch; } .od-btns .od-b:not(.x){ flex:1; }
+  @media (min-width:1200px){
+    body.parts-only.orders-only .parts-view{ overflow:hidden; padding:0; }
+    .pc{ display:grid; grid-template-columns:minmax(380px,2fr) minmax(0,3.6fr); gap:0; padding:0; height:100%; }
+    .pc .od{ order:0; } .pc > div{ min-height:0; overflow:auto; padding:20px; }
+    .pc .pt-main{ border-right:1px solid var(--line); } .pc #ptSend{ bottom:-12px; }
+    .pc .pt-row{ flex-wrap:wrap; } .pc .pt-row .grow{ flex:1 1 calc(100% - 190px); } .pc .pt-stock{ order:1; } .pc .pt-badge{ order:2; } .pc .pt-jobbtn{ flex-basis:140px; }
+  }
+  @container (max-width:980px){
+    .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px 110px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
+  }
+  @container (max-width:620px){
+    .od-row, .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .od-btns{ grid-column:1 / -1; } .od-btns .od-b:not(.x){ flex:1; min-width:0; }
   }
   @media (max-width:700px){
-    .od{ padding:12px; } .od-row, .od-row.wait{ padding:12px; } .od-b{ padding:0 8px; font-size:14px; }
+    .od-row, .od-row.wait{ padding:12px; } .od-b{ padding:0 8px; font-size:14px; }
     .pt-tools{ flex-direction:column; gap:0; align-items:stretch; } .pt-newbtn{ min-height:52px; margin-bottom:12px; }
     .pt-send button{ padding:0 18px; } .po-title{ display:none; }
   }
@@ -748,7 +760,7 @@
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
 <style id="partsOnlyCss">
-  /* board.html?parts: the parts catalogue on its own page (menu > Parts Catalogue). Phone, tablet and PC. */
+  /* board.html?parts: the parts catalogue on its own page (menu > Switch Mode > Parts). Phone, tablet and PC. */
   .po-menu-btn{ display:none; }
   .parts-only .tab-bar, .parts-only .sub-tab-bar, .parts-only #mainView, .parts-only #slipChartView, .parts-only .header-search,
   .parts-only #testBoatBtn, .parts-only #whoamiBtn, .parts-only .brand .sub{ display:none !important; }
@@ -1173,9 +1185,12 @@ const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= ve
 
 let DATA = null;
 // board.html?parts is the parts catalogue on its own (replaced view.html).
-// board.html?orders is the shop PC's order page. Both hide the rest of the Shop.
-const ORDERS_ONLY_ = new URLSearchParams(location.search).has('orders');
-const PARTS_ONLY_ = ORDERS_ONLY_ || new URLSearchParams(location.search).has('parts');
+// On a computer with a mouse it also takes in the order list and arrivals (the shop
+// PC's page); phones and tablets get the catalogue with Send to PC. ?orders opens the
+// PC layout on any device.
+const PARTS_PC_ = new URLSearchParams(location.search).has('orders') ||
+  (new URLSearchParams(location.search).has('parts') && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+const PARTS_ONLY_ = PARTS_PC_ || new URLSearchParams(location.search).has('parts');
 let lastFetchOk = null;
 let lastFetchAt = null;
 let currentEmployee = null;
@@ -3095,7 +3110,7 @@ async function checkForStaleBuild_(){
   } catch(e){ /* offline or GitHub unreachable -- not evidence either way */ }
 }
 document.getElementById('buildStaleReloadBtn').addEventListener('click', () => {
-  window.location.href = window.location.pathname + (ORDERS_ONLY_ ? '?orders&v=' : PARTS_ONLY_ ? '?parts&v=' : '?v=') + Date.now();
+  window.location.href = window.location.pathname + (new URLSearchParams(location.search).has('orders') ? '?orders&v=' : PARTS_ONLY_ ? '?parts&v=' : '?v=') + Date.now();
 });
 checkForStaleBuild_();
 setInterval(checkForStaleBuild_, 5 * 60000);
@@ -4261,7 +4276,7 @@ sbAddPart = function(boatId){
 // ======================= Parts tab: catalogue, order list, inventory =======================
 // Orders and inventory live in the Sheet (Part Orders and Parts Inventory tabs), so
 // every device sees the same list: pick parts here for a job, Send to PC, order them
-// on board.html?orders, mark them received, and Done on the job puts them on the boat.
+// on the shop PC's page, mark them received, and Done on the job puts them on the boat.
 const PT = { q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], lastFor: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
 function ptKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
 // False until the Sheet's code has the shared list (older Code.gs).
@@ -4312,6 +4327,7 @@ function ptPutOrder_(id, patch, body){
   ptPend_(id, patch);
   enqueue('setPartOrder', Object.assign({ orderId: id, employee: currentEmployee || '' }, body));
   ptRender();
+  setTimeout(refreshData, 1500); // stock is counted by the Sheet; show it soon after
 }
 function ptReceive_(id){
   const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
@@ -4344,10 +4360,18 @@ function ptCatalog_(){
 function ptAgo_(t){ const d = Math.floor((Date.now() - new Date(t).getTime()) / 86400000); return !(d > 0) ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
 function ptJobName_(p){ const t = findTaskById(p.taskId) || (DATA.completedTasks || []).find(x => x.taskId === p.taskId); const b = boatById(p.boatId); return (b ? (b.boatName || b.model) : '') + (t ? ' · ' + t.name : ''); }
 function ptRender(){
-  if (ORDERS_ONLY_){ odRender(); return; }
   const v = document.getElementById('partsView');
-  if (!v.dataset.pt){ v.dataset.pt = '1'; v.innerHTML = '<div class="pt"><div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search the catalogue" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div><div class="pt-side"><div id="ptOrders"></div></div></div><div class="overlay" id="ptOverlay" style="display:none"></div>'; document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); }); }
-  ptRenderCat(); ptRenderOrders();
+  if (!v.dataset.pt){
+    v.dataset.pt = '1';
+    const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search the catalogue" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
+    // The shop PC gets everything on one page: the catalogue beside (or, on a tall
+    // screen, under) the parts to order and the parts on their way.
+    v.innerHTML = (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
+    // A refresh mid-typing would wipe the box, so it waits until they leave it.
+    if (PARTS_PC_) document.getElementById('odBody').addEventListener('focusout', () => setTimeout(() => { if (OD.dirty) odRender(); }, 300));
+  }
+  ptRenderCat(); if (PARTS_PC_) odRender(); else ptRenderOrders();
 }
 function ptRenderCat(){
   const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_();
@@ -4364,12 +4388,12 @@ function ptRenderCat(){
       '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small></div>' +
       (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
       (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' on the way</span>' : '') +
-      (ptShared_() ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (c.held ? ', ' + c.held + ' held' : '') + '</small></div>' : '') + '</div>' +
+      (ptShared_() ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
         '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
       (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info"><span>In stock</span><div class="sbp-step"><button onclick="ptCount(' + k + ',-1)" aria-label="One less in stock">&minus;</button><span>' + c.stock + '</span><button onclick="ptCount(' + k + ',1)" aria-label="One more in stock">+</button></div>' +
-          (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer">Supplier page</a>' : '<span>No link yet</span>') + '</div>' : '') +
+          (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href);odRender()}">Supplier page</a>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
   }).join('') || '<div class="empty-note">No parts match.</div>');
@@ -4385,7 +4409,7 @@ function ptToggle(key){
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
 function ptRenderSend(){
   const n = Object.keys(PT.sel).length;
-  document.getElementById('ptSend').innerHTML = n ? '<div class="pt-send"><span>' + n + (n === 1 ? ' part' : ' parts') + ' selected</span><button onclick="ptSendPicked()">Send ' + (n > 1 ? n + ' ' : '') + 'to PC</button></div>' : '';
+  document.getElementById('ptSend').innerHTML = n ? '<div class="pt-send"><span>' + n + (n === 1 ? ' part' : ' parts') + ' selected</span><button onclick="ptSendPicked()">' + (PARTS_PC_ ? 'Add ' + (n > 1 ? n + ' ' : '') + 'to order' : 'Send ' + (n > 1 ? n + ' ' : '') + 'to PC') + '</button></div>' : '';
 }
 function ptSendPicked(){
   const cat = ptCatalog_(), keys = Object.keys(PT.sel).filter(k => cat.some(c => c.key === k));
@@ -4397,7 +4421,7 @@ function ptSendPicked(){
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
   enqueue('requestParts', { items, employee: currentEmployee || '' });
   PT.sel = {}; PT.extra = []; ptRender();
-  ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + ' on the shop PC list');
+  ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
 function ptPickFor(key){ PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
@@ -4466,24 +4490,19 @@ function ptRenderOrders(){
     (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '');
 }
 
-// ======================= board.html?orders: the shop PC's order page =======================
+// ======================= Orders and arrivals on the shop PC's page =======================
 const OD = { draft: {}, link: {}, opened: {}, win: null, ownWin: (function(){ try{ return localStorage.getItem('nmb_order_window') === '1'; } catch(e){ return false; } })() };
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
 function odLinkOf_(o){ const i = ptInventory_()[ptKey_(o)]; return ptWeb_(o.link) || ptWeb_(i && i.link); }
 function odPriceOf_(o){ const d = OD.draft[o.orderId]; if (d && d.price !== undefined) return d.price; if (o.listPrice) return String(o.listPrice); const i = ptInventory_()[ptKey_(o)]; return String((i && i.listPrice) || ''); }
 function odSetDraft(id, k, v){ (OD.draft[id] = OD.draft[id] || {})[k] = v; }
 function odRender(){
-  const v = document.getElementById('partsView');
-  if (!v.dataset.pt){
-    v.dataset.pt = '1'; v.innerHTML = '<div class="od" id="odBody"></div><div class="overlay" id="ptOverlay" style="display:none"></div>';
-    // A refresh mid-typing would wipe the box, so it waits until they leave it.
-    v.addEventListener('focusout', () => setTimeout(() => { if (OD.dirty) odRender(); }, 300));
-  }
+  const v = document.getElementById('odBody');
   const f = document.activeElement; if (f && f.tagName === 'INPUT' && v.contains(f)){ OD.dirty = true; return; }
   OD.dirty = false;
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const today = all.filter(o => ptHere_(o) && (!o.receivedAt || Date.now() - new Date(o.receivedAt).getTime() < 86400000));
-  document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Order Parts';
+  document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts';
   // One group per website, so everything from one place is ordered together.
   const groups = {};
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
@@ -4503,12 +4522,11 @@ function odRender(){
     return '<div class="od-row wait">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
       ? '<span class="od-ok" style="align-self:center">&#10003; In stock' + (o.status === 'held' ? ', held for ' + esc(ptForName_(o).boat) : '') + '</span><button class="od-b" onclick="ptUnreceive_(' + id + ')">Undo</button>'
       : '<button class="od-b" onclick="ptUnorder_(' + id + ')">Not ordered</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
-  document.getElementById('odBody').innerHTML = (ptShared_() ? '' : '<div class="pt-note">Ordering turns on once the new Code.gs is in the Sheet.</div>') +
-    '<div class="od-bar"><a class="pt-link" href="board.html?parts">Parts catalogue</a><button class="sbp-chip' + (OD.ownWin ? ' on' : '') + '" aria-pressed="' + OD.ownWin + '" onclick="odOwnWin()">Use a second window for supplier pages</button></div>' +
+  v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><button class="sbp-chip' + (OD.ownWin ? ' on' : '') + '" aria-pressed="' + OD.ownWin + '" onclick="odOwnWin()">Use a second window for supplier pages</button></div>' +
     (OD.blocked ? '<div class="pt-note">Chrome blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '') +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && !OD.ownWin ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
-      : ptShared_() ? '<div class="empty-note">Nothing to order. Parts sent from the tablet or a phone show up here on their own.</div>' : '') +
+      : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts in the catalogue here, or send them from the tablet or a phone.</div>' : '') +
     (way.length || today.length ? '<section class="od-sec"><div class="od-head wait"><h2>Waiting to arrive · ' + way.length + '</h2></div>' + way.concat(today).map(wait).join('') + '</section>' : '');
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
@@ -4625,15 +4643,15 @@ function ptToast_(msg){
 renderPartsTab = function(){ ptRender(); };
 
 if (PARTS_ONLY_){
-  document.title = ORDERS_ONLY_ ? 'Inlet — Order Parts' : 'Inlet — Parts Catalogue';
-  document.getElementById('poTitle').textContent = ORDERS_ONLY_ ? 'Order Parts' : 'Parts Catalogue';
+  document.title = 'Inlet — Parts';
+  document.getElementById('poTitle').textContent = 'Parts';
   // Left open in the background on the PC: catch up the moment someone comes back to it.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
-  document.body.classList.add('parts-only');
+  document.body.classList.add('parts-only'); if (PARTS_PC_) document.body.classList.add('orders-only');
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221800'; sc.setAttribute('data-current', ORDERS_ONLY_ ? 'board.html?orders' : 'board.html?parts');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221800'; sc.setAttribute('data-current', 'board.html?parts');
   sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
   document.body.appendChild(sc);
 }
