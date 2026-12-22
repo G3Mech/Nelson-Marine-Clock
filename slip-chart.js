@@ -1,11 +1,11 @@
 // Shared slip chart scenery: water behind the docks, grey rocks on the land side.
 // Pages call nmSlipScenery_() and put the result first inside the .slip-chart-canvas.marina element.
 // Coordinates are in map cells: x = column, y = row (the map is 50 columns x 21 rows).
-// Column widths must match grid-template-columns in board, admin and index (and the turned one in index).
+// Column widths must match the grid templates in slip-chart.css.
 (function(){
   var PAD = { l: 70, r: 84, t: 16, b: 80 };
   var GAP = 4, COLS = [];
-  for (var ci = 1; ci <= 50; ci++) COLS.push(ci === 24 ? 78 : ci === 33 ? 184 : 46);   // 24 = B5 and Dock 8, 33 = lift well with its tracks and docks
+  for (var ci = 1; ci <= 50; ci++) COLS.push(ci === 24 ? 78 : ci === 33 ? 184 : (ci >= 5 && ci <= 22) || (ci >= 29 && ci <= 32) || (ci >= 34 && ci <= 49) ? 56 : 46);   // 24 = B5 and Dock 8, 33 = lift well with its tracks and docks, 56 = room for catwalks
   var COLS_W = COLS.reduce(function(a, w){ return a + w + GAP; }, -GAP), ROWS_H = 1256;   // size of the grid itself
   // Distance from the grid's edge to cell position f (1 = start of the first cell). Past either end, cells are the usual size.
   function along(cols, f){
@@ -101,6 +101,49 @@
       '<g fill="none" stroke="#d8f0fb">' + glow + '</g>' +
       '<path d="' + d + '" fill="none" stroke="#e9f7fd" stroke-opacity=".9" stroke-width="3"/></svg>';
   }
+  // Slips along each dock, from Gordon's yard walk (Dec 21 2026). Numbers are slip numbers in the Slips sheet, in map order
+  // (left to right, or top to bottom). 'w' is a catwalk as long as the slip, 'h' one half as long, 'side' a slip lying along the dock.
+  // x runs fill columns c to c2; y runs start at row r (or end at row r2). dock = the side of the slips the dock is on.
+  var RUNS = [
+    { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'h', 9, 10, 'h', 11, 12, 'h', 13, 14, 'h', 15, 16, 'h', 17, 18, 'h', 19, 20, 'h', 21, 22] },                         // Dock 2: A1-A16
+    { x: 1, c: 29, c2: 32, r: 11, dock: 'end', items: [26, 'w', 25, 24, 'w', 23] },                                                                                            // Dock 5: B4-B1
+    { x: 1, c: 5, c2: 22, r: 16, dock: 'end', items: ['w', 28, 'w', 29, 30, 'w', 31, 32, 'w', 33, 34, 'w', 35, 36, 'w', 37, 38, 'w', 39, 40, 'w', 41, 42, 'w', 43, 44] },         // Dock 10: B22-B6
+    { x: 1, c: 2, c2: 20, r: 4, dock: 'start', items: [65, 59, 'w', 58, 57, 'w', 56, 55, 'w', 54, 53, 'w', 52, 51, 'w', 50, 49, 'w', 48, 47, 'w', 46, 45, 'w', 'side', 27] },   // Dock 11: B28-B44
+    { r2: 15, c: 2, dock: 'start', items: ['w', 60, 61, 'w', 62, 63, 'w', 64, 'w'] },                                                                                         // Dock 12: B27-B23
+    { r: 3, c: 48, dock: 'end', items: [1, 'w', 2, 3, 'w', 4, 5, 'w', 6, 'w'] }                                                                                               // Dock 1: A22-A17
+  ];
+  var WALK = 20, SIDE_W = 146, SIDE_H = 76, ROW = 56, places = {};
+  function layout(port){
+    if (places[port]) return places[port];
+    var out = { slips: {}, walks: '' };
+    RUNS.forEach(function(run){
+      var it = run.items.filter(function(i){ return i !== 'side'; }), side = run.items.indexOf('side') >= 0 ? it[it.length - 1] : 0;
+      var len, depth, slip, gaps = 0, walks = 0, slips = 0;
+      it.forEach(function(i, k){ if (typeof i === 'string') walks++; else if (i !== side) slips++; if (k) gaps += typeof i === 'number' && typeof it[k - 1] === 'number' ? 4 : 2; });
+      if (run.x){ len = 0; for (var c = run.c; c <= run.c2; c++) len += COLS[c - 1] + GAP; len -= GAP; depth = 2 * ROW + GAP; slip = (len - walks * WALK - gaps - (side ? SIDE_W : 0)) / slips; }
+      else { slip = ROW; len = slips * ROW + walks * WALK + gaps; depth = COLS[run.c - 1] + COLS[run.c] + GAP; }
+      // y runs cover whole rows; one that ends at row r2 is pushed to the bottom of them.
+      var rows = run.x ? 2 : Math.ceil((len + GAP) / (ROW + GAP)), r = run.r || run.r2 - rows + 1, pos = run.r2 ? rows * (ROW + GAP) - GAP - len : 0;
+      var cs = run.x ? run.c2 - run.c + 1 : 2, area = port ? { r: 52 - run.c - cs, c: r, rs: cs, cs: rows } : { r: r, c: run.c, rs: rows, cs: cs };
+      it.forEach(function(i, k){
+        if (k) pos += typeof i === 'number' && typeof it[k - 1] === 'number' ? 4 : 2;
+        var walk = typeof i === 'string', w = walk ? WALK : i === side ? SIDE_W : slip;
+        // d = how far it reaches out from the dock. Catwalks also cross the small gap to the dock.
+        var d = i === 'h' ? depth / 2 + GAP : walk ? depth + GAP : i === side ? SIDE_H : depth, o = run.dock === 'end' ? depth - d + (walk ? GAP : 0) : walk ? -GAP : 0;
+        // Along the dock (a) and out from it (o), as x/y on the page. Turned, x runs go bottom to top.
+        var a = run.x && port ? len - pos - w : pos, flat = !!run.x === !port;
+        // Along the page's x axis when the run is flat; the depth then runs down the page.
+        var css = ';justify-self:start;align-self:start;box-sizing:border-box;' + (flat ? 'margin:' + o.toFixed(1) + 'px 0 0 ' + a.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px' : 'margin:' + a.toFixed(1) + 'px 0 0 ' + o.toFixed(1) + 'px;width:' + d.toFixed(1) + 'px;height:' + w.toFixed(1) + 'px');
+        if (walk) out.walks += '<div class="mm-catwalk' + (flat ? ' v' : '') + '" style="grid-row:' + area.r + ' / span ' + area.rs + ';grid-column:' + area.c + ' / span ' + area.cs + css + '"></div>';
+        else out.slips[i] = { r: area.r, c: area.c, rs: area.rs, cs: area.cs, css: css };
+        pos += w;
+      });
+    });
+    return places[port] = out;
+  }
+  // Where a slip goes on the chart's grid, or undefined for the ones each page places itself (B5 and the Crane Well).
+  window.nmSlipPlace_ = function(num, port){ return layout(!!port).slips[num]; };
+  window.nmCatwalks_ = function(port){ return layout(!!port).walks; };
   window.NM_SLIP_PAD_ = PAD;
 })();
 
