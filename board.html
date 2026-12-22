@@ -777,7 +777,7 @@
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
 <style id="partsOnlyCss">
-  /* board.html?parts: the parts catalogue on its own page (menu > Switch Mode > Parts). Phone, tablet and PC. */
+  /* board.html?parts: the parts catalogue on its own page (menu > Switch Mode > Parts Catalog). Phone, tablet and PC. */
   .parts-only .tab-bar, .parts-only .sub-tab-bar, .parts-only #mainView, .parts-only #slipChartView, .parts-only .header-search,
   .parts-only #testBoatBtn, .parts-only #whoamiBtn, .parts-only .brand .sub{ display:none !important; }
   .parts-only #partsView{ display:block !important; padding:0 0 40px; }
@@ -1192,7 +1192,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612222255';
+const BUILD_VERSION = '202612222315';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4620,7 +4620,7 @@ function odRender(){
   OD.dirty = false;
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const today = all.filter(o => ptHere_(o) && (!o.receivedAt || Date.now() - new Date(o.receivedAt).getTime() < 86400000));
-  if (PARTS_ONLY_) document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts';
+  if (PARTS_ONLY_) document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts Catalog';
   // One group per website, so everything from one place is ordered together.
   const groups = {};
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
@@ -4775,8 +4775,8 @@ renderPartsTab = function(){ ptRender(); };
 
 if (PARTS_PC_) document.body.classList.add('parts-pc');
 if (PARTS_ONLY_){
-  document.title = 'Inlet — Parts';
-  document.getElementById('poTitle').textContent = 'Parts';
+  document.title = 'Inlet — Parts Catalog';
+  document.getElementById('poTitle').textContent = 'Parts Catalog';
   // Left open in the background on the PC: catch up the moment someone comes back to it.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
   document.body.classList.add('parts-only');
