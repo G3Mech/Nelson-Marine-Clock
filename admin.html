@@ -458,7 +458,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612212030"></script>
+<script src="slip-chart.js?v=202612212130"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1280,6 +1280,9 @@ function mmSnd_(kind){ try { const c = getCtx(), t = c.currentTime;
   const targetAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest('#panel-chart .mm-slip[data-slip], #panel-chart [data-dest]') : null; };
   const isFull = (t, boatId) => !!(t.dataset.dest && LOC_CAP_[t.dataset.dest] && zoneBoats_(t.dataset.dest).filter(b => b.boatId !== boatId).length >= LOC_CAP_[t.dataset.dest]);
   document.addEventListener('pointerdown', e => {
+    // A second finger is a zoom, not a boat drag: drop any drag that started.
+    if (st){ if (st.ghost) st.ghost.remove(); if (st.hot) st.hot.classList.remove('dropok', 'dropno'); st = null; }
+    if (!e.isPrimary) return;
     const chip = e.target.closest && e.target.closest('#panel-chart .land-chip, #panel-chart .mm-slip[data-boat], #panel-chart .mm-boat'); if (!chip) return;
     const boat = boatById(chip.dataset.boat); if (!boat) return;
     st = { boatId: chip.dataset.boat, x: e.clientX, y: e.clientY, ghost: null, hot: null, name: boat.boatName || boat.model || 'Boat' };
@@ -1341,7 +1344,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612212030';
+const BUILD_VERSION = '202612212130';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is

@@ -40,7 +40,6 @@
   window.nmSlipScenery_ = function(port){
     setup(!!port);
     var pts = outline(), d = 'M' + pts.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z';
-    var land = 'M-200 -300H' + (W + 200) + 'V' + (H + 300) + 'H-200Z' + d;
     var r = rng(21), rocks = '', n = 0;
     while (n < 520){
       var x = r() * W, y = r() * H;
@@ -54,14 +53,15 @@
         '<polyline points="' + (q[3][0] * .2).toFixed(0) + ',' + (q[3][1] * .2).toFixed(0) + ' ' + (q[4][0] * .8).toFixed(0) + ',' + (q[4][1] * .8).toFixed(0) + '" stroke="#3b4044" stroke-opacity=".5" stroke-width="1.5" fill="none"/></g>';
       n++;
     }
+    // Painted back to front (land, rocks, water, shoreline) so nothing needs a clip or a blur filter: those cost more
+    // the further the chart is zoomed in. The soft shoreline glow is a stack of see-through strokes, widest first.
+    var glow = [[54,.013],[48,.017],[42,.027],[36,.04],[30,.055],[24,.07],[18,.09],[12,.09],[6,.06]].map(function(g){ return '<path d="' + d + '" stroke-width="' + g[0] + '" stroke-opacity="' + g[1] + '"/>'; }).join('');
     return '<svg class="nm-scenery" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<defs><linearGradient id="nmW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6dc"/><stop offset="1" stop-color="#4f93c4"/></linearGradient>' +
-      '<pattern id="nmWave" width="90" height="34" patternUnits="userSpaceOnUse"><path d="M0 17Q22 7 45 17T90 17" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/></pattern>' +
-      '<clipPath id="nmLand"><path clip-rule="evenodd" d="' + land + '"/></clipPath>' +
-      '<filter id="nmBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="9"/></filter></defs>' +
-      '<rect width="' + W + '" height="' + H + '" fill="url(#nmW)"/><rect width="' + W + '" height="' + H + '" fill="url(#nmWave)"/>' +
-      '<g clip-path="url(#nmLand)"><rect x="-200" y="-300" width="' + (W + 400) + '" height="' + (H + 600) + '" fill="#6c7278"/>' + rocks + '</g>' +
-      '<path d="' + d + '" fill="none" stroke="#d8f0fb" stroke-opacity=".75" stroke-width="16" filter="url(#nmBlur)" clip-path="url(#nmWaterOnly)"/>' +
+      '<defs><linearGradient id="nmW" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '"><stop offset="0" stop-color="#7fb6dc"/><stop offset="1" stop-color="#4f93c4"/></linearGradient>' +
+      '<pattern id="nmWave" width="90" height="34" patternUnits="userSpaceOnUse"><path d="M0 17Q22 7 45 17T90 17" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/></pattern></defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="#6c7278"/>' + rocks +
+      '<path d="' + d + '" fill="url(#nmW)"/><path d="' + d + '" fill="url(#nmWave)"/>' +
+      '<g fill="none" stroke="#d8f0fb">' + glow + '</g>' +
       '<path d="' + d + '" fill="none" stroke="#e9f7fd" stroke-opacity=".9" stroke-width="3"/></svg>';
   };
   window.NM_SLIP_PAD_ = PAD;
@@ -99,6 +99,8 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   const zoomTo = (z, to, from) => {
     z = Math.max(mz.fit() * 0.85, Math.min(3, z));
     if (!live){ if (Math.abs(z - z0()) < 0.001) return; begin(); }
+    // Zooming far out uncovers more and more of a chart drawn at the old, big size: redraw it smaller part way.
+    else if (z / live.z0 < 0.4){ commit(); begin(); }
     const L = live, step = z / L.z, k = z / L.z0;
     L.p = { x: clamp(to.x - (from.x - L.p.x) * step, L.w * k, L.vw, L.mx * k), y: clamp(to.y - (from.y - L.p.y) * step, L.h * k, L.vh, L.my * k) };
     L.z = z;
@@ -116,10 +118,14 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
   };
   const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
   const mid = () => { const a = [...pts.values()]; return local((a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2); };
+  // One finger on a boat that can be dragged belongs to the boat (Mobile's boats are locked until the padlock is opened).
+  // Every other touch moves the chart, and two fingers always zoom, even on boats: zoomed in, boats fill the screen.
+  const dragsBoat = t => !!(t.closest && t.closest('.mm-slip[data-boat], .mm-boat')) && window.scUnlocked_ !== false;
   vp.addEventListener('pointerdown', e => {
-    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
     commit();
+    if (e.isPrimary){ pts.clear(); one = two = null; moved = false; }   // a new touch: forget any finger whose lift was missed
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1 && dragsBoat(e.target)) return;
     if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
     else if (pts.size === 2){ two = { d: dist(), z: z0(), m: mid() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
   });
@@ -148,4 +154,22 @@ function mapZoomInit_(vp, cv, getFit, onZoom){
     zoomTo((live ? live.z : z0()) * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), at, at);
     clearTimeout(wheelTimer); wheelTimer = setTimeout(commit, 160);
   }, { passive: false });
+}
+
+// Put the spot matching `sel` in the middle of the scrolling box, and keep it there while the box changes size
+// (going full screen, phone toolbars hiding), until someone touches the chart. Pass no `sel` to stop.
+function nmCenterOn_(vp, sel){
+  if (!vp._ctr){
+    const c = vp._ctr = { sel: '' };
+    c.go = () => {
+      const e = c.sel && vp.offsetWidth && vp.querySelector(c.sel); if (!e) return;
+      const v = vp.getBoundingClientRect(), r = e.getBoundingClientRect(), tn = window.scTurn_ || 0, s = (tn ? v.height : v.width) / vp.offsetWidth || 1;
+      const dx = (r.left + r.right - v.left - v.right) / 2 / s, dy = (r.top + r.bottom - v.top - v.bottom) / 2 / s;
+      vp.scrollLeft += tn === 1 ? dy : tn === -1 ? -dy : dx; vp.scrollTop += tn === 1 ? -dx : tn === -1 ? dx : dy;
+    };
+    const stop = () => { c.sel = ''; };
+    vp.addEventListener('pointerdown', stop, true); vp.addEventListener('wheel', stop, { capture: true, passive: true });
+    if (window.ResizeObserver) new ResizeObserver(c.go).observe(vp);
+  }
+  vp._ctr.sel = sel || ''; vp._ctr.go();
 }
