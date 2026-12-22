@@ -38,7 +38,8 @@
   function ico(p){ return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   var chev = '<svg class="nm-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var MAP = '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>';
-  var LIST = '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  var CART = '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.3 11h10.4L20.5 8H6.5"/>',
+      LIST = '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
       CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       HOUSE = '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
       YARD = '<circle cx="13" cy="4" r="2"/><path d="M12.5 8.5L11 14l3 3 1 4.5M11 14l-1.5 4-3 3M12.5 8.5L9 10.5 8 14M12.5 8.5l2.5 3 3.5 1"/>',
@@ -52,7 +53,7 @@
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
     '<nav class="nm-list">' + item('index.html', HOUSE, 'Home') +
     '</nav><nav class="nm-list">' +
-      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('board.html?parts', LIST, 'Parts Catalogue') + item('task-history.html', CLOCK, 'Task History') +
+      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('board.html?parts', LIST, 'Parts Catalogue') + item('board.html?orders', CART, 'Order Parts') + item('task-history.html', CLOCK, 'Task History') +
     '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
       item('admin.html', OFFICE, 'Office (Admin Login)') +
