@@ -25,6 +25,15 @@
 /* Catwalks between slips, as narrow as docks 4 and 5. */
 .mm-catwalk{ border-radius:3px; background:repeating-linear-gradient(90deg,#c29c62 0 10px,#a6824c 10px 11px); box-shadow:0 2px 4px rgba(8,30,50,.4); }
 .mm-catwalk.v{ background:repeating-linear-gradient(180deg,#c29c62 0 10px,#a6824c 10px 11px); }
+/* A wooden piling standing on its own in the water, in line with each catwalk at the tip of the slips (--tip = the rest of the slip's length). */
+.mm-catwalk{ position:relative; }
+.mm-catwalk::after{ content:''; position:absolute; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 40% 36%,#d9b57c 0 18%,#a87c45 20% 34%,#c39a60 36% 52%,#8f6636 54%); border:2px solid #5a3d1c; box-sizing:border-box; box-shadow:0 2px 4px rgba(8,30,50,.5); }
+.mm-catwalk.v::after{ left:0; }
+.mm-catwalk:not(.v)::after{ top:0; }
+.mm-catwalk.v.from-end::after{ top:calc(-1 * var(--tip)); }
+.mm-catwalk.v.from-start::after{ bottom:calc(-1 * var(--tip)); }
+.mm-catwalk.from-end:not(.v)::after{ left:calc(-1 * var(--tip)); }
+.mm-catwalk.from-start:not(.v)::after{ right:calc(-1 * var(--tip)); }
 .mm-slip{ box-shadow:0 2px 4px rgba(8,30,50,.35); border-color:#1d5fa8; }
 .mm-lbl.channel{ color:#eaf6ff; text-shadow:0 1px 2px rgba(8,30,50,.6); }
 .mm-lbl.sluice{ background:rgba(169,200,232,.55); border:2px dashed #eaf6ff; color:#0b2a4a; }
