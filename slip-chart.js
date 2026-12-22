@@ -66,3 +66,86 @@
   };
   window.NM_SLIP_PAD_ = PAD;
 })();
+
+// Shared pinch / wheel zoom and drag-to-pan for every slip chart.
+// Changing CSS zoom lays out and repaints the whole chart (scenery, slips, boats), far too slow to do on every
+// finger move. So while zooming we only scale what is already drawn (a transform), then set the real zoom once
+// when the fingers lift or the wheel stops, which draws it sharp again.
+// vp = the scrolling box, cv = the chart inside it. window.scTurn_ is set when Mobile turns the chart sideways.
+function mapZoomInit_(vp, cv, getFit, onZoom){
+  if (vp._mz){ vp._mz.fit = getFit; vp._mz.onZoom = onZoom; return; }
+  const mz = vp._mz = { fit: getFit, onZoom, sup: false };
+  const pts = new Map(); let one = null, two = null, moved = false, live = null, wheelTimer = 0;
+  const z0 = () => parseFloat(cv.style.zoom) || 1;
+  // Screen point and chart corner, both measured along the scrolling box's own axes (it may be turned).
+  const local = (x, y) => { const r = vp.getBoundingClientRect(), tn = window.scTurn_ || 0; return tn === 1 ? { x: y - r.top, y: r.right - x } : tn === -1 ? { x: r.bottom - y, y: x - r.left } : { x: x - r.left, y: y - r.top }; };
+  const corner = () => { const c = cv.getBoundingClientRect(), tn = window.scTurn_ || 0; return tn === 1 ? local(c.right, c.top) : tn === -1 ? local(c.left, c.bottom) : local(c.left, c.top); };
+  const begin = () => {
+    const r = vp.getBoundingClientRect(), c = cv.getBoundingClientRect(), tn = window.scTurn_ || 0;
+    const o = corner(), s = (tn ? r.height : r.width) / (vp.offsetWidth || 1);   // screen px per scroll px
+    const centred = getComputedStyle(vp).display === 'flex';
+    live = { z0: z0(), z: z0(), o, p: { x: o.x, y: o.y }, s, centred,
+      w: tn ? c.height : c.width, h: tn ? c.width : c.height, vw: vp.clientWidth * s, vh: vp.clientHeight * s,
+      mx: centred ? 0 : Math.max(0, o.x + vp.scrollLeft * s), my: centred ? 0 : Math.max(0, o.y + vp.scrollTop * s) };
+    cv.style.transformOrigin = '0 0'; cv.style.willChange = 'transform';
+    // How far a 1px translate really moves the chart (zoom scales it, and browsers differ).
+    cv.style.transform = 'translate(100px,0px)';
+    live.unit = (corner().x - o.x) / 100 || 1;
+    cv.style.transform = '';
+  };
+  // Keep the chart inside what could be scrolled to, so nothing jumps when the zoom is set for real.
+  const clamp = (p, size, view, margin) => size + margin * 2 > view ? Math.min(margin, Math.max(view - margin - size, p)) : (live.centred ? (view - size) / 2 : margin);
+  // Zoom to z, moving the chart point that was at `from` to `to`.
+  const zoomTo = (z, to, from) => {
+    z = Math.max(mz.fit() * 0.85, Math.min(3, z));
+    if (!live){ if (Math.abs(z - z0()) < 0.001) return; begin(); }
+    const L = live, step = z / L.z, k = z / L.z0;
+    L.p = { x: clamp(to.x - (from.x - L.p.x) * step, L.w * k, L.vw, L.mx * k), y: clamp(to.y - (from.y - L.p.y) * step, L.h * k, L.vh, L.my * k) };
+    L.z = z;
+    cv.style.transform = 'translate(' + (L.p.x - L.o.x) / L.unit + 'px,' + (L.p.y - L.o.y) / L.unit + 'px) scale(' + k + ')';
+  };
+  const commit = () => {
+    clearTimeout(wheelTimer);
+    if (!live) return;
+    const L = live; live = null;
+    cv.style.transform = cv.style.transformOrigin = cv.style.willChange = '';
+    cv.style.zoom = String(L.z);
+    const n = corner();
+    vp.scrollLeft += (n.x - L.p.x) / L.s; vp.scrollTop += (n.y - L.p.y) / L.s;
+    if (mz.onZoom) mz.onZoom(L.z);
+  };
+  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const mid = () => { const a = [...pts.values()]; return local((a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2); };
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
+    commit();
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
+    else if (pts.size === 2){ two = { d: dist(), z: z0(), m: mid() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && two){ const m = mid(); zoomTo(two.z * dist() / two.d, m, two.m); two.m = m; }
+    else if (pts.size === 1 && one){
+      const dx = e.clientX - one.sx, dy = e.clientY - one.sy;
+      if (!moved && Math.hypot(dx, dy) > 8){ moved = true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
+      if (moved){ const tn = window.scTurn_ || 0, qx = tn === 1 ? dy : (tn === -1 ? -dy : dx), qy = tn === 1 ? -dx : (tn === -1 ? dx : dy); vp.scrollLeft = one.sl - qx; vp.scrollTop = one.st - qy; }
+    }
+  });
+  const up = e => {
+    if (!pts.delete(e.pointerId)) return;
+    if (moved){ mz.sup = true; setTimeout(() => { mz.sup = false; }, 60); }
+    if (pts.size < 2){ commit(); two = null; }
+    if (pts.size === 1){ const p = [...pts.values()][0]; one = { sx: p.x, sy: p.y, sl: vp.scrollLeft, st: vp.scrollTop }; }
+    if (pts.size === 0){ one = null; moved = false; }
+  };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
+  vp.addEventListener('wheel', e => {
+    e.preventDefault();
+    const at = local(e.clientX, e.clientY);
+    zoomTo((live ? live.z : z0()) * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), at, at);
+    clearTimeout(wheelTimer); wheelTimer = setTimeout(commit, 160);
+  }, { passive: false });
+}

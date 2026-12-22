@@ -458,7 +458,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612210400"></script>
+<script src="slip-chart.js?v=202612212030"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1194,46 +1194,6 @@ function marinaHtml_(pick){
   }).join('');
   return (window.nmSlipScenery_ ? nmSlipScenery_(!!window.MM_PORTRAIT_) : '') + decor + slips;
 }
-function mapZoomInit_(vp, cv, getFit, onZoom){
-  if (vp._mz){ vp._mz.fit = getFit; vp._mz.onZoom = onZoom; return; }
-  const mz = vp._mz = { fit: getFit, onZoom, sup: false };
-  const pts = new Map(); let one = null, two = null, moved = false;
-  const z0 = () => parseFloat(cv.style.zoom) || 1;
-  const setZoom = (z, cx, cy) => {
-    const old = z0(); z = Math.max(mz.fit() * 0.85, Math.min(3, z)); if (Math.abs(z - old) < 0.001) return;
-    const r = vp.getBoundingClientRect(), px = (vp.scrollLeft + cx - r.left) / old, py = (vp.scrollTop + cy - r.top) / old;
-    cv.style.zoom = String(z);
-    vp.scrollLeft = px * z - (cx - r.left); vp.scrollTop = py * z - (cy - r.top);
-    if (mz.onZoom) mz.onZoom(z);
-  };
-  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
-  const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
-  vp.addEventListener('pointerdown', e => {
-    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
-    else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
-  });
-  vp.addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size >= 2 && two){ const m = mid(); setZoom(two.z * dist() / two.d, m.x, m.y); }
-    else if (pts.size === 1 && one){
-      const dx = e.clientX - one.sx, dy = e.clientY - one.sy;
-      if (!moved && Math.hypot(dx, dy) > 8){ moved = true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
-      if (moved){ vp.scrollLeft = one.sl - dx; vp.scrollTop = one.st - dy; }
-    }
-  });
-  const up = e => {
-    pts.delete(e.pointerId);
-    if (moved){ mz.sup = true; setTimeout(() => { mz.sup = false; }, 60); }
-    if (pts.size === 1){ const p = [...pts.values()][0]; one = { sx: p.x, sy: p.y, sl: vp.scrollLeft, st: vp.scrollTop }; two = null; }
-    if (pts.size === 0){ one = null; two = null; moved = false; }
-  };
-  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
-  vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
-  vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
-}
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 function slipForBoat(boatId){ return DATA.locations.find(l => l.boatId === boatId); }
 // Out of Order slips (set by the office): X'd out on the chart and nobody can put a boat in them.
@@ -1381,7 +1341,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612211500';
+const BUILD_VERSION = '202612212030';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
