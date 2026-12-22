@@ -102,7 +102,7 @@
       '<path d="' + d + '" fill="none" stroke="#e9f7fd" stroke-opacity=".9" stroke-width="3"/></svg>';
   }
   // Slips along each dock, from Gordon's yard walk (Dec 21 2026). Numbers are slip numbers in the Slips sheet, in map order
-  // (left to right, or top to bottom). 'w' is a catwalk (half as long as the slip, with a piling at its end, per Gordon Dec 22), 'side' a slip lying along the dock.
+  // (left to right, or top to bottom). 'w' is a catwalk (half as long as the slip, with a separate piling in the water at the slip's tip, per Gordon Dec 22), 'side' a slip lying along the dock.
   // x runs fill columns c to c2; y runs start at row r (or end at row r2). dock = the side of the slips the dock is on.
   var RUNS = [
     { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'w', 9, 10, 'w', 11, 12, 'w', 13, 14, 'w', 15, 16, 'w', 17, 18, 'w', 19, 20, 'w', 21, 22] },                         // Dock 3: A1-A16
@@ -136,7 +136,7 @@
         var a = run.x && port ? len - pos - w : pos, flat = !!run.x === !port;
         // Along the page's x axis when the run is flat; the depth then runs down the page.
         var css = ';justify-self:start;align-self:start;box-sizing:border-box;' + (flat ? 'margin:' + o.toFixed(1) + 'px 0 0 ' + a.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px' : 'margin:' + a.toFixed(1) + 'px 0 0 ' + o.toFixed(1) + 'px;width:' + d.toFixed(1) + 'px;height:' + w.toFixed(1) + 'px');
-        if (walk) out.walks += '<div class="mm-catwalk' + (flat ? ' v' : '') + ' from-' + dock + '" style="grid-row:' + area.r + ' / span ' + area.rs + ';grid-column:' + area.c + ' / span ' + area.cs + css + '"></div>';
+        if (walk) out.walks += '<div class="mm-catwalk' + (flat ? ' v' : '') + ' from-' + dock + '" style="grid-row:' + area.r + ' / span ' + area.rs + ';grid-column:' + area.c + ' / span ' + area.cs + css + ';--tip:' + (depth / 2).toFixed(1) + 'px"></div>';
         else out.slips[i] = { r: area.r, c: area.c, rs: area.rs, cs: area.cs, css: css };
         pos += w;
       });
