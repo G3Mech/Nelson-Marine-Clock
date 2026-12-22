@@ -239,6 +239,8 @@
   .pt-main{ display:flex; flex-direction:column; gap:24px; }
   .pt-wrap.searching #partsMain{ display:none; }
   .pt-wrap:not(.searching) #partResults{ display:none; }
+  .held-tick{ width:44px; height:44px; flex:none; margin-right:12px; padding:0; border-radius:12px; border:2px solid var(--panel); background:var(--white); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .held-tick.on{ background:var(--panel); }
   .new-part-btn{ height:56px; display:flex; align-items:center; gap:12px; padding:0 16px; border-radius:16px; border:2px dashed var(--label); background:var(--white); color:var(--panel); font-size:15px; font-weight:600; text-align:left; width:100%; }
 
   /* photos */
@@ -640,12 +642,12 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
     <nav class="mn-list">
       <a class="mn-item" href="#" id="menuSlipChart"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="mn-lbl">Slip Chart</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <a class="mn-item" href="#" id="menuYardWalk"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M12.5 8.5L11 14l3 3 1 4.5M11 14l-1.5 4-3 3M12.5 8.5L9 10.5 8 14M12.5 8.5l2.5 3 3.5 1"/></svg></span><span class="mn-lbl">Yard Walk</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-      <a class="mn-item" href="board.html?parts"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span class="mn-lbl">Parts Catalogue</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <a class="mn-item" href="task-history.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="mn-lbl">Task History</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     </nav>
     <div class="mn-sec">Switch Mode</div>
     <nav class="mn-list">
       <a class="mn-item" href="board.html" onclick="return confirmShopMode()"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="mn-lbl">Shop Mode (Tablet or PC Only)</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="mn-item" href="board.html?parts"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span class="mn-lbl">Parts</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <a class="mn-item" href="admin.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="mn-lbl">Office (Admin Login)</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     </nav>
   </div>
@@ -846,7 +848,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221700';
+const BUILD_VERSION = '202612221800';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1206,6 +1208,8 @@ function notifyActionFailed_(item){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
   } else if (item.action === 'addPart' && item.tempId){
     DATA.parts = (DATA.parts || []).filter(p => p.partId !== item.tempId);
+  } else if (item.action === 'releaseParts'){
+    (item.body.orderIds || []).forEach(id => { delete releasedParts_[id]; });
   } else if (item.body && item.body.taskId){
     delete pendingStatusOverride[item.body.taskId];
   }
@@ -2155,6 +2159,11 @@ function finishTaskBeta(taskId){
     if (!s.dest){ s.need = true; renderSheet_(); mmSnd_('no'); const m = document.getElementById('drMv'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     movedTo = moveBoatTo_(task.boatId, s.dest);
   }
+  // Held parts they didn't use stay in stock. Sent ahead of the Done, because
+  // finishing the job puts everything still held for it on the boat.
+  const un_ = (currentSheet_ && currentSheet_.kind === 'confirmDone' && currentSheet_.unused) || {};
+  const unused_ = heldFor_(taskId).map(o => o.orderId).filter(id => un_[id]);
+  if (unused_.length){ enqueue('releaseParts', { taskId, orderIds: unused_ }); unused_.forEach(id => { releasedParts_[id] = true; }); }
   if (clocksOn_() && isTimed_(task) && isMine_(task)){
     const mine = personMs_(task.taskId, currentUser);
     clockOutLocal_(task, true);
@@ -2548,8 +2557,24 @@ function taskActionsSheetHtml_(){
   const statusLine = t.status === 'active' ? 'Timing · ' + (t.activeEmployee || '') : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : 'Not started';
   return sheetHead_(esc(t.name)) +
     (isTimed_(t) ? '<div class="summary"><div class="muted">'+esc(statusLine)+'</div><div class="summary-time" data-task="'+esc(t.taskId)+'">'+fmtElapsed(ms)+'</div></div>' : '') +
+    (jobOrders_(t.taskId).some(o => o.status !== 'stock') ? '<div class="boxed"><span class="label">Parts for this job</span>' + heldPartsHtml_(t, true) + '</div>' : '') +
     btns.join('');
 }
+// Parts ordered for a job (Part Orders tab). Held = received and in stock, waiting
+// for this job; finishing the job puts them on the boat (installHeldParts_ in Code.gs).
+let releasedParts_ = {};
+function jobOrders_(taskId){ return ((DATA && DATA.partOrders) || []).filter(o => o.taskId === taskId); }
+function heldFor_(taskId){ return jobOrders_(taskId).filter(o => o.status === 'held' && !releasedParts_[o.orderId]); }
+function orderSub_(o){ return [esc(o.partNumber || ''), esc(o.supplier || '')].filter(Boolean).join(' · '); }
+function heldPartsHtml_(t, readOnly){
+  const held = heldFor_(t.taskId), coming = jobOrders_(t.taskId).filter(o => o.status === 'toorder' || o.status === 'ordered');
+  const off = (currentSheet_ && currentSheet_.unused) || {}, qty = o => '<b>' + esc(qtyStr_(Number(o.quantity) || 1, o.unit || '')) + '</b>';
+  const row = (o, sub, tick) => '<div class="list-row">' + (tick || '') + '<div class="grow"><div class="name">' + esc(o.partName) + '</div><div class="sub">' + sub + '</div></div>' + qty(o) + '</div>';
+  return (held.length && !readOnly ? '<div class="sub" style="font-size:14px;color:var(--muted);margin:8px 0 0">Held for this job. Untick anything you didn\'t use; it stays in stock.</div>' : '') +
+    held.map(o => row(o, [orderSub_(o), readOnly ? 'In stock' : ''].filter(Boolean).join(' · '), readOnly ? '' : '<button class="held-tick' + (off[o.orderId] ? '' : ' on') + '" role="checkbox" aria-checked="' + !off[o.orderId] + '" aria-label="Used ' + esc(o.partName) + '" onclick="heldToggle_(' + jsArg(o.orderId) + ')">' + (off[o.orderId] ? '' : ic_(I_.check, 22, 3)) + '</button>')).join('') +
+    coming.map(o => row(o, [orderSub_(o), o.status === 'ordered' ? 'On the way' : 'Not ordered yet'].filter(Boolean).join(' · '))).join('');
+}
+function heldToggle_(id){ const s = currentSheet_; if (!s) return; s.unused = s.unused || {}; s.unused[id] = !s.unused[id]; renderSheet_(); }
 function openConfirmDone(taskId){ showSheet_('confirmDone', { taskId }); }
 const DR_COLORS_ = ['#1d5fa8', '#d9a441', '#2a9d8f', '#8e5ea2', '#c4605a'];
 function drInk_(c){ return c === '#d9a441' ? '#2b1d00' : '#fff'; }
@@ -2602,8 +2627,8 @@ function confirmDoneSheetHtml_(){
     '<div class="dr-time"><span class="dr-who"><span class="dr-av">' + esc(String(who || '?').charAt(0).toUpperCase()) + '</span><span><small>Logged time</small>' + esc(who || '') + '</span></span><b>' + fmtElapsed(mine) + '</b></div>' +
     crewHtml +
     (isMoveTask_(t) ? drMoveHtml_(t) : '') +
-    '<div class="boxed"><div class="dr-ph"><span class="label">Parts · ' + minePts.length + '</span><button class="dr-add" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add part</button></div>' +
-      (minePts.length ? minePts.map(p => partRow(p)).join('') : '') +
+    '<div class="boxed"><div class="dr-ph"><span class="label">Parts · ' + (minePts.length + heldFor_(t.taskId).length) + '</span><button class="dr-add" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add part</button></div>' +
+      heldPartsHtml_(t) + (minePts.length ? minePts.map(p => partRow(p)).join('') : '') +
       (otherPts.length ? '<span class="label" style="margin-top:12px;display:block">Also on this work order · ' + otherPts.length + '</span>' + otherPts.map(p => partRow(p, p.taskId ? taskNm(p.taskId) : 'No job')).join('') : '') +
     '</div>' +
     (notes.length ? '<div><span class="label">Notes</span>' + notes.map(n => '<div class="list-row"><div class="grow"><div class="name">' + esc(n.text || '') + '</div><div class="sub">' + esc(n.employee || '') + '</div></div></div>').join('') + '</div>' : '') +

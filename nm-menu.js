@@ -52,9 +52,10 @@
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
     '<nav class="nm-list">' + item('index.html', HOUSE, 'Home') +
     '</nav><nav class="nm-list">' +
-      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('board.html?parts', LIST, 'Parts Catalogue') + item('task-history.html', CLOCK, 'Task History') +
+      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('task-history.html', CLOCK, 'Task History') +
     '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
+      item('board.html?parts', LIST, 'Parts') +
       item('admin.html', OFFICE, 'Office (Admin Login)') +
     '</nav></div>';
   ov.className = 'nm-menu'; ov.innerHTML = html;
