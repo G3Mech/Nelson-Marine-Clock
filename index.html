@@ -846,7 +846,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221500';
+const BUILD_VERSION = '202612221600';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1034,7 +1034,13 @@ function loadCachedData(){ try{ const raw = localStorage.getItem(CACHE_KEY); ret
 
 // ======================= queue + sync (shared queue with index.html) =======================
 function loadQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(e){ return []; } }
-function saveQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e){} }
+// Waiting taps matter more than the saved copy of the yard: if the phone's
+// storage is full, give up the copy to make room.
+function keep_(key, v){
+  try{ localStorage.setItem(key, JSON.stringify(v)); }
+  catch(e){ try{ localStorage.removeItem(CACHE_KEY); localStorage.setItem(key, JSON.stringify(v)); } catch(_){} }
+}
+function saveQueue(q){ keep_(QUEUE_KEY, q); }
 function enqueue(action, body){
   const q = loadQueue();
   q.push({ action, body });
@@ -1066,8 +1072,15 @@ async function postToSheet(action, body){
   } catch(networkErr){
     const e = new Error(networkErr.message || 'Network error'); e.isNetworkError = true; throw e;
   }
-  const json = await res.json();
-  if (json && json.error){
+  // An answer that isn't our own JSON (a Google error page, a reply cut off by a
+  // weak signal) says nothing about whether the save happened: flagged so
+  // flushQueue keeps the tap and tries again instead of dropping it.
+  let json = null;
+  try{ json = await res.json(); } catch(_){}
+  if (!json || typeof json !== 'object'){
+    const e = new Error('The marina system gave an unreadable answer'); e.isGarbled = true; throw e;
+  }
+  if (json.error){
     const e = new Error(json.error);
     // Wrong/missing crew passcode: nothing ran. Flagged separately so
     // flushQueue keeps the action queued instead of dropping it.
@@ -1088,6 +1101,11 @@ async function postToSheet(action, body){
   }
   return json;
 }
+// How long a waiting change is kept when the server keeps answering "busy" or
+// something unreadable. Long enough to ride out an outage or a night with the
+// phone in a drawer; the limit only exists so one bad item can't block every
+// later tap forever.
+const HOLD_LIMIT_MS = 24 * 60 * 60 * 1000;
 let flushing = false;
 // BUG THIS FIXES: an employee could tap Start, have that request hit
 // lock contention (several devices clocking in within the same moment,
@@ -1104,7 +1122,7 @@ let flushing = false;
 // mismatch completely. Hours later, Pause would finally reach a server
 // that had no record this task was ever started, and correctly compute
 // zero elapsed time. The fix is two-sided: this function keeps a
-// transient failure in the queue and retries it (see maxAttempts below)
+// transient failure in the queue and retries it (see HOLD_LIMIT_MS above)
 // instead of discarding it, and staleOverrideWatchdog() elsewhere in
 // this file stops trusting an unconfirmed override after a couple of
 // minutes and warns the person directly rather than silently masking a
@@ -1118,8 +1136,11 @@ async function flushQueue(){
       const q = loadQueue();
       if (q.length === 0) break;
       const item = q[0];
+      // One id per change, saved with it, so the server can tell a repeat
+      // (the first answer got lost) from a new change. See doPost in Code.gs.
+      if (!item.opId){ item.opId = 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); q[0].opId = item.opId; saveQueue(q); }
       try{
-        const result = await postToSheet(item.action, item.body);
+        const result = await postToSheet(item.action, Object.assign({ opId: item.opId }, item.body));
         if (item.action === 'addTask' && item.tempId && result && result.id){
           reconcileTempTaskId(item.tempId, result.id);
         }
@@ -1142,21 +1163,16 @@ async function flushQueue(){
       } catch(err){
         if (err.isAuthError) break;
         if (err.isNetworkError){ isOnline = false; updateConnBadge(); break; }
-        if (err.isTransientError){
-          // Never attempted server-side -- leave it at the front of the
-          // queue so the next flush (retryTick below, or the next
-          // enqueue/online event) tries it again. Capped at 8 attempts
-          // (roughly 4 minutes of retrying at the 30s retry interval)
-          // purely as a last-resort safety valve against a genuinely
-          // stuck item spinning forever; staleOverrideWatchdog will have
-          // already surfaced a visible warning to the person well before
-          // that cap is reached (see STALE_OVERRIDE_MS below).
-          item.attempts = (item.attempts || 0) + 1;
-          if (item.attempts < 8){
-            const requeued = loadQueue(); requeued[0] = item; saveQueue(requeued);
-            break;
-          }
-          console.warn('Giving up on a queued action after repeated "system busy" errors:', item, err.message);
+        if (err.isTransientError || err.isGarbled){
+          // Busy (never attempted) or no readable answer (nobody knows): leave
+          // it at the front of the queue and try again on the next flush.
+          // Changed in place, not replaced: a tempId may have been added to
+          // the saved copy since this one was read.
+          const held = loadQueue();
+          if (held[0] && !held[0].heldSince){ held[0].heldSince = Date.now(); saveQueue(held); }
+          if (!held[0] || Date.now() - held[0].heldSince < HOLD_LIMIT_MS) break;
+          console.warn('Giving up on a queued action after a day of failed tries:', item, err.message);
+          notifyActionFailed_(item);
         } else {
           console.warn('Dropping a queued action the server rejected:', item, err.message);
           notifyActionFailed_(item);
@@ -1172,7 +1188,8 @@ async function flushQueue(){
 // to tap something else. 30s is deliberately slower than the 15s data
 // refresh -- this is a fallback path for an uncommon case, not the
 // primary sync mechanism.
-setInterval(flushQueue, 30000);
+function sendWaiting_(){ flushQueue(); flushMoves_(); }
+setInterval(sendWaiting_, 30000);
 // Surfaces a DEFINITELY-rejected action (Drive storage full, a
 // permission error, any other genuine server-side rejection -- as
 // opposed to a transient "system busy" retry, handled separately
@@ -1211,14 +1228,14 @@ function reconcileTempTaskId(tempId, realId){
   if (currentProfileBoatId) renderBoatProfile();
 }
 function updateConnBadge(){
-  const q = loadQueue();
+  const q = loadQueue().concat(loadMoves_());
   // "Online" means the server really answered (not just that the phone has
   // signal), and a slow save in the queue never holds the label back.
   const live = !!netLog_.okAt;
   dot.className = 'dot ' + (!isOnline ? 'off' : live ? 'on' : 'connecting');
   netlabel.textContent = !isOnline ? ('Offline' + (q.length ? ' — ' + q.length + ' change(s) waiting' : '')) : !live ? 'Connecting…' : (q.length ? 'Syncing…' : 'Online');
 }
-window.addEventListener('online', ()=>{ isOnline = true; updateConnBadge(); flushQueue(); refreshData(); });
+window.addEventListener('online', ()=>{ isOnline = true; updateConnBadge(); sendWaiting_(); refreshData(); });
 window.addEventListener('offline', ()=>{ isOnline = false; updateConnBadge(); });
 
 // ======================= stale-override watchdog =======================
@@ -1243,6 +1260,12 @@ function staleOverrideWatchdog(){
     return setAt && (now - setAt) > STALE_OVERRIDE_MS;
   });
   if (staleIds.length === 0){
+    const head = loadQueue()[0];
+    if (head && head.heldSince && now - head.heldSince > STALE_OVERRIDE_MS){
+      textEl.textContent = 'The marina system isn\'t answering properly. Your changes are kept here and will keep trying.';
+      strip.classList.add('show');
+      return;
+    }
     strip.classList.remove('show');
     return;
   }
@@ -1256,7 +1279,7 @@ function staleOverrideWatchdog(){
   strip.classList.add('show');
 }
 document.getElementById('staleStripRetryBtn').addEventListener('click', () => {
-  flushQueue();
+  sendWaiting_();
   refreshData();
 });
 setInterval(staleOverrideWatchdog, 10000);
@@ -1405,6 +1428,13 @@ function dropPendingLoc_(boatId){ delete PENDING_LOC_[boatId]; }
 function applyPendingLocs_(json){
   if (!json) return;
   const locs = json.locations || [], boats = json.boats || [];
+  // Moves still waiting to be sent keep showing, however long that takes.
+  loadMoves_().forEach(m => {
+    if (m.placed) return;
+    const p = PENDING_LOC_[m.boatId];
+    if (p && !p.queued && p.key !== m.key && p.at > Date.parse(m.at)) return;   // set again since, another way
+    PENDING_LOC_[m.boatId] = { key: m.key, at: Date.now(), saving: true, queued: true };
+  });
   Object.keys(PENDING_LOC_).forEach(boatId => {
     const p = PENDING_LOC_[boatId];
     if (Date.now() - p.at > 120000){ delete PENDING_LOC_[boatId]; return; }
@@ -1534,9 +1564,10 @@ function refreshData(){
   return refreshing_;
 }
 async function refreshData_(){
+  const wasOnline = isOnline;
   try{
     const json = await fetchAllData();
-    if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); return; }
+    if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
     applyPendingLocs_(json);
@@ -1545,12 +1576,13 @@ async function refreshData_(){
     DATA = json;
     cacheData();
     isOnline = true; netLog_.okAt = Date.now();
+    if (!wasOnline) sendWaiting_();   // signal is back: send what's waiting now
   } catch(e){
     console.warn('Could not reach the marina system, using last cached data:', e);
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     // Keep what's already on screen: it holds this phone's own waiting
     // clock taps, which the saved copy from the last good refresh doesn't.
-    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); DATA = cached; } }
+    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
@@ -2604,44 +2636,109 @@ function drChart_(){
   if (window.scPick_){ window.scPick_.tgt = tg ? tg.key : ''; window.scPick_.verb = 'Select'; window.scPick_.onPick = k => { showSheet_('confirmDone', { taskId }); drPick_(k); }; window.scPick_.onCancel = () => showSheet_('confirmDone', { taskId }); renderSlipChart_(false); }
 }
 // Puts the boat where the tech said and tells the Sheet (and the location log).
-// Moves are saved one at a time, in the order they were made, so a quick Undo or a boat going
-// into a slip that was just emptied can't reach the Sheet before the move it depends on.
-let mvChain_ = Promise.resolve();
-const MV_JOB_ = {};   // boatId -> its newest move that is still being saved
+// Moves are kept on the phone (their own list, apart from the clock taps, so a slow
+// move never holds up a clock) and sent one at a time in the order they were made, so a
+// quick Undo or a boat going into a slip that was just emptied can't reach the Sheet
+// before the move it depends on. They survive a dead spot, a reload or the app closing.
+const MOVES_KEY = 'nelsonMarineBoatMoves_v1';
+function loadMoves_(){ try{ return JSON.parse(localStorage.getItem(MOVES_KEY) || '[]'); } catch(e){ return []; } }
+function patchMove_(id, change){ keep_(MOVES_KEY, loadMoves_().map(m => m.id === id ? Object.assign(m, change) : m)); }
+function placeOf_(d, boatId){
+  const l = (d.locations || []).find(x => x.boatId === boatId), b = (d.boats || []).find(x => x.boatId === boatId);
+  return l ? 'slip:' + l.slipId : (b && b.locType) || 'none';
+}
+const movePlacedAt_ = {};   // boatId -> when this page last put it somewhere
 function moveBoatTo_(boatId, key){
-  const boat = boatById(boatId), cur = slipForBoat(boatId), hadLoc = !!(boat && boat.locType), isSlip = key.indexOf('slip:') === 0, where = scDestName_(key), locType = locTypeOf_(key);
-  // Logged with each move, so the Office history can tell when a boat was simply put back.
-  const wasAt = cur ? 'slip:' + cur.slipId : (boat && boat.locType) || 'none';
-  const from = cur ? cur.slipId : '', at = new Date().toISOString(), before = MV_JOB_[boatId], job = MV_JOB_[boatId] = { failed: false };
+  const boat = boatById(boatId), cur = slipForBoat(boatId), isSlip = key.indexOf('slip:') === 0;
+  const m = { id: 'mv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), boatId, key, where: scDestName_(key),
+    wasAt: placeOf_(DATA, boatId), hadLoc: (boat && boat.locType) || '', employee: currentUser || '', at: new Date().toISOString() };
   if (cur) cur.boatId = '';
   if (isSlip){ const l = (DATA.locations || []).find(x => x.slipId === key.slice(5)); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
-  else if (boat) boat.locType = locType;
+  else if (boat) boat.locType = locTypeOf_(key);
   notePendingLoc_(boatId, key);
-  const log = () => postToSheet('logBoatLocation', { boatId, where, type: (isSlip ? 'slip' : locType) + '@' + wasAt, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at }).catch(() => {});
-  mvChain_ = mvChain_.then(async () => {
-    try {
-      if (before && before.failed) throw new Error('the move before it did not save');
-      if (PENDING_LOC_[boatId]) PENDING_LOC_[boatId].at = Date.now();
-      if (isSlip){
-        await postToSheet(from ? 'moveBoat' : 'placeBoatInSlip', from ? { fromLocationId: from, toLocationId: key.slice(5) } : { boatId, toLocationId: key.slice(5) });
-        if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' });
-      } else {
-        if (from) await postToSheet('clearSlip', { locationId: from });
-        await postToSheet('updateBoat', { id: boatId, locType });
+  keep_(MOVES_KEY, loadMoves_().concat(m));
+  updateConnBadge();
+  flushMoves_();
+  return m.where;
+}
+// What the Sheet says right now, for a move that may be out of date.
+async function freshData_(){
+  let res, d = null;
+  try{ res = await fetchT_(crewUrl_('getAll') + '&n=' + Date.now(), null, 60000); }
+  catch(err){ err.isNetworkError = true; throw err; }
+  try{ d = await res.json(); } catch(_){}
+  if (d && d.authRequired){ crewKeyRejected_(); const e = new Error('passcode'); e.isAuthError = true; throw e; }
+  if (!d || !d.boats || !d.locations){ const e = new Error('The marina system gave an unreadable answer'); e.isGarbled = true; throw e; }
+  return d;
+}
+// Writes one move. False if someone else has moved the boat since: theirs stands.
+async function placeMove_(m){
+  const isSlip = m.key.indexOf('slip:') === 0, locType = locTypeOf_(m.key);
+  let cur = m.wasAt, curLoc = m.hadLoc;
+  // Just tapped: send it straight away. Waited or half sent: look first, because the
+  // boat may already be there (lost reply) or somewhere newer (another device).
+  const waited = Date.now() - Date.parse(m.at) > 20000 && !(Date.now() - (movePlacedAt_[m.boatId] || 0) < 60000);
+  if (m.started || waited){
+    const d = await freshData_(), b = d.boats.find(x => x.boatId === m.boatId);
+    if (!b) throw new Error('that boat is no longer in the system');
+    cur = placeOf_(d, m.boatId); curLoc = b.locType || '';
+    // Half sent: out of its old slip but not yet written to the new spot.
+    const between = m.started && m.wasAt.indexOf('slip:') === 0 && cur === (m.hadLoc || 'none');
+    if (cur !== m.key && cur !== m.wasAt && !between) return false;
+  }
+  patchMove_(m.id, { started: true });
+  const from = cur.indexOf('slip:') === 0 ? cur.slice(5) : '';
+  if (isSlip){
+    if (cur !== m.key) await postToSheet(from ? 'moveBoat' : 'placeBoatInSlip', from ? { fromLocationId: from, toLocationId: m.key.slice(5) } : { boatId: m.boatId, toLocationId: m.key.slice(5) });
+    if (curLoc) await postToSheet('updateBoat', { id: m.boatId, locType: '' });
+  } else {
+    if (from) await postToSheet('clearSlip', { locationId: from });
+    if (from || curLoc !== locType) await postToSheet('updateBoat', { id: m.boatId, locType });
+  }
+  return true;
+}
+let movesBusy_ = false;
+async function flushMoves_(){
+  if (movesBusy_ || !isOnline) return;
+  movesBusy_ = true;
+  try{
+    let m;
+    while ((m = loadMoves_()[0])){
+      const later = () => loadMoves_().some(x => x.boatId === m.boatId && x.id !== m.id);
+      const drop = all => keep_(MOVES_KEY, loadMoves_().filter(x => all ? x.boatId !== m.boatId : x.id !== m.id));
+      // Back to what the Sheet has, on this screen too.
+      const revert = why => {
+        drop(true); dropPendingLoc_(m.boatId); DATA_VER_ = '';
+        const strip = document.getElementById('staleStrip'), b = boatById(m.boatId);
+        document.getElementById('staleStripText').textContent = ((b && (b.boatName || b.model)) || 'Boat') + ': ' + why;
+        strip.classList.add('show'); clearTimeout(flushMoves_.hide_); flushMoves_.hide_ = setTimeout(() => strip.classList.remove('show'), 8000);
+        if (window.scDone_ && window.scDone_.boatId === m.boatId){ window.scDone_ = null; scRedraw_(); }
+        refreshData();
+      };
+      try{
+        if (!m.placed){
+          if (!await placeMove_(m)){ revert('moved by someone else since, so their spot was kept.'); continue; }
+          patchMove_(m.id, { placed: true }); movePlacedAt_[m.boatId] = Date.now();
+          if (!later()) savedPendingLoc_(m.boatId);
+          refreshData();
+        }
+        // wasAt goes along so the Office history can tell when a boat was simply put back.
+        const isSlip = m.key.indexOf('slip:') === 0;
+        try{ await postToSheet('logBoatLocation', { opId: m.id, boatId: m.boatId, where: m.where, type: (isSlip ? 'slip' : locTypeOf_(m.key)) + '@' + m.wasAt, slipId: isSlip ? m.key.slice(5) : '', employee: m.employee, at: m.at }); }
+        catch(err){ if (!err.isServerError) throw err; }
+        drop();
+      } catch(err){
+        if (err.isAuthError) break;
+        if (err.isNetworkError){ isOnline = false; break; }
+        if (err.isTransientError || err.isGarbled){
+          if (!m.heldSince){ patchMove_(m.id, { heldSince: Date.now() }); break; }
+          if (Date.now() - m.heldSince < HOLD_LIMIT_MS) break;
+        }
+        if (m.placed || (loadMoves_()[0] || {}).placed) drop();   // the boat is right; only its history line is missing
+        else revert('could not save where it is (' + (err.message || err) + '). Please set it again.');
       }
-      if (MV_JOB_[boatId] === job) savedPendingLoc_(boatId);
-      log();
-    } catch (err){
-      job.failed = true;
-      if (MV_JOB_[boatId] === job) dropPendingLoc_(boatId);
-      DATA_VER_ = '';   // ask for everything again, so the chart goes back to what the Sheet has
-      toast_('<span>Could not save the boat\'s spot: ' + esc(err && err.message ? err.message : String(err)) + '</span>');
-      if (window.scDone_ && window.scDone_.boatId === boatId){ window.scDone_ = null; scRedraw_(); }
     }
-    if (MV_JOB_[boatId] === job) delete MV_JOB_[boatId];
-    refreshData();
-  });
-  return where;
+  } finally { movesBusy_ = false; updateConnBadge(); }
 }
 // "Can't start yet" (lift well rules) and the Dockside Briefing shown when a move starts.
 function showMoveBlock_(msg){
@@ -3523,7 +3620,7 @@ function boot(){
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   // Ask the server and start the timers first, so a drawing problem with
   // the saved copy can never stop the page from connecting.
-  if (cached){ applyQueuedClocks_(cached); DATA = cached; }
+  if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); DATA = cached; }
   refreshData().then(() => {
     try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); }
     // The names arrive with the data: fill in the picker if it's already up.
@@ -3533,7 +3630,7 @@ function boot(){
   if (!currentUser && getCrewKey()){ openSetup(); }
   setInterval(refreshData, 5000);   // cheap: an unchanged poll is a few bytes (since= version check)
   setInterval(tickTimers, 1000);
-  flushQueue();
+  sendWaiting_();
   if (cached){ try { restoreSearchProfileIfAny(false); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); } }
 }
 window.addEventListener('error', (e) => { try { trace_('error: ' + e.message); } catch (_) {} });
