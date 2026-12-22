@@ -576,7 +576,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612220230"></script>
+<script src="slip-chart.js?v=202612220600"></script>
 </head>
 <body>
 <div class="app">
@@ -820,7 +820,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612220230';
+const BUILD_VERSION = '202612220600';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1673,7 +1673,7 @@ function renderSearchSuggestions(){
     }
     renderSuggestionRows(active, 'Active Work Orders', b => {
       const loc = slipForBoat(b.boatId);
-      return (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + ' · WO ' + b.currentWorkOrder;
+      return (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order');
     });
     return;
   }
@@ -1693,7 +1693,7 @@ function renderSearchSuggestions(){
     const cust = customerById(b.customerId);
     const loc = slipForBoat(b.boatId);
     const hasOpenWork = boatIdsWithOpenTasks.has(b.boatId);
-    return (cust ? cust.name : '—') + ' · ' + (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + (hasOpenWork ? ' · WO ' + b.currentWorkOrder : ' · No active work order');
+    return (cust ? cust.name : '—') + ' · ' + (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + (!hasOpenWork ? ' · No active work order' : (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order'));
   });
 }
 document.getElementById('boatSearch').addEventListener('input', renderSearchSuggestions);
