@@ -10,6 +10,9 @@
 .mm-lbl.pad{ margin:0 24px; }
 .port .mm-lbl.well{ margin:46px 12px; }
 .port .mm-lbl.pad{ margin:24px 0; }
+/* Dock 13 runs off the edge of the chart, between the channel and the beach. */
+.mm-dock.to-edge{ margin-right:-90px; border-top-right-radius:0; border-bottom-right-radius:0; }
+.port .mm-dock.to-edge{ margin:-90px 0 0; }
 .mm-track{ width:20px; margin:0 24px; border-radius:2px; box-shadow:0 3px 5px rgba(8,30,50,.45); background:linear-gradient(90deg,#4d555d 0 1px,#e4e9ed 1px 4px,#7c868f 4px 5px,transparent 5px 15px,#7c868f 15px 16px,#e4e9ed 16px 19px,#4d555d 19px), repeating-linear-gradient(180deg,#a7b0b8 0 10px,#8a949d 10px 12px); }
 .mm-track.top{ justify-self:end; }
 .mm-track.bottom{ justify-self:start; }

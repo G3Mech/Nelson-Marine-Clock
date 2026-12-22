@@ -1,30 +1,40 @@
 // Shared slip chart scenery: water behind the docks, grey rocks on the land side.
 // Pages call nmSlipScenery_() and put the result first inside the .slip-chart-canvas.marina element.
-// Coordinates are in map cells: x = column, y = row (the map is 50 columns x 21 rows; column 33 is the wide lift-well column: lift well, a metal track and a dock each side).
+// Coordinates are in map cells: x = column, y = row (the map is 50 columns x 21 rows).
+// Column widths must match grid-template-columns in board, admin and index (and the turned one in index).
 (function(){
   var PAD = { l: 70, r: 84, t: 16, b: 80 };
-  var COLS_W = 2634, ROWS_H = 1256;                       // size of the grid itself
+  var GAP = 4, COLS = [];
+  for (var ci = 1; ci <= 50; ci++) COLS.push(ci === 24 ? 78 : ci === 33 ? 184 : 46);   // 24 = B5 and Dock 8, 33 = lift well with its tracks and docks
+  var COLS_W = COLS.reduce(function(a, w){ return a + w + GAP; }, -GAP), ROWS_H = 1256;   // size of the grid itself
+  // Distance from the grid's edge to cell position f (1 = start of the first cell). Past either end, cells are the usual size.
+  function along(cols, f){
+    var x = 0, i = 1;
+    for (; i <= 50 && f >= i + 1; i++) x += cols[i - 1] + GAP;
+    return x + (f - i) * ((i >= 1 && i <= 50 && f > 1 ? cols[i - 1] : 46) + GAP);
+  }
   var W, H, PT;
   // PT(col, row) turns a point of the landscape map (in cells) into pixels on the canvas.
   function setup(port){
     if (!port){
       W = PAD.l + COLS_W + PAD.r; H = PAD.t + ROWS_H + PAD.b;
-      PT = function(c, r){ return [c <= 33 ? PAD.l + (c - 1) * 50 : c <= 34 ? PAD.l + 1600 + (c - 33) * 188 : PAD.l + 1788 + (c - 34) * 50, PAD.t + (r - 1) * 60]; };
+      PT = function(c, r){ return [PAD.l + along(COLS, c), PAD.t + (r - 1) * 60]; };
     } else {
       // Portrait (Mobile): the same map turned a quarter turn, so its top is the top of the screen.
       W = PAD.t + ROWS_H + PAD.b; H = PAD.r + COLS_W + PAD.l;
-      var py = function(f){ return f <= 18 ? PAD.r + (f - 1) * 50 : f <= 19 ? PAD.r + 850 + (f - 18) * 188 : PAD.r + 1038 + (f - 19) * 50; };
-      PT = function(c, r){ return [PAD.t + (r - 1) * 60, py(52 - c)]; };
+      var turned = COLS.slice().reverse();
+      PT = function(c, r){ return [PAD.t + (r - 1) * 60, PAD.r + along(turned, 52 - c)]; };
     }
   }
   function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // The water outline (the Sluethway water stops at the bottom of S1, per Gordon Dec 21). Points marked 1 are free shoreline (drawn rough); the rest sit flush under a dock.
   var WATER = [
-    [50.2,-3,1],[21.1,-3,0],[21.1,3.1,0],[1.15,3.1,0],[1.15,18.95,0],[23.9,18.95,0],[23.9,16.0,0],[25.1,16.0,1],[25.1,20.9,0],
-    [26.0,20.9,0],[26.0,21.0,0],[28.0,21.0,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,16.0,0],[33.0,16.0,1],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0],[50.2,2.6,0]
+    [54,-3,0],[21.1,-3,0],[21.1,3.1,0],[1.15,3.1,0],[1.15,18.95,0],[23.9,18.95,0],[23.9,15.25,0],[25.1,15.25,0],[25.1,20.9,0],
+    [26.0,20.9,0],[26.0,21.0,0],[28.0,21.0,0],[28.0,20.9,0],[29.05,20.9,0],[29.05,15.0,0],[33.05,15.0,1],[33.05,16.0,0],[34.05,16.0,0],[34.05,15.1,0],[50.2,15.1,0],
+    [50.2,2.5,0],[54,2.5,0]
   ];
-  // The beach to the right of Dock 1, running down past its end to the edge of the map.
-  var SAND = [[50.2,-3,0],[50.2,15.4,0],[51.2,17.2,1],[53.5,18.6,1],[53.5,-3,0]];
+  // The beach to the right of Dock 1, from Dock 13 (which cuts it off from the channel) running down past its end to the edge of the map.
+  var SAND = [[50.2,2.5,0],[50.2,15.4,0],[51.2,17.2,1],[53.5,18.6,1],[53.5,2.5,0]];
   function outline(shape, seed){
     var r = rng(seed), pts = [];
     for (var i = 0; i < shape.length; i++){
