@@ -511,7 +511,8 @@
   .pc .od{ order:-1; }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   .od-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:var(--muted); }
-  .od-bar .sbp-chip{ min-height:44px; }
+  .od-opts{ display:flex; flex-wrap:wrap; gap:0 18px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
+  .od-opts input{ width:18px; height:18px; margin:0; accent-color:var(--navy); }
   .od-sec{ background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
@@ -4479,7 +4480,7 @@ function ptRenderCat(){
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
         '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
       (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info"><span>In stock</span><div class="sbp-step"><button onclick="ptCount(' + k + ',-1)" aria-label="One less in stock">&minus;</button><span>' + c.stock + '</span><button onclick="ptCount(' + k + ',1)" aria-label="One more in stock">+</button></div>' +
-          (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
+          (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
   }).join('') || '<div class="empty-note">No parts match.</div>');
@@ -4598,7 +4599,9 @@ function ptRenderOrders(){
 }
 
 // ======================= Orders and arrivals on the shop PC's page =======================
-const OD = { draft: {}, link: {}, opened: {}, win: null, ownWin: (function(){ try{ return localStorage.getItem('nmb_order_window') === '1'; } catch(e){ return false; } })() };
+const OD = { draft: {}, link: {}, opened: {}, win: null, winKey: '', wins: {},
+  tabs: (function(){ try{ return localStorage.getItem('nmb_order_tabs') !== '0'; } catch(e){ return true; } })(),
+  close: (function(){ try{ return localStorage.getItem('nmb_order_close') === '1'; } catch(e){ return false; } })() };
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
 // The part's own link counts, not the copy on the order, so removing it once clears
 // it everywhere. The order's copy only fills in until the Sheet has saved the part.
@@ -4620,7 +4623,7 @@ function odSetDraft(id, k, v){ (OD.draft[id] = OD.draft[id] || {})[k] = v; }
 function odRender(){
   const v = document.getElementById('odBody');
   if (OD.playing) return; // an Ordered animation is running; it redraws when it ends
-  const f = document.activeElement; if (f && f.tagName === 'INPUT' && v.contains(f)){ OD.dirty = true; return; }
+  const f = document.activeElement; if (f && f.tagName === 'INPUT' && f.type !== 'checkbox' && v.contains(f)){ OD.dirty = true; return; }
   OD.dirty = false;
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const today = all.filter(o => ptHere_(o) && (!o.receivedAt || Date.now() - new Date(o.receivedAt).getTime() < 86400000));
@@ -4644,35 +4647,49 @@ function odRender(){
     return '<div class="od-row wait' + (OD.fresh === o.orderId ? ' fresh' : '') + '">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
       ? '<span class="od-ok" style="align-self:center">&#10003; In stock' + (o.status === 'held' ? ', held for ' + esc(ptForName_(o).boat) : '') + '</span><button class="od-b" onclick="ptUnreceive_(' + id + ')">Undo</button>'
       : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
-  v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><button class="sbp-chip' + (OD.ownWin ? ' on' : '') + '" aria-pressed="' + OD.ownWin + '" onclick="odOwnWin()">Use a second window for supplier pages</button></div>' +
-    (OD.blocked ? '<div class="pt-note">Chrome blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '') +
+  v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + '</div></div>' +
+    (OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '') +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
-      (h && groups[h].length > 1 && !OD.ownWin ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
+      (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts in the catalogue here, or send them from the tablet or a phone.</div>' : '') +
     (way.length || today.length ? '<section class="od-sec"><div class="od-head wait"><h2>Waiting to arrive · ' + way.length + '</h2></div>' + way.concat(today).map(wait).join('') + '</section>' : '');
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
-// New tab each time, or one separate window that stays wherever it was dragged
-// (a second monitor) and shows each page in turn. A browser only lets a page steer a
-// window that keeps its link back (opener), so the separate window keeps it and is
-// used for saved supplier links only. Tabs and web searches get no link back here.
-function odGo_(url, search){
-  if (OD.ownWin && !search){
-    try{ if (OD.win && !OD.win.closed){ OD.win.location.href = url; OD.win.focus(); return true; } } catch(e){}
-    OD.win = window.open(url, '_blank', 'popup,width=1280,height=900');
-    return !!OD.win;
-  }
-  const w = window.open('', '_blank'); if (!w) return false;
-  w.opener = null; w.location.href = url; return true;
+// Supplier pages open in their own window on the right half of the screen, so Inlet can
+// sit on the left. "Open in New Tab" gives each part its own page; off, one page shows
+// each part in turn and stays wherever it was dragged. A web page can't make tab groups.
+// A browser only lets a page steer or close a window that keeps its link back (opener),
+// so saved supplier links keep it. Web searches get no link back here.
+function odGo_(url, key, search){
+  const old = search ? null : OD.tabs ? OD.wins[key] : OD.win;
+  try{ if (old && !old.closed){ old.location.href = url; old.focus(); if (!OD.tabs) OD.winKey = key; return true; } } catch(e){}
+  const S = window.screen, wide = Math.floor(S.availWidth / 2), left = (S.availLeft || 0) + S.availWidth - wide, top = S.availTop || 0;
+  const w = window.open('', '_blank', 'popup,left=' + left + ',top=' + top + ',width=' + wide + ',height=' + S.availHeight);
+  if (!w) return false;
+  try{ w.resizeTo(wide, S.availHeight); w.moveTo(left, top); } catch(e){}
+  if (search) w.opener = null;
+  else if (OD.tabs) OD.wins[key] = w;
+  else { OD.win = w; OD.winKey = key; }
+  w.location.href = url; return true;
 }
-function odOpen(id){ const o = odFind_(id), url = o && odLinkOf_(o); if (!url) return; const ok = odGo_(url); OD.blocked = !ok; if (ok) OD.opened[id] = true; odRender(); }
+// Some sites cut the link back to Inlet. Their page can't be closed from here and stays open.
+function odCloseTab_(id){
+  const list = [OD.wins[id]]; if (OD.winKey === id){ list.push(OD.win); OD.win = null; OD.winKey = ''; }
+  delete OD.wins[id];
+  if (OD.close) list.forEach(w => { try{ if (w && !w.closed) w.close(); } catch(e){} });
+}
+function odOpt_(k, label){ return '<label><input type="checkbox" id="odOpt_' + k + '"' + (OD[k] ? ' checked' : '') + ' onchange="odSetOpt(\'' + k + '\',this.checked)">' + label + '</label>'; }
+function odSetOpt(k, on){
+  OD[k] = on; try{ localStorage.setItem('nmb_order_' + k, on ? '1' : '0'); } catch(e){}
+  odRender(); const i = document.getElementById('odOpt_' + k); if (i) i.focus();
+}
+function odOpen(id){ const o = odFind_(id), url = o && odLinkOf_(o); if (!url) return; const ok = odGo_(url, id); OD.blocked = !ok; if (ok) OD.opened[id] = true; odRender(); }
 function odOpenAll(host){
   let blocked = 0;
-  ptOrders_().filter(o => o.status === 'toorder' && odHost_(odLinkOf_(o)) === host).forEach(o => { if (odGo_(odLinkOf_(o))) OD.opened[o.orderId] = true; else blocked++; });
+  ptOrders_().filter(o => o.status === 'toorder' && odHost_(odLinkOf_(o)) === host).forEach(o => { if (odGo_(odLinkOf_(o), o.orderId)) OD.opened[o.orderId] = true; else blocked++; });
   OD.blocked = blocked > 0; odRender();
 }
-function odSearch(id){ const o = odFind_(id); if (o) { OD.blocked = !odGo_('https://www.google.com/search?q=' + encodeURIComponent([o.supplier, o.partNumber, o.partName].filter(Boolean).join(' ')), true); OD.link[id] = OD.link[id] || ''; odRender(); } }
-function odOwnWin(){ OD.ownWin = !OD.ownWin; try{ localStorage.setItem('nmb_order_window', OD.ownWin ? '1' : '0'); } catch(e){} odRender(); }
+function odSearch(id){ const o = odFind_(id); if (o) { OD.blocked = !odGo_('https://www.google.com/search?q=' + encodeURIComponent([o.supplier, o.partNumber, o.partName].filter(Boolean).join(' ')), id, true); OD.link[id] = OD.link[id] || ''; odRender(); } }
 function odLink(id){
   if (OD.link[id] !== undefined) delete OD.link[id]; else { const o = odFind_(id); OD.link[id] = o ? odLinkOf_(o) : ''; }
   odRender(); const i = document.getElementById('odL_' + id); if (i){ i.focus(); i.select(); }
@@ -4693,6 +4710,7 @@ function odOrdered(id, btn){
   if (!(qty > 0)){ alert('Enter how many you ordered.'); return; }
   if (document.activeElement) document.activeElement.blur();
   delete OD.draft[id]; delete OD.link[id]; delete OD.opened[id];
+  odCloseTab_(id);
   const body = { status: 'ordered', quantity: qty };
   if (price) body.listPrice = price;
   playOrderedSound();
