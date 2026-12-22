@@ -1128,7 +1128,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221600';
+const BUILD_VERSION = '202612221700';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1247,7 +1247,7 @@ function loadQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY) || 
 function saveQueue(q){ try{ localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e){} }
 function enqueue(action, body){
   const q = loadQueue();
-  q.push({ action, body });
+  q.push({ action, body, tapAt: new Date().toISOString() });
   saveQueue(q);
   flushQueue();
 }
@@ -1325,7 +1325,7 @@ async function flushQueue(){
       // (the first answer got lost) from a new change. See doPost in Code.gs.
       if (!item.opId){ item.opId = 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); q[0].opId = item.opId; saveQueue(q); }
       try{
-        const result = await postToSheet(item.action, Object.assign({ opId: item.opId }, item.body));
+        const result = await postToSheet(item.action, Object.assign({ opId: item.opId, tapAt: item.tapAt }, item.body));
         if (item.action === 'addTask' && item.tempId && result && result.id){
           reconcileTempTaskId(item.tempId, result.id);
         }
@@ -4369,7 +4369,7 @@ if (PARTS_ONLY_){
   activeTab = 'parts';
   // The shared menu goes in only here; Shop Mode has no menu.
   const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221600'; sc.setAttribute('data-current', 'board.html?parts');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221700'; sc.setAttribute('data-current', 'board.html?parts');
   sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
   document.body.appendChild(sc);
 }
