@@ -841,7 +841,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221100';
+const BUILD_VERSION = '202612221200';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3004,10 +3004,13 @@ function parseQty_(q){
   return { n: Number(m[1]) || 1, unit: UNITS_.indexOf(unit) !== -1 ? unit : '' };
 }
 function qtyStr_(n, unit){ return unit ? (n + ' ' + unit) : String(n); }
-function partKey_(p){ return [p.partName, p.partNumber, p.supplier].map(s => String(s || '').trim().toLowerCase()).join('|'); }
+// One part = one part number; with no number, name + supplier.
+function partKey_(p){
+  const low = v => String(v || '').trim().toLowerCase();
+  return low(p.partNumber) || low(p.partName) + '|' + low(p.supplier);
+}
 function partSub_(p){ return [p.partNumber, p.supplier].filter(Boolean).map(esc).join(' · '); }
-// Every part ever logged, folded into one entry per name + number +
-// supplier, newest first, with how often it's been used.
+// Every part ever logged, folded into one entry per partKey_, newest first, with how often it's been used.
 function partCatalog_(){
   const map = {};
   (DATA.parts || []).forEach(p => {
@@ -3015,6 +3018,8 @@ function partCatalog_(){
     const k = partKey_(p);
     const e = map[k] || (map[k] = { key: k, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', count: 0, last: '', quantity: p.quantity, listPrice: p.listPrice || '' });
     e.count++;
+    if (!e.supplier) e.supplier = p.supplier || '';
+    if (!e.listPrice) e.listPrice = p.listPrice || '';
     if ((p.loggedAt || '') >= e.last){ e.last = p.loggedAt || ''; e.quantity = p.quantity; if (p.listPrice) e.listPrice = p.listPrice; }
   });
   return Object.values(map).sort((a,b)=> b.last.localeCompare(a.last));

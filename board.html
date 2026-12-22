@@ -496,6 +496,11 @@
   .pt-row small, .pt-order small, .pt-use{ display:block; color:var(--muted); font-size:14px; }
   .pt-stock{ text-align:center; min-width:64px; } .pt-stock b{ font-size:22px; display:block; }
   .pt-badge{ background:var(--brass-tint); color:var(--brass-ink); border-radius:999px; padding:6px 12px; font-size:14px; font-weight:700; }
+  .pt-badge.noprice{ background:#fff; border:1px solid var(--brass); padding:5px 11px; white-space:nowrap; }
+  .pt-editbtn{ margin-top:12px; min-height:48px; padding:0 18px; border-radius:12px; border:1px solid var(--line); background:#fff; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer; }
+  .pt-edit label{ display:block; margin:14px 0 6px; font-size:14px; font-weight:600; color:var(--muted); }
+  .pt-edit input, .pt-edit select{ width:100%; box-sizing:border-box; min-height:52px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:17px; }
+  .pt-edit .sbp-actions{ margin-top:20px; }
   .pt-detail{ padding:0 16px 14px; background:#fbfaf7; border-top:1px solid var(--line); }
   .pt-use{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; color:var(--ink); }
   .pt-order{ border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; }
@@ -1093,7 +1098,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221100';
+const BUILD_VERSION = '202612221200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4173,16 +4178,19 @@ function ptRenderCat(){
   const term = PT.q.trim().toLowerCase();
   const ordQty = c => PT.orders.filter(o => String(o.number || o.name).toLowerCase() === c.key).length;
   const all = ptCatalog_();
-  const counts = { all: all.length, stock: all.filter(c => (PT.stock[c.key] || 0) > 0).length, ordered: all.filter(c => ordQty(c) > 0).length };
-  document.getElementById('ptFilters').innerHTML = [['all', 'All parts'], ['stock', 'In stock'], ['ordered', 'On order']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=' + esc(JSON.stringify(f[0])) + ';ptRenderCat()">' + f[1] + ' · ' + counts[f[0]] + '</button>').join('');
-  const list = all.filter(c => (PT.filter === 'all' || (PT.filter === 'stock' && (PT.stock[c.key] || 0) > 0) || (PT.filter === 'ordered' && ordQty(c) > 0)) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1));
+  const counts = { all: all.length, stock: all.filter(c => (PT.stock[c.key] || 0) > 0).length, ordered: all.filter(c => ordQty(c) > 0).length, noprice: all.filter(ptNoPrice_).length };
+  if (PT.filter === 'noprice' && !counts.noprice) PT.filter = 'all';
+  document.getElementById('ptFilters').innerHTML = [['all', 'All parts'], ['stock', 'In stock'], ['ordered', 'On order'], ['noprice', 'No price']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=' + esc(JSON.stringify(f[0])) + ';ptRenderCat()">' + f[1] + ' · ' + counts[f[0]] + '</button>').join('');
+  const list = all.filter(c => (PT.filter === 'all' || (PT.filter === 'stock' && (PT.stock[c.key] || 0) > 0) || (PT.filter === 'ordered' && ordQty(c) > 0) || (PT.filter === 'noprice' && ptNoPrice_(c) > 0)) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1));
   document.getElementById('ptCat').innerHTML = list.map(c => {
     const open = PT.open === c.key, stock = PT.stock[c.key] || 0, ord = PT.orders.filter(o => String(o.number || o.name).toLowerCase() === c.key).reduce((s, o) => s + o.qty, 0);
     return '<div class="pt-card' + (open ? ' open' : '') + (PT.flash === c.key ? ' flash' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : esc(JSON.stringify(c.key))) + ';ptRenderCat()">' +
-      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier)].filter(Boolean).join(' · ') + '</small></div>' +
+      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small></div>' +
+      (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
       '<div class="pt-stock"><b>' + stock + '</b><small>in stock</small></div>' + (ord ? '<span class="pt-badge">' + ord + ' ordered</span>' : '') +
       '<button class="sbp-add" onclick="event.stopPropagation();ptOrder(' + esc(JSON.stringify(c.key)) + ')">Order</button></div>' +
-      (open ? '<div class="pt-detail"><div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') + '</div>' : '') + '</div>';
+      (open ? '<div class="pt-detail"><div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
+        '<button class="pt-editbtn" onclick="ptEdit(' + esc(JSON.stringify(c.key)) + ')">Edit or merge</button></div>' : '') + '</div>';
   }).join('') || '<div class="empty-note">No parts match.</div>';
 }
 function ptRenderOrders(){
@@ -4193,6 +4201,63 @@ function ptRenderOrders(){
 }
 function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
 function ptCloseOv(){ document.getElementById('ptOverlay').style.display = 'none'; }
+// ---- edit or merge a part: rewrites every logged use of it, plus this device's orders and stock ----
+function ptNoPrice_(c){ return c.uses.filter(u => !u.listPrice).length; }
+function ptEdit(key){
+  const all = ptCatalog_(), c = all.find(x => x.key === key); if (!c) return;
+  PT.editKey = key;
+  const none = ptNoPrice_(c), n = c.uses.length;
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Edit part</div><div class="sbp-sub">Changes ' + (n === 1 ? 'the 1 time' : 'all ' + n + ' times') + ' it was logged</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+    '<label for="ptEdMerge">Same as another part? Pick it to merge them</label><select id="ptEdMerge" onchange="ptEditFill_(this.value || PT.editKey)"><option value="">No, keep it separate</option>' +
+      all.filter(x => x.key !== key).map(x => '<option value="' + esc(x.key) + '">' + [x.name, x.number, x.supplier].filter(Boolean).map(esc).join(' · ') + '</option>').join('') + '</select>' +
+    '<label for="ptEdName">Part name</label><input id="ptEdName" autocomplete="off">' +
+    '<label for="ptEdNum">Part number</label><input id="ptEdNum" autocomplete="off">' +
+    '<label for="ptEdSup">Supplier</label><input id="ptEdSup" autocomplete="off">' +
+    (none ? '<label for="ptEdPrice">Price each, for the ' + (none === 1 ? '1 time' : none + ' times') + ' it has no price. Prices already logged stay the same.</label><input id="ptEdPrice" inputmode="decimal" autocomplete="off" placeholder="Leave blank if you don\'t know it">' : '') +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" id="ptEdSave" onclick="ptEditSave()">Save</button></div></div></div>');
+  ptEditFill_(key);
+}
+function ptEditFill_(key){
+  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
+  document.getElementById('ptEdName').value = c.name;
+  document.getElementById('ptEdNum').value = c.number;
+  document.getElementById('ptEdSup').value = c.supplier;
+  const pr = document.getElementById('ptEdPrice'); if (pr) pr.value = c.price;
+}
+async function ptEditSave(){
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const partName = val('ptEdName'), partNumber = val('ptEdNum'), supplier = val('ptEdSup'), price = val('ptEdPrice').replace(/[$,\s]/g, '');
+  if (!partName){ alert('Enter a part name.'); return; }
+  if (price && !(Number(price) > 0)){ alert('Enter the price as a number, like 12.50.'); return; }
+  const oldKey = PT.editKey, c = ptCatalog_().find(x => x.key === oldKey);
+  if (!c){ alert('This part just changed. Close this and open it again.'); return; }
+  if (c.uses.some(p => String(p.partId).indexOf('temp_') === 0)){ alert('This part is still being saved. Try again in a few seconds.'); return; }
+  const jobs = c.uses.map(p => {
+    const want = { partName, partNumber, supplier }, body = {};
+    if (price && !p.listPrice) want.listPrice = price;
+    Object.keys(want).forEach(f => { if (String(p[f] || '') !== want[f]) body[f] = want[f]; });
+    return { partId: p.partId, body };
+  }).filter(j => Object.keys(j.body).length);
+  const btn = document.getElementById('ptEdSave'); btn.disabled = true;
+  let done = 0;
+  try{
+    for (const j of jobs){
+      btn.textContent = 'Saving ' + (done + 1) + ' of ' + jobs.length + '…';
+      await postToSheet('updatePart', Object.assign({ partId: j.partId }, j.body));
+      const p = (DATA.parts || []).find(x => x.partId === j.partId); if (p) Object.assign(p, j.body);
+      done++;
+    }
+  } catch(err){
+    btn.disabled = false; btn.textContent = 'Save'; ptRender();
+    alert('Saved ' + done + ' of ' + jobs.length + ', then stopped: ' + (err && err.message ? err.message : err) + '\nTap Save to try the rest again.');
+    return;
+  }
+  const newKey = String(partNumber || partName).toLowerCase();
+  PT.orders.forEach(o => { if (String(o.number || o.name).toLowerCase() === oldKey) Object.assign(o, { name: partName, number: partNumber }); });
+  if (newKey !== oldKey && PT.stock[oldKey]){ PT.stock[newKey] = (PT.stock[newKey] || 0) + PT.stock[oldKey]; delete PT.stock[oldKey]; }
+  PT.open = newKey; ptSave_(); ptCloseOv(); ptRender(); refreshData();
+  ptToast_(partName + ' saved');
+}
 function ptOrder(key){
   const c = ptCatalog_().find(x => x.key === key); if (!c) return;
   PT.orderSheet = { key, name: c.name, number: c.number, supplier: c.supplier || PT.SUPPLIERS[0], qty: 1, unit: 'ea' }; ptRenderOrderSheet();
