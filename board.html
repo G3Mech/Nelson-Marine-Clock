@@ -698,7 +698,7 @@
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612220230"></script>
+<script src="slip-chart.js?v=202612220600"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1090,7 +1090,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612220230';
+const BUILD_VERSION = '202612220600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3631,7 +3631,8 @@ function sbTaskRow_(t){
 }
 renderWorkOrders = function(){
   const term = (document.getElementById('boardSearch').value || '').trim().toLowerCase();
-  let cards = DATA.boats.filter(b => b.currentWorkOrder)
+  // Any boat with open work belongs here, whether or not the office has given it a work order number yet.
+  let cards = DATA.boats
     .map(b => ({ boat: b, tasks: DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done') }))
     .filter(c => c.tasks.length > 0)
     .sort((a, b) => workOrderSortKey(a.boat.currentWorkOrder) - workOrderSortKey(b.boat.currentWorkOrder));
@@ -3645,7 +3646,7 @@ renderWorkOrders = function(){
     return '<div class="sb-card"><div class="sb-head"><div class="grow">' +
       '<div class="sb-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub">' + [boat.boatName ? esc(boat.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
-      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span><span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span></div></div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span><span class="sb-pill">' + (boat.currentWorkOrder ? 'WO ' + esc(boat.currentWorkOrder) : 'No work order') + '</span></div></div>' +
       '<button class="sb-btn" onclick="openBoatProfile(' + jsArg(boat.boatId) + ')">Boat profile</button></div>' +
       sorted.map(sbTaskRow_).join('') +
       '<button class="sb-add" onclick="openAddTask(' + jsArg(boat.boatId) + ', ' + jsArg(custLabel) + ')">+ Task</button></div>';
@@ -4206,13 +4207,13 @@ function ptToast_(msg){
 function ptUsedPick(id){ PT.usedSheet = id; PT.usedBoat = ''; ptRenderUsed(); }
 function ptRenderUsed(){
   const o = PT.orders.find(x => x.id === PT.usedSheet); if (!o) return;
-  const boats = DATA.boats.filter(b => b.currentWorkOrder && DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t)))
+  const boats = DATA.boats.filter(b => DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t)))
     .sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
   const cards = boats.map(b => {
     const cust = customerById(b.customerId), open = PT.usedBoat === b.boatId;
     const jobs = DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t));
     return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.usedBoat=' + (open ? "''" : esc(JSON.stringify(b.boatId))) + ';ptRenderUsed()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model) + '</div><div class="sb-sub">' + [b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : ''].filter(Boolean).join(' · ') + '</div>' +
-      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(b) + '</span><span class="sb-pill">WO ' + esc(b.currentWorkOrder) + '</span></div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
+      '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(b) + '</span><span class="sb-pill">' + (b.currentWorkOrder ? 'WO ' + esc(b.currentWorkOrder) : 'No work order') + '</span></div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
       (open ? '<div class="pt-jobs">' + jobs.map(t => '<div class="sbp-row"><div class="grow"><b>' + esc(t.name) + '</b></div><button class="sbp-add" onclick="ptUsedOn(' + esc(JSON.stringify(t.taskId)) + ')">Used here</button></div>').join('') + '</div>' : '') + '</div>';
   }).join('');
   ptOv_('<div class="sbp pt-wide"><div class="sbp-head"><div><div class="sbp-title">Where was it used?</div><div class="sbp-sub">' + esc(o.name) + ' &middot; ' + o.qty + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body"><div class="pt-wogrid">' + cards + '</div></div></div>');
