@@ -693,12 +693,14 @@
   .search-suggestion-item .s-sub{ font-size:13px !important; color:var(--muted) !important; margin-top:4px !important; }
   .search-suggestion-empty{ padding:16px !important; font-size:15px !important; color:var(--muted) !important; }
   .header-right{ gap:12px !important; }
+  .test-btn{ background:transparent; color:#cfe0ea; border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:8px 16px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .test-btn.on{ background:var(--brass); border-color:var(--brass); color:var(--navy); }
   .header-right .status{ background:var(--navy); color:#fff !important; border-radius:999px; padding:8px 16px; font-size:14px !important; }
   .whoami-btn{ height:40px; padding:0 16px !important; font-size:14px !important; font-weight:600 !important; }
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612220600"></script>
+<script src="slip-chart.js?v=202612220630"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -715,6 +717,7 @@
     <div class="search-suggestions" id="searchSuggestions"></div>
   </div>
   <div class="header-right">
+    <button class="test-btn" id="testBoatBtn" aria-pressed="false" onclick="toggleTestView_()">Test</button>
     <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Loading…</span></div>
     <button class="whoami-btn" id="whoamiBtn"><span class="who-label">Working as</span><span id="whoamiName">— tap to set —</span></button>
   </div>
@@ -1090,7 +1093,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612220600';
+const BUILD_VERSION = '202612220630';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3632,7 +3635,7 @@ function sbTaskRow_(t){
 renderWorkOrders = function(){
   const term = (document.getElementById('boardSearch').value || '').trim().toLowerCase();
   // Any boat with open work belongs here, whether or not the office has given it a work order number yet.
-  let cards = DATA.boats
+  let cards = DATA.boats.filter(b => inView_(b.boatId))
     .map(b => ({ boat: b, tasks: DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done') }))
     .filter(c => c.tasks.length > 0)
     .sort((a, b) => workOrderSortKey(a.boat.currentWorkOrder) - workOrderSortKey(b.boat.currentWorkOrder));
@@ -3654,6 +3657,19 @@ renderWorkOrders = function(){
 };
 
 // ---- now timing column: one card per person ----
+// The test boat stays off the lists unless the Test button is on; then it is the only boat on them.
+// Not saved, so a reload always comes back to the real work.
+const TEST_BOAT_ = 'b999';
+let testView_ = false;
+function inView_(boatId){ return (boatId === TEST_BOAT_) === testView_; }
+function toggleTestView_(){
+  testView_ = !testView_;
+  const b = document.getElementById('testBoatBtn');
+  b.classList.toggle('on', testView_);
+  b.setAttribute('aria-pressed', String(testView_));
+  if (testView_ && activeTab && activeTab !== 'workorders') showTab('workorders');
+  render();
+}
 function timerCards_(){
   const cards = [];
   const tasks = DATA.tasks || [];
@@ -3682,7 +3698,7 @@ function timerCards_(){
   return cards;
 }
 renderRunning = function(){
-  const cards = timerCards_();
+  const cards = timerCards_().filter(c => inView_(c.t.boatId));
   runCount.textContent = cards.filter(c => c.running).length;
   if (!cards.length){ runList.innerHTML = '<div class="run-empty">Nothing running right now.</div>'; return; }
   const segMin_ = (taskId, who) => { const ss = (DATA.timeSegments || []).filter(s => s.taskId === taskId && (!who || s.employee === who)).map(s => new Date(s.startedAt).getTime()); return ss.length ? Math.min.apply(null, ss) : 0; };
@@ -3913,7 +3929,7 @@ renderWorkOrders = function(){
   renderActiveWOs_();
   document.getElementById('subActiveCount').textContent = document.getElementById('tabWoCount').textContent;
   const term = (document.getElementById('boardSearch').value || '').trim().toLowerCase();
-  let done = completedWOs_();
+  let done = completedWOs_().filter(g => inView_(g.boat.boatId));
   if (shopKind_ === 'wip') done = done.filter(g => g.wip); else if (shopKind_ === 'done') done = done.filter(g => !g.wip);
   renderSeasons_(done);
   if (shopSeason_ !== 'all') done = done.filter(g => seasonOf_(g.last).key === shopSeason_);
@@ -4207,7 +4223,7 @@ function ptToast_(msg){
 function ptUsedPick(id){ PT.usedSheet = id; PT.usedBoat = ''; ptRenderUsed(); }
 function ptRenderUsed(){
   const o = PT.orders.find(x => x.id === PT.usedSheet); if (!o) return;
-  const boats = DATA.boats.filter(b => DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t)))
+  const boats = DATA.boats.filter(b => inView_(b.boatId) && DATA.tasks.some(t => t.boatId === b.boatId && t.status !== 'done' && !noParts_(t)))
     .sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
   const cards = boats.map(b => {
     const cust = customerById(b.customerId), open = PT.usedBoat === b.boatId;
