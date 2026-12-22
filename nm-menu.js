@@ -3,7 +3,7 @@
  * code: it just adds/removes the "show" class on #menuOverlay and uses the
  * ids menuCloseBtn, menuWhoName and menuSwitchUser, which are kept here.
  * Load this right after the #menuOverlay element:
- *   <script src="nm-menu.js" data-current="view.html" data-who="1"></script>
+ *   <script src="nm-menu.js" data-current="task-history.html" data-who="1"></script>
  * data-current marks the page's own row "You are here"; data-who="1" shows the
  * signed-in card (only pages that have a signed-in user). */
 (function(){
@@ -50,7 +50,7 @@
   var html = '<div class="nm-in"><div class="nm-top"><span class="nm-title">Menu</span><button class="nm-close" id="menuCloseBtn" aria-label="Close menu">&times;</button></div>' +
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
     '<div class="nm-sec">Yard</div><nav class="nm-list">' +
-      item('index.html#slipchart', MAP, 'Slip Chart') + item('view.html', LIST, 'View Work / Parts') + item('task-history.html', CLOCK, 'Task History') +
+      item('index.html#slipchart', MAP, 'Slip Chart') + item('board.html?parts', LIST, 'Parts Catalogue') + item('task-history.html', CLOCK, 'Task History') +
     '</nav><div class="nm-sec">Modes</div><nav class="nm-list">' +
       item('index.html', PHONE, 'Mobile') +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +

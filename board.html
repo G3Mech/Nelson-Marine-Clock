@@ -704,6 +704,30 @@
   .whoami-btn{ height:40px; padding:0 16px !important; font-size:14px !important; font-weight:600 !important; }
   .whoami-btn .who-label{ color:var(--label) !important; }
 </style>
+<style id="partsOnlyCss">
+  /* board.html?parts: the parts catalogue on its own page (menu > Parts Catalogue). Phone, tablet and PC. */
+  .po-menu-btn{ display:none; }
+  .parts-only .tab-bar, .parts-only .sub-tab-bar, .parts-only #mainView, .parts-only #slipChartView, .parts-only .header-search,
+  .parts-only #testBoatBtn, .parts-only #whoamiBtn, .parts-only .brand .sub{ display:none !important; }
+  .parts-only #partsView{ display:block !important; padding:0 0 40px; }
+  .parts-only #partsView > .parts-toolbar, .parts-only #partsList{ display:none; }
+  .parts-only header{ grid-template-columns:1fr auto !important; gap:12px !important; }
+  .parts-only .po-menu-btn{ display:flex; flex-direction:column; justify-content:center; gap:5px; width:48px; height:48px; padding:0 11px; border:0; border-radius:12px; background:var(--navy); cursor:pointer; }
+  .po-menu-btn span{ display:block; height:3px; border-radius:2px; background:#fff; }
+  @media (max-width:700px){
+    .parts-only header{ padding:10px 12px !important; }
+    .parts-only .brand .beta-pill{ display:none; }
+    .parts-only .pt{ flex-direction:column; align-items:stretch; gap:16px; padding:12px; }
+    .parts-only .pt-side{ flex:none; }
+    .parts-only .pt-side:has(.pt-order){ order:-1; }
+    .parts-only .pt-row{ flex-wrap:wrap; gap:10px; }
+    .parts-only .pt-row .grow{ flex-basis:100%; }
+    .parts-only .pt-stock{ display:flex; align-items:baseline; gap:6px; margin-right:auto; }
+    .parts-only .sbp-head{ padding:12px 16px; }
+    .parts-only .sbp-body{ padding:16px; }
+    .parts-only .sbp-title{ font-size:22px; }
+  }
+</style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
@@ -725,6 +749,7 @@
     <button class="test-btn" id="testBoatBtn" aria-pressed="false" onclick="toggleTestView_()">Test</button>
     <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Loading…</span></div>
     <button class="whoami-btn" id="whoamiBtn"><span class="who-label">Working as</span><span id="whoamiName">— tap to set —</span></button>
+    <button class="po-menu-btn" id="poMenuBtn" aria-label="Menu" onclick="document.getElementById('menuOverlay').classList.add('show')"><span></span><span></span><span></span></button>
   </div>
 </header>
 
@@ -815,6 +840,8 @@
 <div class="profile-view" id="profileView" style="display:none;">
   <div id="profileContent"></div>
 </div>
+
+<div class="menu-overlay" id="menuOverlay" style="display:none;"></div>
 
 <div class="overlay" id="whoamiOverlay" style="display:none;">
   <div class="sheet who-sheet">
@@ -1098,10 +1125,12 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612221310';
+const BUILD_VERSION = '202612221400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
+// board.html?parts is the parts catalogue on its own (replaced view.html).
+const PARTS_ONLY_ = new URLSearchParams(location.search).has('parts');
 let lastFetchOk = null;
 let lastFetchAt = null;
 let currentEmployee = null;
@@ -3000,7 +3029,7 @@ async function checkForStaleBuild_(){
   } catch(e){ /* offline or GitHub unreachable -- not evidence either way */ }
 }
 document.getElementById('buildStaleReloadBtn').addEventListener('click', () => {
-  window.location.href = window.location.pathname + '?v=' + Date.now();
+  window.location.href = window.location.pathname + (PARTS_ONLY_ ? '?parts&v=' : '?v=') + Date.now();
 });
 checkForStaleBuild_();
 setInterval(checkForStaleBuild_, 5 * 60000);
@@ -4312,7 +4341,20 @@ function ptUsedOn(taskId){
 }
 renderPartsTab = function(){ ptRender(); };
 
+if (PARTS_ONLY_){
+  document.title = 'Inlet — Parts Catalogue';
+  document.body.classList.add('parts-only');
+  activeTab = 'parts';
+  // The shared menu goes in only here; Shop Mode has no menu.
+  const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
+  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612221400'; sc.setAttribute('data-current', 'board.html?parts');
+  sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
+  document.body.appendChild(sc);
+}
+
 boot();
+// Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
+if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 
 (function(){ var d=null;
   document.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse')return; var s=e.target.closest&&e.target.closest('.bp-donestrip'); if(!s||e.target.closest('.bp-reopen'))return; d={s:s,x:e.clientX,l:s.scrollLeft}; });
