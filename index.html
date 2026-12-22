@@ -564,7 +564,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612210400">
-<script src="slip-chart.js?v=202612210400"></script>
+<script src="slip-chart.js?v=202612212030"></script>
 </head>
 <body>
 <div class="app">
@@ -808,7 +808,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612211500';
+const BUILD_VERSION = '202612212030';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3529,46 +3529,6 @@ function slipDisp_(slipId){
   return 'Slip ' + n;
 }
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
-function mapZoomInit_(vp, cv, getFit, onZoom){
-  if (vp._mz){ vp._mz.fit = getFit; vp._mz.onZoom = onZoom; return; }
-  const mz = vp._mz = { fit: getFit, onZoom, sup: false };
-  const pts = new Map(); let one = null, two = null, moved = false;
-  const z0 = () => parseFloat(cv.style.zoom) || 1;
-  const setZoom = (z, cx, cy) => {
-    const old = z0(); z = Math.max(mz.fit() * 0.85, Math.min(3, z)); if (Math.abs(z - old) < 0.001) return;
-    const r = vp.getBoundingClientRect(), tn = window.scTurn_ || 0; const fx = tn === 1 ? cy - r.top : (tn === -1 ? r.bottom - cy : cx - r.left), fy = tn === 1 ? r.right - cx : (tn === -1 ? cx - r.left : cy - r.top); const px = (vp.scrollLeft + fx) / old, py = (vp.scrollTop + fy) / old;
-    cv.style.zoom = String(z);
-    vp.scrollLeft = px * z - fx; vp.scrollTop = py * z - fy;
-    if (mz.onZoom) mz.onZoom(z);
-  };
-  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
-  const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
-  vp.addEventListener('pointerdown', e => {
-    if (e.target.closest && e.target.closest('.mm-slip[data-boat], .mm-boat')) return;
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1){ one = { sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop }; moved = false; }
-    else if (pts.size === 2){ two = { d: dist(), z: z0() }; moved = true; try{ pts.forEach((v, id) => vp.setPointerCapture(id)); }catch(_){} }
-  });
-  vp.addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size >= 2 && two){ const m = mid(); setZoom(two.z * dist() / two.d, m.x, m.y); }
-    else if (pts.size === 1 && one){
-      const dx = e.clientX - one.sx, dy = e.clientY - one.sy;
-      if (!moved && Math.hypot(dx, dy) > 8){ moved = true; try{ vp.setPointerCapture(e.pointerId); }catch(_){} }
-      if (moved){ const tn = window.scTurn_ || 0, qx = tn === 1 ? dy : (tn === -1 ? -dy : dx), qy = tn === 1 ? -dx : (tn === -1 ? dx : dy); vp.scrollLeft = one.sl - qx; vp.scrollTop = one.st - qy; }
-    }
-  });
-  const up = e => {
-    pts.delete(e.pointerId);
-    if (moved){ mz.sup = true; setTimeout(() => { mz.sup = false; }, 60); }
-    if (pts.size === 1){ const p = [...pts.values()][0]; one = { sx: p.x, sy: p.y, sl: vp.scrollLeft, st: vp.scrollTop }; two = null; }
-    if (pts.size === 0){ one = null; two = null; moved = false; }
-  };
-  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
-  vp.addEventListener('click', e => { if (mz.sup){ e.stopPropagation(); e.preventDefault(); } }, true);
-  vp.addEventListener('wheel', e => { e.preventDefault(); setZoom(z0() * Math.exp(-e.deltaY / (e.ctrlKey ? 300 : 500)), e.clientX, e.clientY); }, { passive: false });
-}
 // ---------------- Slip Chart screen (opened from the menu) ----------------
 let scPrevBoat_ = null;
 function jumpToSlipBoat(id){
