@@ -4385,7 +4385,9 @@ function ptCatalog_(){
   ptOrders_().concat(PT.extra).forEach(o => { const k = ptKey_(o); if (k) at(k, o); });
   Object.keys(inv).forEach(k => { const i = inv[k]; if (!i.partName) return; const e = at(k, i); if (i.supplier && !e.supplier) e.supplier = i.supplier; if (i.listPrice && !(PT.extra.some(x => ptKey_(x) === k && x.listPrice))) e.price = i.listPrice; });
   PT.extra.forEach(x => { const e = map[ptKey_(x)]; if (x.listPrice) e.price = x.listPrice; if (x.link) e.link = x.link; });
-  Object.keys(map).forEach(k => { const i = inv[k] || {}; map[k].stock = Number(i.inStock) || 0; map[k].unit = i.unit || ''; map[k].link = map[k].link || i.link || ''; });
+  Object.keys(map).forEach(k => { const i = inv[k] || {}; map[k].stock = Number(i.inStock) || 0; map[k].unit = i.unit || '';
+    // What it's ordered by: hose in inches, oil in quarts, going by the last time it was used.
+    map[k].orderUnit = i.unit || (map[k].uses.length ? sbpQtySplit_(map[k].uses[map[k].uses.length - 1].quantity).u : 'ea'); map[k].link = map[k].link || i.link || ''; });
   return Object.keys(map).map(k => map[k]).sort((a, b) => String(a.name).localeCompare(String(b.name)));
 }
 function ptAgo_(t){ const d = Math.floor((Date.now() - new Date(t).getTime()) / 86400000); return !(d > 0) ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
@@ -4434,7 +4436,7 @@ function ptRenderCat(){
 function ptWho_(w){ return w.taskId ? [w.boat, w.job].filter(Boolean).join(' · ') : 'Stock'; }
 function ptToggle(key){
   if (PT.sel[key]) delete PT.sel[key];
-  else PT.sel[key] = { n: 1, u: (ptCatalog_().find(c => c.key === key) || {}).unit || 'ea', who: PT.lastFor && (!PT.lastFor.taskId || findTaskById(PT.lastFor.taskId)) ? PT.lastFor : null };
+  else PT.sel[key] = { n: 1, u: (ptCatalog_().find(c => c.key === key) || {}).orderUnit || 'ea', who: PT.lastFor && (!PT.lastFor.taskId || findTaskById(PT.lastFor.taskId)) ? PT.lastFor : null };
   ptRenderCat();
 }
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
