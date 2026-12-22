@@ -1346,7 +1346,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612221100';
+const BUILD_VERSION = '202612221200';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -3112,7 +3112,7 @@ function renderBillingDetailInner(boatId, workOrder){
   const parts = (DATA.parts || []).filter(p => p.boatId === boatId && String(p.workOrder) === String(workOrder));
   let partsTotal = 0;
   const partsRows = parts.map(p => {
-    const qty = Number(p.quantity) || 1;
+    const qty = parseFloat(p.quantity) || 1; // "17 gal" bills as 17
     const price = Number(p.listPrice) || 0;
     const lineTotal = qty * price;
     partsTotal += lineTotal;
@@ -3343,7 +3343,7 @@ async function copyBillingSummary(boatId, workOrder){
   const parts = (DATA.parts || []).filter(p => p.boatId === boatId && String(p.workOrder) === String(workOrder));
   let partsTotal = 0;
   const partLines = parts.map(p => {
-    const qty = Number(p.quantity) || 1;
+    const qty = parseFloat(p.quantity) || 1; // "17 gal" bills as 17
     const price = Number(p.listPrice) || 0;
     const lineTotal = qty * price;
     partsTotal += lineTotal;
