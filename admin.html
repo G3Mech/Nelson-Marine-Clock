@@ -913,21 +913,24 @@ function logOfficeMove_(boatId, key, from){
   if (BOAT_LOCS) BOAT_LOCS.push(row);
   return crewPost_('logBoatLocation', row).catch(() => {});
 }
-// A boat that goes back where it was within 5 minutes was moved by accident:
-// both moves (and any in between) are left out of the history. The Sheet keeps them.
-const PUT_BACK_MS_ = 5 * 60 * 1000;
+// The history records where a boat settled. Moves less than 5 minutes apart
+// count as one: only the last shows, and none if the boat ended up back where it
+// started. The Sheet keeps every move.
+const SETTLE_MS_ = 5 * 60 * 1000;
 function visibleMoves_(rows){
   const byBoat = {};
   rows.slice().sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(r => {
-    const kept = byBoat[r.boatId] || (byBoat[r.boatId] = []);
-    const type = String(r.type || '').split('@')[0];
-    const to = type === 'slip' ? 'slip:' + r.slipId : (!type || type === 'land') ? 'none' : type;
-    for (let i = kept.length - 1; i >= 0 && Date.parse(r.at) - Date.parse(kept[i].at) <= PUT_BACK_MS_; i--){
-      if (String(kept[i].type || '').split('@')[1] === to){ kept.length = i; return; }
-    }
-    kept.push(r);
+    const bursts = byBoat[r.boatId] || (byBoat[r.boatId] = []), burst = bursts[bursts.length - 1];
+    if (burst && Date.parse(r.at) - Date.parse(burst[burst.length - 1].at) <= SETTLE_MS_) burst.push(r);
+    else bursts.push([r]);
   });
-  return Object.keys(byBoat).reduce((all, id) => all.concat(byBoat[id]), []);
+  const out = [];
+  Object.keys(byBoat).forEach(id => byBoat[id].forEach(burst => {
+    const last = burst[burst.length - 1], type = String(last.type || '').split('@')[0];
+    const to = type === 'slip' ? 'slip:' + last.slipId : (!type || type === 'land') ? 'none' : type;
+    if (String(burst[0].type || '').split('@')[1] !== to) out.push(last);
+  }));
+  return out;
 }
 function fmtWhen_(iso){
   const d = new Date(iso); if (isNaN(d)) return '';
@@ -1364,7 +1367,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612221300';
+const BUILD_VERSION = '202612221310';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
