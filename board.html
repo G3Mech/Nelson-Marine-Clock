@@ -550,7 +550,7 @@
   @media (max-width:700px){
     .od-row, .od-row.wait{ padding:12px; } .od-b{ padding:0 8px; font-size:14px; }
     .pt-tools{ flex-direction:column; gap:0; align-items:stretch; } .pt-newbtn{ min-height:52px; margin-bottom:12px; }
-    .pt-send button{ padding:0 18px; } .po-title{ display:none; }
+    .pt-send button{ padding:0 18px; }
   }
   .pt{ display:flex; gap:24px; padding:20px; align-items:flex-start; }
   .pt-main{ flex:1; min-width:0; }
@@ -773,14 +773,11 @@
 </style>
 <style id="partsOnlyCss">
   /* board.html?parts: the parts catalogue on its own page (menu > Switch Mode > Parts). Phone, tablet and PC. */
-  .po-menu-btn{ display:none; }
   .parts-only .tab-bar, .parts-only .sub-tab-bar, .parts-only #mainView, .parts-only #slipChartView, .parts-only .header-search,
   .parts-only #testBoatBtn, .parts-only #whoamiBtn, .parts-only .brand .sub{ display:none !important; }
   .parts-only #partsView{ display:block !important; padding:0 0 40px; }
   .parts-only #partsView > .parts-toolbar, .parts-only #partsList{ display:none; }
   .parts-only header{ grid-template-columns:1fr auto !important; gap:12px !important; }
-  .parts-only .po-menu-btn{ display:flex; flex-direction:column; justify-content:center; gap:5px; width:48px; height:48px; padding:0 11px; border:0; border-radius:12px; background:var(--navy); cursor:pointer; }
-  .po-menu-btn span{ display:block; height:3px; border-radius:2px; background:#fff; }
   @media (max-width:700px){
     .parts-only header{ padding:10px 12px !important; }
     .parts-only .brand .beta-pill{ display:none; }
@@ -816,7 +813,6 @@
     <button class="test-btn" id="testBoatBtn" aria-pressed="false" onclick="toggleTestView_()">Test</button>
     <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Loading…</span></div>
     <button class="whoami-btn" id="whoamiBtn"><span class="who-label">Working as</span><span id="whoamiName">— tap to set —</span></button>
-    <button class="po-menu-btn" id="poMenuBtn" aria-label="Menu" onclick="document.getElementById('menuOverlay').classList.add('show')"><span></span><span></span><span></span></button>
   </div>
 </header>
 
@@ -908,7 +904,6 @@
   <div id="profileContent"></div>
 </div>
 
-<div class="menu-overlay" id="menuOverlay" style="display:none;"></div>
 
 <div class="overlay" id="whoamiOverlay" style="display:none;">
   <div class="sheet who-sheet">
@@ -1192,7 +1187,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612222000';
+const BUILD_VERSION = '202612222100';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4735,11 +4730,12 @@ if (PARTS_ONLY_){
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
   document.body.classList.add('parts-only');
   activeTab = 'parts';
-  // The shared menu goes in only here; Shop Mode has no menu.
-  const ov = document.getElementById('menuOverlay'); ov.removeAttribute('style');
-  const sc = document.createElement('script'); sc.src = 'nm-menu.js?v=202612222000'; sc.setAttribute('data-current', 'board.html?parts');
-  sc.onload = () => document.getElementById('menuCloseBtn').addEventListener('click', () => ov.classList.remove('show'));
-  document.body.appendChild(sc);
+  // No menu here, like Shop Mode. A phone's home screen app has no Back button to
+  // leave with, so on touch devices the logo goes to Home.
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+    const b = document.querySelector('header .brand'); b.setAttribute('role', 'link'); b.setAttribute('aria-label', 'Inlet home');
+    b.addEventListener('click', () => { location.href = 'index.html'; });
+  }
 }
 
 boot();
