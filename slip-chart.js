@@ -102,10 +102,10 @@
       '<path d="' + d + '" fill="none" stroke="#e9f7fd" stroke-opacity=".9" stroke-width="3"/></svg>';
   }
   // Slips along each dock, from Gordon's yard walk (Dec 21 2026). Numbers are slip numbers in the Slips sheet, in map order
-  // (left to right, or top to bottom). 'w' is a catwalk as long as the slip, 'h' one half as long, 'side' a slip lying along the dock.
+  // (left to right, or top to bottom). 'w' is a catwalk (half as long as the slip, with a piling at its end, per Gordon Dec 22), 'side' a slip lying along the dock.
   // x runs fill columns c to c2; y runs start at row r (or end at row r2). dock = the side of the slips the dock is on.
   var RUNS = [
-    { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'h', 9, 10, 'h', 11, 12, 'h', 13, 14, 'h', 15, 16, 'h', 17, 18, 'h', 19, 20, 'h', 21, 22] },                         // Dock 3: A1-A16
+    { x: 1, c: 34, c2: 49, r: 12, dock: 'end', items: [7, 8, 'w', 9, 10, 'w', 11, 12, 'w', 13, 14, 'w', 15, 16, 'w', 17, 18, 'w', 19, 20, 'w', 21, 22] },                         // Dock 3: A1-A16
     { x: 1, c: 29, c2: 32, r: 11, dock: 'end', items: [26, 'w', 25, 24, 'w', 23] },                                                                                            // Dock 6: B4-B1
     { x: 1, c: 5, c2: 22, r: 16, dock: 'end', items: ['w', 28, 'w', 29, 30, 'w', 31, 32, 'w', 33, 34, 'w', 35, 36, 'w', 37, 38, 'w', 39, 40, 'w', 41, 42, 'w', 43, 44] },         // Dock 11: B22-B6
     { x: 1, c: 5, c2: 23, r: 4, dock: 'start', items: ['w', 65, 59, 'w', 58, 57, 'w', 56, 55, 'w', 54, 53, 'w', 52, 51, 'w', 50, 49, 'w', 48, 47, 'w', 46, 45, 'w', 'side', 27] },   // Dock 12: C17-C1 (the corner by Dock 13 is open water)
@@ -122,6 +122,8 @@
       it.forEach(function(i, k){ if (typeof i === 'string') walks++; else if (i !== side) slips++; if (k) gaps += typeof i === 'number' && typeof it[k - 1] === 'number' ? 4 : 2; });
       if (run.x){ len = 0; for (var c = run.c; c <= run.c2; c++) len += COLS[c - 1] + GAP; len -= GAP; depth = 2 * ROW + GAP; slip = (len - walks * WALK - gaps - (side ? SIDE_W : 0)) / slips; }
       else { slip = ROW; len = slips * ROW + walks * WALK + gaps; depth = COLS[run.c - 1] + COLS[run.c] + GAP; }
+      // Turned, the map's right side is the top of the page, so y runs have their dock on the opposite side.
+      var dock = !run.x && port ? (run.dock === 'end' ? 'start' : 'end') : run.dock;
       // y runs cover whole rows; one that ends at row r2 is pushed to the bottom of them.
       var rows = run.x ? 2 : Math.ceil((len + GAP) / (ROW + GAP)), r = run.r || run.r2 - rows + 1, pos = run.r2 ? rows * (ROW + GAP) - GAP - len : 0;
       var cs = run.x ? run.c2 - run.c + 1 : 2, area = port ? { r: 52 - run.c - cs, c: r, rs: cs, cs: rows } : { r: r, c: run.c, rs: rows, cs: cs };
@@ -129,12 +131,12 @@
         if (k) pos += typeof i === 'number' && typeof it[k - 1] === 'number' ? 4 : 2;
         var walk = typeof i === 'string', w = walk ? WALK : i === side ? SIDE_W : slip;
         // d = how far it reaches out from the dock. Catwalks also cross the small gap to the dock.
-        var d = i === 'h' ? depth / 2 + GAP : walk ? depth + GAP : i === side ? SIDE_H : depth, o = run.dock === 'end' ? depth - d + (walk ? GAP : 0) : walk ? -GAP : 0;
+        var d = walk ? depth / 2 + GAP : i === side ? SIDE_H : depth, o = dock === 'end' ? depth - d + (walk ? GAP : 0) : walk ? -GAP : 0;
         // Along the dock (a) and out from it (o), as x/y on the page. Turned, x runs go bottom to top.
         var a = run.x && port ? len - pos - w : pos, flat = !!run.x === !port;
         // Along the page's x axis when the run is flat; the depth then runs down the page.
         var css = ';justify-self:start;align-self:start;box-sizing:border-box;' + (flat ? 'margin:' + o.toFixed(1) + 'px 0 0 ' + a.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px' : 'margin:' + a.toFixed(1) + 'px 0 0 ' + o.toFixed(1) + 'px;width:' + d.toFixed(1) + 'px;height:' + w.toFixed(1) + 'px');
-        if (walk) out.walks += '<div class="mm-catwalk' + (flat ? ' v' : '') + '" style="grid-row:' + area.r + ' / span ' + area.rs + ';grid-column:' + area.c + ' / span ' + area.cs + css + '"></div>';
+        if (walk) out.walks += '<div class="mm-catwalk' + (flat ? ' v' : '') + ' from-' + dock + '" style="grid-row:' + area.r + ' / span ' + area.rs + ';grid-column:' + area.c + ' / span ' + area.cs + css + '"></div>';
         else out.slips[i] = { r: area.r, c: area.c, rs: area.rs, cs: area.cs, css: css };
         pos += w;
       });
