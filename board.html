@@ -728,6 +728,8 @@
   .bp-pin small, .bp-note small{ color:var(--muted); }
   .bp-note{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
   .bp-note .bp-nbody{ flex:1; white-space:pre-wrap; background:none; }
+  .bp-note .bp-nbody, .bp-pin > div, .bp-composer .row select{ min-width:0; }
+  .bp-nbody > div > .bp-jobpin, .bp-pin .bp-jobpin{ width:100%; }
   .bp-jobpin{ max-width:100%; min-height:44px; margin-top:6px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font:inherit; font-size:14px; font-weight:600; text-overflow:ellipsis; }
   .bp-jobpin.on{ border-color:#d9a441; color:#8a6417; }
   .bp-pinbtn{ border:none; background:none; cursor:pointer; color:var(--muted); font-size:12px; font-weight:600; }
