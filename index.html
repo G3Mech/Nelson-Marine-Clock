@@ -494,6 +494,28 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .sc-chip.dropok{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
 .sc-ov.unlocked #scLock{ background:var(--brass); color:var(--brass-ink); }
 .sc-ov.unlocked .mm-slip[data-boat], .sc-ov.unlocked .mm-boat{ touch-action:none; cursor:grab; }
+/* Edit mode (padlock open): the hint, the picked boat, the open spots, and the panel that takes the place of the chips. */
+.sc-hint{ display:none; position:absolute; z-index:4; left:8px; top:calc(env(safe-area-inset-top,0px) + 8px); max-width:calc(100% - 168px); box-sizing:border-box; min-height:40px; align-items:center; padding:6px 14px; border-radius:14px; background:var(--brass); color:var(--brass-ink); font-size:14px; line-height:18px; font-weight:700; box-shadow:0 2px 8px rgba(11,26,43,.35); pointer-events:none; }
+.sc-ov.unlocked .sc-hint{ display:flex; }
+.sc-ov.unlocked .mm-slip[data-slip]{ cursor:pointer; }
+.sc-ov.placing .mm-slip[data-slip]{ background:var(--brass-tint); border:2px dashed #a8741a; }
+.sc-ov.placing .mm-sec:not(:has(.mm-boat)){ background:rgba(248,236,210,.85); }
+#scCanvas .scsel{ background:var(--brass) !important; border-color:var(--brass) !important; color:var(--brass-ink) !important; box-shadow:0 0 0 5px rgba(217,164,65,.55); position:relative; z-index:2; }
+#scCanvas .scsel small{ color:var(--brass-ink) !important; background:none; }
+.sc-bar.edit{ flex-direction:column; gap:12px; }
+.sc-ed-top{ display:flex; align-items:center; gap:12px; color:#fff; }
+.sc-ed-name{ flex:1; min-width:0; } .sc-ed-name b{ display:block; font-size:19px; line-height:24px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sc-ed-name span{ display:block; font-size:14px; line-height:20px; color:#c9d8ea; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sc-ed-btn{ flex:none; min-height:44px; padding:0 16px; border-radius:12px; border:2px solid #c9d8ea; background:none; color:#fff; font-size:15px; font-weight:600; }
+.sc-ed-btn.x{ width:44px; padding:0; font-size:24px; line-height:1; border-color:transparent; background:rgba(255,255,255,.14); }
+.sc-ed-btn.go{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); font-weight:700; }
+.sc-ed-row{ display:flex; gap:8px; } .sc-ed-row .sc-chip{ min-height:48px; font-size:15px; }
+.sc-ov.tl .sc-bar.edit{ width:248px; box-sizing:border-box; gap:8px; padding:12px; } .sc-ov.tl .sc-ed-top{ flex-wrap:wrap; gap:8px; } .sc-ov.tl .sc-ed-name{ flex:1 1 100%; } .sc-ov.tl .sc-ed-row .sc-chip{ flex:1; padding:0 4px; justify-content:center; }
+.sc-fill{ position:absolute; inset:0; z-index:15; background:#fff; display:flex; flex-direction:column; }
+.sc-fill-head{ flex:none; display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px 24px; background:var(--nav); color:#fff; } .sc-fill-head h3{ flex:1; margin:0; font-size:20px; font-weight:700; }
+.sc-fill input{ flex:none; margin:16px 24px 8px; height:52px; box-sizing:border-box; border:2px solid var(--line); border-radius:14px; padding:0 16px; font-size:17px; color:var(--ink); background:#fff; }
+.sc-fill-list{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 24px calc(env(safe-area-inset-bottom,0px) + 24px); }
+.sc-fill-list h4{ margin:16px 0 4px; font-size:14px; font-weight:600; color:var(--muted,#5b6777); }
+.sc-fill-list .sc-row{ gap:12px; padding:8px 0; } .sc-fill-list .sc-row > span{ min-width:0; } .sc-fill-list .sc-row em{ display:block; font-style:normal; font-size:14px; font-weight:400; color:var(--muted,#5b6777); } .sc-fill-list .sc-row > small{ flex:none; }
 .sc-x{ width:40px; height:40px; border-radius:50%; border:0; background:var(--nav); box-shadow:0 2px 8px rgba(11,26,43,.35); color:#fff; font-size:26px; line-height:1; display:flex; align-items:center; justify-content:center; }
 .sc-vp{ flex:1; min-height:0; overflow:auto; touch-action:none; position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .sc-vp .slip-chart-canvas.marina{ margin:0; border:none; border-radius:0; }
@@ -819,7 +841,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612221000';
+const BUILD_VERSION = '202612221100';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1371,6 +1393,7 @@ function mmSnd_(kind){ sfx_(kind); }
 // back where it was for a while. So each move made here is laid over every fetch
 // until the move is saved and the fetched data shows it (2 minute cap).
 const PENDING_LOC_ = {};
+function locTypeOf_(key){ return key === 'none' ? '' : key; }   // 'none' = back to having no location (Undo)
 function notePendingLoc_(boatId, key){ if (boatId && key) PENDING_LOC_[boatId] = { key: String(key), at: Date.now(), saving: true }; }
 function savedPendingLoc_(boatId){ const p = PENDING_LOC_[boatId]; if (p) p.saving = false; }
 function dropPendingLoc_(boatId){ delete PENDING_LOC_[boatId]; }
@@ -1382,11 +1405,11 @@ function applyPendingLocs_(json){
     if (Date.now() - p.at > 120000){ delete PENDING_LOC_[boatId]; return; }
     const isSlip = p.key.indexOf('slip:') === 0, slipId = isSlip ? p.key.slice(5) : '';
     const boat = boats.find(b => b.boatId === boatId), cur = locs.find(l => l.boatId === boatId);
-    const shown = isSlip ? !!(cur && cur.slipId === slipId) : (!cur && !!boat && boat.locType === p.key);
+    const shown = isSlip ? !!(cur && cur.slipId === slipId) : (!cur && !!boat && String(boat.locType || '') === locTypeOf_(p.key));
     if (shown && !p.saving){ delete PENDING_LOC_[boatId]; return; }
     locs.forEach(l => { if (l.boatId === boatId) l.boatId = ''; });
     if (isSlip){ const l = locs.find(x => x.slipId === slipId); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
-    else if (boat) boat.locType = p.key;
+    else if (boat) boat.locType = locTypeOf_(p.key);
   });
 }
 // The server's data version this page last loaded. Sent back as since= so an
@@ -2554,17 +2577,41 @@ function drChart_(){
   if (window.scPick_){ window.scPick_.tgt = tg ? tg.key : ''; window.scPick_.verb = 'Select'; window.scPick_.onPick = k => { showSheet_('confirmDone', { taskId }); drPick_(k); }; window.scPick_.onCancel = () => showSheet_('confirmDone', { taskId }); renderSlipChart_(false); }
 }
 // Puts the boat where the tech said and tells the Sheet (and the location log).
+// Moves are saved one at a time, in the order they were made, so a quick Undo or a boat going
+// into a slip that was just emptied can't reach the Sheet before the move it depends on.
+let mvChain_ = Promise.resolve();
+const MV_JOB_ = {};   // boatId -> its newest move that is still being saved
 function moveBoatTo_(boatId, key){
-  const boat = boatById(boatId), cur = slipForBoat(boatId), hadLoc = !!(boat && boat.locType), isSlip = key.indexOf('slip:') === 0, where = scDestName_(key);
+  const boat = boatById(boatId), cur = slipForBoat(boatId), hadLoc = !!(boat && boat.locType), isSlip = key.indexOf('slip:') === 0, where = scDestName_(key), locType = locTypeOf_(key);
+  const from = cur ? cur.slipId : '', at = new Date().toISOString(), before = MV_JOB_[boatId], job = MV_JOB_[boatId] = { failed: false };
   if (cur) cur.boatId = '';
   if (isSlip){ const l = (DATA.locations || []).find(x => x.slipId === key.slice(5)); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
-  else if (boat) boat.locType = key;
+  else if (boat) boat.locType = locType;
   notePendingLoc_(boatId, key);
-  const log = () => postToSheet('logBoatLocation', { boatId, where, type: isSlip ? 'slip' : key, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at: new Date().toISOString() }).catch(() => {});
-  (isSlip
-    ? postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: key.slice(5) } : { boatId, toLocationId: key.slice(5) }).then(() => { if (hadLoc) return postToSheet('updateBoat', { id: boatId, locType: '' }); })
-    : (cur ? postToSheet('clearSlip', { locationId: cur.slipId }) : Promise.resolve()).then(() => postToSheet('updateBoat', { id: boatId, locType: key }))
-  ).then(() => { savedPendingLoc_(boatId); log(); refreshData(); }, err => { dropPendingLoc_(boatId); log(); toast_('<span>Could not save the boat\'s spot: ' + esc(err && err.message ? err.message : String(err)) + '</span>'); });
+  const log = () => postToSheet('logBoatLocation', { boatId, where, type: isSlip ? 'slip' : locType, slipId: isSlip ? key.slice(5) : '', employee: currentUser || '', at }).catch(() => {});
+  mvChain_ = mvChain_.then(async () => {
+    try {
+      if (before && before.failed) throw new Error('the move before it did not save');
+      if (PENDING_LOC_[boatId]) PENDING_LOC_[boatId].at = Date.now();
+      if (isSlip){
+        await postToSheet(from ? 'moveBoat' : 'placeBoatInSlip', from ? { fromLocationId: from, toLocationId: key.slice(5) } : { boatId, toLocationId: key.slice(5) });
+        if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' });
+      } else {
+        if (from) await postToSheet('clearSlip', { locationId: from });
+        await postToSheet('updateBoat', { id: boatId, locType });
+      }
+      if (MV_JOB_[boatId] === job) savedPendingLoc_(boatId);
+      log();
+    } catch (err){
+      job.failed = true;
+      if (MV_JOB_[boatId] === job) dropPendingLoc_(boatId);
+      DATA_VER_ = '';   // ask for everything again, so the chart goes back to what the Sheet has
+      toast_('<span>Could not save the boat\'s spot: ' + esc(err && err.message ? err.message : String(err)) + '</span>');
+      if (window.scDone_ && window.scDone_.boatId === boatId){ window.scDone_ = null; scRedraw_(); }
+    }
+    if (MV_JOB_[boatId] === job) delete MV_JOB_[boatId];
+    refreshData();
+  });
   return where;
 }
 // "Can't start yet" (lift well rules) and the Dockside Briefing shown when a move starts.
@@ -3569,8 +3616,9 @@ function openSlipChart_(pickBoatId){
   let ov = document.getElementById('scOverlay');
   if (!ov){
     ov = document.createElement('div'); ov.id = 'scOverlay'; ov.className = 'sc-ov';
-    ov.innerHTML = '<div class="sc-head"><div class="sc-btns"><button class="sc-tg" id="scTg" aria-label="Show or hide boats not in the water" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sc-x" id="scRot" aria-label="Rotate map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button class="sc-x" id="scLock" aria-label="Boats are locked. Tap to unlock and drag them." aria-pressed="false"></button><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div></div><div class="sc-vp" id="scVp"><div class="slip-chart-canvas marina" id="scCanvas"></div></div><div class="sc-list" id="scListBox" style="display:none"></div><div class="sc-bar" id="scBar"></div>';
+    ov.innerHTML = '<div class="sc-head"><div class="sc-btns"><button class="sc-tg" id="scTg" aria-label="Show or hide boats not in the water" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sc-x" id="scRot" aria-label="Rotate map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button class="sc-x" id="scLock" aria-label="The chart is locked. Tap to move boats." aria-pressed="false"></button><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div></div><div class="sc-hint" id="scHint" role="status"></div><div class="sc-vp" id="scVp"><div class="slip-chart-canvas marina" id="scCanvas"></div></div><div class="sc-list" id="scListBox" style="display:none"></div><div class="sc-bar" id="scBar"></div>';
     document.body.appendChild(ov);
+    document.getElementById('scCanvas').addEventListener('click', scEditTap_, true);
     document.getElementById('scTg').addEventListener('click', () => { const c = ov.classList.toggle('collapsed'); document.getElementById('scTg').setAttribute('aria-expanded', String(!c)); });
     document.getElementById('scClose').addEventListener('click', closeSlipChart_);
     document.getElementById('scLock').addEventListener('click', () => { scSetLock_(!window.scUnlocked_); mmSnd_(window.scUnlocked_ ? 'pick' : 'sel'); });
@@ -3587,7 +3635,7 @@ function openSlipChart_(pickBoatId){
 function scNat_(){ return window.innerWidth > window.innerHeight && window.innerHeight <= 600; }
 function applyTurn_(){ const ov = document.getElementById('scOverlay'), nat = scNat_(); window.scTurn_ = nat ? 0 : window.scManual_; window.MM_PORTRAIT_ = !nat && window.scManual_ === 0; ov.classList.toggle('land', nat); ov.classList.toggle('turn', window.scTurn_ !== 0); ov.classList.toggle('l', window.scTurn_ === -1); ov.classList.toggle('tl', nat || window.scTurn_ !== 0); const nk = (nat ? 'n' : 'm' + window.scManual_); const isTl = nat || window.scTurn_ !== 0; if (ov._key !== nk && !window.scPick_) { ov.classList.toggle('collapsed', isTl); const tg = document.getElementById('scTg'); if (tg) tg.setAttribute('aria-expanded', String(!isTl)); } ov._key = nk; }
 window.addEventListener('resize', () => { const ov = document.getElementById('scOverlay'); if (!ov || !ov.classList.contains('show')) return; const k = scNat_() ? 'n' : 'm' + window.scManual_; if (k === ov._key) return; setTimeout(() => { applyTurn_(); renderSlipChart_(true); }, 120); });
-function scDestName_(k){ return k.indexOf('slip:') === 0 ? slipDisp_(k.slice(5)) : (LOC_NAME_[k] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[k] || k); }
+function scDestName_(k){ return k.indexOf('slip:') === 0 ? slipDisp_(k.slice(5)) : (LOC_NAME_[k] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', none: 'No location yet' }[k] || k); }
 function pickDest_(k){
   if (!window.scPick_) return; window.scPick_.sel = k; renderSlipChart_(false); mmSnd_('sel');
   if (window.scPick_.onPick){ scPickConfirm_(); return; }
@@ -3623,7 +3671,7 @@ async function scPickConfirm_(){
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch (err){ dropPendingLoc_(boatId); refreshData(); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
-function closeSlipChart_(){ const oc = window.scPick_ && window.scPick_.onCancel; if (oc) setTimeout(oc, 0); window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
+function closeSlipChart_(){ const oc = window.scPick_ && window.scPick_.onCancel; if (oc) setTimeout(oc, 0); window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); scFillClose_(); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
   const vp = document.getElementById('scVp'), cv = document.getElementById('scCanvas');
   cv.innerHTML = marinaHtml_(window.scPick_ ? { me: window.scPick_.me, sel: window.scPick_.sel, tgt: window.scPick_.tgt || '' } : null);
@@ -3642,25 +3690,115 @@ function renderSlipChart_(first){
     document.getElementById('scBar').innerHTML = pc('stands', 'On stands') + pc('trailer', 'Trailer') + pc('left', 'Left the yard') + '<button class="sc-chip go" ' + (pk.sel ? '' : 'disabled ') + 'onclick="scPickConfirm_()">' + (pk.sel ? 'Move to ' + esc(scDestName_(pk.sel)) : 'Pick a spot') + '</button>';
     document.getElementById('scListBox').style.display = 'none'; return;
   }
+  if (scEditRender_()) return;
   const chip = (key, label, n, cls) => '<button class="sc-chip ' + (cls || '') + (scList_ === key ? ' on' : '') + '"' + (key === 'un' ? '' : ' data-dest="' + key + '"') + ' onclick="scToggleList_(\'' + key + '\')"><b>' + n + '</b>' + label + '</button>';
   document.getElementById('scBar').innerHTML = chip('stands', 'Stands', scLand_('stands').length) + chip('trailer', 'Trailer', scLand_('trailer').length) + chip('left', 'Left', scLand_('left').length) + chip('un', 'Unassigned', scUnassigned_().length, 'un');
   const box = document.getElementById('scListBox');
   if (!scList_){ box.style.display = 'none'; return; }
   const list = scList_ === 'un' ? scUnassigned_() : scLand_(scList_), name = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', un: 'No location assigned' }[scList_];
-  box.style.display = ''; box.innerHTML = '<h3>' + name + '</h3>' + (list.length ? list.map(b => '<button class="sc-row" onclick="jumpToSlipBoat(' + jsArg(b.boatId) + ')"><span>' + esc(b.boatName || b.model || 'Boat') + '</span><small>' + esc(b.model && b.boatName ? b.model : '') + '</small></button>').join('') : '<div class="sc-row"><small>None</small></div>');
+  box.style.display = ''; box.innerHTML = '<h3>' + name + '</h3>' + (list.length ? list.map(b => '<button class="sc-row" onclick="' + (window.scUnlocked_ ? 'scSelect_' : 'jumpToSlipBoat') + '(' + jsArg(b.boatId) + ')"><span>' + esc(b.boatName || b.model || 'Boat') + '</span><small>' + esc(b.model && b.boatName ? b.model : '') + '</small></button>').join('') : '<div class="sc-row"><small>None</small></div>');
 }
-// ---- Lock: boats on the chart can only be dragged while it is unlocked (locked each time the chart opens) ----
+// ---- Lock: boats on the chart can only be moved while it is unlocked (locked each time the chart opens) ----
 window.scUnlocked_ = false;
 const SC_LOCK_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const SC_UNLOCK_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
+// ---- Edit mode (padlock open). Tap a boat, then an open spot, to move it; tap an open slip to choose a boat for it.
+// Boats can still be dragged. Every move offers Undo.
+let scSel_ = '';          // the boat picked to move
+window.scDone_ = null;    // the last move made here: { boatId, from, to }
+function scName_(b){ return (b && (b.boatName || b.model)) || 'Boat'; }
+function scWhere_(boatId){ const l = slipForBoat(boatId), b = boatById(boatId); return l ? 'slip:' + l.slipId : (b && b.locType) || 'none'; }
+function scZoneFull_(k, boatId){ return !!LOC_CAP_[k] && zoneBoats_(k).filter(b => b.boatId !== boatId).length >= LOC_CAP_[k]; }
+function scSelect_(boatId){
+  scSel_ = scSel_ === boatId ? '' : boatId; window.scDone_ = null; scList_ = '';
+  if (scSel_) document.getElementById('scOverlay').classList.remove('collapsed');
+  mmSnd_(scSel_ ? 'pick' : 'sel'); renderSlipChart_(false);
+  // Upright, the panel is taller than the chips: keep the picked boat above it.
+  const vp = document.getElementById('scVp'), e = scSel_ && !window.scTurn_ && vp.querySelector('.scsel');
+  if (e){ const over = e.getBoundingClientRect().bottom + 12 - vp.getBoundingClientRect().bottom; if (over > 0) vp.scrollTop += over; }
+}
+function scMove_(boatId, key){
+  const from = scWhere_(boatId); if (from === key){ scSel_ = ''; renderSlipChart_(false); return; }
+  const l = key.indexOf('slip:') === 0 ? (DATA.locations || []).find(x => x.slipId === key.slice(5)) : null;
+  if (l ? (l.boatId || slipOOO_(l)) : scZoneFull_(key, boatId)){ mmSnd_('no'); toast_('<span>' + esc(scDestName_(key)) + ' isn\'t open any more</span>'); renderSlipChart_(false); return; }
+  moveBoatTo_(boatId, key); mmSnd_('drop');
+  scSel_ = ''; scList_ = ''; window.scDone_ = { boatId, from, to: key };
+  document.getElementById('scOverlay').classList.remove('collapsed');
+  renderSlipChart_(false);
+}
+function scUndo_(){
+  const d = window.scDone_; if (!d) return;
+  if (scWhere_(d.boatId) !== d.to){ window.scDone_ = null; mmSnd_('no'); toast_('<span>That boat has moved again since</span>'); renderSlipChart_(false); return; }
+  scMove_(d.boatId, d.from);
+  if (window.scDone_ && window.scDone_ !== d) window.scDone_ = null;
+  renderSlipChart_(false);
+}
+function scEditTap_(e){
+  if (!window.scUnlocked_ || window.scPick_) return;
+  e.stopPropagation(); e.preventDefault();
+  const at = q => e.target.closest(q), boat = at('.mm-slip[data-boat], .mm-boat'), slip = at('.mm-slip[data-slip]'), zone = at('.mm-sec[data-dest]');
+  if (boat) return scSelect_(boat.dataset.boat);
+  if (at('.mm-slip.ooo')){ mmSnd_('no'); toast_('<span>That slip is Out of Order</span>'); return; }
+  const key = slip ? 'slip:' + slip.dataset.slip : zone ? zone.dataset.dest : ''; if (!key) return;
+  if (scSel_) return scMove_(scSel_, key);
+  if (zone && scZoneFull_(key, '')) return scSelect_(zoneBoats_(key)[0].boatId);
+  scFillOpen_(key);
+}
+// Draws the edit panel in place of the chips. False when the normal chips should show.
+function scEditRender_(){
+  const ov = document.getElementById('scOverlay'), bar = document.getElementById('scBar'), on = !!window.scUnlocked_;
+  const b = on && scSel_ ? boatById(scSel_) : null, d = on && !b ? window.scDone_ : null;
+  ov.classList.toggle('placing', !!b); bar.classList.toggle('edit', !!(b || d));
+  document.getElementById('scHint').textContent = b ? 'Now tap an open spot' : 'Tap a boat to move it, or an open slip to fill it';
+  if (!b && !d) return false;
+  document.getElementById('scListBox').style.display = 'none';
+  if (d){
+    bar.innerHTML = '<div class="sc-ed-top"><div class="sc-ed-name"><b>' + esc(scName_(boatById(d.boatId))) + '</b><span>Moved to ' + esc(scDestName_(d.to)) + '</span></div><button class="sc-ed-btn go" onclick="scUndo_()">Undo</button><button class="sc-ed-btn x" aria-label="Close" onclick="scDone_=null;renderSlipChart_(false)">&times;</button></div>';
+    return true;
+  }
+  document.querySelectorAll('#scCanvas [data-boat]').forEach(e => { if (e.dataset.boat === scSel_) e.classList.add('scsel'); });
+  const now = scWhere_(scSel_), c = customerById(b.customerId);
+  const land = (k, label) => '<button class="sc-chip' + (now === k ? ' on' : '') + '" data-dest="' + k + '" onclick="scMove_(' + jsArg(scSel_) + ',\'' + k + '\')">' + label + '</button>';
+  bar.innerHTML = '<div class="sc-ed-top"><div class="sc-ed-name"><b>' + esc(scName_(b)) + '</b><span>' + esc([now === 'none' ? 'No location yet' : 'Now: ' + scDestName_(now), c ? c.name : ''].filter(Boolean).join(' \u00b7 ')) + '</span></div>' +
+    '<button class="sc-ed-btn" onclick="jumpToSlipBoat(' + jsArg(scSel_) + ')">Profile</button><button class="sc-ed-btn x" aria-label="Cancel" onclick="scSelect_(' + jsArg(scSel_) + ')">&times;</button></div>' +
+    '<div class="sc-ed-row">' + land('stands', 'Stands') + land('trailer', 'Trailer') + land('left', 'Left yard') + '</div>';
+  return true;
+}
+// "Put a boat in A5": every boat, the ones without a spot first.
+let scFillKey_ = '';
+function scFillOpen_(key){
+  scFillClose_(); scFillKey_ = key; window.scDone_ = null; mmSnd_('sel'); renderSlipChart_(false);
+  const el = document.createElement('div'); el.id = 'scFill'; el.className = 'sc-fill';
+  el.innerHTML = '<div class="sc-fill-head"><h3>Put a boat in ' + esc(scDestName_(key)) + '</h3><button class="sc-ed-btn x" aria-label="Close" onclick="scFillClose_()">&times;</button></div>' +
+    '<input id="scFillQ" type="text" placeholder="Search boat or owner" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Search boat or owner"><div class="sc-fill-list" id="scFillList"></div>';
+  document.getElementById('scOverlay').appendChild(el);
+  document.getElementById('scFillQ').addEventListener('input', scFillRows_);
+  scFillRows_();
+}
+function scFillClose_(){ scFillKey_ = ''; const el = document.getElementById('scFill'); if (el) el.remove(); }
+function scFillPick_(boatId){ const key = scFillKey_; scFillClose_(); if (key) scMove_(boatId, key); }
+function scFillRows_(){
+  const list = document.getElementById('scFillList'); if (!list) return;
+  const q = document.getElementById('scFillQ').value.trim().toLowerCase(), need = new Set(scUnassigned_().map(b => b.boatId));
+  const groups = [['Has work, no location', []], ['No location yet', []], ['On land', []], ['In the water', []], ['Left the yard', []]];
+  (DATA.boats || []).forEach(b => {
+    const c = customerById(b.customerId), w = scWhere_(b.boatId);
+    if (q && ![b.boatName, b.model, c ? c.name : '', b.boatId, b.currentWorkOrder].filter(Boolean).join(' ').toLowerCase().includes(q)) return;
+    groups[need.has(b.boatId) ? 0 : w === 'none' ? 1 : w === 'left' ? 4 : ['stands', 'trailer', 'pad'].includes(w) ? 2 : 3][1].push({ b, c, w });
+  });
+  list.innerHTML = groups.filter(g => g[1].length).map(g => '<h4>' + g[0] + '</h4>' + g[1].sort((x, y) => scName_(x.b).localeCompare(scName_(y.b))).map(r =>
+    '<button class="sc-row" onclick="scFillPick_(' + jsArg(r.b.boatId) + ')"><span>' + esc(scName_(r.b)) + '<em>' + esc([r.b.boatName ? r.b.model : '', r.c ? r.c.name : ''].filter(Boolean).join(' \u00b7 ')) + '</em></span><small>' + (r.w === 'none' ? '' : esc(scDestName_(r.w))) + '</small></button>').join('')).join('') || '<h4>No boat matches.</h4>';
+}
 function scSetLock_(unlocked){
   window.scUnlocked_ = !!unlocked && !window.scPick_;
   const ov = document.getElementById('scOverlay'), b = document.getElementById('scLock'); if (!ov || !b) return;
   ov.classList.toggle('unlocked', window.scUnlocked_);
   b.innerHTML = window.scUnlocked_ ? SC_UNLOCK_ : SC_LOCK_;
   b.setAttribute('aria-pressed', String(window.scUnlocked_));
-  b.setAttribute('aria-label', window.scUnlocked_ ? 'Boats can be dragged. Tap to lock.' : 'Boats are locked. Tap to unlock and drag them.');
+  b.setAttribute('aria-label', window.scUnlocked_ ? 'Moving boats. Tap to lock the chart.' : 'The chart is locked. Tap to move boats.');
   b.style.display = window.scPick_ ? 'none' : '';
+  scSel_ = ''; window.scDone_ = null; scFillClose_();
+  if (ov.classList.contains('show')) renderSlipChart_(false);
 }
 (function(){
   let st = null, justDragged = false;
@@ -3677,7 +3815,7 @@ function scSetLock_(unlocked){
   document.addEventListener('pointermove', e => {
     if (!st || e.pointerId !== st.id) return;
     if (!st.ghost){
-      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+      if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 12) return;
       st.ghost = document.createElement('div'); st.ghost.className = 'land-ghost'; st.ghost.textContent = st.name; document.body.appendChild(st.ghost); mmSnd_('pick'); window.scDragging_ = true;
     }
     st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
@@ -3693,12 +3831,12 @@ function scSetLock_(unlocked){
     s.ghost.remove();
     justDragged = true; setTimeout(() => { justDragged = false; }, 120);
     if (e.type !== 'pointerup') return;
-    const t = targetAt(e.clientX, e.clientY); if (!t) return;
+    const t = targetAt(e.clientX, e.clientY);
+    if (!t){ if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 24) scSelect_(s.boatId); return; }   // a shaky tap, not a drag
     if (isFull(t, s.boatId)){ mmSnd_('no'); return; }
     const key = t.dataset.slip ? 'slip:' + t.dataset.slip : t.dataset.dest;
-    const cur = slipForBoat(s.boatId), b = boatById(s.boatId);
-    if (key.indexOf('slip:') === 0 ? (cur && cur.slipId === key.slice(5)) : (!cur && b && b.locType === key)) return;
-    moveBoatTo_(s.boatId, key); mmSnd_('drop'); renderSlipChart_(false);
+    if (scWhere_(s.boatId) === key) return;
+    scMove_(s.boatId, key);
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('click', e => { if (justDragged){ e.stopPropagation(); e.preventDefault(); } }, true);
