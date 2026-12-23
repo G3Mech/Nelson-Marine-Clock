@@ -1286,7 +1286,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612242600';
+const BUILD_VERSION = '202612242700';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3338,6 +3338,7 @@ async function refreshData_(){
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
     applyPendingLocs_(json);
+    dropTestSegs_(json);
     DATA = json;
     cacheData();
     lastFetchOk = true;
@@ -3949,7 +3950,29 @@ function toggleTestView_(){
   b.classList.toggle('on', testView_);
   b.setAttribute('aria-pressed', String(testView_));
   if (testView_ && activeTab && activeTab !== 'workorders') showTab('workorders');
+  resetTestTimers_();
   render();
+}
+// Every press of Test, on or off, puts the test boat's open jobs back to not started.
+let testResetAt_ = '';
+function resetTestTimers_(){
+  if (!DATA || !DATA.canResetTest) return; // needs the Code.gs that knows how
+  testResetAt_ = new Date().toISOString();
+  dropTestSegs_(DATA);
+  (DATA.tasks || []).filter(t => t.boatId === TEST_BOAT_).forEach(t => {
+    t.accumulatedMs = 0; t.activeSince = ''; t.activeEmployee = '';
+    if (t.status !== 'active' && t.status !== 'paused') return;
+    t.status = 'pending';
+    setPendingOverride_(t.taskId, { status: 'pending', activeSince: '', accumulatedMs: 0, activeEmployee: '' });
+  });
+  enqueue('resetTestTimers', {});
+}
+// Also run on each refresh, since one that left before the reset was saved brings the old clocks back.
+function dropTestSegs_(d){
+  if (!testResetAt_ || !Array.isArray(d.timeSegments)) return;
+  const test = {};
+  (d.tasks || []).forEach(t => { if (t.boatId === TEST_BOAT_) test[t.taskId] = 1; });
+  d.timeSegments = d.timeSegments.filter(s => !(test[s.taskId] && String(s.startedAt) < testResetAt_));
 }
 function timerCards_(){
   const cards = [];
