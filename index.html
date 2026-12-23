@@ -234,6 +234,8 @@
   .scan-btn{ width:56px; height:56px; border-radius:16px; border:2px solid var(--panel); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .result{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--white); text-align:left; width:100%; color:inherit; }
   .result.picked{ border:2px solid var(--brass); padding:16px; flex-direction:column; align-items:stretch; gap:16px; }
+  .scan-note{ display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; border:2px solid var(--panel); background:var(--white); font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+  .scan-note button{ align-self:flex-start; min-height:36px; padding:0; border:0; background:none; color:var(--panel); font:inherit; font-size:15px; font-weight:700; text-decoration:underline; }
   .in-stock{ margin-top:4px; font-size:13px; font-weight:600; color:#1f6b3a; }
   .for-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 16px; border:1px solid var(--line); border-radius:14px; background:var(--white); color:var(--ink); font:inherit; font-size:16px; font-weight:600; text-align:left; }
   .for-btn span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .for-btn b{ font-size:13px; font-weight:600; color:var(--panel); text-decoration:underline; }
@@ -866,7 +868,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612230930';
+const BUILD_VERSION = '202612231100';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3298,8 +3300,9 @@ function partCatalog_(){
   (DATA.parts || []).forEach(p => {
     if (!p.partName) return;
     const k = partKey_(p);
-    const e = map[k] || (map[k] = { key: k, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', count: 0, last: '', quantity: p.quantity, listPrice: p.listPrice || '' });
+    const e = map[k] || (map[k] = { key: k, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', count: 0, last: '', quantity: p.quantity, listPrice: p.listPrice || '', barcode: '' });
     e.count++;
+    if (p.barcode) e.barcode = p.barcode;
     if (!e.supplier) e.supplier = p.supplier || '';
     if (!e.listPrice) e.listPrice = p.listPrice || '';
     if ((p.loggedAt || '') >= e.last){ e.last = p.loggedAt || ''; e.quantity = p.quantity; if (p.listPrice) e.listPrice = p.listPrice; }
@@ -3438,7 +3441,7 @@ function applyQueuedParts_(json){
 function partNewLabel_(){ const q = (currentSheet_.query || '').trim(); return q ? 'New part "' + esc(q.length > 24 ? q.slice(0, 24) + '…' : q) + '"' : 'New part'; }
 function partSearchCancel_(){
   const s = currentSheet_; if (!s) return;
-  s.searching = false; s.query = ''; s.picked = null;
+  s.searching = false; s.query = ''; s.picked = null; s.barcode = ''; s.scanned = '';
   const i = document.getElementById('partSearch'); if (i){ i.value = ''; i.blur(); }
   renderSheet_();
 }
@@ -3515,6 +3518,8 @@ function logPart_(fields){
     const taskId = linkTask ? linkTask.taskId : '';
     const tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
     const body = { boatId, taskId, partName: fields.partName, partNumber: fields.partNumber || '', supplier: fields.supplier || '', quantity: fields.quantity || '1', listPrice: fields.listPrice || '', employee: currentUser || '' };
+    const code = fields.barcode || (currentSheet_ && currentSheet_.barcode) || '';
+    if (code) body.barcode = code;
     DATA.parts = DATA.parts || [];
     DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
     // A part added to a task that hasn't synced yet carries the temp id;
@@ -3529,7 +3534,7 @@ function logPart_(fields){
 function addPartFrom_(partId){
   const p = (DATA.parts || []).find(x => x.partId === partId);
   if (!p) return;
-  logPart_({ partName: p.partName, partNumber: p.partNumber, supplier: p.supplier, quantity: p.quantity || '1', listPrice: p.listPrice });
+  logPart_({ partName: p.partName, partNumber: p.partNumber, supplier: p.supplier, quantity: p.quantity || '1', listPrice: p.listPrice, barcode: p.barcode });
 }
 function partResultsHtml_(){
   const s = currentSheet_;
@@ -3591,7 +3596,7 @@ function addPicked_(){
   const e = partCatalog_().find(x => x.key === currentSheet_.picked);
   const d = currentSheet_.draft;
   if (!e || !d) return;
-  logPart_({ partName: e.partName, partNumber: e.partNumber, supplier: e.supplier, quantity: qtyStr_(d.n, d.unit), listPrice: e.listPrice });
+  logPart_({ partName: e.partName, partNumber: e.partNumber, supplier: e.supplier, quantity: qtyStr_(d.n, d.unit), listPrice: e.listPrice, barcode: currentSheet_.barcode || e.barcode });
 }
 function openNewPart_(){
   const q = (currentSheet_.query || '').trim();
@@ -3608,7 +3613,7 @@ function partsNewHtml_(){
   const d = currentSheet_.draft;
   const sups = knownSuppliers_();
   const isOther = d.supplier === '__other';
-  return sheetHead_('New part', { back: 'currentSheet_.view=\'search\';renderSheet_()' }) +
+  return sheetHead_('New part', { back: 'currentSheet_.view=\'search\';renderSheet_()' }) + scanNoteHtml_() +
     '<div class="field"><span class="label">Part</span><input class="input" id="npName" value="'+esc(d.partName)+'" placeholder="e.g. Oil filter" '+(d.partName ? '' : 'data-autofocus ')+'oninput="currentSheet_.draft.partName=this.value"></div>' +
     '<div class="field"><span class="label">Part number</span><div class="search-field"><label class="box" style="background:var(--white)"><input id="npNumber" value="'+esc(d.partNumber)+'" placeholder="Optional" oninput="currentSheet_.draft.partNumber=this.value" autocomplete="off"></label>' +
       '<button class="scan-btn" aria-label="Scan barcode" onclick="startScan_()">'+ic_(I_.scan, 24)+'</button></div></div>' +
@@ -3619,7 +3624,7 @@ function partsNewHtml_(){
     (partJobs_(currentProfileBoatId).length ? '<div class="field"><span class="label">Job</span>'+partForHtml_()+'</div>' : '') +
     '<div class="field"><span class="label">Quantity</span>'+draftQtyHtml_(d)+'</div>' +
     '<div class="field"><span class="label">Price each (optional)</span><input class="input" id="npPrice" inputmode="decimal" value="'+esc(d.listPrice)+'" placeholder="$" oninput="currentSheet_.draft.listPrice=this.value"></div>' +
-    '<div class="btn-grid" style="grid-template-columns:1fr 2fr"><button class="btn secondary" onclick="currentSheet_.view=\'main\';renderSheet_()">Cancel</button>' +
+    '<div class="btn-grid" style="grid-template-columns:1fr 2fr"><button class="btn secondary" onclick="currentSheet_.view=\'main\';currentSheet_.barcode=currentSheet_.scanned=\'\';renderSheet_()">Cancel</button>' +
       '<button class="btn primary" onclick="saveNewPart_()">'+partAddLabel_()+'</button></div>';
 }
 function saveNewPart_(){
@@ -3631,35 +3636,106 @@ function saveNewPart_(){
 }
 
 // Barcode scan: take a photo of the label and read it on the phone.
-// Uses the browser's built-in BarcodeDetector (Chrome on Android).
-function startScan_(){
-  if (!('BarcodeDetector' in window)){
-    alert('This phone\'s browser can\'t read barcodes yet. Type the part number instead.');
+// Android Chrome has a reader built in; iPhone doesn't, so zxing/ (bundled
+// ZXing) is loaded the first time it's needed. The photo never leaves the phone.
+let zxing_ = null;
+function loadZxing_(){
+  if (zxing_) return zxing_;
+  zxing_ = new Promise((done, fail) => {
+    const tag = document.createElement('script');
+    tag.src = 'zxing/zxing-reader.js';
+    tag.onload = () => {
+      const wasm = new URL('zxing/zxing_reader.wasm', location.href).href;
+      Promise.resolve(ZXingWASM.prepareZXingModule({ overrides: { locateFile: (path, prefix) => path.endsWith('.wasm') ? wasm : prefix + path }, fireImmediately: true })).then(done, fail);
+    };
+    tag.onerror = () => fail(new Error('the barcode reader didn\'t load. Check the connection and try again.'));
+    document.head.appendChild(tag);
+  });
+  zxing_.catch(() => { zxing_ = null; });
+  return zxing_;
+}
+// Every code found in the photo. Boxes often carry more than one.
+async function readCodes_(file){
+  const bmp = await createImageBitmap(file);
+  if ('BarcodeDetector' in window){
+    const found = await new BarcodeDetector().detect(bmp).catch(() => []);
+    if (found.length) return found.map(c => c.rawValue);
+  }
+  await loadZxing_();
+  // A smaller copy reads faster; a tiny barcode may need the full photo.
+  for (const max of [1600, 3200]){
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d');
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const found = await ZXingWASM.readBarcodes(g.getImageData(0, 0, c.width, c.height), { tryHarder: true });
+    const values = found.map(r => r.text).filter(Boolean);
+    if (values.length || k === 1) return values;
+  }
+  return [];
+}
+// Compare codes without spaces or case. A store barcode can come back with or
+// without its leading zero, and the Sheet drops leading zeros from numbers.
+function codeKey_(v){ const t = String(v || '').replace(/\s/g, '').toLowerCase(); return /^\d+$/.test(t) ? t.replace(/^0+/, '') : t; }
+// A UPC/EAN is only a number for the store's shelf, not a part number.
+function isStoreCode_(v){ return /^(\d{8}|\d{12,14})$/.test(v); }
+function findScanned_(codes){
+  const keys = codes.map(codeKey_), cat = partCatalog_();
+  return cat.find(e => e.barcode && keys.indexOf(codeKey_(e.barcode)) !== -1) ||
+    cat.find(e => e.partNumber && keys.indexOf(codeKey_(e.partNumber)) !== -1);
+}
+function scanNoteHtml_(){
+  const s = currentSheet_;
+  if (!s.barcode) return '';
+  return '<div class="scan-note"><span>Scanned ' + esc(s.barcode.length > 32 ? s.barcode.slice(0, 32) + '…' : s.barcode) + '. It will be remembered with this part.</span>' +
+    '<button onclick="scanPickExisting_()">Already in the list? Pick it</button></div>';
+}
+// The part was logged before, just never scanned: pick it and the code goes with it.
+function scanPickExisting_(){
+  const s = currentSheet_;
+  s.view = 'search'; s.query = ''; s.picked = null; s.scanned = '';
+  renderSheet_();
+}
+function applyScan_(codes){
+  const s = currentSheet_;
+  const hit = findScanned_(codes);
+  const store = codes.find(isStoreCode_) || '';
+  if (hit){
+    s.barcode = store || codes[0];
+    s.scanned = '';
+    s.view = 'search';
+    s.query = hit.partName + (hit.partNumber ? ' ' + hit.partNumber : '');
+    renderSheet_();
+    pickPart_(hit.key);
     return;
   }
-  document.getElementById('scanInput').click();
+  // A printed number that isn't a store barcode or a web link is most likely the part number.
+  const number = codes.find(c => !isStoreCode_(c) && /^[A-Za-z0-9][A-Za-z0-9 .\-\/]{2,29}$/.test(c)) || '';
+  s.barcode = store || codes[0];
+  if (s.view !== 'new'){
+    s.scanned = number;
+    s.query = '';
+    openNewPart_();
+    return;
+  }
+  if (number && !s.draft.partNumber) s.draft.partNumber = number;
+  renderSheet_();
 }
+function startScan_(){ document.getElementById('scanInput').click(); }
 document.getElementById('scanInput').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file || !currentSheet_ || currentSheet_.kind !== 'parts') return;
+  const sheet = currentSheet_;
   try{
-    const bmp = await createImageBitmap(file);
-    const codes = await new BarcodeDetector().detect(bmp);
+    toast_('<span>Reading the barcode…</span>');
+    // A US UPC often reads as 13 digits with a 0 in front; show it as printed.
+    const codes = (await readCodes_(file)).map(v => /^0\d{12}$/.test(v) ? v.slice(1) : v);
+    document.getElementById('toast').classList.remove('show');
+    if (currentSheet_ !== sheet) return;
     if (!codes.length){ alert('No barcode found. Try again a little closer, with the label flat and in good light.'); return; }
-    const value = codes[0].rawValue;
-    if (currentSheet_.view === 'new'){
-      currentSheet_.draft.partNumber = value;
-      renderSheet_();
-      return;
-    }
-    const match = (DATA.parts || []).find(p => String(p.partNumber || '').replace(/\s/g, '').toLowerCase() === value.replace(/\s/g, '').toLowerCase());
-    currentSheet_.view = 'search';
-    currentSheet_.scanned = value;
-    currentSheet_.query = match ? match.partName + ' ' + match.partNumber : value;
-    currentSheet_.picked = null;
-    renderSheet_();
-    if (match) pickPart_(partKey_(match));
+    applyScan_(codes);
   } catch(err){
     alert('Could not read that barcode: ' + (err && err.message ? err.message : err));
   }
