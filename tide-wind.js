@@ -32,6 +32,7 @@
   // ---------- small helpers ----------
   function localHour(t){ return Number(fmt(t, { hour: 'numeric', hourCycle: 'h23' })); }
   function ft(v){ var r = Math.round(v * 10) / 10; return (r === 0 ? 0 : r).toFixed(1) + ' ft'; }
+  function knots(mph){ return Math.round(mph / 1.15078); }
   function compass(d){ return d == null ? '' : ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(d / 22.5) % 16]; }
   function miles(a, b){
     var r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) * r / 2), y = (b.lat - a.lat) * r;
@@ -254,8 +255,8 @@
 
     if (ok(S.obs)){
       var o = S.obs, mph = Math.round(o.speed);
-      out += tile('Wind now (measured)', mph < 1 ? 'Calm' : mph + ' <span class="tw-unit">mph ' + h(compass(o.dir)) + '</span>',
-        [o.gust != null ? 'Gusts ' + Math.round(o.gust) + ' mph' : 'No gusts reported', o.name + (o.pos ? ', ' + away(o.pos) : ''), 'Read ' + clock(o.t)]);
+      out += tile('Wind now (measured)', mph < 1 ? 'Calm' : mph + ' <span class="tw-unit">mph</span> ' + knots(o.speed) + ' <span class="tw-unit">knots ' + h(compass(o.dir)) + '</span>',
+        [o.gust != null ? 'Gusts ' + Math.round(o.gust) + ' mph, ' + knots(o.gust) + ' knots' : 'No gusts reported', o.name + (o.pos ? ', ' + away(o.pos) : ''), 'Read ' + clock(o.t)]);
     } else out += missing('Wind now (measured)', S.obs);
 
     if (ok(S.fc)){
