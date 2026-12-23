@@ -556,15 +556,23 @@
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
   .od-head .od-ic{ width:28px; height:28px; margin-right:10px; vertical-align:-8px; color:var(--navy); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
-  .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 84px 120px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
-  .od-row.opened{ background:#f4f8fc; } .od-row.wait{ grid-template-columns:minmax(150px,1fr) minmax(110px,220px) 84px auto; }
+  .od-row{ display:grid; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
+  .od-row.wait{ grid-template-columns:minmax(150px,1fr) minmax(110px,220px) 84px auto; }
   .od-row b, .od-row .od-who{ font-size:16px; } .od-row small{ display:block; font-size:13px; color:var(--muted); } .od-row > div{ min-width:0; overflow-wrap:anywhere; }
   .od-row .od-in, .od-link input{ width:100%; height:44px; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; }
   .od-btns{ display:flex; justify-content:flex-end; gap:8px; }
   .od-b{ height:44px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; }
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
-  .od-price b{ display:block; } .od-price .od-upd{ width:100%; height:36px; margin-top:6px; padding:0 4px; font-size:14px; }
+  .od-price b{ display:block; }
+  /* To Order: one card per supplier. The next step is brass: Open page first, then Ordered. Small jobs are quiet links. */
+  .tab-order .od-sec{ border:0; box-shadow:0 2px 8px rgba(11,26,43,.14); } .tab-order .od-head{ min-height:56px; background:var(--navy); color:#fff; } .tab-order .od-head h2{ font-size:19px; color:#fff; } .tab-order .od-head small{ display:block; margin-top:1px; font-size:14px; font-weight:500; color:#c9d8e8; } .tab-order .od-head .od-b{ flex:none; border-color:#fff; color:var(--navy); }
+  .od-row.it{ grid-template-columns:minmax(0,1fr) minmax(120px,auto) auto; gap:10px 28px; padding:14px 20px; } .od-row.it > .od-main b{ font-size:17px; }
+  .od-row.it .od-for{ margin-top:4px; font-size:15px; } .od-row.it .od-for b{ font-size:15px !important; font-weight:600; } .od-row.it .od-for span{ color:var(--muted); }
+  .od-row.it .od-price{ text-align:right; } .od-row.it .od-price b{ font-size:17px; } .od-row.it .od-hist{ width:auto; margin-left:auto; text-align:right; } .od-row.it > .od-in{ justify-self:end; width:120px; }
+  .od-txt{ margin:-8px -4px; padding:8px 4px; border:0; background:none; color:var(--blue); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; cursor:pointer; }
+  .od-act{ display:flex; align-items:center; gap:8px; } .od-act .od-go, .od-act .od-ordered{ width:124px; padding:0 8px; } .od-act .od-ordered{ border-color:var(--navy); color:var(--navy); } .od-act .od-ordered.go{ border-color:var(--brass); color:var(--brass-ink); min-width:0; } .od-act .od-b.go{ min-width:0; } .od-act .od-b.x{ border-color:transparent; background:none; }
+  .od-qty{ display:flex; align-items:center; flex:none; margin-right:8px; border-radius:10px; background:var(--tint); } .od-qty button{ width:36px; height:44px; padding:0; border:0; background:none; color:var(--blue); font:inherit; font-size:22px; cursor:pointer; } .od-qty .od-in{ width:52px !important; height:34px !important; padding:0 2px !important; text-align:center; font-weight:700; appearance:textfield; -moz-appearance:textfield; } .od-qty .od-in::-webkit-inner-spin-button{ appearance:none; margin:0; } .od-qty small{ padding:0 4px 0 6px; }
   .pt-count{ flex:none; text-align:center; cursor:default; } .pt-row .pt-count small{ margin-top:4px; font-size:13px; } .pt-count .sbp-step{ justify-content:center; }
   .sbp-step .pt-n{ width:56px; height:40px; padding:0; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:18px; font-weight:700; text-align:center; box-sizing:border-box; }
   .pt-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .pt-row .pt-tags .pt-badge{ padding:3px 10px !important; font-size:13px; }
@@ -598,10 +606,10 @@
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @container (max-width:980px){
-    .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px 120px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
+    .od-row.it{ grid-template-columns:minmax(0,1fr) auto; } .od-act{ grid-column:1 / -1; } .od-act .od-go, .od-act .od-ordered{ flex:1; width:auto; }
   }
   @container (max-width:620px){
-    .od-row, .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .od-btns{ grid-column:1 / -1; } .od-btns .od-b:not(.x){ flex:1; min-width:0; }
+    .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .od-row.it{ column-gap:12px; } .od-btns{ grid-column:1 / -1; } .od-btns .od-b:not(.x){ flex:1; min-width:0; }
   }
   @media (max-width:700px){
     .od-row, .od-row.wait{ padding:12px; } .od-b{ padding:0 8px; font-size:14px; }
@@ -628,6 +636,10 @@
   .pt-detail{ padding:0 16px 14px; background:#fbfaf7; border-top:1px solid var(--line); }
   .pt-use{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; color:var(--ink); }
   .pt-order{ border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; }
+  #partsView[data-tab="order"] .pt-side{ padding:0; border:0; background:none; } #partsView[data-tab="order"] .pt-side .run-empty{ color:var(--ink); } .pt-side .od-sec + .od-sec, .pt-side .od-sec + p{ margin-top:14px; }
+  .pt-side .od-head{ padding-left:16px !important; }
+  .pt-line1{ display:flex; align-items:center; gap:12px; margin:0; padding:14px 6px 14px 16px; border:0; border-top:1px solid var(--line); border-radius:0; } .pt-line1 .grow{ flex:1; min-width:0; overflow-wrap:anywhere; } .pt-line1 b{ font-size:17px; } .pt-line1 .od-for{ margin-top:4px; font-size:15px; } .pt-line1 .od-for b{ font-size:15px; font-weight:600; } .pt-line1 .od-for span{ color:var(--muted); }
+  .pt-line1 .pt-q{ min-width:36px; padding:6px 10px; border-radius:10px; background:var(--tint); color:var(--navy); font-size:17px; text-align:center; white-space:nowrap; } .pt-line1 .od-b.x{ width:48px; height:48px; border:0; background:none; font-size:24px; }
   .pt-ohead{ display:flex; justify-content:space-between; font-size:17px; margin-bottom:2px; }
   .pt-q{ font-weight:700; color:var(--blue); }
   .pt-obtns{ display:flex; gap:8px; margin-top:12px; }
@@ -670,9 +682,7 @@
     body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
     body.parts-pc .od-b{ height:36px; } body.parts-pc .od-b.x{ width:36px; } body.parts-pc .od-row .od-in, body.parts-pc .od-link input{ height:36px; }
     body.parts-pc .od-row{ gap:6px 8px; padding:8px 12px; }
-    body.parts-pc .od-row:not(.wait){ grid-template-columns:minmax(0,1fr) 56px 112px; } body.parts-pc .od-row:not(.wait) > label{ order:1; } body.parts-pc .od-row:not(.wait) > .od-in, body.parts-pc .od-row:not(.wait) > .od-price{ order:2; }
-    body.parts-pc .od-row:not(.wait) > .od-for{ order:3; grid-column:1 / -1; } body.parts-pc .od-btns{ order:4; } body.parts-pc .od-link{ order:5; }
-    body.parts-pc .od-row:not(.wait) .od-for .od-who, body.parts-pc .od-row:not(.wait) .od-for small{ display:inline; font-size:14px; } body.parts-pc .od-row:not(.wait) .od-who:not(:empty) + small::before{ content:' · '; }
+    body.parts-pc .od-row.it{ padding:12px; } body.parts-pc .tab-order .od-head{ padding:8px 12px; } body.parts-pc .od-act .od-b, body.parts-pc .od-qty button{ height:40px; } body.parts-pc .od-qty{ margin-right:0; } body.parts-pc .od-qty button{ width:32px; } body.parts-pc .od-qty .od-in{ width:42px !important; }
     body.parts-pc .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); } body.parts-pc .od-row.wait .od-btns{ grid-column:2; flex-wrap:wrap; }
   }
   #drParts .sbp-row:last-child{ border-bottom:none; }
@@ -1281,7 +1291,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612241100';
+const BUILD_VERSION = '202612241200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -5010,9 +5020,12 @@ function ptRenderOrders(){
   if (OD.playing) return; // a Received animation is running; it redraws when it ends
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const card = (o, btns) => { const f = ptForName_(o); return '<div class="pt-order" data-id="' + esc(o.orderId) + '"><div class="pt-ohead"><b>' + esc(o.partName) + '</b><span class="pt-q">' + esc(ptQty_(o)) + '</span></div><small>' + [esc(o.partNumber), 'For ' + esc(f.boat) + (f.job ? ', ' + esc(f.job) : ''), o.status === 'ordered' && o.orderedAt ? 'ordered ' + ptAgo_(o.orderedAt) : ''].filter(Boolean).join(' · ') + '</small><div class="pt-obtns">' + btns + '</div></div>'; };
+  // To Order: the same cards per supplier as the shop PC, without the buying buttons.
+  const groups = {}; want.forEach(o => { const k = String(o.supplier || '').trim().toLowerCase(); (groups[k] = groups[k] || []).push(o); });
+  const line = o => { const f = ptForName_(o); return '<div class="pt-order pt-line1" data-id="' + esc(o.orderId) + '"><div class="grow"><b>' + esc(o.partName) + '</b>' + (o.partNumber ? '<small>' + esc(o.partNumber) + '</small>' : '') + '<div class="od-for"><b>' + esc(f.boat) + '</b>' + (f.job ? '<span> · ' + esc(f.job) + '</span>' : '') + '</div></div><span class="pt-q">' + esc(ptQty_(o)) + '</span><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + jsArg(o.orderId) + ')">&times;</button></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptOrders').innerHTML = '<div class="tab-order">' +
-    (want.length ? want.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancel_(' + jsArg(o.orderId) + ')">Remove</button>')).join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
+    (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || a.localeCompare(b)).map(k => '<section class="od-sec"><div class="od-head"><h2>' + esc(k ? groups[k][0].supplier.trim() : 'No supplier yet') + '<small>' + groups[k].length + (groups[k].length === 1 ? ' part' : ' parts') + '</small></h2></div>' + groups[k].map(line).join('') + '</section>').join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
     (ptShared_() && !IN_MOBILE_ ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '') + '</div><div class="tab-ship">' +
     (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save od-got" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on order.</div>') + '</div>';
 }
@@ -5056,7 +5069,8 @@ function odRender(){
   // One group per website, so everything from one place is ordered together.
   const saved = ptSaved_(), groups = {};
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
-  const title = h => { if (!h) return 'No link yet'; const n = Array.from(new Set(groups[h].map(o => String(o.supplier || '').trim()).filter(Boolean))); return n.length === 1 ? n[0] + ' · ' + h : h; };
+  const sups = h => Array.from(new Set(groups[h].map(o => String(o.supplier || '').trim()).filter(Boolean)));
+  const title = h => !h ? 'No link yet' : sups(h).length === 1 ? sups(h)[0] : h;
   const who = o => { const w = ptForName_(o); return '<div class="od-for"><span class="od-who">' + esc(w.boat) + '</span>' + (w.job ? '<small>' + esc(w.job) + '</small>' : '') + '</div>'; };
   const num = o => { const s = saved(o); return (s && ptSameSup_(s.supplier, o.supplier) && s.number) || o.partNumber; }; // that supplier's own number, if it has one
   const name = o => '<div><b>' + esc(o.partName) + '</b><small>' + [esc(num(o)), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div>';
@@ -5065,13 +5079,16 @@ function odRender(){
     if (OD.was[o.orderId]) return '<div class="ch-tip"><span>Switched from ' + esc(OD.was[o.orderId]) + '</span><button class="od-b" onclick="chSwitch_(' + id + ',' + jsArg(OD.was[o.orderId]) + ')">Switch back</button></div>';
     return x ? chStrip_(x, ptKey_(o), 'chSwitch_(' + id + ',' + jsArg(x.supplier) + ')') : '';
   };
-  const row = o => {
-    const id = jsArg(o.orderId), link = odLinkOf_(o), d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
-    return '<div class="od-row' + (OD.opened[o.orderId] ? ' opened' : '') + '" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) +
-      '<label><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</label>' +
+  const qty = o => { const d = OD.draft[o.orderId] || {}; return d.qty !== undefined ? d.qty : o.quantity || 1; };
+  const row = (o, mixed) => {
+    const id = jsArg(o.orderId), link = odLinkOf_(o), f = ptForName_(o), went = !!OD.opened[o.orderId], d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
+    return '<div class="od-row it" data-id="' + esc(o.orderId) + '"><div class="od-main"><b>' + esc(o.partName) + '</b>' +
+        '<small>' + [esc(num(o)), mixed ? esc(o.supplier) : '', '<button class="od-txt" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button>'].filter(Boolean).join(' · ') + '</small>' +
+        '<div class="od-for"><b>' + esc(f.boat) + '</b>' + (f.job ? '<span> · ' + esc(f.job) + '</span>' : '') + '</div></div>' +
       odPriceCell_(o, saved(o)) +
-      '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
-      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' + tip(o) +
+      '<div class="od-act"><div class="od-qty"><button aria-label="Less" onclick="odStep_(' + id + ',-1)">&minus;</button><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(qty(o)) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value);odTotals_()"><button aria-label="More" onclick="odStep_(' + id + ',1)">+</button>' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</div>' +
+      '<button class="od-b od-go' + (went ? '' : ' go') + '" onclick="' + (link ? 'odOpen' : 'odSearch') + '(' + id + ')">' + (!link ? 'Search for it' : went ? 'Opened &#10003;' : 'Open page') + '</button>' +
+      '<button class="od-b od-ordered' + (went ? ' go' : '') + '" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' + tip(o) +
       (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link && !odOwnLink_(o) ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
@@ -5082,18 +5099,35 @@ function odRender(){
   document.getElementById('ptBlocked').innerHTML = OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '';
   document.getElementById('odOpts').innerHTML = '<div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>';
   v.innerHTML = '<div class="tab-order">' +
-    (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
-      (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
+    (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + '<small class="od-total" data-site="' + esc(title(h) === h || !h ? '' : h) + '"></small></h2>' +
+      (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(o => row(o, !h || sups(h).length > 1)).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Find a part above, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
     (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>' + OD_TRUCK_ + 'Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
     (today.length ? '<section class="od-sec"><div class="od-head"><h2>' + OD_BOX_ + 'Received · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
+  odTotals_();
+}
+// "3 parts · $65.14" under each supplier's name. It follows the quantities as they change.
+function odTotals_(){
+  const saved = ptSaved_();
+  document.querySelectorAll('.tab-order .od-sec').forEach(sec => {
+    const rows = Array.from(sec.querySelectorAll('.od-row')); let sum = 0, none = 0;
+    rows.forEach(r => { const o = odFind_(r.dataset.id), s = o && saved(o), each = s ? s.price : o ? ptPriceNum_(odPriceOf_(o)) : 0; if (each) sum += each * (Number(r.querySelector('.od-qty .od-in').value) || 0); else none++; });
+    const t = sec.querySelector('.od-total');
+    t.textContent = [rows.length + (rows.length === 1 ? ' part' : ' parts'), sum ? ptMoney_(sum) : '', none ? (none === rows.length ? 'no price yet' : none + ' with no price') : '', t.dataset.site].filter(Boolean).join(' · ');
+  });
+}
+function odStep_(id, d){
+  const o = odFind_(id); if (!o) return;
+  const w = (OD.draft[id] || {}).qty, n = Number(w !== undefined ? w : o.quantity) || 1;
+  odSetDraft(id, 'qty', String(Math.max(1, Math.round((n + d) * 100) / 100))); odRender();
 }
 // A saved price shows with where and when it's from. Changing it takes a tap on Update price,
 // so nobody changes one by accident. With none saved, there's a box for the first one.
 function odPriceCell_(o, s){
   const id = jsArg(o.orderId);
-  if (!s) return '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">';
-  return '<div class="od-price"><button class="od-hist" aria-label="Price history of ' + esc(o.partName) + '" onclick="phOpen(' + jsArg(ptKey_(o)) + ')"><b>' + ptMoney_(s.price) + PH_ICON_ + '</b><small>' + [s.supplier, ptDay_(s.at)].filter(Boolean).map(esc).join(', ') + '</small></button><button class="od-b line od-upd" onclick="odUpdate_(' + id + ')">Update price</button></div>';
+  if (!s) return '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value);odTotals_()">';
+  const from = ptSameSup_(s.supplier, o.supplier) || !s.supplier ? '' : esc(s.supplier) + ', ', day = ptDay_(s.at);
+  return '<div class="od-price"><button class="od-hist" aria-label="Price history of ' + esc(o.partName) + '" onclick="phOpen(' + jsArg(ptKey_(o)) + ')"><b>' + ptMoney_(s.price) + PH_ICON_ + '</b></button><small>' + (day ? from + 'As of: ' + day : from.slice(0, -2)) + '</small><small><button class="od-txt od-upd" onclick="odUpdate_(' + id + ')">Update price</button></small></div>';
 }
 function odUpdate_(id){
   const o = odFind_(id), s = o && ptSaved_()(o); if (!s) return;
