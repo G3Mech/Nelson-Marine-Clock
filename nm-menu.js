@@ -44,6 +44,7 @@
       TIDE = '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
       YARD = '<circle cx="13" cy="4" r="2"/><path d="M12.5 8.5L11 14l3 3 1 4.5M11 14l-1.5 4-3 3M12.5 8.5L9 10.5 8 14M12.5 8.5l2.5 3 3.5 1"/>',
       SCAN = '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8h3v3H8zM13.5 8H16v3M8 13.5V16h3M13.5 13.5H16V16h-2.5z"/>',
+      GAUGE = '<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/>',
       OFFICE = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v7.5M12 14.5V22M2 12h7.5M14.5 12H22M5 5l5.23 5.23M13.77 13.77L19 19M19 5l-5.23 5.23M10.23 13.77L5 19"/>',
       SHOP = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
   function item(href, icon, label, extra){
@@ -54,7 +55,7 @@
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
     '<nav class="nm-list">' + item('index.html', HOUSE, 'Home') +
     '</nav><nav class="nm-list">' +
-      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('index.html#tides', TIDE, 'Tide &amp; wind') + item('index.html#scan', SCAN, 'QR Scanner') + item('task-history.html', CLOCK, 'Task History') +
+      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('index.html#tides', TIDE, 'Tide &amp; wind') + item('index.html#scan', SCAN, 'QR Scanner') + item('task-history.html', CLOCK, 'Task History') + item('eloi.html', GAUGE, 'Eloi') +
     '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
       item('board.html?parts', LIST, 'Parts Catalog (PC Only)') +
