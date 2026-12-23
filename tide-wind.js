@@ -335,12 +335,26 @@
     if (from > Date.now() && to) return 'From ' + at(from) + ' until ' + end;
     return to ? 'Now until ' + end : '';
   }
+  // Short form for the alert box: "today 7 PM – Fri 7 AM", "tomorrow 1 AM – 3 PM".
+  function span(a){
+    var from = Date.parse(a.onset || a.effective), to = Date.parse(a.ends || a.expires);
+    var time = function(t){ return clock(t).replace(':00', ''); };
+    var day = function(t){ var n = dayName(t); return /^To/.test(n) ? n.toLowerCase() : fmt(t, { weekday: 'short' }); };
+    var started = !(from > Date.now());
+    if (!to) return started ? 'now' : 'from ' + day(from) + ' ' + time(from);
+    var sameDay = dayKey(to) === dayKey(started ? Date.now() : from);
+    return (started ? 'now' : day(from) + ' ' + time(from)) + ' – ' + (sameDay ? '' : day(to) + ' ') + time(to);
+  }
   function renderAlerts(){
     var list = ok(S.alerts) ? S.alerts : [];
-    el('twAlerts').innerHTML = (S.alerts && S.alerts.error ? '<div class="tw-alert"><span aria-hidden="true">⚠</span><div>Could not check for weather alerts. Try Refresh.</div></div>' : '') + list.map(function(a){
-      return '<div class="tw-alert' + (isSquall(a) ? ' urgent' : '') + '"><span aria-hidden="true">⚠</span><div><b>' + h(title(a)) + '</b> <span class="tw-src">' +
-        (a.ocean ? 'Ocean, not the river or bay' : 'Island Heights area') + '</span></div><div class="tw-when">' + h(when(a)) + '</div></div>';
-    }).join('');
+    var row = function(name, some){
+      return some.length ? '<div class="tw-al-row"><span class="tw-al-where">' + name + '</span><span class="tw-al-list">' + some.map(function(a){
+        return '<span class="tw-al' + (isSquall(a) ? ' urgent' : '') + '" title="' + h(when(a)) + '"><b>' + h(title(a)) + '</b> ' + h(span(a)) + '</span>';
+      }).join('') + '</span></div>' : '';
+    };
+    var html = S.alerts && S.alerts.error ? 'Could not check for weather alerts. Try Refresh.' :
+      row('Island Heights', list.filter(function(a){ return !a.ocean; })) + row('Ocean only', list.filter(function(a){ return a.ocean; }));
+    el('twAlerts').innerHTML = html ? '<div class="tw-alert"><span aria-hidden="true">⚠</span><div>' + html + '</div></div>' : '';
   }
   function renderCharts(){
     var now = Date.now(), t0 = Math.floor(now / HOUR) * HOUR - 3 * HOUR, t1 = t0 + 51 * HOUR;
@@ -423,27 +437,32 @@
 
   // ---------- squall watch: runs on every Office screen while the page is open ----------
   var hushed = {}, tapeSig = '';
-  // A soft two-wail siren, once for each new warning. Browsers keep a page silent
+  // A soft siren, once for each new warning. Browsers keep a page silent
   // until someone has clicked or typed on it, so a siren due before then waits.
-  var SIREN_SECONDS = 2.6, sounded = {}, audio = null, sirenDue = false;
+  var WAILS = 6, WAIL_SECONDS = 1.3, SIREN_SECONDS = WAILS * WAIL_SECONDS, wailing = null, sounded = {}, audio = null, sirenDue = false;
   function wail(ctx, at){
     var osc = ctx.createOscillator(), vol = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(600, at);
-    [950, 600, 950, 600].forEach(function(f, i){ osc.frequency.linearRampToValueAtTime(f, at + (i + 1) * SIREN_SECONDS / 4); });
+    for (var i = 0; i < WAILS; i++){
+      osc.frequency.linearRampToValueAtTime(950, at + (i + 0.5) * WAIL_SECONDS);
+      osc.frequency.linearRampToValueAtTime(600, at + (i + 1) * WAIL_SECONDS);
+    }
     vol.gain.setValueAtTime(0, at);
     vol.gain.linearRampToValueAtTime(0.12, at + 0.15);
     vol.gain.setValueAtTime(0.12, at + SIREN_SECONDS - 0.3);
     vol.gain.linearRampToValueAtTime(0, at + SIREN_SECONDS);
     osc.connect(vol); vol.connect(ctx.destination);
     osc.start(at); osc.stop(at + SIREN_SECONDS);
+    return osc;
   }
+  function hush(){ sirenDue = false; if (wailing){ try { wailing.stop(); } catch (e) {} wailing = null; } }
   function siren(){
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audio = audio || new Ctx();
     sirenDue = true;
-    var play = function(){ if (sirenDue && audio.state === 'running'){ sirenDue = false; wail(audio, audio.currentTime + 0.05); } };
+    var play = function(){ if (sirenDue && audio.state === 'running'){ hush(); wailing = wail(audio, audio.currentTime + 0.05); } };
     if (audio.state === 'running') play(); else audio.resume().then(play, function(){});
   }
   ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(e){
@@ -457,7 +476,7 @@
     });
     var fresh = hot.filter(function(a){ return !sounded[a.id]; });
     fresh.forEach(function(a){ sounded[a.id] = 1; });
-    if (!hot.length) sirenDue = false;
+    if (!hot.length) hush();
     else if (fresh.length) siren();
     // Redraw only when the warnings change, so the tape doesn't jump back every check.
     var sig = hot.map(function(a){ return a.id + '|' + when(a); }).join();

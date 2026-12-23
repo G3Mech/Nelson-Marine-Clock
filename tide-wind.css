@@ -1,8 +1,11 @@
 /* Office > Tide & wind (tide-wind.js) */
 .tw-stamp{ font-size:12px; color:var(--slate); }
-.tw-alert{ display:flex; gap:12px; align-items:flex-start; background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:8px 14px; margin:8px 0 0; font-size:13px; }
-.tw-alert .tw-when{ margin-left:auto; text-align:right; }
-.tw-alert.urgent{ background:var(--danger-bg); border-color:var(--danger); }
+.tw-alert{ display:flex; gap:10px; background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:7px 14px; margin:8px 0 0; font-size:12.5px; line-height:1.6; }
+.tw-al-row{ display:flex; gap:12px; }
+.tw-al-where{ flex:none; width:92px; color:var(--slate); }
+.tw-al-list{ display:flex; flex-wrap:wrap; column-gap:22px; }
+.tw-al.urgent{ color:var(--danger); }
+@media (max-width: 620px){ .tw-al-row{ flex-direction:column; gap:0; } .tw-al-row + .tw-al-row{ margin-top:4px; } }
 /* Squall warning: red caution tape sliding across the top of every Office screen */
 .squall-bar{ display:none; position:sticky; top:0; z-index:45; height:84px; overflow:hidden; background:#d40000; color:#fff; box-shadow:0 2px 10px rgba(11,26,43,.35); }
 .squall-bar.show{ display:block; }
