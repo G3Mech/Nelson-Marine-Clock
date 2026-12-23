@@ -1236,7 +1236,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230600';
+const BUILD_VERSION = '202612230630';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4632,7 +4632,7 @@ function ptNew(){
   if (!ptShared_()){ alert('Ordering turns on once the new Code.gs is in the Sheet.'); return; }
   const sups = Array.from(new Set((DATA.parts || []).map(p => p.supplier).filter(Boolean)));
   ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">New part</div><div class="sbp-sub">Fill in what you know. The rest can wait for the PC.</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
-    '<label for="ptNName">Part name</label><input id="ptNName" autocomplete="off" value="' + esc(PT.q.trim()) + '"><label for="ptNNum">Part number</label><input id="ptNNum" autocomplete="off">' +
+    '<label for="ptNName">Part name</label><input id="ptNName" autocomplete="off" value="' + (Object.keys(PT.sel).length ? '' : esc(PT.q.trim())) + '"><label for="ptNNum">Part number</label><input id="ptNNum" autocomplete="off">' +
     '<label for="ptNSup">Supplier</label><input id="ptNSup" autocomplete="off" list="ptSups"><datalist id="ptSups">' + sups.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
     '<label for="ptNLink">Link to its page</label><input id="ptNLink" type="url" inputmode="url" autocomplete="off" placeholder="https://"><label for="ptNPrice">Price each</label><input id="ptNPrice" inputmode="decimal" autocomplete="off">' +
     '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="ptNewSave()">Pick this part</button></div></div></div>');
