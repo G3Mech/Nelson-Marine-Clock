@@ -550,6 +550,14 @@
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
   .od-price b{ display:block; } .od-price .od-upd{ width:100%; height:36px; margin-top:6px; padding:0 4px; font-size:14px; }
+  .pt-count{ flex:none; text-align:center; cursor:default; } .pt-row .pt-count small{ margin-top:4px; font-size:13px; } .pt-count .sbp-step{ justify-content:center; }
+  .sbp-step .pt-n{ width:56px; height:40px; padding:0; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:18px; font-weight:700; text-align:center; box-sizing:border-box; }
+  .pt-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .pt-row .pt-tags .pt-badge{ padding:3px 10px !important; font-size:13px; }
+  .pt-dup{ margin-top:8px; padding:12px 0; border:none; background:none; color:var(--muted); font:inherit; font-size:15px; text-decoration:underline; cursor:pointer; }
+  .pt-merged{ display:flex; align-items:center; gap:12px; margin-top:12px; padding:10px 14px; border-radius:12px; background:var(--tint); font-size:15px; } .pt-merged span{ flex:1; min-width:0; overflow-wrap:anywhere; } .pt-merged .od-b{ height:44px; }
+  .cb-lead{ margin:0 0 12px; font-size:15px; color:var(--muted); } .cb-row{ display:block; width:100%; min-height:60px; margin-bottom:8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .cb-row small{ display:block; color:var(--muted); font-size:14px; }
+  .cb-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .cb-card{ display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:12px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; } .cb-card.on{ border-color:var(--navy); background:#f4f8fc; } .cb-card b{ margin:6px 0 2px; } .cb-card small{ font-size:14px; line-height:1.5; color:var(--muted); } .cb-tag{ font-size:13px; font-weight:700; color:var(--blue); }
+  .cb-warn, .cb-after{ margin-top:12px; } .cb-after{ font-size:15px; line-height:1.5; } #cbGo:disabled{ opacity:.45; cursor:default; }
   .od-hist{ display:block; width:100%; padding:0; border:none; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .od-hist svg{ width:18px; height:18px; margin-left:6px; vertical-align:-3px; color:var(--blue); }
   .pt-more{ display:flex; flex-wrap:wrap; gap:8px; }
   .ph-big{ font-size:26px; font-weight:800; } .ph-note{ min-height:22px; color:var(--muted); font-size:15px; }
@@ -639,7 +647,7 @@
     body.parts-pc .pt-row{ flex-wrap:nowrap; gap:10px; min-height:52px; padding:6px 12px; } body.parts-pc .pt-row .grow{ flex:1 1 0; font-size:16px; overflow-wrap:anywhere; }
     body.parts-pc .pt-tick{ width:34px; height:34px; border-radius:10px; font-size:18px; }
     body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row .pt-badge.noprice{ max-width:none; } body.parts-pc .pt-row small{ font-size:13px; }
-    body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
+    body.parts-pc .pt-count .sbp-step button{ width:36px; height:38px; } body.parts-pc .sbp-step .pt-n{ width:48px; height:32px; font-size:16px; } body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
     body.parts-pc .pt-for{ flex-wrap:nowrap; gap:8px; padding:8px 12px; } body.parts-pc .pt-for .sbp-step button{ width:38px; } body.parts-pc .pt-for .sbp-step span{ min-width:28px; } body.parts-pc .pt-jobbtn{ flex:1 1 0; min-height:44px; font-size:15px; }
     body.parts-pc .pt-send{ padding:6px 6px 6px 14px; margin-bottom:6px; border-radius:12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
     body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
@@ -852,6 +860,7 @@
     .pt-tabs{ padding:6px 12px; } .pt-tabs button{ flex:1; min-width:0; padding:4px 8px; }
     .parts-only .pt-row{ flex-wrap:wrap; gap:10px; }
     .parts-only .pt-row .grow{ flex-basis:calc(100% - 60px); }
+    #partsView[data-tab="inv"] .pt-row{ flex-wrap:nowrap; padding:12px; } #partsView[data-tab="inv"] .pt-row .grow{ flex:1 1 0; overflow-wrap:anywhere; } #partsView[data-tab="inv"] .pt-count .sbp-step{ gap:0; } #partsView[data-tab="inv"] .pt-count .pt-n{ width:48px; }
     .parts-only .pt-stock{ display:flex; align-items:baseline; gap:6px; margin-right:auto; }
     .parts-only .sbp-head{ padding:12px 16px; }
     .parts-only .sbp-body{ padding:16px; }
@@ -1255,7 +1264,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612231900';
+const BUILD_VERSION = '202612232000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4430,7 +4439,7 @@ sbAddPart = function(boatId){
 // every device sees the same list: pick parts here for a job, Send to PC, order them
 // on the shop PC's page, mark them received, and Done on the job puts them on the boat.
 const PT = { tab: (function(){ let t = ''; try{ t = localStorage.getItem('nmb_parts_tab'); } catch(e){} return new URLSearchParams(location.search).has('orders') ? 'order' : ['order', 'ship', 'inv'].includes(t) ? t : 'order'; })(),
-  q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], sending: false, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
+  q: '', open: '', filter: 'all', flash: '', sel: {}, keep: {}, extra: [], sending: false, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
 function ptKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
 // False until the Sheet's code has the shared list (older Code.gs).
 function ptShared_(){ return !!(DATA && Array.isArray(DATA.partOrders)); }
@@ -4450,7 +4459,10 @@ function ptForget_(body){
 function ptSettle_(id, row){
   const p = ptPending_[id]; if (!p) return row;
   const same = row && Object.keys(p.patch).every(k => String(row[k] == null ? '' : row[k]) === String(p.patch[k] == null ? '' : p.patch[k]));
-  if (same || (Date.now() - p.t > 180000 && !loadQueue().length)){ delete ptPending_[id]; ptSavePend_(); return row; }
+  // A count that matches may only match the Sheet as it was before this change, so it
+  // holds until the change has been sent and there has been time to read it back.
+  const early = p.patch.inStock !== undefined && (Date.now() - p.t < 6000 || loadQueue().length);
+  if ((same && !early) || (Date.now() - p.t > 180000 && !loadQueue().length)){ delete ptPending_[id]; ptSavePend_(); return row; }
   return Object.assign({}, row, p.patch);
 }
 function ptOrders_(){
@@ -4692,39 +4704,45 @@ function ptRender(){
 function ptTab(t){
   PT.tab = t; try{ localStorage.setItem('nmb_parts_tab', t); } catch(e){}
   const v = document.getElementById('partsView'); v.dataset.tab = t; v.scrollTop = 0;
-  const q = document.getElementById('ptSearch'); PT.q = q.value = ''; q.placeholder = t === 'order' ? 'Find a part to order' : 'Search what\'s in stock'; PT.open = '';
+  const q = document.getElementById('ptSearch'); PT.q = q.value = ''; q.placeholder = t === 'order' ? 'Find a part to order' : 'Search what\'s in stock'; PT.open = ''; PT.keep = {};
   ['order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
   ptRenderCat();
 }
 function ptTabCounts_(want, way){ [['order', want], ['ship', way]].forEach(x => { document.querySelector('#ptTab_' + x[0] + ' .count').textContent = x[1].length; }); document.getElementById('ptListHead').textContent = 'Order list' + (want.length ? ' · ' + want.length : ''); }
 function ptRenderCat(){
+  // Someone is typing a count: a redraw would wipe it. It redraws when they leave the box.
+  if (document.activeElement && document.activeElement.classList.contains('pt-n') && document.getElementById('ptCat').contains(document.activeElement)) return;
   const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_();
   const sum = (c, ok) => orders.filter(o => ptKey_(o) === c.key && ok(o)).reduce((n, o) => n + (Number(o.quantity) || 1), 0);
   all.forEach(c => { c.wanted = sum(c, o => o.status === 'toorder'); c.coming = sum(c, o => o.status === 'ordered'); c.held = sum(c, o => o.status === 'held' && !!findTaskById(o.taskId)); });
   // Inventory is only what is here: it gets in when an order is marked Received.
   const is = { all: c => c.stock > 0, free: c => c.stock > c.held, held: c => c.stock > 0 && c.held > 0 };
   document.getElementById('ptFilters').innerHTML = [['all', 'All inventory'], ['free', 'Available'], ['held', 'Held for job']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=\'' + f[0] + '\';ptRenderCat()">' + f[1] + ' · ' + all.filter(is[f[0]]).length + '</button>').join('');
-  // To Order finds any part ever used, by search. A part counted down to 0 stays while its card is open.
+  // To Order finds any part ever used, by search. A part counted down to 0 stays listed until they leave the tab.
   const find = PT.tab === 'order', hit = c => !term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1;
-  const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key) && hit(c));
+  const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key || PT.keep[c.key]) && hit(c));
   const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
   document.getElementById('partsView').classList.toggle('finding', find && !!(term || list.length));
   const heldFor = c => find || free || !c.held ? '' : orders.filter(o => o.status === 'held' && ptKey_(o) === c.key && findTaskById(o.taskId)).map(o => { const f = ptForName_(o); return '<small class="pt-heldfor">Held for ' + esc([f.boat, f.job].filter(Boolean).join(' · ')) + '</small>'; }).join('');
   document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
-    const open = PT.open === c.key, s = PT.sel[c.key], k = jsArg(c.key);
+    const open = PT.open === c.key, s = find && PT.sel[c.key], k = jsArg(c.key);
+    const badges = (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
+      (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '');
     return '<div class="pt-card' + (open ? ' open' : '') + (s ? ' picked' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : k) + ';ptRenderCat()">' +
-      (ptShared_() ? '<button class="pt-tick' + (s ? ' on' : '') + '" role="checkbox" aria-checked="' + !!s + '" aria-label="Order ' + esc(c.name) + '" onclick="event.stopPropagation();ptToggle(' + k + ')">' + (s ? '&#10003;' : '') + '</button>' : '') +
-      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small>' + heldFor(c) + '</div>' +
-      (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
-      (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '') +
-      (ptShared_() ? '<div class="pt-stock"><b>' + (free ? Math.max(0, Math.round((c.stock - c.held) * 100) / 100) : c.stock) + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>' + (free ? 'available' : 'in stock') + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
+      (find && ptShared_() ? '<button class="pt-tick' + (s ? ' on' : '') + '" role="checkbox" aria-checked="' + !!s + '" aria-label="Order ' + esc(c.name) + '" onclick="event.stopPropagation();ptToggle(' + k + ')">' + (s ? '&#10003;' : '') + '</button>' : '') +
+      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small>' + heldFor(c) + (!find && badges ? '<div class="pt-tags">' + badges + '</div>' : '') + '</div>' +
+      (find ? badges : '') +
+      (!ptShared_() ? '' : find ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' :
+        '<div class="pt-count" onclick="event.stopPropagation()">' + ptStepper_(c) + '<small>' + (Math.min(c.held, c.stock) ? Math.min(c.held, c.stock) + ' held, ' + Math.max(0, Math.round((c.stock - c.held) * 100) / 100) + ' available' : (c.unit ? esc(c.unit) + ' ' : '') + 'in stock') + '</small></div>') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
         '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
-      (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info"><span>In stock</span><div class="sbp-step"><button onclick="ptCount(' + k + ',-1)" aria-label="One less in stock">&minus;</button><span>' + c.stock + '</span><button onclick="ptCount(' + k + ',1)" aria-label="One more in stock">+</button></div>' +
+      (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info">' + (find ? '<span>In stock</span>' + ptStepper_(c) : '') +
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
-        '<div class="pt-more">' + (c.price ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div></div>' : '') + '</div>';
+        ptMergesOf_(c.key).map(m => '<div class="pt-merged"><span>' + esc([m.fromName, m.fromNumber].filter(Boolean).join(' · ')) + ' was combined into this on ' + ptDay_(m.at) + '</span><button class="od-b line" onclick="ptUndoCombine_(' + jsArg(m.mergeId) + ',this)">Undo</button></div>').join('') +
+        '<div class="pt-more">' + (!find && ptShared_() ? '<button class="pt-editbtn" onclick="ptOrderMore_(' + k + ')">Order more</button>' : '') + (c.price ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit part</button></div>' +
+        (DATA.partMerges ? '<button class="pt-dup" onclick="ptCombine(' + k + ')">Entered twice? Combine duplicates</button>' : '') + '</div>' : '') + '</div>';
   }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
 }
@@ -4740,7 +4758,7 @@ function ptToggle(key){
 }
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
 function ptRenderSend(){
-  const n = Object.keys(PT.sel).length;
+  const n = PT.tab === 'inv' ? 0 : Object.keys(PT.sel).length; // Inventory is for counting, not ordering
   document.getElementById('partsView').style.setProperty('--pt-top', document.querySelector('.pt-top').offsetHeight + 'px');
   document.getElementById('ptSend').innerHTML = n ? '<div class="pt-send"><span>' + n + (n === 1 ? ' part' : ' parts') + ' selected</span><button onclick="ptSendPicked()">' + (PARTS_PC_ ? 'Add ' + (n > 1 ? n + ' ' : '') + 'to order' : 'Send ' + (n > 1 ? n + ' ' : '') + 'to PC') + '</button></div>' : '';
 }
@@ -4833,13 +4851,26 @@ function ptNewSave(){
 }
 // Correct the shelf count by hand. Waits for the tapping to stop before saving.
 let ptCountT_ = {};
-function ptCount(key, d){
-  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
-  const n = Math.max(0, Math.round((c.stock + d) * 100) / 100);
-  ptPend_('part:' + key, { partName: c.name, inStock: n }); ptRenderCat();
-  clearTimeout(ptCountT_[key]);
-  ptCountT_[key] = setTimeout(() => enqueue('savePartInfo', { partName: c.name, partNumber: c.number, supplier: c.supplier, inStock: n }), 900);
+function ptStepper_(c){
+  const k = jsArg(c.key), n = esc(c.name);
+  return '<div class="sbp-step"><button onclick="ptCount(' + k + ',-1)" aria-label="One less ' + n + '">&minus;</button><input class="pt-n" inputmode="decimal" autocomplete="off" aria-label="How many ' + n + ' in stock" value="' + c.stock + '" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()" onblur="ptCountTyped_(' + k + ',this.value)"><button onclick="ptCount(' + k + ',1)" aria-label="One more ' + n + '">+</button></div>';
 }
+function ptCount(key, d){ const c = ptCatalog_().find(x => x.key === key); if (c) ptSetCount_(c, c.stock + d); }
+function ptCountTyped_(key, v){
+  const c = ptCatalog_().find(x => x.key === key), n = Number(v);
+  if (c && v.trim() !== '' && n >= 0){ if (n !== c.stock) ptSetCount_(c, n, true); }
+  else ptToast_('Enter how many are in stock, like 2.');
+  setTimeout(ptRenderCat, 250); // later, so a tap on another button isn't lost to the redraw
+}
+function ptSetCount_(c, to, later){
+  const n = Math.max(0, Math.round(to * 100) / 100);
+  PT.keep[c.key] = true;
+  ptPend_('part:' + c.key, { partName: c.name, inStock: n }); if (!later) ptRenderCat();
+  clearTimeout(ptCountT_[c.key]);
+  ptCountT_[c.key] = setTimeout(() => enqueue('savePartInfo', { partName: c.name, partNumber: c.number, supplier: c.supplier, inStock: n }), 900);
+  clearTimeout(ptSetCount_.h); ptSetCount_.h = setTimeout(refreshData, 6500);
+}
+function ptOrderMore_(key){ ptTab('order'); if (!PT.sel[key]) ptToggle(key); }
 function ptWeb_(u){ const x = String(u || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(x) ? x : ''; }
 function ptRenderOrders(){
   if (OD.playing) return; // a Received animation is running; it redraws when it ends
@@ -5071,28 +5102,23 @@ function odOrdered(id, skipPrice){
 }
 function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
 function ptCloseOv(){ document.getElementById('ptOverlay').style.display = 'none'; }
-// ---- edit or merge a part: rewrites every logged use of it, plus its orders and stock ----
+// ---- edit a part: rewrites every logged use of it, plus its orders and stock ----
 function ptNoPrice_(c){ return c.uses.filter(u => !u.listPrice).length; }
 function ptEdit(key){
   const all = ptCatalog_(), c = all.find(x => x.key === key); if (!c) return;
   PT.editKey = key;
   const none = ptNoPrice_(c), n = c.uses.length;
-  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Edit part</div><div class="sbp-sub">Changes ' + (n === 1 ? 'the 1 time' : 'all ' + n + ' times') + ' it was logged</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
-    '<label for="ptEdMerge">Same as another part? Pick it to merge them</label><select id="ptEdMerge" onchange="ptEditFill_(this.value || PT.editKey)"><option value="">No, keep it separate</option>' +
-      all.filter(x => x.key !== key).map(x => '<option value="' + esc(x.key) + '">' + [x.name, x.number, x.supplier].filter(Boolean).map(esc).join(' · ') + '</option>').join('') + '</select>' +
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Edit part</div><div class="sbp-sub">' + (n ? 'A new name also shows on the ' + (n === 1 ? '1 time' : n + ' times') + ' it was used' : 'Not used on a boat yet') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+    (ptShared_() ? '<label for="ptEdStock" style="margin-top:0">How many in stock' + (c.unit ? ' (' + esc(c.unit) + ')' : '') + '</label><input id="ptEdStock" inputmode="decimal" autocomplete="off">' : '') +
     '<label for="ptEdName">Part name</label><input id="ptEdName" autocomplete="off">' +
     '<label for="ptEdNum">Part number</label><input id="ptEdNum" autocomplete="off">' +
     '<label for="ptEdSup">Supplier</label><input id="ptEdSup" autocomplete="off">' +
     (none ? '<label for="ptEdPrice">Price each, for the ' + (none === 1 ? '1 time' : none + ' times') + ' it has no price. Prices already logged stay the same.</label><input id="ptEdPrice" inputmode="decimal" autocomplete="off" placeholder="Leave blank if you don\'t know it">' : '') +
     '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" id="ptEdSave" onclick="ptEditSave()">Save</button></div></div></div>');
-  ptEditFill_(key);
-}
-function ptEditFill_(key){
-  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
   document.getElementById('ptEdName').value = c.name;
   document.getElementById('ptEdNum').value = c.number;
   document.getElementById('ptEdSup').value = c.supplier;
-  const pr = document.getElementById('ptEdPrice'); if (pr) pr.value = c.price;
+  const pr = document.getElementById('ptEdPrice'), st = document.getElementById('ptEdStock'); if (pr) pr.value = c.price; if (st) st.value = c.stock;
 }
 async function ptEditSave(){
   const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
@@ -5102,7 +5128,10 @@ async function ptEditSave(){
   const oldKey = PT.editKey, c = ptCatalog_().find(x => x.key === oldKey);
   if (!c){ ptToast_('This part just changed. Close this and open it again.'); return; }
   if (c.uses.some(p => String(p.partId).indexOf('temp_') === 0)){ ptToast_('This part is still being saved. Try again in a few seconds.'); return; }
-  const newKey = ptKey_({ partName, partNumber }), merged = newKey !== oldKey && ptCatalog_().some(x => x.key === newKey);
+  const newKey = ptKey_({ partName, partNumber }), stock = val('ptEdStock'), count = stock === '' || Number(stock) === c.stock ? null : Math.round(Number(stock) * 100) / 100;
+  if (count !== null && !(count >= 0)){ ptToast_('Enter how many are in stock, like 2.'); return; }
+  // The same number (or name) would make them one part, so that only happens under Combine duplicates.
+  if (newKey !== oldKey && ptCatalog_().some(x => x.key === newKey)){ ptToast_('Another part already has that ' + (partNumber ? 'number' : 'name') + '. Nothing was changed.'); return; }
   const jobs = c.uses.map(p => {
     const want = { partName, partNumber, supplier }, body = {};
     if (price && !p.listPrice) want.listPrice = price;
@@ -5120,18 +5149,74 @@ async function ptEditSave(){
     }
   } catch(err){
     btn.disabled = false; btn.textContent = 'Save'; ptRender();
-    alert('Saved ' + done + ' of ' + jobs.length + ', then stopped: ' + (err && err.message ? err.message : err) + '\nTap Save to try the rest again.');
+    ptToast_('That didn\'t all save (' + done + ' of ' + jobs.length + '). Tap Save to try again.');
     return;
   }
-  // Fixing a supplier's name fixes it on the saved prices too. A merge keeps each price's own supplier.
-  if (ptShared_()) enqueue('savePartInfo', Object.assign({ oldKey, partName, partNumber, supplier }, merged ? {} : { oldSupplier: c.supplier }));
+  // Fixing a supplier's name fixes it on the saved prices too.
+  clearTimeout(ptCountT_[oldKey]);
+  if (ptShared_()) enqueue('savePartInfo', Object.assign({ oldKey, partName, partNumber, supplier, oldSupplier: c.supplier }, count === null ? {} : { inStock: count }));
   // Ticked parts, and new ones not ordered yet, stay picked under the corrected details.
   const was = PT.sel[oldKey];
   if (was){ delete PT.sel[oldKey]; Object.assign(was.part, { partName, partNumber, supplier }); if (!PT.sel[newKey]) PT.sel[newKey] = was; }
   PT.extra.forEach(x => { if (ptKey_(x) === oldKey) Object.assign(x, { partName, partNumber, supplier }); });
   if (newKey !== oldKey){ delete ptPending_['part:' + oldKey]; ptSavePend_(); }
+  if (count !== null) ptPend_('part:' + newKey, { partName, inStock: count });
+  PT.keep[newKey] = true;
   PT.open = newKey; ptCloseOv(); ptRender(); refreshData();
   ptToast_(partName + ' saved');
+}
+// ---- combine a part that was entered twice: pick the other one, look at both, then combine ----
+const CB = { a: '', b: '', keep: '', q: '', op: '' };
+function ptMergesOf_(key){ return ((DATA && DATA.partMerges) || []).filter(m => m.toKey === key); }
+function ptCombine(key){ Object.assign(CB, { a: key, b: '', keep: '', q: '' }); cbPick_(); }
+function cbHead_(title, sub){ return '<div class="sbp-head"><div><div class="sbp-title">' + title + '</div><div class="sbp-sub">' + sub + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div>'; }
+function cbPick_(){
+  const c = ptCatalog_().find(x => x.key === CB.a); if (!c) return;
+  CB.b = '';
+  ptOv_('<div class="sbp pt-wide pt-pick">' + cbHead_('Combine duplicates', 'Which one is the same as ' + esc(c.name) + '?') + '<div class="sbp-body"><p class="cb-lead">Only for one part that was entered twice. To change how many you have, use &minus; and + on Inventory.</p>' +
+    '<div class="sbp-search"><input id="cbQ" type="search" placeholder="Search parts" autocomplete="off" value="' + esc(CB.q) + '" oninput="CB.q=this.value;cbList_()"></div><div class="pt-forscroll" id="cbList"></div></div></div>');
+  cbList_();
+}
+// Closest names first, since a duplicate is usually nearly the same.
+function cbList_(){
+  const all = ptCatalog_(), c = all.find(x => x.key === CB.a), words = x => [x.name, x.number].join(' ').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), mine = words(c), term = CB.q.trim().toLowerCase();
+  const near = x => words(x).filter(w => mine.includes(w)).length / Math.max(1, words(x).length);
+  const list = all.filter(x => x.key !== CB.a && (!term || [x.name, x.number, x.supplier].join(' ').toLowerCase().includes(term))).sort((x, y) => near(y) - near(x));
+  const box = document.getElementById('cbList');
+  box.innerHTML = list.slice(0, 60).map(x => '<button class="cb-row" onclick="CB.b=' + jsArg(x.key) + ';CB.keep=\'\';cbLook_()"><b>' + esc(x.name) + '</b><small>' + [x.number, x.supplier, x.stock + (x.unit ? ' ' + x.unit : '') + ' in stock'].filter(Boolean).map(esc).join(' · ') + '</small></button>').join('') || '<div class="empty-note">No other part matches.</div>';
+  box.scrollTop = 0;
+}
+function cbLook_(){
+  const all = ptCatalog_(), a = all.find(x => x.key === CB.a), b = all.find(x => x.key === CB.b); if (!a || !b){ ptCloseOv(); return; }
+  if (!CB.keep){ CB.keep = b.uses.length > a.uses.length || (b.number && !a.number) ? b.key : a.key; CB.op = 'cb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  const kept = CB.keep === a.key ? a : b, other = kept === a ? b : a, u = x => x.unit ? ' ' + esc(x.unit) : '', units = a.stock && b.stock && a.unit !== b.unit;
+  const held = x => ptOrders_().filter(o => o.status === 'held' && ptKey_(o) === x.key && findTaskById(o.taskId)).map(o => 'Held for ' + ptForName_(o).boat);
+  const card = x => '<button class="cb-card' + (x === kept ? ' on' : '') + '" role="radio" aria-checked="' + (x === kept) + '" onclick="CB.keep=' + jsArg(x.key) + ';cbLook_()"><span class="cb-tag">' + (x === kept ? '&#10003; Keep these details' : 'Tap to keep these') + '</span><b>' + esc(x.name) + '</b>' +
+    [x.number || 'No part number', x.supplier || 'No supplier', x.price ? ptMoney_(x.price) : 'No price', x.stock + (x.unit ? ' ' + x.unit : '') + ' in stock', 'Used ' + x.uses.length + (x.uses.length === 1 ? ' time' : ' times')].concat(held(x)).map(l => '<small>' + esc(l) + '</small>').join('') + '</button>';
+  ptOv_('<div class="sbp pt-edit" style="max-width:640px">' + cbHead_('Are these the same part?', 'Check both before you combine them') + '<div class="sbp-body"><div class="cb-two" role="radiogroup" aria-label="Which details to keep">' + card(a) + card(b) + '</div>' +
+    (a.number && b.number ? '<div class="pt-note cb-warn">These have different part numbers, so they may not be the same part.</div>' : '') +
+    '<div class="cb-after">' + (units ? '<b>These can\'t be combined.</b> One is counted in ' + esc(a.unit || 'each') + ' and the other in ' + esc(b.unit || 'each') + '.' :
+      '<b>After: ' + esc(kept.name) + ', ' + (Math.round((a.stock + b.stock) * 100) / 100) + (u(kept) || u(other)) + ' in stock</b> (' + kept.stock + ' + ' + other.stock + ')<br>' + esc(other.name) + ' goes off the list. Its jobs, held parts and prices move over. You can undo this for 60 days.') + '</div>' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="cbPick_()">Back</button><button class="sbp-save" id="cbGo" onclick="cbSave_()"' + (units ? ' disabled' : '') + '>Combine them</button></div></div></div>');
+}
+async function cbSave_(){
+  const all = ptCatalog_(), kept = all.find(x => x.key === CB.keep), from = CB.keep === CB.a ? CB.b : CB.a, other = all.find(x => x.key === from), btn = document.getElementById('cbGo');
+  if (!kept || !other){ ptCloseOv(); return; }
+  // Anything still on its way to the Sheet has to land first, or it would bring the old part back.
+  if (loadQueue().length || kept.uses.concat(other.uses).some(p => String(p.partId).indexOf('temp_') === 0)){ ptToast_('Still saving your last change. Try again in a few seconds.'); return; }
+  btn.disabled = true; btn.textContent = 'Combining…';
+  try{ await postToSheet('combineParts', { fromKey: from, toKey: kept.key, partName: kept.name, partNumber: kept.number, supplier: kept.supplier, employee: currentEmployee || '', opId: CB.op }); }
+  catch(err){ btn.disabled = false; btn.textContent = 'Combine them'; ptToast_(err.isNetworkError || err.isGarbled ? 'No signal. Try again when you\'re back online.' : err.message); return; }
+  delete PT.sel[from]; PT.extra = PT.extra.filter(x => ptKey_(x) !== from); delete ptPending_['part:' + from]; delete ptPending_['part:' + kept.key]; ptSavePend_();
+  PT.open = kept.key; PT.keep[kept.key] = true; ptCloseOv();
+  // Twice: the first may be one that left before the change was saved.
+  await refreshData(); await refreshData(); ptRender(); ptToast_('Combined into ' + kept.name);
+}
+async function ptUndoCombine_(id, btn){
+  btn.disabled = true; btn.textContent = 'Undoing…';
+  try{ await postToSheet('undoCombine', { mergeId: id }); }
+  catch(err){ btn.disabled = false; btn.textContent = 'Undo'; ptToast_(err.isNetworkError || err.isGarbled ? 'No signal. Try again when you\'re back online.' : err.message); return; }
+  await refreshData(); await refreshData(); ptRender(); ptToast_('They are two parts again');
 }
 function ptToast_(msg){
   let t = document.getElementById('ptToast');
