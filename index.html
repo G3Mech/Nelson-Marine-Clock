@@ -855,7 +855,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612222345';
+const BUILD_VERSION = '202612230010';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2633,7 +2633,7 @@ function heldPartsHtml_(t, readOnly){
   const row = (o, sub, tick) => '<div class="list-row">' + (tick || '') + '<div class="grow"><div class="name">' + esc(o.partName) + '</div><div class="sub">' + sub + '</div></div>' + qty(o) + '</div>';
   return (held.length && !readOnly ? '<div class="sub" style="font-size:14px;color:var(--muted);margin:8px 0 0">Held for this job. Untick anything you didn\'t use; it stays in stock.</div>' : '') +
     held.map(o => row(o, [orderSub_(o), readOnly ? 'In stock' : ''].filter(Boolean).join(' · '), readOnly ? '' : '<button class="held-tick' + (off[o.orderId] ? '' : ' on') + '" role="checkbox" aria-checked="' + !off[o.orderId] + '" aria-label="Used ' + esc(o.partName) + '" onclick="heldToggle_(' + jsArg(o.orderId) + ')">' + (off[o.orderId] ? '' : ic_(I_.check, 22, 3)) + '</button>')).join('') +
-    coming.map(o => row(o, [orderSub_(o), o.status === 'ordered' ? 'On the way' : 'Not ordered yet'].filter(Boolean).join(' · '))).join('');
+    coming.map(o => row(o, [orderSub_(o), o.status === 'ordered' ? 'Ordered' : 'Not ordered yet'].filter(Boolean).join(' · '))).join('');
 }
 function heldToggle_(id){ const s = currentSheet_; if (!s) return; s.unused = s.unused || {}; s.unused[id] = !s.unused[id]; renderSheet_(); }
 function openConfirmDone(taskId){ showSheet_('confirmDone', { taskId }); }
