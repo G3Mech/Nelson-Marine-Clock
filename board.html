@@ -523,11 +523,12 @@
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
   #partsView[data-tab="order"] .pt{ flex-direction:column; align-items:stretch; gap:8px; } #partsView[data-tab="order"] .pc{ gap:8px; } #partsView[data-tab="order"] .pt-main, #partsView[data-tab="order"] .pt-side{ flex:none; } #partsView .empty-note[hidden]{ display:none; }
-  /* While finding parts, the search and what it found sit in one panel, and the order list gets its own heading. */
+  /* While finding parts, the search and what it found sit in one panel. The order list always has its own heading. */
   .pt-listhead{ display:none; }
   #partsView.finding .pt-main{ background:#d5e2f0; border-radius:12px; box-shadow:0 0 0 8px #d5e2f0; } /* drawn around it, so the search box doesn't move as you type */
-  #partsView.finding .pt-listhead{ display:flex; align-items:center; gap:14px; margin:28px 0 6px; font-size:20px; font-weight:800; color:var(--navy); }
-  #partsView.finding .pt-listhead::after{ content:''; flex:1; height:3px; border-radius:2px; background:var(--brass); }
+  #partsView[data-tab="order"] .pt-listhead{ display:flex; align-items:center; gap:14px; margin:8px 0 6px; font-size:20px; font-weight:800; color:var(--navy); }
+  #partsView.finding .pt-listhead{ margin-top:28px !important; }
+  .pt-listhead::after{ content:''; flex:1; height:3px; border-radius:2px; background:var(--brass); }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   /* a slim bar under the tabs */
   .od-opts{ display:flex; flex-wrap:wrap; gap:0 24px; padding:0 36px; background:var(--tint); border-bottom:1px solid var(--line); } .od-opts label{ display:flex; align-items:center; gap:7px; min-height:34px; font-size:13px; font-weight:500; color:var(--ink); cursor:pointer; }
@@ -1236,7 +1237,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230700';
+const BUILD_VERSION = '202612230730';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4506,7 +4507,7 @@ function ptRender(){
   if (!v.dataset.pt){
     v.dataset.pt = '1';
     const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptSend"></div><div id="ptCat"></div></div>';
-    const head = '<h2 class="pt-listhead" id="ptListHead"></h2>'; // only while the parts found above are showing
+    const head = '<h2 class="pt-listhead" id="ptListHead"></h2>';
     // One tab at a time (ptTab): what to order, what is ordered, and every part.
     v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + head + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + head + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
     ptTab(PT.tab);
