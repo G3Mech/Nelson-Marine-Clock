@@ -192,6 +192,11 @@
   .grab{ position:relative; width:100%; height:44px; margin:-12px 0 -28px; flex-shrink:0; }
   .grab::after{ content:''; position:absolute; left:50%; top:12px; width:40px; height:4px; margin-left:-20px; border-radius:2px; background:var(--line); }
   .sheet-head{ display:flex; align-items:center; gap:8px; }
+  .parts-sw{ flex:1; min-width:0; display:flex; padding:4px; border-radius:999px; background:var(--blue-tint); }
+  .parts-sw button{ flex:1; min-width:0; min-height:44px; padding:0 8px; border:0; border-radius:999px; background:none; color:var(--panel); font:inherit; font-size:16px; font-weight:600; white-space:nowrap; touch-action:manipulation; }
+  .parts-sw button.on{ background:var(--panel); color:var(--white); }
+  #orderSheet{ gap:0; padding:12px 0 0; overflow:hidden; } #orderHead{ padding:0 24px 12px; display:flex; flex-direction:column; gap:24px; }
+  #orderSheet iframe{ flex:1 1 0; min-height:0; width:100%; border:0; background:#f5f4f0; }
   .sheet-head h2{ flex:1; margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
   .round{ width:44px; height:44px; border-radius:50%; border:0; background:var(--soft); color:var(--text); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .field{ display:flex; flex-direction:column; gap:8px; }
@@ -681,7 +686,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   <div id="nameButtons"></div>
 </div></div>
 
-<div class="overlay" id="sheetOverlay"><div class="sheet" id="sheet"></div></div>
+<div class="overlay" id="sheetOverlay"><div class="sheet" id="sheet"></div><div class="sheet tall" id="orderSheet" style="display:none"></div></div>
 
 <div class="viewer" id="photoViewer">
   <img id="photoViewImg" src="" alt="Photo">
@@ -871,7 +876,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612231300';
+const BUILD_VERSION = '202612231400';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2349,7 +2354,7 @@ async function verifyDone_(taskId, who, at){
 // ======================= sheet plumbing =======================
 let currentSheet_ = null; // { kind, ... }
 const sheetOverlay_ = document.getElementById('sheetOverlay');
-const sheetEl_ = document.getElementById('sheet');
+const sheetEl_ = document.getElementById('sheet'), orderEl_ = document.getElementById('orderSheet');
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
   sheetEl_.classList.toggle('full', kind === 'notes');
@@ -2364,6 +2369,7 @@ function closeSheet_(){
   const was = sheetOverlay_.classList.contains('show');
   currentSheet_ = null;
   sheetOverlay_.classList.remove('show');
+  orderShow_(false);
   sheetEl_.innerHTML = '';
   // And a "whoosh down" on close, unless the tap that closed it already made
   // its own sound (Start, Pause, Done) or opened another pop-up.
@@ -2371,7 +2377,7 @@ function closeSheet_(){
 }
 sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_) closeSheet_(); });
 // Pull a pop-up down by its top bar (the pill and title row) to close it.
-(function(){
+[sheetEl_, orderEl_].forEach(sheetEl_ => {
   let y0 = null, dy = 0, pid = null, lastY = 0, lastT = 0, vel = 0;
   sheetEl_.addEventListener('pointerdown', e => {
     if (!e.target.closest('.grab, .sheet-head') || e.target.closest('button')) return;
@@ -2390,17 +2396,19 @@ sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_)
     else { sheetEl_.style.transform = ''; }
   };
   sheetEl_.addEventListener('pointerup', end); sheetEl_.addEventListener('pointercancel', end);
-})();
+});
 function sheetHead_(title, opts){
   opts = opts || {};
-  return '<div class="grab"></div><div class="sheet-head">' +
+  return '<div class="grab"></div><div class="sheet-head'+(opts.raw ? ' sw' : '')+'">' +
     (opts.back ? '<button class="round" aria-label="Back" onclick="'+opts.back+'">'+ic_(I_.back, 20, 2.25)+'</button>' : '') +
-    '<h2>'+title+'</h2>' +
+    (opts.raw ? title : '<h2>'+title+'</h2>') +
     '<button class="round" aria-label="Close" onclick="closeSheet_()">'+ic_(I_.x, 18, 2.25)+'</button></div>';
 }
 function renderSheet_(){
   if (!currentSheet_) return;
   const k = currentSheet_.kind;
+  orderShow_(k === 'parts' && currentSheet_.order);
+  if (k === 'parts' && currentSheet_.order) return;
   let html = '';
   if (k === 'newTask') html = newTaskSheetHtml_();
   else if (k === 'taskActions') html = taskActionsSheetHtml_();
@@ -3367,6 +3375,46 @@ function setPartFor_(taskId){
   const s = currentSheet_, go = s.pending; s.forJob = taskId; s.pickFor = false; s.pending = null;
   if (go) logPart_(go); else renderSheet_();
 }
+// ---- Use Parts / Order Parts, at the top of the Parts pop-up ----
+// Order Parts is the Parts Catalog itself (board.html?parts), so both are always the
+// same. It stays loaded once opened, so switching back and forth keeps your place.
+function partsHead_(order){
+  const s = currentSheet_, b = (on, name, to) => '<button class="'+(on ? 'on' : '')+'" aria-pressed="'+on+'" onclick="partsMode_('+to+')">'+name+'</button>';
+  return sheetHead_('<div class="parts-sw" role="group" aria-label="Parts">' + b(!order, 'Use Parts', false) + b(order, 'Order Parts', true) + '</div>',
+    { raw: true, back: s.ret ? 'openConfirmDone(' + jsArg(s.ret) + ')' : '' });
+}
+function partsMode_(order){
+  if (!currentSheet_ || !!currentSheet_.order === order) return;
+  currentSheet_.order = order; renderSheet_();
+  if (!order) refreshData();
+}
+function partsFrameData_(){ return DATA; } // Order Parts starts from this
+function orderFrame_(){
+  let f = document.getElementById('orderFrame');
+  if (!f){
+    orderEl_.innerHTML = '<div id="orderHead"></div><iframe id="orderFrame" title="Order parts"></iframe>';
+    f = document.getElementById('orderFrame');
+    f.addEventListener('load', orderTell_);
+    f.src = 'board.html?parts&inmobile&v=' + BUILD_VERSION;
+  }
+  return f;
+}
+function orderTell_(){
+  const f = document.getElementById('orderFrame');
+  try{ f.contentWindow.mobileShown_(!!(currentSheet_ && currentSheet_.order), currentProfileBoatId); } catch(e){} // not loaded yet: its load event says it again
+}
+function orderShow_(on){
+  on = !!on;
+  if (on === (orderEl_.style.display !== 'none')) return;
+  if (on){ orderFrame_(); document.getElementById('orderHead').innerHTML = partsHead_(true); }
+  orderEl_.style.display = on ? '' : 'none'; sheetEl_.style.display = on ? 'none' : '';
+  orderTell_();
+}
+// Something ordered with no signal, and the page closed before it sent: load Order
+// Parts in the background to send it.
+function orderCatchUp_(){
+  try{ if (JSON.parse(localStorage.getItem('nelsonMarineBoardQueue_v1') || '[]').length) orderFrame_(); } catch(e){}
+}
 function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
 function partsSheetHtml_(){
   const s = currentSheet_;
@@ -3386,7 +3434,7 @@ function partsSheetHtml_(){
     : boatParts.filter(p => p.loggedAt && new Date(p.loggedAt).toDateString() === today);
   const before = boatParts.filter(p => current.indexOf(p) === -1);
   const heading = linkTask ? ic_(I_.clock, 14, 2.25) + esc(linkTask.name) + ' · ' + current.length : 'Added today · ' + current.length;
-  return sheetHead_('Parts · ' + boatParts.length, s.ret ? { back: 'openConfirmDone(' + jsArg(s.ret) + ')' } : null) +
+  return partsHead_(false) +
     '<div class="pt-wrap'+(s.searching ? ' searching' : '')+'" id="ptWrap"><div class="pt-top">' + partsSearchBar_(!!s.searching) +
     '<div class="pt-acts"><button class="pt-cancel" onclick="partSearchCancel_()">Cancel</button><button class="pt-new" id="ptNew" onclick="openNewPart_()">'+ic_(I_.plus, 20, 2.5)+'<span>'+partNewLabel_()+'</span></button></div></div>' +
     '<div class="result-list" id="partResults" ontouchstart="partResultsTouch_()">'+(s.searching ? partResultsHtml_() : '')+'</div>' +
@@ -4514,6 +4562,7 @@ function drawMvArrow_(c){
 }
 
 boot();
+setTimeout(orderCatchUp_, 3000);
 
 </script>
 </body>

@@ -825,6 +825,9 @@
   .parts-only #testBoatBtn, .parts-only #whoamiBtn, .parts-only .brand .sub{ display:none !important; }
   .parts-only #partsView{ display:block !important; padding:0 0 40px; }
   .parts-only #partsView > .parts-toolbar, .parts-only #partsList{ display:none; }
+  .in-mobile header, .in-mobile #buildStaleStrip{ display:none !important; }
+  /* Mobile's own Use Parts / Order Parts switch sits right above, so these read as tabs under it. */
+  .in-mobile .pt-tabs{ padding:0 12px; } .in-mobile .pt-tabs button{ border-radius:0; } .in-mobile .pt-tabs button.on{ background:none; color:var(--navy); font-weight:700; box-shadow:inset 0 -3px 0 var(--brass); }
   .parts-only header{ grid-template-columns:1fr auto !important; gap:12px !important; }
   @media (max-width:700px){
     .parts-only header{ padding:10px 12px !important; }
@@ -1240,7 +1243,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612231300';
+const BUILD_VERSION = '202612231400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1250,6 +1253,10 @@ let DATA = null;
 // ?orders opens the computer layout on any device.
 const PARTS_PC_ = new URLSearchParams(location.search).has('orders') || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const PARTS_ONLY_ = ['parts', 'orders'].some(k => new URLSearchParams(location.search).has(k));
+// The same catalog shown inside Mobile's Parts pop-up, under "Order Parts" (index.html).
+// Mobile draws the header around it, says which boat is open, and tells it when it's on screen.
+const IN_MOBILE_ = PARTS_ONLY_ && window.parent !== window && new URLSearchParams(location.search).has('inmobile');
+const MOBILE_ = { shown: true, boatId: '' };
 let lastFetchOk = null;
 let lastFetchAt = null;
 let currentEmployee = null;
@@ -1359,7 +1366,7 @@ function loadLocalState(){
     if (saved.lastStatusChangeAt) lastStatusChangeAt = saved.lastStatusChangeAt;
   } catch(e){}
 }
-function cacheData(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); } catch(e){} }
+function cacheData(){ if (IN_MOBILE_) return; /* Mobile keeps its own copy */ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); } catch(e){} }
 function loadCachedData(){ try{ const raw = localStorage.getItem(CACHE_KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
 
 function loadQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(e){ return []; } }
@@ -3273,6 +3280,7 @@ let DATA_VER_ = '', refreshing_ = null;
 function refreshData(){
   // One refresh at a time: polls are every 5 s and a full answer can take several.
   if (refreshing_) return refreshing_;
+  if (IN_MOBILE_ && !MOBILE_.shown) return Promise.resolve(); // put away: nothing to keep up to date
   refreshing_ = refreshData_().finally(() => { refreshing_ = null; });
   return refreshing_;
 }
@@ -3304,10 +3312,26 @@ function mergeCachedWithOverrides(cached){
   cached.tasks = mergeFetchedTasks(cached.tasks || []);
   return cached;
 }
+// Start from what Mobile already has, so the list is there right away. Jobs still
+// waiting for their real id are left out: this page couldn't follow them.
+function mobileData_(){
+  try{
+    const d = JSON.parse(JSON.stringify(window.parent.partsFrameData_()));
+    d.tasks = (d.tasks || []).filter(t => String(t.taskId).indexOf('temp_') !== 0);
+    return d;
+  } catch(e){ return null; }
+}
+// Called by Mobile each time "Order Parts" is opened or put away.
+function mobileShown_(shown, boatId){
+  MOBILE_.shown = shown; MOBILE_.boatId = boatId || '';
+  if (!shown){ ptCloseOv(); return; }
+  try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || ''; } catch(e){}
+  ptRenderSend(); refreshData(); flushQueue();
+}
 function boot(){
   loadLocalState();
   if (currentEmployee) whoamiName.textContent = currentEmployee;
-  const cached = loadCachedData();
+  const cached = IN_MOBILE_ ? mobileData_() : loadCachedData();
   if (cached){ DATA = mergeCachedWithOverrides(cached); render(); }
   refreshData();
   setInterval(refreshData, REFRESH_MS);
@@ -4598,7 +4622,7 @@ function ptSendPicked(){
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
-function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
+function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = MOBILE_.boatId; PT.forQ = ''; ptRenderFor(); }
 function ptRenderFor(){
   const c = ptCatalog_().find(x => x.key === PT.forKey); if (!c) return;
   ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
@@ -4610,9 +4634,9 @@ function ptForList_(){
   const jobsOf = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !isMoveTask_(t));
   // Boats with open jobs, plus the test boat (last). A search looks through every
   // boat, because the job can be added right here.
-  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || (!testView_ && (term || jobsOf(b).length)))
+  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || (!testView_ && (term || jobsOf(b).length || b.boatId === MOBILE_.boatId)))
     .filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, cu && cu.name, b.boatId === TEST_BOAT_ ? 'test boat' : ''].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; })
-    .sort((a, b) => (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || !jobsOf(a).length - !jobsOf(b).length || workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder) || 0);
+    .sort((a, b) => (b.boatId === MOBILE_.boatId) - (a.boatId === MOBILE_.boatId) || (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || !jobsOf(a).length - !jobsOf(b).length || workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder) || 0);
   document.getElementById('ptForList').innerHTML = boats.slice(0, 60).map(b => {
     const cust = customerById(b.customerId), jobs = jobsOf(b), open = PT.forBoat === b.boatId || boats.length === 1, id = jsArg(b.boatId);
     return '<div class="sb-card pt-wo' + (open ? ' open' : '') + '"><div class="sb-head" style="border:none;padding:0;cursor:pointer" onclick="PT.forBoat=' + (open ? "''" : id) + ';ptForList_()"><div class="grow"><div class="sb-name">' + esc(b.boatName || b.model || 'Test boat') + '</div><div class="sb-sub">' + [b.boatId === TEST_BOAT_ ? 'Test boat' : '', b.boatName ? esc(b.model) : '', cust ? esc(cust.name) : '', jobs.length ? jobs.length + (jobs.length === 1 ? ' job' : ' jobs') : 'No jobs yet'].filter(Boolean).join(' · ') + '</div></div><span class="pt-chev">' + (open ? '&#9650;' : '&#9660;') + '</span></div>' +
@@ -4684,7 +4708,7 @@ function ptRenderOrders(){
   ptTabCounts_(want, way);
   document.getElementById('ptOrders').innerHTML = '<div class="tab-order">' +
     (want.length ? want.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancel_(' + jsArg(o.orderId) + ')">Remove</button>')).join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
-    (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '') + '</div><div class="tab-ship">' +
+    (ptShared_() && !IN_MOBILE_ ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '') + '</div><div class="tab-ship">' +
     (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save od-got" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on order.</div>') + '</div>';
 }
 
@@ -4945,6 +4969,7 @@ if (PARTS_ONLY_){
   // Left open in the background on the PC: catch up the moment someone comes back to it.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
   document.body.classList.add('parts-only');
+  if (IN_MOBILE_) document.body.classList.add('in-mobile');
   activeTab = 'parts';
   // No menu here, like Shop Mode. A phone's home screen app has no Back button to
   // leave with, so on touch devices the logo goes to Home.
