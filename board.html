@@ -687,7 +687,7 @@
   .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
   .tc-group{ position:relative; padding:18px 0 18px 18px; margin:0 0 12px; } /* room for the rope (ropeAround_) */
   .tc-group .tc{ position:relative; z-index:1; border-radius:16px 0 0 16px; margin-bottom:10px; } .tc-group .tc:last-of-type{ margin-bottom:0; }
-  .tc-group-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px 8px 4px; font-size:13px; font-weight:700; color:var(--brass-ink); }
+  .tc-group-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 14px 5px 2px; font-size:13px; font-weight:700; color:var(--brass-ink); }
   .tc-group-h span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sub-tab-bar{ flex-shrink:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; border-bottom:1px solid var(--line); padding:6px 24px; }
   .sub-seg{ display:inline-flex; gap:2px; padding:3px; background:var(--tint); border:1px solid var(--line); border-radius:999px; }
@@ -1286,7 +1286,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612242900';
+const BUILD_VERSION = '202612243000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4046,7 +4046,7 @@ renderRunning = function(){
   const liveTasks = {}; cards.forEach(c => { if (c.running) liveTasks[c.t.taskId] = 1; });
   cards.forEach(c => { const g = groups.find(x => x.t.taskId === c.t.taskId); if (g) g.items.push(c); else groups.push({ running: c.running, t: c.t, items: [c] }); });
   runList.innerHTML = groups.map(g => g.items.length > 1
-    ? '<div class="tc-group" data-task="' + esc(g.t.taskId) + '"><div class="tc-group-h"><span>' + esc(g.t.name) + '</span></div>' + g.items.map(cardHtml_).join('') + '</div>'
+    ? '<div class="tc-group-h"><span>' + esc(g.t.name) + '</span></div><div class="tc-group" data-task="' + esc(g.t.taskId) + '">' + g.items.map(cardHtml_).join('') + '</div>'
     : cardHtml_(g.items[0])).join('');
   timerRopes_();
 };
