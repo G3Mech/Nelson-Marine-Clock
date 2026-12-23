@@ -618,7 +618,7 @@
     body.parts-pc .pt-card{ margin-bottom:6px; border-radius:12px; }
     body.parts-pc .pt-row{ flex-wrap:nowrap; gap:10px; min-height:52px; padding:6px 12px; } body.parts-pc .pt-row .grow{ flex:1 1 0; font-size:16px; overflow-wrap:anywhere; }
     body.parts-pc .pt-tick{ width:34px; height:34px; border-radius:10px; font-size:18px; }
-    body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row small{ font-size:13px; }
+    body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row .pt-badge.noprice{ max-width:none; } body.parts-pc .pt-row small{ font-size:13px; }
     body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
     body.parts-pc .pt-for{ flex-wrap:nowrap; gap:8px; padding:8px 12px; } body.parts-pc .pt-for .sbp-step button{ width:38px; } body.parts-pc .pt-for .sbp-step span{ min-width:28px; } body.parts-pc .pt-jobbtn{ flex:1 1 0; min-height:44px; font-size:15px; }
     body.parts-pc .pt-send{ padding:8px 12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
@@ -1232,7 +1232,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230430';
+const BUILD_VERSION = '202612230500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4385,7 +4385,7 @@ sbAddPart = function(boatId){
 // every device sees the same list: pick parts here for a job, Send to PC, order them
 // on the shop PC's page, mark them received, and Done on the job puts them on the boat.
 const PT = { tab: (function(){ let t = ''; try{ t = localStorage.getItem('nmb_parts_tab'); } catch(e){} return new URLSearchParams(location.search).has('orders') ? 'order' : ['order', 'ship', 'inv'].includes(t) ? t : 'order'; })(),
-  q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], lastFor: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
+  q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], sending: false, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
 function ptKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
 // False until the Sheet's code has the shared list (older Code.gs).
 function ptShared_(){ return !!(DATA && Array.isArray(DATA.partOrders)); }
@@ -4551,7 +4551,7 @@ function ptRenderCat(){
 function ptWho_(w){ return w.taskId ? [w.boat, w.job].filter(Boolean).join(' · ') : 'Stock'; }
 function ptToggle(key){
   if (PT.sel[key]) delete PT.sel[key];
-  else PT.sel[key] = { n: 1, u: (ptCatalog_().find(c => c.key === key) || {}).orderUnit || 'ea', who: PT.lastFor && (!PT.lastFor.taskId || findTaskById(PT.lastFor.taskId)) ? PT.lastFor : null };
+  else PT.sel[key] = { n: 1, u: (ptCatalog_().find(c => c.key === key) || {}).orderUnit || 'ea', who: null };
   ptRenderCat();
 }
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
@@ -4562,7 +4562,7 @@ function ptRenderSend(){
 function ptSendPicked(){
   const cat = ptCatalog_(), keys = Object.keys(PT.sel).filter(k => cat.some(c => c.key === k));
   const missing = keys.find(k => !PT.sel[k].who);
-  if (missing){ ptPickFor(missing); return; }
+  if (missing){ ptPickFor(missing); PT.sending = true; return; }
   if (!keys.length) return;
   const items = keys.map(k => { const c = cat.find(x => x.key === k), s = PT.sel[k];
     return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier: c.supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice: c.price || '', link: ptWeb_(c.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
@@ -4572,7 +4572,7 @@ function ptSendPicked(){
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
-function ptPickFor(key){ PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
+function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
 function ptRenderFor(){
   const c = ptCatalog_().find(x => x.key === PT.forKey); if (!c) return;
   ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
@@ -4604,7 +4604,7 @@ function ptAddJob(boatId){
 }
 // A job added here gets its real id a moment later; carry it to everything that points at it.
 function ptJobId_(tempId, realId){
-  Object.keys(PT.sel).map(k => PT.sel[k].who).concat(PT.lastFor).forEach(w => { if (w && w.taskId === tempId){ w.taskId = realId; if (!realId) w.boatId = ''; } });
+  Object.keys(PT.sel).map(k => PT.sel[k].who).forEach(w => { if (w && w.taskId === tempId){ w.taskId = realId; if (!realId) w.boatId = ''; } });
   Object.keys(ptPending_).forEach(id => { const p = ptPending_[id].patch; if (p.taskId === tempId) p.taskId = realId; });
   ptSavePend_();
   const q = loadQueue();
@@ -4614,9 +4614,11 @@ function ptJobId_(tempId, realId){
 function ptSetFor(taskId){
   const t = taskId ? findTaskById(taskId) : null, b = t ? boatById(t.boatId) : null;
   const who = t ? { taskId, boatId: t.boatId, boat: b ? (b.boatName || b.model) : '', job: t.name } : { taskId: '', boatId: '' };
-  // Parts ticked together are usually for the same job, so fill in the others that have none yet.
-  Object.keys(PT.sel).forEach(k => { if (k === PT.forKey || !PT.sel[k].who) PT.sel[k].who = who; });
-  PT.lastFor = who; ptCloseOv(); ptRenderCat();
+  // Only this part: every part gets asked what it's for. If that came up while adding
+  // to the order, carry on to the next part without an answer, or add them.
+  const s = PT.sel[PT.forKey], go = PT.sending; if (s) s.who = who;
+  PT.sending = false; ptCloseOv(); ptRenderCat();
+  if (go) ptSendPicked();
 }
 // A part that isn't in the catalogue yet: goes straight onto the ticked parts.
 function ptNew(){
