@@ -518,6 +518,11 @@
   .pt-rope{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
   .pt-rope path{ fill:none; } .pt-rope .body{ stroke:#e3b257; stroke-width:8.6; } .pt-rope .lines{ stroke:#2e1f06; stroke-width:1.15; stroke-linecap:round; } .pt-rope .flecks{ stroke-width:.7; } .pt-rope .ends{ stroke:var(--navy); stroke-width:10; } .pt-rope .knot path:first-child{ fill:#e3b257; stroke:#2e1f06; stroke-width:1.3; }
   .pt-rope mask path{ fill:none; stroke:#fff; stroke-width:20; stroke-dasharray:1 1; } .pt-rope .draw{ animation:ptLine .5s ease-in-out both; }
+  .pt-crane{ position:fixed; left:0; right:0; bottom:0; z-index:60; overflow:hidden; pointer-events:none; } .pt-crane svg{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+  .pt-was{ position:absolute; left:0; right:0; top:0; overflow:hidden; background:var(--bg); }
+  .pt-fly{ position:absolute; left:0; top:0; box-sizing:border-box; margin:0 !important; border:2px solid var(--navy) !important; transform-origin:0 0; box-shadow:0 10px 26px rgba(12,30,52,.28) !important; }
+  .hook{ fill:none; stroke-linecap:round; stroke-linejoin:round; } .hook .cable{ stroke:var(--navy); stroke-width:4.5; } .hook .wire{ stroke:#dbe6f2; stroke-width:1.8; }
+  .hook .hk{ stroke:var(--navy); stroke-width:8; } .hook .hk.in{ stroke:var(--brass); stroke-width:4.5; } .hook rect{ fill:var(--brass); stroke:var(--navy); stroke-width:2.5; } .hook circle{ fill:#fff; stroke:var(--navy); stroke-width:2.5; }
   @keyframes ptLine{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
@@ -1280,7 +1285,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612241800';
+const BUILD_VERSION = '202612242300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4859,20 +4864,10 @@ function ptDrawLine_(){
   put();
   if (window.ResizeObserver){ ptDrawLine_.ro = new ResizeObserver(() => { if (put.size !== g.offsetWidth + 'x' + g.offsetHeight) put(); }); ptDrawLine_.ro.observe(g); }
 }
-// A hand-drawn rope around three sides of a w by h box: a brass band, with an open S for each
-// strand and a few flecks. at(s, n) turns "s along the rope, n off its middle" into a point,
-// so the strands bend with the corners.
-function ptRope_(w, h, gone){
-  const half = 4, m = 5.5, rad = 16, x1 = m + rad, top = w - x1, arc = Math.PI / 2 * rad, side = h - 2 * x1, len = 2 * (top + arc) + side;
-  const at = (s, n) => {
-    let x, y, a; // a: which way the rope is heading
-    if (s < top){ x = w - s; y = m; a = Math.PI; }
-    else if ((s -= top) < arc){ a = Math.PI - s / rad; x = x1 - rad * Math.sin(s / rad); y = x1 - rad * Math.cos(s / rad); }
-    else if ((s -= arc) < side){ x = m; y = x1 + s; a = Math.PI / 2; }
-    else if ((s -= side) < arc){ a = Math.PI / 2 - s / rad; x = x1 - rad * Math.cos(s / rad); y = h - x1 + rad * Math.sin(s / rad); }
-    else { x = x1 + s - arc; y = h - m; a = 0; }
-    return (x - n * Math.sin(a)).toFixed(1) + ' ' + (y + n * Math.cos(a)).toFixed(1);
-  };
+// The rope's line art, for a rope len long: an open S for each strand and a few flecks.
+// at(s, n) turns "s along the rope, n off its middle" into a point.
+function ptStrands_(at, len){
+  const half = 4;
   const count = Math.max(1, Math.round(len / 11)), p = len / count, L = 10; // p: strand spacing, L: how far one strand leans
   let lines = '', flecks = '';
   for (let i = -2; i < count; i++){ // a few past each end, trimmed by the mask
@@ -4882,12 +4877,26 @@ function ptRope_(w, h, gone){
       'M' + at(s + L + 1.6, -half - .2) + 'Q' + at(s + L + p * .6, -half - 1.3) + ' ' + at(s + L + p, -half + .2);
     flecks += 'M' + at(f + 1.5, half - 2) + 'L' + at(f + 3.4, half - 3.2) + 'M' + at(f + L * .5 + .6, -.6) + 'L' + at(f + L * .5 + 2.2, -2);
   }
-  // A stopper knot near each end: three snug wraps, each with a few flecks.
-  const knot = y => '<g class="knot" transform="translate(' + (w - 18) + ' ' + y + ')">' + [-6.6, 0, 6.6].map(x => '<g transform="translate(' + x + ')">' +
-    '<path d="M-4.7 5.2C-4.7 10 1.4 10 2.4 5L4.7-5.2C4.7-10-1.4-10-2.4-5Z"/><path class="lines flecks" d="M-1.7 4l2.6-1.6M-.7.6l2.6-1.6M.3-2.8l2.4-1.5"/></g>').join('') + '</g>';
+  return '<path class="lines" d="' + lines + '"/><path class="lines flecks" d="' + flecks + '"/>';
+}
+// A stopper knot: three snug wraps, each with a few flecks.
+const ptKnot_ = move => '<g class="knot" transform="' + move + '">' + [-6.6, 0, 6.6].map(x => '<g transform="translate(' + x + ')">' +
+  '<path d="M-4.7 5.2C-4.7 10 1.4 10 2.4 5L4.7-5.2C4.7-10-1.4-10-2.4-5Z"/><path class="lines flecks" d="M-1.7 4l2.6-1.6M-.7.6l2.6-1.6M.3-2.8l2.4-1.5"/></g>').join('') + '</g>';
+// A hand-drawn rope around three sides of a w by h box, bending with the corners.
+function ptRope_(w, h, gone){
+  const m = 5.5, rad = 16, x1 = m + rad, top = w - x1, arc = Math.PI / 2 * rad, side = h - 2 * x1, len = 2 * (top + arc) + side;
+  const at = (s, n) => {
+    let x, y, a; // a: which way the rope is heading
+    if (s < top){ x = w - s; y = m; a = Math.PI; }
+    else if ((s -= top) < arc){ a = Math.PI - s / rad; x = x1 - rad * Math.sin(s / rad); y = x1 - rad * Math.cos(s / rad); }
+    else if ((s -= arc) < side){ x = m; y = x1 + s; a = Math.PI / 2; }
+    else if ((s -= side) < arc){ a = Math.PI / 2 - s / rad; x = x1 - rad * Math.cos(s / rad); y = h - x1 + rad * Math.sin(s / rad); }
+    else { x = x1 + s - arc; y = h - m; a = 0; }
+    return (x - n * Math.sin(a)).toFixed(1) + ' ' + (y + n * Math.cos(a)).toFixed(1);
+  };
   const mid = 'M' + w + ' ' + m + 'H' + x1 + 'A' + rad + ' ' + rad + ' 0 0 0 ' + m + ' ' + x1 + 'V' + (h - x1) + 'A' + rad + ' ' + rad + ' 0 0 0 ' + x1 + ' ' + (h - m) + 'H' + w;
   return '<svg class="pt-rope" aria-hidden="true"><mask id="ptRopeM" maskUnits="userSpaceOnUse" x="-10" y="-10" width="' + (w + 20) + '" height="' + (h + 20) + '"><path pathLength="1"' + (gone < 0 ? '' : ' class="draw" style="animation-delay:-' + gone + 'ms"') + ' d="' + mid + '"/></mask>' +
-    '<g mask="url(#ptRopeM)"><path class="body" d="' + mid + '"/><path class="lines" d="' + lines + '"/><path class="lines flecks" d="' + flecks + '"/><path class="ends" d="M' + w + ' ' + m + 'h-4M' + w + ' ' + (h - m) + 'h-4"/>' + knot(m) + knot(h - m) + '</g></svg>'; // the ends are whipped, so they don't fray
+    '<g mask="url(#ptRopeM)"><path class="body" d="' + mid + '"/>' + ptStrands_(at, len) + '<path class="ends" d="M' + w + ' ' + m + 'h-4M' + w + ' ' + (h - m) + 'h-4"/>' + ptKnot_('translate(' + (w - 18) + ' ' + m + ')') + ptKnot_('translate(' + (w - 18) + ' ' + (h - m) + ')') + '</g></svg>'; // the ends are whipped, so they don't fray
 }
 // Who a picked part is coming from: the one switched to, the one typed under New part, or its usual supplier.
 function ptFrom_(c, s, saved){
@@ -4931,8 +4940,112 @@ function ptSendPicked(){
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
   // priceTyped tells the Sheet this price is new, not a copy of the saved one.
   enqueue('requestParts', { items: items.map(i => typedPrice[ptKey_(i)] ? Object.assign({ priceTyped: true }, i) : i), employee: currentEmployee || '' });
+  const fly = ptLift_(items);
   PT.sel = {}; PT.extra = []; ptTab(PT.tab === 'order' || PARTS_PC_ ? 'order' : PT.tab); render();
+  fly();
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
+}
+// Adding to the order: a crane hook takes the picked parts by the rope around them and lifts the
+// lot over the order list. Then the rope's bottom end goes limp and each part drops into its new
+// row. The parts are already saved by then. Call it before the redraw, and what it returns right
+// after. One part has no rope yet, so it gets one while the hook comes down.
+// The page doesn't jump: a picture of the search and parts stays over the redrawn page, with the
+// order list where it was. The picture fades, then the list slides up as the crane moves over it.
+function ptLift_(items){
+  const v = document.getElementById('partsView'), group = v.querySelector('.pt-group');
+  if (!group || !group.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const under = v.querySelector('.pt-top').getBoundingClientRect().bottom; // the cable comes out from behind the tabs
+  const roped = !!group.querySelector('.pt-rope'), pad = 18, g = group.getBoundingClientRect();
+  const cards = Array.from(group.querySelectorAll('.pt-card')).map(c => { const b = c.getBoundingClientRect(), el = c.cloneNode(true); el.classList.add('pt-fly'); el.style.borderRadius = getComputedStyle(c).borderRadius;
+    return { el, w: b.width, h: b.height, x: b.left - g.left, y: b.top - g.top }; });
+  const list = v.querySelector('.pt-list'), listWas = list.getBoundingClientRect().top, main = v.querySelector('.pt-main'), mb = main.getBoundingClientRect();
+  const was = main.cloneNode(true), bar = document.getElementById('ptSend').getBoundingClientRect(), look = getComputedStyle(main);
+  Object.assign(was.style, { position: 'absolute', boxSizing: 'border-box', margin: 0, left: mb.left + 'px', top: (mb.top - under) + 'px', width: mb.width + 'px', height: mb.height + 'px', background: look.backgroundColor, borderRadius: look.borderRadius, boxShadow: look.boxShadow });
+  was.querySelector('#ptSearch').value = document.getElementById('ptSearch').value; was.querySelector('.pt-group').style.visibility = 'hidden'; was.querySelectorAll('.pt-rope').forEach(x => x.remove());
+  const wasBar = was.querySelector('#ptSend'); wasBar.style.position = 'relative'; wasBar.style.top = 0; // it can be stuck to the top of the page
+  const W = g.width, H = roped ? g.height : cards[0].h + pad * 2;
+  return () => {
+    const mine = items.map(i => i.orderId), rows = Array.from(v.querySelectorAll('.od-row, .pt-order')), badge = document.querySelector('#ptListHead .count');
+    if (!document.getElementById('ptListHead').offsetHeight) return;
+    cards.forEach((c, i) => { c.row = rows.find(x => x.dataset.id === mine[i]); c.to = c.row && c.row.getBoundingClientRect(); if (c.row) c.row.style.visibility = 'hidden'; });
+    OD.playing = (OD.playing || 0) + 1; // holds redraws until every part is in its row
+    const site = document.createElement('div'); site.className = 'pt-crane'; site.style.top = under + 'px';
+    cards.forEach(c => site.appendChild(c.el));
+    site.insertAdjacentHTML('beforeend', '<svg class="pt-rope" aria-hidden="true"></svg><svg class="hook" aria-hidden="true"><path class="cable" d="M-5 16V-1400M5 16V-1400"/><path class="wire" d="M-5 16V-1400M5 16V-1400"/><path class="hk" d="M0 30v8a9 9 0 1 1-9 9"/><path class="hk in" d="M0 30v8a9 9 0 1 1-9 9"/><rect x="-14" y="4" width="28" height="28" rx="7"/><circle cy="18" r="6"/></svg>');
+    const ghost = document.createElement('div'); ghost.className = 'pt-was'; ghost.style.height = Math.max(0, listWas - under) + 'px'; ghost.appendChild(was); site.prepend(ghost);
+    const slide = listWas - list.getBoundingClientRect().top; list.style.transform = 'translateY(' + slide + 'px)';
+    v.appendChild(site); wasBar.style.top = (bar.top - wasBar.getBoundingClientRect().top) + 'px';
+    const rope = site.querySelector('.pt-rope'), hook = site.querySelector('.hook');
+
+    // When things happen, in ms.
+    const GRAB = 180, LIFT = 250, UP = 390, OVER = 660, SLACK = 690, DROP = SLACK + 80, gap = Math.min(50, 160 / cards.length), FALL = 230, AWAY = DROP + 80, RISE = 400;
+    const END = Math.max(AWAY + RISE, DROP + gap * (cards.length - 1) + FALL + 450);
+    // Hang the bundle low enough to be over the list, but with every part above its row.
+    const y0 = g.top - under, room = cards.filter(c => c.to).map(c => c.to.top - under - c.y - 40);
+    const hang = Math.max(96, Math.min(innerHeight * .45 - under, ...room)) - y0, pull = 34, m = 5.5, cx = W / 2;
+    const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), ease = u => u * u * (3 - 2 * u);
+    const lift = t => t < UP ? -22 * ease(part(t, LIFT, UP)) : -22 + (hang + 22) * ease(part(t, UP, OVER));
+    const swing = t => t < LIFT || t > SLACK ? 0 : .014 * Math.sin((t - LIFT) / 90) * (1 - part(t, LIFT, SLACK));
+    const tip = t => ({ x: g.left + cx, y: t < GRAB ? -70 + (y0 + m + 70) * ease(part(t, 0, GRAB)) : y0 + m + lift(t) - pull * ease(part(t, GRAB, LIFT)) - Math.pow(part(t, AWAY, AWAY + RISE), 2) * 1200 });
+    const place = (x, y, t) => { const a = swing(t), p = tip(t), dx = g.left + x - p.x, dy = y0 + lift(t) + y - p.y; return { x: p.x + dx * Math.cos(a) - dy * Math.sin(a), y: p.y + dx * Math.sin(a) + dy * Math.cos(a) }; };
+
+    // The rope as a string of beads: top right, along the top, down the left side, along the bottom.
+    const rad = 16, x1 = m + rad, top = W - x1, arc = Math.PI / 2 * rad, side = H - 2 * x1, len = 2 * (top + arc) + side, n = Math.min(140, Math.round(len / 10)), beads = [];
+    for (let i = 0; i <= n; i++){
+      let s = i / n * len, x, y;
+      if (s < top){ x = W - s; y = m; } else if ((s -= top) < arc){ x = x1 - rad * Math.sin(s / rad); y = x1 - rad * Math.cos(s / rad); }
+      else if ((s -= arc) < side){ x = m; y = x1 + s; } else if ((s -= side) < arc){ x = x1 - rad * Math.cos(s / rad); y = H - x1 + rad * Math.sin(s / rad); } else { x = x1 + s - arc; y = H - m; }
+      beads.push({ hx: x, hy: y, from: i / n * len < top + arc + side ? DROP : SLACK }); // from: when it goes limp
+    }
+    const held = Math.round((W - cx) / len * n); beads[held].from = Infinity; beads[held].hx = cx;
+    let clock = SLACK, gaps = null;
+    const hold = (b, t) => { if (b === beads[held] && t > LIFT) return tip(t); const k = ease(part(t, GRAB, LIFT)), up = b.hy < x1 ? pull * k * Math.max(0, 1 - Math.abs(b.hx - cx) / (cx - m)) : 0; return place(b.hx, b.hy - up, t); };
+    const fall = t => { // limp beads drop, and stay a bead's length from their neighbours
+      if (!gaps) beads.forEach(b => { const p = hold(b, SLACK); b.px = b.x = p.x; b.py = b.y = p.y; });
+      for (; clock < t; clock += 8){
+        beads.forEach(b => { if (clock < b.from){ const p = hold(b, clock); b.px = b.x = p.x; b.py = b.y = p.y; } else { const vx = (b.x - b.px) * .992, vy = (b.y - b.py) * .992; b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + .4; } });
+        gaps = gaps || beads.slice(1).map((b, i) => Math.hypot(b.x - beads[i].x, b.y - beads[i].y));
+        for (let k = 0; k < 16; k++) for (let j = 0; j < n; j++){
+          const i = k % 2 ? n - 1 - j : j, a = beads[i], b = beads[i + 1], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, wa = clock < a.from ? 0 : 1, wb = clock < b.from ? 0 : 1;
+          if (!(wa + wb)) continue;
+          const f = (d - gaps[i]) / d / (wa + wb), ex = (b.x - a.x) * f, ey = (b.y - a.y) * f;
+          a.x += ex * wa; a.y += ey * wa; b.x -= ex * wb; b.y -= ey * wb;
+        }
+      }
+    };
+    const drawRope = t => {
+      if (t < SLACK) beads.forEach(b => { const p = hold(b, t); b.x = p.x; b.y = p.y; }); else fall(t);
+      const shown = roped ? 1 : ease(part(t, 0, GRAB)), last = Math.max(2, Math.round(n * shown)), at0 = s => { const f = Math.max(0, Math.min(last - .001, s / len * n)), i = Math.floor(f), a = beads[i], b = beads[i + 1], d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: a.x + (b.x - a.x) * (f - i), y: a.y + (b.y - a.y) * (f - i), ux: (b.x - a.x) / d, uy: (b.y - a.y) / d }; };
+      const at = (s, off) => { const p = at0(s); return (p.x - off * p.uy).toFixed(1) + ' ' + (p.y + off * p.ux).toFixed(1); }, long = last / n * len;
+      const knot = (s, turn) => { const p = at0(s); return ptKnot_('translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (Math.atan2(p.uy, p.ux) * 180 / Math.PI + turn).toFixed(1) + ')'); };
+      rope.innerHTML = '<path class="body" d="M' + beads.slice(0, last + 1).map(b => b.x.toFixed(1) + ' ' + b.y.toFixed(1)).join('L') + '"/>' + ptStrands_((s, off) => at(Math.max(0, Math.min(long, s)), off), long) +
+        '<path class="ends" d="M' + at(0, 0) + 'L' + at(4, 0) + 'M' + at(long - 4, 0) + 'L' + at(long, 0) + '"/>' + knot(18, 180) + (shown === 1 ? knot(len - 18, 0) : '');
+    };
+    const drawCard = (c, i, t) => {
+      const go = DROP + gap * (cards.length - 1 - i), u = part(t, go, go + FALL), tuck = roped ? 0 : ease(part(t, 0, GRAB)) * pad; // the bottom part goes first
+      const p = place(c.x + tuck, c.y + tuck, Math.min(t, go)), to = c.to ? { x: c.to.left, y: c.to.top - under, w: c.to.width, h: c.to.height } : { x: p.x, y: innerHeight, w: c.w, h: c.h };
+      const hop = u === 1 ? 6 * Math.sin(Math.PI * part(t, go + FALL, go + FALL + 110)) : 0, w = c.w - tuck;
+      c.el.style.transform = 'translate(' + (p.x + (to.x - p.x) * u).toFixed(1) + 'px,' + (p.y + (to.y - p.y) * u * u - hop).toFixed(1) + 'px) rotate(' + swing(Math.min(t, go)) + 'rad)';
+      c.el.style.width = w + (to.w - w) * u + 'px'; c.el.style.height = c.h + (to.h - c.h) * u + 'px';
+      c.el.style.opacity = 1 - part(t, go + FALL + 40, go + FALL + 150);
+      if (u === 1 && !c.down){ c.down = true;
+        if (c.row){ c.row.style.visibility = ''; c.row.animate([{ backgroundColor: '#f0cf87' }, { backgroundColor: getComputedStyle(c.row).backgroundColor }], { duration: 450, easing: 'ease-out' }); }
+        if (badge) badge.animate([{ transform: 'none' }, { transform: 'scale(1.3)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      }
+    };
+    let start = 0, over = false;
+    const finish = () => { if (over) return; over = true; site.remove(); list.style.transform = ''; OD.playing--; render(); };
+    const frame = now => {
+      if (over) return; start = start || now; const t = now - start, p = tip(t);
+      if (t >= END){ finish(); return; }
+      ghost.style.opacity = 1 - ease(part(t, GRAB, UP)); list.style.transform = 'translateY(' + slide * (1 - ease(part(t, UP - 60, OVER))) + 'px)';
+      cards.forEach((c, i) => drawCard(c, i, t)); drawRope(t);
+      hook.style.transform = 'translate(' + p.x + 'px,' + (p.y - 48) + 'px)';
+      rope.style.opacity = hook.style.opacity = 1 - part(t, AWAY + RISE - 120, AWAY + RISE);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame); setTimeout(finish, END + 1500); // in case the page is hidden and stops drawing
+  };
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
 function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = MOBILE_.boatId; PT.forQ = ''; ptRenderFor(); }
