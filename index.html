@@ -888,7 +888,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612231500';
+const BUILD_VERSION = '202612231600';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3363,6 +3363,16 @@ function partCatalog_(){
   list.forEach(e => { have[stockKey_(e)] = true; });
   ((DATA && DATA.partsInventory) || []).forEach(i => {
     if (i.partName && !have[i.partKey]) list.push({ key: partKey_(i), partName: i.partName, partNumber: String(i.partNumber || ''), supplier: i.supplier || '', count: 0, last: '', quantity: qtyStr_(1, i.unit || ''), listPrice: i.listPrice || '' });
+  });
+  // A new job gets today's price: the newest saved one from that supplier, else the one in
+  // Parts Inventory, else the last one logged. Jobs already logged keep theirs.
+  const low = v => String(v || '').trim().toLowerCase(), inv = {}, saved = {};
+  ((DATA && DATA.partsInventory) || []).forEach(i => { inv[i.partKey] = i; });
+  ((DATA && DATA.partPrices) || []).forEach(x => { (saved[x.partKey] = saved[x.partKey] || []).push(x); });
+  list.forEach(e => {
+    const fits = x => !low(x.supplier) || !low(e.supplier) || low(x.supplier) === low(e.supplier), i = inv[stockKey_(e)];
+    const s = (saved[stockKey_(e)] || []).filter(fits).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+    if (s) e.listPrice = String(s.price); else if (i && i.listPrice && fits(i)) e.listPrice = i.listPrice;
   });
   return list.sort((a,b)=> b.last.localeCompare(a.last));
 }
