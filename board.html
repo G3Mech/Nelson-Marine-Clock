@@ -809,18 +809,30 @@
   .bp-note{ padding-top:32px; }
   .bp-nhead{ display:flex; align-items:center; gap:8px; height:32px; font-size:15px; white-space:nowrap; }
   .bp-nhead .sb-av{ width:24px; height:24px; margin:0; flex:none; border:none; font-size:12px; }
-  .bp-nhead small, .bp-on{ color:var(--muted); font-size:13px; }
-  .bp-on{ display:block; line-height:32px; }
+  .bp-nhead small{ min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--muted); font-size:13px; }
   .bp-ntext{ font-size:17px; line-height:32px; white-space:pre-wrap; overflow-wrap:anywhere; }
   .bp-pad-empty{ padding-top:32px; line-height:32px; color:var(--muted); }
-  .bp-chips{ display:flex; flex-wrap:wrap; gap:4px 6px; padding:2px 0; }
-  #profileContent .bp-chip{ display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; height:28px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-  .bp-chip svg{ width:14px; height:14px; flex:none; }
-  .bp-chip span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #profileContent .bp-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
-  #profileContent .bp-chip.boat{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
+  .bp-note{ display:flex; gap:12px; }
+  .bp-nbody{ flex:1; min-width:0; }
+  .bp-tags{ display:flex; flex-wrap:wrap; column-gap:14px; min-width:0; }
+  .bp-tag{ display:inline-flex; align-items:center; gap:5px; height:32px; min-width:0; max-width:100%; font-size:14px; font-weight:600; color:#8a6417; }
+  .bp-tag svg{ width:15px; height:15px; flex:none; }
+  .bp-tag span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #profileContent .bp-pinbtn{ width:44px; height:44px; margin-top:10px; padding:0; flex:none; display:flex; align-items:center; justify-content:center; border:2px solid var(--line); border-radius:50%; background:#fff; color:var(--navy); cursor:pointer; }
+  #profileContent .bp-pinbtn.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
   .bp-composer{ margin-top:12px; }
-  .bp-composer .bp-chips{ margin:6px 0 12px; }
+  .bp-pinrow{ display:flex; align-items:center; gap:12px; margin:6px 0 12px; }
+  #profileContent .bp-pinrow .bp-pinbtn{ margin-top:0; }
+  .pin-pop{ width:min(480px, 94vw); height:min(560px, 92vh); }
+  .pin-pop .sbp-body{ flex:1; min-height:0; }
+  .pin-title{ flex:1; min-width:0; }
+  .sbp-head .pin-back{ margin:0 16px 0 -12px; padding-bottom:6px; }
+  .pin-two{ display:flex; flex-direction:column; gap:16px; }
+  .pin-pick{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; border:2px solid var(--line); border-radius:20px; background:#fff; color:var(--navy); font:inherit; font-size:20px; font-weight:700; cursor:pointer; }
+  .pin-pick svg{ width:40px; height:40px; }
+  .pin-pick small{ display:block; margin-top:2px; font-size:15px; font-weight:600; }
+  .pin-pick.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
+  .pin-pick:disabled{ opacity:.5; cursor:default; }
   .bp-composer-btns{ display:flex; gap:12px; }
   .jp-h{ font-size:14px; font-weight:600; color:var(--muted); margin:16px 0 8px; }
   .jp-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; margin-bottom:8px; padding:8px 16px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--navy); font:inherit; font-size:17px; font-weight:600; text-align:left; cursor:pointer; }
@@ -1292,7 +1304,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243200';
+const BUILD_VERSION = '202612243300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4111,39 +4123,53 @@ function noteJobs_(boatId){
   return { open, done };
 }
 const JOB_SVG_ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></svg>';
-// The job chip on a note (and in the composer). Opens the "Pin to job" pop-up.
-function jobChip_(jobId, onclick){
-  const name = jobId ? taskName_(jobId) : '';
-  return '<button class="bp-chip' + (name ? ' on' : '') + '" aria-label="' + (name ? 'Pinned to ' + esc(name) + ', change job' : 'Pin to job') + '" onclick="' + onclick + '">' + JOB_SVG_ + '<span>' + (name ? esc(name) : 'Pin to job') + '</span></button>';
+// One round pin button per note (and in the composer). It asks boat or job;
+// job then lists the boat's jobs in the same pop-up, at the same size.
+function pinBtn_(boatPinned, jobId, onclick){
+  const on = boatPinned || (jobId && taskName_(jobId));
+  return '<button class="bp-pinbtn' + (on ? ' on' : '') + '" title="Pin" aria-label="' + (on ? 'Pinned, change' : 'Pin') + '" onclick="' + onclick + '">' + PIN_SVG_ + '</button>';
 }
-function boatPinChip_(on, onclick){
-  return '<button class="bp-chip' + (on ? ' boat' : '') + '" aria-pressed="' + on + '" onclick="' + onclick + '">' + PIN_SVG_ + '<span>' + (on ? 'Pinned to boat' : 'Pin to boat') + '</span></button>';
+// What a note is pinned to, in words. Nothing when it isn't pinned.
+function pinTags_(boatPinned, jobId){
+  const job = jobId ? taskName_(jobId) : '';
+  return boatPinned || job ? '<div class="bp-tags">' + (boatPinned ? '<span class="bp-tag boat">' + PIN_SVG_ + '<span>Boat</span></span>' : '') + (job ? '<span class="bp-tag">' + JOB_SVG_ + '<span>' + esc(job) + '</span></span>' : '') + '</div>' : '';
 }
-let sbJobPickDone_ = null;
-function sbCloseJobPick_(){ const ov = document.getElementById('sbJobPickOverlay'); if (ov) ov.style.display = 'none'; sbJobPickDone_ = null; }
-function sbChooseJob_(taskId){ const done = sbJobPickDone_; sbCloseJobPick_(); if (done) done(taskId); }
-function sbOpenJobPick_(boatId, selected, done){
-  let ov = document.getElementById('sbJobPickOverlay');
-  if (!ov){
-    ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'sbJobPickOverlay';
-    ov.addEventListener('click', e => { if (e.target === ov) sbCloseJobPick_(); });
-    ov.addEventListener('keydown', e => { if (e.key === 'Escape') sbCloseJobPick_(); });
+let sbPin_ = null;   // { boatId, boat, jobId, onBoat, onJob } while the pin pop-up is open
+function sbClosePin_(){ const ov = document.getElementById('sbPinOverlay'); if (ov) ov.style.display = 'none'; sbPin_ = null; }
+function sbPinBoat_(){ const p = sbPin_; sbClosePin_(); if (p) p.onBoat(); }
+function sbPinJob_(taskId){ const p = sbPin_; sbClosePin_(); if (p) p.onJob(taskId); }
+function sbOpenPin_(p){
+  if (!document.getElementById('sbPinOverlay')){
+    const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'sbPinOverlay';
+    ov.addEventListener('click', e => { if (e.target === ov) sbClosePin_(); });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') sbClosePin_(); });
     document.body.appendChild(ov);
   }
-  sbJobPickDone_ = done;
-  const jobs = noteJobs_(boatId), boat = boatById(boatId);
-  const row = (id, name, sub) => '<button class="jp-row' + (id === selected ? ' on' : '') + '" aria-pressed="' + (id === selected) + '" onclick="sbChooseJob_(' + jsArg(id) + ')"><span>' + esc(name) + '</span><small>' + esc(sub) + '</small></button>';
-  ov.innerHTML = '<div class="sbp" style="max-width:480px"><div class="sbp-head"><div><div class="sbp-title">Pin to job</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="sbCloseJobPick_()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
-    row('', 'No job', '') +
-    (jobs.open.length ? '<div class="jp-h">Open</div>' + jobs.open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
-    (jobs.done.length ? '<div class="jp-h">Completed</div>' + jobs.done.map(t => row(t.taskId, t.name, t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '')).join('') : '') +
-    '</div></div>';
-  ov.style.display = 'flex';
-  ov.querySelector('.bp-x').focus();
+  sbPin_ = p; sbRenderPin_(false);
 }
-function sbPickNoteJob(noteId){
+function sbRenderPin_(listJobs){
+  const ov = document.getElementById('sbPinOverlay'), p = sbPin_, boat = boatById(p.boatId), jobs = noteJobs_(p.boatId);
+  const job = p.jobId ? taskName_(p.jobId) : '', any = jobs.open.length || jobs.done.length;
+  const row = (id, name, sub) => '<button class="jp-row' + (id === p.jobId ? ' on' : '') + '" aria-pressed="' + (id === p.jobId) + '" onclick="sbPinJob_(' + jsArg(id) + ')"><span>' + esc(name) + '</span><small>' + esc(sub) + '</small></button>';
+  const body = listJobs
+    ? row('', 'No job', '') +
+      (jobs.open.length ? '<div class="jp-h">Open</div>' + jobs.open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
+      (jobs.done.length ? '<div class="jp-h">Completed</div>' + jobs.done.map(t => row(t.taskId, t.name, t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '')).join('') : '')
+    : '<button class="pin-pick boat' + (p.boat ? ' on' : '') + '" onclick="sbPinBoat_()">' + PIN_SVG_ + '<span>' + (p.boat ? 'Unpin from boat' : 'Pin to boat') + '</span></button>' +
+      '<button class="pin-pick' + (job ? ' on' : '') + '"' + (any ? '' : ' disabled') + ' onclick="sbRenderPin_(true)">' + JOB_SVG_ + '<span>' + (job ? 'Change job' : 'Pin to job') + '<small>' + (job ? esc(job) : any ? '' : 'No jobs on this boat') + '</small></span></button>';
+  ov.innerHTML = '<div class="sbp pin-pop"><div class="sbp-head">' + (listJobs ? '<button class="bp-x pin-back" onclick="sbRenderPin_(false)" aria-label="Back">&#8249;</button>' : '') +
+    '<div class="pin-title"><div class="sbp-title">' + (listJobs ? 'Pin to job' : 'Pin note') + '</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="sbClosePin_()" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body' + (listJobs ? '' : ' pin-two') + '">' + body + '</div></div>';
+  ov.style.display = 'flex';
+  ov.querySelector('.sbp-body button').focus();
+}
+function sbPinNote(noteId){
   const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
-  if (n) sbOpenJobPick_(n.boatId, n.taskId || '', taskId => sbSetNoteJob(noteId, taskId));
+  if (!n || String(noteId).indexOf('temp_') === 0) return;
+  sbOpenPin_({ boatId: n.boatId, boat: isPinned_(n), jobId: n.taskId || '', onBoat: () => sbTogglePin(noteId), onJob: id => sbSetNoteJob(noteId, id) });
+}
+function sbPinDraft(boatId, jobId){
+  sbOpenPin_({ boatId, boat: sbNotePin_, jobId, onBoat: () => { sbNotePin_ = !sbNotePin_; renderBoatProfile(); }, onJob: id => { sbNoteJob_ = id; renderBoatProfile(); } });
 }
 async function sbSetNoteJob(noteId, taskId){
   const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
@@ -4152,14 +4178,6 @@ async function sbSetNoteJob(noteId, taskId){
   n.taskId = taskId; renderBoatProfile();
   try{ await postToSheet('updateBoatNote', { noteId, taskId }); }
   catch(err){ n.taskId = before; renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
-}
-// Under a note: pin it to the boat (stays on top) or to one of the boat's jobs.
-function noteActions_(n){
-  const job = n.taskId ? taskName_(n.taskId) : '';
-  if (!clocksOn_()) return job ? '<small class="bp-on">On: ' + esc(job) + '</small>' : '';
-  const jobs = noteJobs_(n.boatId), saved = String(n.noteId).indexOf('temp_') !== 0;
-  return '<div class="bp-chips">' + boatPinChip_(isPinned_(n), 'sbTogglePin(' + jsArg(n.noteId) + ')') +
-    (saved && (jobs.open.length || jobs.done.length) ? jobChip_(n.taskId || '', 'sbPickNoteJob(' + jsArg(n.noteId) + ')') : '') + '</div>';
 }
 renderBoatProfile = function(){
   const boat = boatById(currentProfileBoatId);
@@ -4202,13 +4220,12 @@ renderBoatProfile = function(){
       (est ? '<div class="bp-bar"><i style="width:' + Math.min(100, Math.round(ms / est * 100)) + '%"></i></div>' : '') +
       '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
   }).join('');
-  const noteCard = n => '<div class="bp-note"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
-    '<div class="bp-ntext">' + esc(n.text) + '</div>' + noteActions_(n) + '</div>';
-  const jobs = noteJobs_(boat.boatId);
+  const noteCard = n => '<div class="bp-note"><div class="bp-nbody"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
+    '<div class="bp-ntext">' + esc(n.text) + '</div>' + pinTags_(clocksOn_() && isPinned_(n), n.taskId) + '</div>' +
+    (clocksOn_() ? pinBtn_(isPinned_(n), n.taskId, 'sbPinNote(' + jsArg(n.noteId) + ')') : '') + '</div>';
   const composer = sbNoteDraft_ !== null
     ? '<div class="bp-composer"><textarea id="sbNoteText" placeholder="Note">' + esc(sbNoteDraft_) + '</textarea>' +
-      (clocksOn_() ? '<div class="bp-chips">' + boatPinChip_(sbNotePin_, 'sbNotePin_=!sbNotePin_;renderBoatProfile()') +
-        (jobs.open.length || jobs.done.length ? jobChip_(noteJobId, 'sbOpenJobPick_(' + bid + ',' + jsArg(noteJobId) + ',id=>{sbNoteJob_=id;renderBoatProfile()})') : '') + '</div>' : '') +
+      (clocksOn_() ? '<div class="bp-pinrow">' + pinBtn_(sbNotePin_, noteJobId, 'sbPinDraft(' + bid + ',' + jsArg(noteJobId) + ')') + pinTags_(sbNotePin_, noteJobId) + '</div>' : '') +
       '<div class="bp-composer-btns"><button class="sbp-cancel" onclick="sbNoteDraft_=null;renderBoatProfile()">Cancel</button><button class="sbp-save" onclick="sbSaveNote(' + bid + ',' + jsArg(noteJobId) + ')">Save</button></div></div>'
     : '<button class="bp-dash" onclick="sbNoteDraft_=\'\';sbNotePin_=false;renderBoatProfile();setTimeout(()=>{const e=document.getElementById(\'sbNoteText\');if(e)e.focus();},0)">+ Add note</button>';
 
@@ -4532,7 +4549,8 @@ sbAddPart = function(boatId){
     if (c.contains('sb-act')) return /^reopen/.test(txt) ? 'reopen' : null;                                                                       // Start / Resume / Join / Done: own sounds
     if (c.contains('name-btn')) return 'pick';
     if (c.contains('bp-x') || c.contains('who-x') || /^(close|cancel|×|x)$/.test(txt)) return 'close';
-    if (c.contains('bp-chip')) return b.hasAttribute('aria-pressed') ? 'pin' : 'open';
+    if (c.contains('bp-pinbtn')) return 'open';
+    if (c.contains('pin-pick')) return c.contains('boat') ? 'pin' : 'open';
     if (c.contains('jp-row')) return 'pick';
     if (c.contains('bp-plus') || c.contains('sbp-add')) return 'add';
     if (c.contains('sbp-save')) return 'confirm';
