@@ -1264,7 +1264,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612232000';
+const BUILD_VERSION = '202612232100';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4709,6 +4709,15 @@ function ptTab(t){
   ptRenderCat();
 }
 function ptTabCounts_(want, way){ [['order', want], ['ship', way]].forEach(x => { document.querySelector('#ptTab_' + x[0] + ' .count').textContent = x[1].length; }); document.getElementById('ptListHead').textContent = 'Order list' + (want.length ? ' · ' + want.length : ''); }
+// One line per boat: "(2) Held for Willing Spirit II · Replace bilge pump".
+function ptHeldLines_(key, orders, withJobs){
+  const by = {};
+  orders.filter(o => o.status === 'held' && ptKey_(o) === key && findTaskById(o.taskId)).forEach(o => {
+    const f = ptForName_(o), b = by[o.boatId] || (by[o.boatId] = { boat: f.boat, jobs: new Set(), n: 0, unit: o.unit });
+    b.n += Number(o.quantity) || 1; if (f.job) b.jobs.add(f.job);
+  });
+  return Object.values(by).map(b => (b.n === 1 ? '' : '(' + Math.round(b.n * 100) / 100 + (b.unit ? ' ' + b.unit : '') + ') ') + 'Held for ' + [b.boat, withJobs ? Array.from(b.jobs).join(', ') : ''].filter(Boolean).join(' · '));
+}
 function ptRenderCat(){
   // Someone is typing a count: a redraw would wipe it. It redraws when they leave the box.
   if (document.activeElement && document.activeElement.classList.contains('pt-n') && document.getElementById('ptCat').contains(document.activeElement)) return;
@@ -4723,7 +4732,7 @@ function ptRenderCat(){
   const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key || PT.keep[c.key]) && hit(c));
   const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
   document.getElementById('partsView').classList.toggle('finding', find && !!(term || list.length));
-  const heldFor = c => find || free || !c.held ? '' : orders.filter(o => o.status === 'held' && ptKey_(o) === c.key && findTaskById(o.taskId)).map(o => { const f = ptForName_(o); return '<small class="pt-heldfor">Held for ' + esc([f.boat, f.job].filter(Boolean).join(' · ')) + '</small>'; }).join('');
+  const heldFor = c => find || free || !c.held ? '' : ptHeldLines_(c.key, orders, true).map(l => '<small class="pt-heldfor">' + esc(l) + '</small>').join('');
   document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
     const open = PT.open === c.key, s = find && PT.sel[c.key], k = jsArg(c.key);
     const badges = (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
@@ -5190,7 +5199,7 @@ function cbLook_(){
   const all = ptCatalog_(), a = all.find(x => x.key === CB.a), b = all.find(x => x.key === CB.b); if (!a || !b){ ptCloseOv(); return; }
   if (!CB.keep){ CB.keep = b.uses.length > a.uses.length || (b.number && !a.number) ? b.key : a.key; CB.op = 'cb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   const kept = CB.keep === a.key ? a : b, other = kept === a ? b : a, u = x => x.unit ? ' ' + esc(x.unit) : '', units = a.stock && b.stock && a.unit !== b.unit;
-  const held = x => ptOrders_().filter(o => o.status === 'held' && ptKey_(o) === x.key && findTaskById(o.taskId)).map(o => 'Held for ' + ptForName_(o).boat);
+  const held = x => ptHeldLines_(x.key, ptOrders_(), false);
   const card = x => '<button class="cb-card' + (x === kept ? ' on' : '') + '" role="radio" aria-checked="' + (x === kept) + '" onclick="CB.keep=' + jsArg(x.key) + ';cbLook_()"><span class="cb-tag">' + (x === kept ? '&#10003; Keep these details' : 'Tap to keep these') + '</span><b>' + esc(x.name) + '</b>' +
     [x.number || 'No part number', x.supplier || 'No supplier', x.price ? ptMoney_(x.price) : 'No price', x.stock + (x.unit ? ' ' + x.unit : '') + ' in stock', 'Used ' + x.uses.length + (x.uses.length === 1 ? ' time' : ' times')].concat(held(x)).map(l => '<small>' + esc(l) + '</small>').join('') + '</button>';
   ptOv_('<div class="sbp pt-edit" style="max-width:640px">' + cbHead_('Are these the same part?', 'Check both before you combine them') + '<div class="sbp-body"><div class="cb-two" role="radiogroup" aria-label="Which details to keep">' + card(a) + card(b) + '</div>' +
