@@ -804,16 +804,22 @@
   .bp-close{ border:none; background:var(--tint); color:var(--blue); border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; }
   /* Notes sit on a lined pad like Mobile's. Every line is 32px so text stays on the rules. */
   .bp-pad{ border:1px solid var(--brass); border-radius:12px; overflow:hidden; background:#fff8d6; }
-  .bp-pad-top{ display:flex; align-items:center; min-height:52px; padding:0 16px; background:var(--navy); color:#fff; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; }
-  .bp-paper{ background-image:linear-gradient(90deg, transparent 31px, #e58a8a 31px, #e58a8a 33px, transparent 33px), repeating-linear-gradient(transparent 0, transparent 31px, #c9dbe6 31px, #c9dbe6 32px); padding:0 12px 32px 44px; }
-  .bp-note{ padding-top:32px; }
+  .bp-pad-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:60px; padding:0 8px 0 16px; white-space:nowrap; background:var(--navy); color:#fff; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; }
+  .bp-addnote{ min-height:44px; padding:0 16px; border:none; border-radius:10px; background:var(--brass); color:var(--brass-ink); font-family:Inter, sans-serif; font-size:16px; font-weight:700; cursor:pointer; }
+  .bp-addnote:active{ filter:brightness(.92); }
+  /* The paper scrolls inside the pad (14.5 lines, so a cut-off note shows there is more); the rules move with the text. */
+  .bp-paper{ max-height:464px; overflow-y:auto; box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#c9a95a transparent; background-attachment:local; background-image:linear-gradient(90deg, transparent 31px, #e58a8a 31px, #e58a8a 33px, transparent 33px), repeating-linear-gradient(transparent 0, transparent 31px, #c9dbe6 31px, #c9dbe6 32px); padding:0 12px 32px 44px; }
+  .bp-note{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .bp-note small{ color:var(--muted); }
+  .bp-nbody{ flex:1; min-width:0; white-space:pre-wrap; }
+  .bp-paper .bp-note{ gap:12px; padding:32px 0 0; border:none; }
+  .bp-paper .bp-nbody{ white-space:normal; }
   .bp-nhead{ display:flex; align-items:center; gap:8px; height:32px; font-size:15px; white-space:nowrap; }
   .bp-nhead .sb-av{ width:24px; height:24px; margin:0; flex:none; border:none; font-size:12px; }
   .bp-nhead small{ min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--muted); font-size:13px; }
   .bp-ntext{ font-size:17px; line-height:32px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .bp-paper.scrolls{ overscroll-behavior:contain; }
   .bp-pad-empty{ padding-top:32px; line-height:32px; color:var(--muted); }
-  .bp-note{ display:flex; gap:12px; }
-  .bp-nbody{ flex:1; min-width:0; }
   .bp-tags{ display:flex; flex-wrap:wrap; column-gap:14px; min-width:0; }
   .bp-tag{ display:inline-flex; align-items:center; gap:5px; height:32px; min-width:0; max-width:100%; font-size:14px; font-weight:600; color:#8a6417; }
   .bp-tag svg{ width:15px; height:15px; flex:none; }
@@ -824,7 +830,7 @@
   .bp-pinbtn > svg{ width:22px; height:22px; }
   .bp-pinjob{ position:absolute; right:-6px; bottom:-6px; width:22px; height:22px; display:flex; align-items:center; justify-content:center; border:2px solid var(--brass); border-radius:50%; background:#fff; color:var(--brass-ink); }
   .bp-pinjob svg{ width:12px; height:12px; }
-  .bp-composer{ margin-top:12px; }
+  .bp-composer{ padding:12px; border-bottom:2px solid var(--navy); }
   .bp-pinrow{ display:flex; align-items:center; gap:12px; margin:6px 0 12px; }
   #profileContent .bp-pinrow .bp-pinbtn{ margin-top:0; }
   .pin-pop{ width:min(480px, 94vw); height:min(560px, 92vh); }
@@ -1308,7 +1314,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243500';
+const BUILD_VERSION = '202612243600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4228,15 +4234,18 @@ renderBoatProfile = function(){
       (est ? '<div class="bp-bar"><i style="width:' + Math.min(100, Math.round(ms / est * 100)) + '%"></i></div>' : '') +
       '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
   }).join('');
-  const noteCard = n => '<div class="bp-note"><div class="bp-nbody"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
+  const noteCard = n => '<div class="bp-note" data-note="' + esc(n.noteId) + '"><div class="bp-nbody"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
     '<div class="bp-ntext">' + esc(n.text) + '</div>' + '</div>' +
     (clocksOn_() ? pinBtn_(isPinned_(n), n.taskId, 'sbPinNote(' + jsArg(n.noteId) + ')') : '') + '</div>';
   const composer = sbNoteDraft_ !== null
     ? '<div class="bp-composer"><textarea id="sbNoteText" placeholder="Note">' + esc(sbNoteDraft_) + '</textarea>' +
       (clocksOn_() ? '<div class="bp-pinrow">' + pinBtn_(sbNotePin_, noteJobId, 'sbPinDraft(' + bid + ',' + jsArg(noteJobId) + ')') + pinTags_(sbNotePin_, noteJobId) + '</div>' : '') +
       '<div class="bp-composer-btns"><button class="sbp-cancel" onclick="sbNoteDraft_=null;renderBoatProfile()">Cancel</button><button class="sbp-save" onclick="sbSaveNote(' + bid + ',' + jsArg(noteJobId) + ')">Save</button></div></div>'
-    : '<button class="bp-dash" onclick="sbNoteDraft_=\'\';sbNotePin_=false;renderBoatProfile();setTimeout(()=>{const e=document.getElementById(\'sbNoteText\');if(e)e.focus();},0)">+ Add note</button>';
+    : '';
 
+  // A refresh rebuilds this page: remember where the pad was scrolled and where they were typing.
+  const oldPad = document.getElementById('bpPaper'), padTop = oldPad && oldPad.dataset.boat === String(boat.boatId) ? oldPad.scrollTop : 0;
+  const oldTa = document.getElementById('sbNoteText'), typing = oldTa && document.activeElement === oldTa ? [oldTa.selectionStart, oldTa.selectionEnd] : null;
   wrap.innerHTML =
     '<div class="bp-header"><span class="bp-header-title">Boat Profile</span><button class="bp-x" onclick="closeBoatProfile()" aria-label="Close">&times;</button></div>' +
     '<div class="bp-left">' +
@@ -4250,9 +4259,9 @@ renderBoatProfile = function(){
     '</div>' +
     '<div class="bp-cols">' +
       '<div>' +
-        '<div class="bp-pad"><div class="bp-pad-top">Notes · ' + notes.length + '</div><div class="bp-paper">' +
+        '<div class="bp-pad"><div class="bp-pad-top"><span>Notes · ' + notes.length + '</span>' + (sbNoteDraft_ === null ? '<button class="bp-addnote" onclick="sbNewNote_()">+ Add note</button>' : '') + '</div>' + composer + '<div class="bp-paper" id="bpPaper" data-boat="' + esc(boat.boatId) + '">' +
           (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
-        '</div></div>' + composer + '</div>' +
+        '</div></div></div>' +
       '<div><div class="bp-h">Parts</div>' +
         '<button class="bp-dash" onclick="sbAddPart(' + bid + ')">+ Add part</button>' +
         (used.length ? '<div class="bp-h">On this work order · ' + used.length + '</div>' + used.map(p => '<div class="bp-item"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + (p.taskId && taskName_(p.taskId) ? ' · ' + esc(taskName_(p.taskId)) : '') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>').join('') : '') +
@@ -4264,8 +4273,18 @@ renderBoatProfile = function(){
     '</div>' +
     (done.length ? '<div class="bp-donewrap"><div class="bp-h">Completed · ' + done.length + '</div><div class="bp-donestrip">' + doneRows + '</div></div>' : '');
   const ta = document.getElementById('sbNoteText');
-  if (ta) ta.addEventListener('input', () => { sbNoteDraft_ = ta.value; });
+  if (ta){
+    ta.addEventListener('input', () => { sbNoteDraft_ = ta.value; });
+    if (typing){ ta.focus({ preventScroll: true }); ta.setSelectionRange(typing[0], typing[1]); }
+  }
+  const pad = document.getElementById('bpPaper');
+  pad.scrollTop = padTop;
+  pad.classList.toggle('scrolls', pad.scrollHeight > pad.clientHeight);
 };
+function sbNewNote_(){
+  sbNoteDraft_ = ''; sbNotePin_ = false; renderBoatProfile();
+  document.getElementById('sbNoteText').focus();
+}
 async function sbSaveNote(boatId, taskId){
   if (sbNoteJob_ !== null) taskId = sbNoteJob_;
   const text = (sbNoteDraft_ || '').trim();
@@ -4277,6 +4296,8 @@ async function sbSaveNote(boatId, taskId){
     const pin = clocksOn_() && sbNotePin_;
     DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentEmployee || '', loggedAt: new Date().toISOString(), taskId: tid, pinned: pin ? 'yes' : '' });
     sbNoteDraft_ = null; sbNoteJob_ = null; sbNotePin_ = false; renderBoatProfile();
+    const pad = document.getElementById('bpPaper'), card = pad && pad.querySelector('[data-note="' + tempId + '"]');
+    if (card) pad.scrollTop += card.getBoundingClientRect().top - pad.getBoundingClientRect().top;
     try{
       const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentEmployee || '' }, tid ? { taskId: tid } : {}, pin ? { pinned: true } : {}));
       const n = DATA.boatNotes.find(x => x.noteId === tempId); if (n && res && res.noteId) n.noteId = res.noteId;
@@ -4568,7 +4589,7 @@ sbAddPart = function(boatId){
     if (c.contains('bp-reopen')) return 'reopen';
     if (c.contains('part-del') || c.contains('delete-task-btn') || txt === '×') return 'remove';
     if (c.contains('btn-primary') || /^(save|add task|\+ add part|add & start)/.test(txt) || b.id === 'partAddBtn') return 'confirm';
-    if (c.contains('tab-btn') || c.contains('sb-btn') || c.contains('sb-add') || c.contains('bp-dash') || c.contains('wo-addtask')) return 'open';
+    if (c.contains('tab-btn') || c.contains('sb-btn') || c.contains('sb-add') || c.contains('bp-dash') || c.contains('bp-addnote') || c.contains('wo-addtask')) return 'open';
     return 'tap';
   }
   document.addEventListener('click', e => {
