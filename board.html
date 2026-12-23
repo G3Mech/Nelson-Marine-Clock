@@ -804,7 +804,7 @@
   .bp-close{ border:none; background:var(--tint); color:var(--blue); border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; }
   /* Notes sit on a lined pad like Mobile's. Every line is 32px so text stays on the rules. */
   .bp-pad{ border:1px solid var(--brass); border-radius:12px; overflow:hidden; background:#fff8d6; }
-  .bp-pad-top{ height:12px; background:var(--navy); }
+  .bp-pad-top{ display:flex; align-items:center; min-height:52px; padding:0 16px; background:var(--navy); color:#fff; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; }
   .bp-paper{ background-image:linear-gradient(90deg, transparent 31px, #e58a8a 31px, #e58a8a 33px, transparent 33px), repeating-linear-gradient(transparent 0, transparent 31px, #c9dbe6 31px, #c9dbe6 32px); padding:0 12px 32px 44px; }
   .bp-note{ padding-top:32px; }
   .bp-nhead{ display:flex; align-items:center; gap:8px; height:32px; font-size:15px; white-space:nowrap; }
@@ -820,6 +820,10 @@
   .bp-tag span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #profileContent .bp-pinbtn{ width:44px; height:44px; margin-top:10px; padding:0; flex:none; display:flex; align-items:center; justify-content:center; border:2px solid var(--line); border-radius:50%; background:#fff; color:var(--navy); cursor:pointer; }
   #profileContent .bp-pinbtn.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
+  .bp-pinbtn{ position:relative; }
+  .bp-pinbtn > svg{ width:22px; height:22px; }
+  .bp-pinjob{ position:absolute; right:-6px; bottom:-6px; width:22px; height:22px; display:flex; align-items:center; justify-content:center; border:2px solid var(--brass); border-radius:50%; background:#fff; color:var(--brass-ink); }
+  .bp-pinjob svg{ width:12px; height:12px; }
   .bp-composer{ margin-top:12px; }
   .bp-pinrow{ display:flex; align-items:center; gap:12px; margin:6px 0 12px; }
   #profileContent .bp-pinrow .bp-pinbtn{ margin-top:0; }
@@ -1304,7 +1308,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243400';
+const BUILD_VERSION = '202612243500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4122,17 +4126,21 @@ function noteJobs_(boatId){
     .sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
   return { open, done };
 }
+const BOAT_SVG_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z"/><path d="M21 14 10 2 3 14h18Z"/><path d="M10 2v16"/></svg>';
 const JOB_SVG_ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></svg>';
 // One round pin button per note (and in the composer). It asks boat or job;
 // job then lists the boat's jobs in the same pop-up, at the same size.
 function pinBtn_(boatPinned, jobId, onclick){
-  const on = boatPinned || (jobId && taskName_(jobId));
-  return '<button class="bp-pinbtn' + (on ? ' on' : '') + '" title="Pin" aria-label="' + (on ? 'Pinned, change' : 'Pin') + '" onclick="' + onclick + '">' + PIN_SVG_ + '</button>';
+  // The icon says where it's pinned: pin = nowhere, boat, clipboard = job, boat with a small clipboard = both.
+  const job = jobId ? taskName_(jobId) : '', on = boatPinned || job;
+  const where = [boatPinned ? 'boat' : '', job].filter(Boolean).join(' and ');
+  return '<button class="bp-pinbtn' + (on ? ' on' : '') + '" title="' + (on ? 'Pinned to ' + esc(where) : 'Pin') + '" aria-label="' + (on ? 'Pinned to ' + esc(where) + ', change' : 'Pin') + '" onclick="' + onclick + '">' +
+    (boatPinned ? BOAT_SVG_ + (job ? '<i class="bp-pinjob">' + JOB_SVG_ + '</i>' : '') : job ? JOB_SVG_ : PIN_SVG_) + '</button>';
 }
 // What a new note will be pinned to, beside its pin button.
 function pinTags_(boatPinned, jobId){
   const job = jobId ? taskName_(jobId) : '';
-  return boatPinned || job ? '<div class="bp-tags">' + (boatPinned ? '<span class="bp-tag boat">' + PIN_SVG_ + '<span>Boat</span></span>' : '') + (job ? '<span class="bp-tag">' + JOB_SVG_ + '<span>' + esc(job) + '</span></span>' : '') + '</div>' : '';
+  return boatPinned || job ? '<div class="bp-tags">' + (boatPinned ? '<span class="bp-tag boat">' + BOAT_SVG_ + '<span>Boat</span></span>' : '') + (job ? '<span class="bp-tag">' + JOB_SVG_ + '<span>' + esc(job) + '</span></span>' : '') + '</div>' : '';
 }
 let sbPin_ = null;   // { boatId, boat, jobId, onBoat, onJob } while the pin pop-up is open
 function sbClosePin_(){ const ov = document.getElementById('sbPinOverlay'); if (ov) ov.style.display = 'none'; sbPin_ = null; }
@@ -4155,7 +4163,7 @@ function sbRenderPin_(listJobs){
     ? row('', 'No job', '') +
       (jobs.open.length ? '<div class="jp-h">Open</div>' + jobs.open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
       (jobs.done.length ? '<div class="jp-h">Completed</div>' + jobs.done.map(t => row(t.taskId, t.name, t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '')).join('') : '')
-    : '<button class="pin-pick boat' + (p.boat ? ' on' : '') + '" onclick="sbPinBoat_()">' + PIN_SVG_ + '<span>' + (p.boat ? 'Unpin from boat' : 'Pin to boat') + '</span></button>' +
+    : '<button class="pin-pick boat' + (p.boat ? ' on' : '') + '" onclick="sbPinBoat_()">' + BOAT_SVG_ + '<span>' + (p.boat ? 'Unpin from boat' : 'Pin to boat') + '</span></button>' +
       '<button class="pin-pick' + (job ? ' on' : '') + '"' + (any ? '' : ' disabled') + ' onclick="sbRenderPin_(true)">' + JOB_SVG_ + '<span>' + (job ? 'Change job' : 'Pin to job') + '<small>' + (job ? esc(job) : any ? '' : 'No jobs on this boat') + '</small></span></button>';
   ov.innerHTML = '<div class="sbp pin-pop"><div class="sbp-head">' + (listJobs ? '<button class="bp-x pin-back" onclick="sbRenderPin_(false)" aria-label="Back">&#8249;</button>' : '') +
     '<div class="pin-title"><div class="sbp-title">' + (listJobs ? 'Pin to job' : 'Pin note') + '</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="sbClosePin_()" aria-label="Close">&times;</button></div>' +
@@ -4241,8 +4249,8 @@ renderBoatProfile = function(){
       '<button class="sb-add" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Task</button>' +
     '</div>' +
     '<div class="bp-cols">' +
-      '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
-        '<div class="bp-pad"><div class="bp-pad-top"></div><div class="bp-paper">' +
+      '<div>' +
+        '<div class="bp-pad"><div class="bp-pad-top">Notes · ' + notes.length + '</div><div class="bp-paper">' +
           (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
         '</div></div>' + composer + '</div>' +
       '<div><div class="bp-h">Parts</div>' +
