@@ -234,6 +234,11 @@
   .scan-btn{ width:56px; height:56px; border-radius:16px; border:2px solid var(--panel); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .result{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--white); text-align:left; width:100%; color:inherit; }
   .result.picked{ border:2px solid var(--brass); padding:16px; flex-direction:column; align-items:stretch; gap:16px; }
+  .in-stock{ margin-top:4px; font-size:13px; font-weight:600; color:#1f6b3a; }
+  .for-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 16px; border:1px solid var(--line); border-radius:14px; background:var(--white); color:var(--ink); font:inherit; font-size:16px; font-weight:600; text-align:left; }
+  .for-btn span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .for-btn b{ font-size:13px; font-weight:600; color:var(--panel); text-decoration:underline; }
+  .for-btn.empty{ border:2px dashed var(--panel); color:var(--panel); }
+  .result .btn.primary{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .btn.primary[onclick^="saveNewPart_"]{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .result-list{ display:flex; flex-direction:column; gap:8px; }
   .sheet.tall{ height:calc(100vh - 32px); height:calc(100dvh - 16px - env(safe-area-inset-top)); max-height:none; }
   .pt-wrap{ display:flex; flex-direction:column; gap:16px; }
@@ -855,7 +860,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612230830';
+const BUILD_VERSION = '202612230900';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3292,7 +3297,55 @@ function partCatalog_(){
     if (!e.listPrice) e.listPrice = p.listPrice || '';
     if ((p.loggedAt || '') >= e.last){ e.last = p.loggedAt || ''; e.quantity = p.quantity; if (p.listPrice) e.listPrice = p.listPrice; }
   });
-  return Object.values(map).sort((a,b)=> b.last.localeCompare(a.last));
+  // Parts on the shelf that were never used on a boat can be picked too.
+  const list = Object.values(map), have = {};
+  list.forEach(e => { have[stockKey_(e)] = true; });
+  ((DATA && DATA.partsInventory) || []).forEach(i => {
+    if (Number(i.inStock) > 0 && i.partName && !have[i.partKey]) list.push({ key: partKey_(i), partName: i.partName, partNumber: String(i.partNumber || ''), supplier: i.supplier || '', count: 0, last: '', quantity: qtyStr_(1, i.unit || ''), listPrice: i.listPrice || '' });
+  });
+  return list.sort((a,b)=> b.last.localeCompare(a.last));
+}
+// The Sheet's own key for a part's shelf count (partKeyOf_ in Code.gs).
+function stockKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
+// "2 in stock, 1 held for Pump job", so they know what's on the shelf.
+function stockNote_(p){
+  const k = stockKey_(p), i = ((DATA && DATA.partsInventory) || []).find(x => x.partKey === k), n = Number(i && i.inStock) || 0;
+  if (!(n > 0)) return '';
+  const held = (DATA.partOrders || []).filter(o => o.status === 'held' && stockKey_(o) === k && !releasedParts_[o.orderId] && findTaskById(o.taskId));
+  const h = Math.min(n, held.reduce((m, o) => m + (Number(o.quantity) || 1), 0)), jobs = Array.from(new Set(held.map(o => findTaskById(o.taskId).name)));
+  return '<div class="in-stock">' + esc(qtyStr_(n, i.unit || '')) + ' in stock' + (h ? ', ' + h + ' held for ' + esc(jobs.join(', ')) : '') + '</div>';
+}
+// ---- which job a part being added is for ----
+// The job being finished or timed is filled in. Otherwise it's asked, for every part.
+function partJobs_(boatId){ return (DATA.tasks || []).filter(t => t.boatId === boatId && t.status !== 'done' && !isMoveTask_(t)); }
+function partFor_(){
+  const s = currentSheet_ || {}, boatId = currentProfileBoatId;
+  if (s.forJob !== undefined) return { set: true, task: s.forJob ? findTaskById(s.forJob) || null : null };
+  const ret = s.ret ? findTaskById(s.ret) : null, t = ret && ret.boatId === boatId ? ret : linkTaskForBoat_(boatId);
+  if (t && !isMoveTask_(t)) return { set: true, task: t };
+  return { set: !partJobs_(boatId).length, task: null };
+}
+function partForHtml_(){
+  if (!partJobs_(currentProfileBoatId).length) return '';
+  const f = partFor_();
+  return '<button class="for-btn' + (f.set ? '' : ' empty') + '" onclick="pickPartFor_()"><span>' + (!f.set ? 'What is it for?' : f.task ? esc(f.task.name) : 'No job, just this boat') + '</span>' + (f.set ? '<b>Change</b>' : '') + '</button>';
+}
+function partAddLabel_(){ const f = partFor_(); return !f.set ? 'Add to job' : f.task ? 'Add to ' + esc(f.task.name) : 'Add to boat'; }
+function pickPartFor_(){ currentSheet_.pending = null; currentSheet_.pickFor = true; renderSheet_(); sheetEl_.scrollTop = 0; }
+function partForBack_(){ currentSheet_.pickFor = false; currentSheet_.pending = null; renderSheet_(); }
+function partForPickerHtml_(){
+  const f = partFor_(), cur = f.set ? (f.task ? f.task.taskId : '') : null;
+  const row = (id, name, sub) => '<button class="done-row" aria-pressed="'+(id === cur)+'" onclick="setPartFor_('+jsArg(id)+')"><span class="check">'+(id === cur ? ic_(I_.check, 18, 2.5) : '<span style="display:inline-block;width:18px"></span>')+'</span>' +
+    '<span class="grow">'+esc(name)+'</span><span class="date">'+sub+'</span></button>';
+  const e = currentSheet_.pending || (currentSheet_.view === 'new' ? currentSheet_.draft : partCatalog_().find(x => x.key === currentSheet_.picked)) || {};
+  return sheetHead_('What is it for?', { back: 'partForBack_()' }) + '<div>' + (e.partName ? '<div class="sub" style="font-size:15px;color:var(--muted);margin-bottom:8px">'+esc(e.partName)+'</div>' : '') +
+    partJobs_(currentProfileBoatId).map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') +
+    row('', 'No job, just this boat', '') + '</div>';
+}
+// Picked after tapping Add: go ahead and add it.
+function setPartFor_(taskId){
+  const s = currentSheet_, go = s.pending; s.forJob = taskId; s.pickFor = false; s.pending = null;
+  if (go) logPart_(go); else renderSheet_();
 }
 function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
 function partsSheetHtml_(){
@@ -3301,6 +3354,7 @@ function partsSheetHtml_(){
   // swap in under it, so one tap opens the keyboard (re-drawing the sheet
   // on focus used to swallow the first tap on iPhones).
   if (s.view === 'search'){ s.view = 'main'; s.searching = true; }
+  if (s.pickFor) return partForPickerHtml_();
   if (s.view === 'new') return partsNewHtml_();
   if (s.jobFor) return partJobPickerHtml_();
   const boatId = currentProfileBoatId;
@@ -3382,7 +3436,7 @@ function partResultsTouch_(){ const i = document.getElementById('partSearch'); i
 function partsSearchBar_(active){
   const q = currentSheet_.query || '';
   return '<div class="search-field"><label class="box'+(active ? ' active' : '')+'">'+ic_(I_.search, 20) +
-      '<input type="search" id="partSearch" placeholder="Search parts" value="'+esc(q)+'" autocomplete="off" '+(active ? 'data-autofocus ' : '')+'oninput="partSearchInput_(this.value)" onfocus="partSearchFocus_()"></label>' +
+      '<input type="search" id="partSearch" placeholder="Search parts" value="'+esc(q)+'" autocomplete="off" '+(active && !currentSheet_.picked ? 'data-autofocus ' : '')+'oninput="partSearchInput_(this.value)" onfocus="partSearchFocus_()"></label>' +
     '<button class="scan-btn" aria-label="Scan barcode" onclick="startScan_()">'+ic_(I_.scan, 24)+'</button></div>';
 }
 function partSearchFocus_(){
@@ -3444,7 +3498,9 @@ async function removePart_(partId){
 function logPart_(fields){
   requireUser(() => {
     const boatId = currentProfileBoatId;
-    const linkTask = linkTaskForBoat_(boatId);
+    const f = partFor_();
+    if (!f.set){ currentSheet_.pending = fields; currentSheet_.pickFor = true; renderSheet_(); sheetEl_.scrollTop = 0; return; }
+    const linkTask = f.task;
     const taskId = linkTask ? linkTask.taskId : '';
     const tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
     const body = { boatId, taskId, partName: fields.partName, partNumber: fields.partNumber || '', supplier: fields.supplier || '', quantity: fields.quantity || '1', listPrice: fields.listPrice || '', employee: currentUser || '' };
@@ -3473,17 +3529,16 @@ function partResultsHtml_(){
     ? cat.filter(e => { const hay = (e.partName + ' ' + e.partNumber + ' ' + e.supplier).toLowerCase(); return terms.every(t => hay.indexOf(t) !== -1); })
     : cat;
   const shown = hits.slice(0, 20);
-  const linkTask = linkTaskForBoat_(currentProfileBoatId);
-  const used = e => (e.count === 1 ? 'Used once' : 'Used ' + e.count + ' times') + (e.last ? ' · last ' + fmtDay(e.last) : '');
+  const used = e => !e.count ? 'Not used yet' : (e.count === 1 ? 'Used once' : 'Used ' + e.count + ' times') + (e.last ? ' · last ' + fmtDay(e.last) : '');
   let html = shown.map(e => {
     if (s.picked === e.key){
       const d = s.draft;
-      return '<div class="result picked"><div><div class="name" style="font-weight:600;color:var(--ink)">'+esc(e.partName)+'</div><div class="sub" style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div></div>' +
-        draftQtyHtml_(d) +
-        '<button class="btn primary" style="height:56px" onclick="addPicked_()">'+(linkTask ? ic_(I_.clock, 18, 2.25) + 'Add to ' + esc(linkTask.name) : 'Add to boat')+'</button></div>';
+      return '<div class="result picked"><div><div class="name" style="font-weight:600;color:var(--ink)">'+esc(e.partName)+'</div><div class="sub" style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div>'+stockNote_(e)+'</div>' +
+        partForHtml_() + draftQtyHtml_(d) +
+        '<button class="btn primary" style="height:56px" onclick="addPicked_()">'+partAddLabel_()+'</button></div>';
     }
     return '<button class="result" onclick="pickPart_('+jsArg(e.key)+')"><div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--ink)">'+esc(e.partName)+'</div>' +
-      '<div style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div></div><span style="color:var(--panel)">'+ic_(I_.plus, 20, 2.5)+'</span></button>';
+      '<div style="font-size:13px;color:var(--muted);margin-top:4px">'+[partSub_(e), esc(used(e))].filter(Boolean).join(' · ')+'</div>'+stockNote_(e)+'</div><span style="color:var(--panel)">'+ic_(I_.plus, 20, 2.5)+'</span></button>';
   }).join('');
   if (!shown.length && terms.length) html += '<div class="empty">No parts match "'+esc(s.query.trim())+'".</div>';
   return html;
@@ -3550,10 +3605,11 @@ function partsNewHtml_(){
       sups.map(s => '<button class="chip'+(d.supplier === s ? ' on' : '')+'" onclick="currentSheet_.draft.supplier='+jsArg(s)+';renderSheet_()">'+esc(s)+'</button>').join('') +
       '<button class="chip'+(isOther ? ' on' : '')+'" onclick="currentSheet_.draft.supplier=\'__other\';renderSheet_()">Other</button></div>' +
       (isOther ? '<input class="input" id="npOther" value="'+esc(d.otherSupplier)+'" placeholder="Supplier name" data-autofocus oninput="currentSheet_.draft.otherSupplier=this.value">' : '') + '</div>' +
+    (partJobs_(currentProfileBoatId).length ? '<div class="field"><span class="label">Job</span>'+partForHtml_()+'</div>' : '') +
     '<div class="field"><span class="label">Quantity</span>'+draftQtyHtml_(d)+'</div>' +
     '<div class="field"><span class="label">Price each (optional)</span><input class="input" id="npPrice" inputmode="decimal" value="'+esc(d.listPrice)+'" placeholder="$" oninput="currentSheet_.draft.listPrice=this.value"></div>' +
     '<div class="btn-grid" style="grid-template-columns:1fr 2fr"><button class="btn secondary" onclick="currentSheet_.view=\'main\';renderSheet_()">Cancel</button>' +
-      '<button class="btn primary" onclick="saveNewPart_()">Add part</button></div>';
+      '<button class="btn primary" onclick="saveNewPart_()">'+partAddLabel_()+'</button></div>';
 }
 function saveNewPart_(){
   const d = currentSheet_.draft;
