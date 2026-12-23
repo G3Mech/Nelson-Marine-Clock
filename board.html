@@ -506,9 +506,8 @@
   .pt-unit{ min-height:48px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:16px; padding:0 10px; }
   .pt-tools{ display:flex; gap:12px; align-items:flex-start; } .pt-tools .pt-search{ flex:1; min-width:0; }
   .pt-newbtn{ min-height:60px; padding:0 20px; border:0; border-radius:14px; background:var(--navy); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; white-space:nowrap; }
-  #ptSend{ position:sticky; bottom:calc(-28px + env(safe-area-inset-bottom, 0px)); z-index:5; } /* sits 12px up: the page has 40px of padding below */
-  .pc #ptSend{ bottom:12px; }
-  .pt-send{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:16px 0 0; padding:12px 16px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 -4px 20px rgba(11,26,43,.12); font-size:16px; font-weight:600; }
+  #ptSend{ position:sticky; top:var(--pt-top, 57px); z-index:5; } /* above the list, and stays under the tabs while it scrolls */
+  .pt-send{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 10px; padding:12px 16px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 4px 16px rgba(11,26,43,.16); font-size:16px; font-weight:600; }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
   .pt-note{ padding:16px; border:1px solid var(--brass); border-radius:14px; background:var(--brass-tint); color:var(--brass-ink); font-size:16px; }
@@ -626,7 +625,7 @@
     body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row .pt-badge.noprice{ max-width:none; } body.parts-pc .pt-row small{ font-size:13px; }
     body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
     body.parts-pc .pt-for{ flex-wrap:nowrap; gap:8px; padding:8px 12px; } body.parts-pc .pt-for .sbp-step button{ width:38px; } body.parts-pc .pt-for .sbp-step span{ min-width:28px; } body.parts-pc .pt-jobbtn{ flex:1 1 0; min-height:44px; font-size:15px; }
-    body.parts-pc .pt-send{ padding:8px 12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
+    body.parts-pc .pt-send{ padding:6px 6px 6px 14px; margin-bottom:6px; border-radius:12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
     body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
     body.parts-pc .od-b{ height:36px; } body.parts-pc .od-b.x{ width:36px; } body.parts-pc .od-row .od-in, body.parts-pc .od-link input{ height:36px; }
     body.parts-pc .od-row{ gap:6px 8px; padding:8px 12px; }
@@ -1237,7 +1236,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230530';
+const BUILD_VERSION = '202612230600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4504,7 +4503,7 @@ function ptRender(){
   const v = document.getElementById('partsView');
   if (!v.dataset.pt){
     v.dataset.pt = '1';
-    const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
+    const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptSend"></div><div id="ptCat"></div></div>';
     const head = '<h2 class="pt-listhead" id="ptListHead"></h2>'; // only while the parts found above are showing
     // One tab at a time (ptTab): what to order, what is ordered, and every part.
     v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + head + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + head + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
@@ -4564,6 +4563,7 @@ function ptToggle(key){
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
 function ptRenderSend(){
   const n = Object.keys(PT.sel).length;
+  document.getElementById('partsView').style.setProperty('--pt-top', document.querySelector('.pt-top').offsetHeight + 'px');
   document.getElementById('ptSend').innerHTML = n ? '<div class="pt-send"><span>' + n + (n === 1 ? ' part' : ' parts') + ' selected</span><button onclick="ptSendPicked()">' + (PARTS_PC_ ? 'Add ' + (n > 1 ? n + ' ' : '') + 'to order' : 'Send ' + (n > 1 ? n + ' ' : '') + 'to PC') + '</button></div>' : '';
 }
 function ptSendPicked(){
