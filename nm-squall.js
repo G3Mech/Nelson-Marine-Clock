@@ -1,4 +1,4 @@
-/* Squall watch, shared by Office (admin.html) and Shop (board.html). Checks the
+/* Squall watch, shared by Office (admin.html), Shop (board.html) and Mobile's Tide & wind page. Checks the
  * National Weather Service every 2 minutes while the page is open; a squall-type
  * warning puts red caution tape across the top of the page and plays a soft siren.
  * Straight from the browser: no Code.gs, no key. Styles are in nm-squall.css.
@@ -112,6 +112,12 @@
   ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(e){
     if (sirenDue && !(e.target.closest && e.target.closest('.sq-hide'))) siren();
   }, true); });
+  // A page marked data-squall="page" (Mobile) shows the tape only while Tide & wind is on screen.
+  function quiet(){
+    if (document.body.getAttribute('data-squall') !== 'page') return false;
+    var p = document.getElementById('panel-tides');
+    return !p || !p.classList.contains('show');
+  }
   function renderSquall(){
     var bar = document.getElementById('squallBar');
     if (!bar){
@@ -120,7 +126,7 @@
       document.body.insertBefore(bar, document.body.firstChild);
     }
     var hot = (testAlert ? [testAlert] : []).concat(Array.isArray(alerts) ? alerts : []).filter(function(a){
-      return isSquall(a) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
+      return !quiet() && isSquall(a) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
     });
     var fresh = hot.filter(function(a){ return !sounded[a.id]; });
     fresh.forEach(function(a){ sounded[a.id] = 1; });
@@ -174,10 +180,10 @@
   }
 
   window.nmSquall = { SPOT: SPOT, NWS: NWS, h: h, fmt: fmt, clock: clock, dayKey: dayKey, dayName: dayName, getJson: getJson,
-    isSquall: isSquall, title: title, when: when, check: check, test: testSquall,
+    isSquall: isSquall, title: title, when: when, check: check, test: testSquall, refresh: renderSquall,
     onOpen: null,      // set by a page that has somewhere to go when the tape is clicked
     onAlerts: null };  // told after each background check
-  function tick(){ check().then(function(a){ if (window.nmSquall.onAlerts) window.nmSquall.onAlerts(a); }); }
+  function tick(){ if (quiet()) return; check().then(function(a){ if (window.nmSquall.onAlerts) window.nmSquall.onAlerts(a); }); }
   function start(){
     tick();
     setInterval(tick, 2 * 60000);

@@ -370,7 +370,8 @@
     render();
   }
 
-  Q.onOpen = function(){
+  // Mobile's tape only shows on this page already, so there is nowhere to go from it.
+  if (document.body.getAttribute('data-squall') !== 'page') Q.onOpen = function(){
     var boat = document.getElementById('profileView');   // Shop's boat page covers the tabs
     if (boat && boat.style.display !== 'none') window.closeBoatProfile();
     window.showTab('tides');
