@@ -11,6 +11,11 @@
   var LAND = { lat: 39.9425, lon: -74.147 };                 // Island Heights, on land (see loadAlerts)
   // Sudden-wind warnings: shown across the top of every Office screen.
   var SQUALL = /^(Special Marine|Severe Thunderstorm|Tornado|Extreme Wind|Snow Squall) Warning$/;
+  // Storms short of "severe" get no warning on land, only a Special Weather Statement.
+  function isSquall(a){
+    var text = a.description || '';
+    return SQUALL.test(a.event) || (a.event === 'Special Weather Statement' && /thunderstorm|squall/i.test(text) && /wind|gust/i.test(text));
+  }
   var NOAA_ST = { id: '8533051', name: 'Toms River', lat: 39.95, lon: -74.1983 };
   var TW_GAUGES = [                                          // first one reporting wins
     { id: 'USGS-01408748', name: 'Barnegat Bay at Seaside Heights' },
@@ -173,7 +178,7 @@
         out.push(Object.assign({}, f.properties, { id: f.id, ocean: i === 1 && !f.geometry }));
       });
     });
-    var rank = function(a){ return SQUALL.test(a.event) ? 0 : a.ocean ? 2 : 1; };
+    var rank = function(a){ return isSquall(a) ? 0 : a.ocean ? 2 : 1; };
     return out.sort(function(a, b){ return rank(a) - rank(b) || Date.parse(a.onset) - Date.parse(b.onset); });
   }
 
@@ -304,6 +309,7 @@
     } else out += missing('Strongest wind, next 24 hours', S.fc);
     el('twTiles').innerHTML = out;
   }
+  function title(a){ return a.event === 'Special Weather Statement' && isSquall(a) ? 'Strong storm nearby' : a.event; }
   function when(a){
     var from = Date.parse(a.onset || a.effective), to = Date.parse(a.ends || a.expires);
     var at = function(t){ return dayName(t).replace(/^To/, 'to') + ' ' + clock(t); };
@@ -314,7 +320,7 @@
   function renderAlerts(){
     var list = ok(S.alerts) ? S.alerts : [];
     el('twAlerts').innerHTML = (S.alerts && S.alerts.error ? '<div class="tw-alert"><span aria-hidden="true">⚠</span><div>Could not check for weather alerts. Try Refresh.</div></div>' : '') + list.map(function(a){
-      return '<div class="tw-alert' + (SQUALL.test(a.event) ? ' urgent' : '') + '"><span aria-hidden="true">⚠</span><div><b>' + h(a.event) + '</b> <span class="tw-src">' +
+      return '<div class="tw-alert' + (isSquall(a) ? ' urgent' : '') + '"><span aria-hidden="true">⚠</span><div><b>' + h(title(a)) + '</b> <span class="tw-src">' +
         (a.ocean ? 'Ocean, not the river or bay' : 'Island Heights area') + '</span></div><div class="tw-when">' + h(when(a)) + '</div></div>';
     }).join('');
   }
@@ -403,7 +409,7 @@
     var bar = el('squallBar');
     if (!bar) return;
     var hot = ok(S.alerts) ? S.alerts.filter(function(a){
-      return SQUALL.test(a.event) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
+      return isSquall(a) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
     }) : [];
     // Redraw only when the warnings change, so the tape doesn't jump back every check.
     var sig = hot.map(function(a){ return a.id + '|' + when(a); }).join();
@@ -414,9 +420,9 @@
     if (!hot.length){ bar.innerHTML = ''; return; }
     var icon = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 23 20.5H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v6M12 16.4v1.8" stroke="currentColor" stroke-width="2.2"/></svg>';
     var once = hot.map(function(a){
-      return '<span class="sq-item">' + icon + '<b>CAUTION</b></span><span class="sq-item">' + h(a.event) + '</span><span class="sq-item sq-when">' + h(when(a)) + '</span>';
+      return '<span class="sq-item">' + icon + '<b>CAUTION</b></span><span class="sq-item">' + h(title(a)) + '</span><span class="sq-item sq-when">' + h(when(a)) + '</span>';
     }).join('');
-    bar.innerHTML = '<span class="sq-read">' + h(hot.map(function(a){ return 'Caution. ' + a.event + '. ' + when(a); }).join('. ')) + '</span>' +
+    bar.innerHTML = '<span class="sq-read">' + h(hot.map(function(a){ return 'Caution. ' + title(a) + '. ' + when(a); }).join('. ')) + '</span>' +
       '<div class="sq-tape" title="Open Tide &amp; wind"><div class="sq-track" aria-hidden="true"><div class="sq-half">' + once + '</div></div></div>' +
       '<button class="sq-hide" type="button">Hide</button>';
     // Fill the width with whole copies, then double it: sliding by one half loops with no seam.
