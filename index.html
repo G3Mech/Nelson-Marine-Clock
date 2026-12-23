@@ -274,6 +274,18 @@
   .job-pick .nm{ flex:1; min-width:0; font-size:18px; line-height:24px; font-weight:600; overflow-wrap:anywhere; } .job-pick svg{ flex-shrink:0; }
   .job-pick .tag{ flex-shrink:0; padding:4px 12px; border-radius:999px; background:var(--soft); color:var(--muted); font-size:13px; font-weight:600; } .job-pick .tag.run{ background:var(--blue-tint); color:var(--blue); }
   .job-pick.nojob{ border:1px solid var(--line); color:var(--muted); } .job-pick.on{ border:2px solid var(--brass); background:#fbf3e1; color:var(--ink); } .job-pick:active{ background:var(--blue-tint); }
+  /* Use Parts on Shop's Parts tab: just the pop-up, filling its frame. */
+  .in-shop{ background:var(--white); }
+  .in-shop > .app, .in-shop > .dock, .in-shop > .menu, .in-shop .grab, .in-shop .sheet-head .round[aria-label="Close"], .in-shop .sheet-head.sw{ display:none !important; } /* Shop's Parts tab names the boat and has its own Order tab */
+  .in-shop #sheetOverlay{ display:block; background:none; }
+  .in-shop #sheetOverlay .sheet{ max-width:none; height:100%; max-height:none; border-radius:0; box-shadow:none; padding-left:16px; padding-right:16px; scrollbar-width:thin; }
+  .in-shop .sheet-head{ cursor:default; touch-action:auto; }
+  .in-shop .pt-top{ margin:-12px -16px 0; padding:12px 16px 8px; }
+  .in-shop #sheet{ gap:12px; } .in-shop .pt-wrap{ gap:12px; } .in-shop .pt-main{ gap:16px; }
+  .in-shop .pt-top .search-field .box{ height:48px; } .in-shop .pt-top .scan-btn{ width:48px; height:48px; } .in-shop .pt-new, .in-shop .pt-cancel{ height:44px; }
+  @media (max-width:400px){
+    .in-shop .list-row{ flex-wrap:wrap; gap:4px 12px; } .in-shop .list-row .grow{ flex:1 1 100%; } .in-shop .list-row .x-btn{ margin-left:auto; }
+  }
   .result-list{ display:flex; flex-direction:column; gap:8px; }
   .sheet.tall{ height:calc(100vh - 32px); height:calc(100dvh - 16px - env(safe-area-inset-top)); max-height:none; }
   .pt-wrap{ display:flex; flex-direction:column; gap:16px; }
@@ -826,6 +838,7 @@ function getCrewKey(){ try{ return localStorage.getItem(CREW_KEY_STORAGE) || '';
 function saveCrewKey_(k){ try{ if (k) localStorage.setItem(CREW_KEY_STORAGE, k); else localStorage.removeItem(CREW_KEY_STORAGE); } catch(e){} }
 function crewUrl_(action){ return WEBAPP_URL + '?action=' + encodeURIComponent(action) + '&key=' + encodeURIComponent(getCrewKey()); }
 function crewKeyRejected_(){
+  if (IN_SHOP_){ window.parent.crewKeyRejected_(); return; }
   const hadKey = !!getCrewKey();
   saveCrewKey_('');
   showCrewLogin_(hadKey);
@@ -890,7 +903,11 @@ function showCrewLogin_(wasRejected){
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch (_) {}
 function setSbh_(){ const s = document.querySelector('.statusbar'); if (s) document.documentElement.style.setProperty('--sbh', s.offsetHeight + 'px'); }
 window.addEventListener('load', setSbh_); window.addEventListener('resize', setSbh_); setTimeout(setSbh_, 300);
-if (!getCrewKey()) showCrewLogin_(false);
+// Shop's boat page shows this page's Parts pop-up as its parts list (board.html,
+// partsFrameTell_), so the two are always the same. See "Parts inside Shop" below.
+const IN_SHOP_ = window.parent !== window && new URLSearchParams(location.search).has('inshop');
+if (IN_SHOP_) document.body.classList.add('in-shop');
+else if (!getCrewKey()) showCrewLogin_(false);
 // BUILD_VERSION is stamped by hand each time this file is shipped -- must
 // match version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists: a phone "pinned to home screen" on Android
@@ -903,7 +920,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612243100';
+const BUILD_VERSION = '202612244300';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -912,7 +929,7 @@ const BUILD_VERSION = '202612243100';
 // shared with the old index.html before it was retired; Shop Mode
 // (board.html) has always used its own separate set.
 const STORAGE_KEY = 'nelsonMarineClockState_v2';
-const QUEUE_KEY = 'nelsonMarineClockQueue_v1';
+const QUEUE_KEY = IN_SHOP_ ? 'nelsonMarineShopPartsQueue_v1' : 'nelsonMarineClockQueue_v1';
 const CACHE_KEY = 'nelsonMarineClockDataCache_v1';
 
 // NFC tags are attached to the boats themselves (not the slips), so the
@@ -1080,6 +1097,7 @@ function saveCurrentUser(name){
 // doesn't fit, keep a slim copy without the history tabs, so boats, slips
 // and open tasks still open with no signal.
 function cacheData(){
+  if (IN_SHOP_) return; // Shop keeps its own copy
   try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); netLog_.cache = 'full'; return; } catch(e){}
   try{
     const slim = Object.assign({}, DATA, { entries: [], completedTasks: [], slimCache: true });
@@ -1245,7 +1263,7 @@ async function flushQueue(){
 // to tap something else. 30s is deliberately slower than the 15s data
 // refresh -- this is a fallback path for an uncommon case, not the
 // primary sync mechanism.
-function sendWaiting_(){ flushQueue(); flushMoves_(); }
+function sendWaiting_(){ flushQueue(); if (!IN_SHOP_) flushMoves_(); }
 setInterval(sendWaiting_, 30000);
 // Surfaces a DEFINITELY-rejected action (Drive storage full, a
 // permission error, any other genuine server-side rejection -- as
@@ -1367,6 +1385,7 @@ setInterval(staleOverrideWatchdog, 10000);
 // cache.
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
 async function checkForStaleBuild_(){
+  if (IN_SHOP_) return;
   try{
     const res = await fetch(BUILD_CHECK_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return; // GitHub hiccup -- say nothing, try again next interval rather than false-alarming
@@ -1616,6 +1635,7 @@ function applyQueuedClocks_(d){
 
 let refreshing_ = null;
 function refreshData(){
+  if (IN_SHOP_){ window.parent.partsFrameChanged_(); return Promise.resolve(); } // Shop asks, then hands it over
   // One refresh at a time. The server can take several seconds to answer; piling a
   // new request on top every 5 s just makes every one of them slower.
   if (refreshing_) return refreshing_;
@@ -2244,6 +2264,7 @@ function clockOutLocal_(t, done){
 // The task new photos/parts should link to on the open boat: your own
 // running task if it's on this boat.
 function linkTaskForBoat_(boatId){
+  if (IN_SHOP_){ const on = partJobs_(boatId).filter(t => t.status === 'active'); return on.find(isMine_) || on[0] || null; } // whoever is on it
   const mine = myRunningTask_();
   return mine && mine.boatId === boatId ? mine : null;
 }
@@ -2422,6 +2443,7 @@ function showSheet_(kind, state){
   sheetEl_.scrollTop = 0;
 }
 function closeSheet_(){
+  if (IN_SHOP_){ openParts(); return; } // always open there
   const was = sheetOverlay_.classList.contains('show');
   currentSheet_ = null;
   scanCamera_();
@@ -2437,7 +2459,7 @@ sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_)
 [sheetEl_, orderEl_].forEach(sheetEl_ => {
   let y0 = null, dy = 0, pid = null, lastY = 0, lastT = 0, vel = 0;
   sheetEl_.addEventListener('pointerdown', e => {
-    if (!e.target.closest('.grab, .sheet-head') || e.target.closest('button')) return;
+    if (IN_SHOP_ || !e.target.closest('.grab, .sheet-head') || e.target.closest('button')) return;
     y0 = e.clientY; dy = 0; pid = e.pointerId; lastY = e.clientY; lastT = e.timeStamp; vel = 0; sheetEl_.style.transition = 'none';
     try { sheetEl_.setPointerCapture(pid); } catch (_) {}
   });
@@ -3457,6 +3479,7 @@ function partsMode_(order){
   if (!order) refreshData();
 }
 function partsFrameData_(){ return DATA; } // Order Parts starts from this
+function partsFrameUser_(){ return currentUser || ''; }
 function orderFrame_(){
   let f = document.getElementById('orderFrame');
   if (!f){
@@ -3481,6 +3504,7 @@ function orderShow_(on){
 // Something ordered with no signal, and the page closed before it sent: load Order
 // Parts in the background to send it.
 function orderCatchUp_(){
+  if (IN_SHOP_) return; // Shop sends its own
   try{ if (JSON.parse(localStorage.getItem('nelsonMarineBoardQueue_v1') || '[]').length) orderFrame_(); } catch(e){}
 }
 function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
@@ -3607,6 +3631,7 @@ function bumpPart_(partId, delta){
   const n = Math.max(1, q.n + delta);
   if (n === q.n) return;
   p.quantity = qtyStr_(n, q.unit);
+  if (IN_SHOP_) shopSavedAt_ = Date.now() + 1500; // sent once they stop tapping
   renderSheet_();
   if (String(partId).indexOf('temp_') === 0){
     // Not sent yet: change the queued add instead of sending an update.
@@ -3636,14 +3661,14 @@ async function removePart_(partId){
   catch(err){ DATA.parts.push(p); renderSheet_(); renderBoatProfile(); say_('Could not remove that part: ' + (err && err.message ? err.message : err)); }
 }
 function logPart_(fields){
-  requireUser(() => {
+  (IN_SHOP_ ? go => go() : requireUser)(() => {
     const boatId = currentProfileBoatId;
     const f = partFor_();
     if (!f.set){ currentSheet_.pending = fields; currentSheet_.pickFor = true; renderSheet_(); sheetEl_.scrollTop = 0; return; }
     const linkTask = f.task;
     const taskId = linkTask ? linkTask.taskId : '';
     const tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
-    const body = { boatId, taskId, partName: fields.partName, partNumber: fields.partNumber || '', supplier: fields.supplier || '', quantity: fields.quantity || '1', listPrice: fields.listPrice || '', employee: currentUser || '' };
+    const body = { boatId, taskId, partName: fields.partName, partNumber: fields.partNumber || '', supplier: fields.supplier || '', quantity: fields.quantity || '1', listPrice: fields.listPrice || '', employee: IN_SHOP_ ? shopWho_(linkTask) : currentUser || '' };
     const code = String(fields.barcode || (currentSheet_ && currentSheet_.barcode) || '').split(',')[0];
     if (code) body.barcode = code;
     DATA.parts = DATA.parts || [];
@@ -4138,6 +4163,41 @@ postToSheet = async function(action, body){
   return result;
 };
 
+// ======================= Parts inside Shop =======================
+// Shop hands over its data on every refresh and says which boat is open; nothing
+// is fetched from here. Parts changed here win until Shop's data can know about them.
+let shopSavedAt_ = 0, shopBusy_ = 0;
+if (IN_SHOP_){
+  const post = postToSheet;
+  postToSheet = async function(action, body){
+    shopBusy_++;
+    try{ return await post(action, body); }
+    finally{ shopBusy_--; shopSavedAt_ = Math.max(shopSavedAt_, Date.now()); window.parent.partsFrameChanged_(); }
+  };
+}
+// A part goes down as used by whoever is timing that job, if it's just one person.
+function shopWho_(t){
+  const on = t && t.status === 'active' ? String(t.activeEmployee || '').split(',').map(x => x.trim()).filter(Boolean) : [];
+  return on.length === 1 ? on[0] : currentUser || '';
+}
+function shopShow_(boatId, data, askedAt, who, online){
+  const d = JSON.parse(JSON.stringify(data)), other = boatId !== currentProfileBoatId;
+  d.tasks = (d.tasks || []).filter(t => String(t.taskId).indexOf('temp_') !== 0); // no real id yet: a part can't go on it
+  if (DATA && (shopBusy_ || loadQueue().length || askedAt <= shopSavedAt_)){
+    const mine = p => p.boatId === currentProfileBoatId;
+    d.parts = (d.parts || []).filter(p => !mine(p)).concat((DATA.parts || []).filter(mine));
+  }
+  applyQueuedParts_(d);
+  DATA = d; currentUser = who || null; currentProfileBoatId = boatId;
+  const back = online && !isOnline; isOnline = online;
+  if (back) sendWaiting_();
+  const s = currentSheet_;
+  if (other || !s){ sheetOverlay_.classList.add('show'); if (askDone_) askDone_(false); openParts(); return; }
+  // Not while they're in the middle of something.
+  if (s.view !== 'main' || s.searching || s.pickFor || s.jobFor) return;
+  const top = sheetEl_.scrollTop; renderSheet_(); sheetEl_.scrollTop = top;
+}
+
 // When a temp task id becomes real, carry it into queued part adds too.
 const reconcileTempTaskIdClassic_ = reconcileTempTaskId;
 reconcileTempTaskId = function(tempId, realId){
@@ -4303,6 +4363,7 @@ async function deleteTaskHandler(taskId){
 
 // ======================= boot =======================
 function boot(){
+  if (IN_SHOP_){ sendWaiting_(); return; } // Shop sends the data (shopShow_)
   if (window.NMB_DEMO) setInterval(() => { window.DATA_FOR_DEMO_ = DATA; }, 1000);
   if (window.NMB_DEMO) document.getElementById('betaTag').textContent = 'DEMO · not saved';
   loadSharedState();
