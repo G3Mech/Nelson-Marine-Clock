@@ -529,10 +529,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612245600">
-<script src="nm-squall.js?v=202612245600" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612245600">
-<script src="tide-wind.js?v=202612245600" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612251200">
+<script src="nm-squall.js?v=202612251200" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612251200">
+<script src="tide-wind.js?v=202612251200" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1455,7 +1455,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612245600';
+const BUILD_VERSION = '202612251200';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -4152,5 +4152,6 @@ let initialLoadPromise = startAdmin_();
 // awaits initialLoadPromise and would wait on itself forever.
 initialLoadPromise.then(() => { if (activeTab_() === 'qbimports') loadQBImportsTab(); });
 </script>
+<script src="nm-lights.js?v=202612251200" defer></script>
 </body>
 </html>
