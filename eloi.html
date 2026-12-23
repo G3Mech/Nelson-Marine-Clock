@@ -54,12 +54,19 @@
   .ex button{ min-height:44px; padding:0 16px; border-radius:999px; border:2px solid var(--line); background:#fff; color:var(--navy); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
   .ex button.on{ background:#f8ecd2; border-color:var(--brass); color:#2b1d00; }
   .ex button.main{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  /* inside Shop's Eloi tab, which has its own header */
+  .in-shop .top, .in-shop .build-stale-strip{ display:none !important; }
+  .in-shop .wrap{ max-width:1240px; }
   .build-stale-strip{ display:none; align-items:center; justify-content:space-between; gap:10px; background:var(--amber); color:#fff8ea; font-size:13px; padding:9px 14px; }
   .build-stale-strip.show{ display:flex; }
   .build-stale-strip button{ background:#fff8ea; color:var(--amber); border:0; border-radius:14px; padding:6px 14px; font-weight:800; cursor:pointer; }
 </style>
 </head>
 <body>
+<script>
+const IN_SHOP_ = window.parent !== window && new URLSearchParams(location.search).has('inshop');
+if (IN_SHOP_) document.body.classList.add('in-shop');
+</script>
 <div class="build-stale-strip" id="buildStaleStrip">
   <span>A newer version of this page is available.</span>
   <button id="buildStaleReloadBtn">Reload Now</button>
@@ -80,7 +87,7 @@
 </main>
 
 <div class="menu-overlay" id="menuOverlay"></div>
-<script src="nm-menu.js?v=202612252000" data-current="eloi.html"></script>
+<script src="nm-menu.js?v=202612252100" data-current="eloi.html"></script>
 
 <script>
 /* ELOI (eloi.html): live readings from the Eloi box, each with a graph of the
@@ -106,6 +113,7 @@ function getCrewKey(){ try{ return localStorage.getItem(CREW_KEY_STORAGE) || '';
 function saveCrewKey_(k){ try{ if (k) localStorage.setItem(CREW_KEY_STORAGE, k); else localStorage.removeItem(CREW_KEY_STORAGE); } catch(e){} }
 function crewUrl_(action){ return WEBAPP_URL + '?action=' + encodeURIComponent(action) + '&key=' + encodeURIComponent(getCrewKey()); }
 function crewKeyRejected_(){
+  if (IN_SHOP_){ window.parent.crewKeyRejected_(); return; }
   const hadKey = !!getCrewKey();
   saveCrewKey_('');
   showCrewLogin_(hadKey);
@@ -154,11 +162,11 @@ function showCrewLogin_(wasRejected){
   ov.style.display = 'flex';
   setTimeout(() => { const i = document.getElementById('crewLoginInput'); if (i) i.focus(); }, 50);
 }
-if (!getCrewKey()) showCrewLogin_(false);
+if (!getCrewKey() && !IN_SHOP_) showCrewLogin_(false);   // Shop asks for it itself
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612252000';
+const BUILD_VERSION = '202612252100';
 
 // ======================= build-staleness check =======================
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
@@ -376,6 +384,6 @@ setInterval(poll_, POLL_MS);
 setInterval(render_, 1000);
 document.addEventListener('visibilitychange', poll_);
 </script>
-<script src="nm-lights.js?v=202612252000" defer></script>
+<script src="nm-lights.js?v=202612252100" defer></script>
 </body>
 </html>
