@@ -271,7 +271,8 @@
   function renderAlerts(){
     var list = ok(S.alerts) ? S.alerts.slice().sort(function(a, b){ return Date.parse(a.onset) - Date.parse(b.onset); }) : [];
     el('twAlerts').innerHTML = list.map(function(a){
-      return '<div class="tw-alert"><span aria-hidden="true">⚠</span><div><b>' + h(a.event) + '</b>' + (when(a) ? '<div>' + h(when(a)) + '</div>' : '') + '</div></div>';
+      return '<div class="tw-alert"><span aria-hidden="true">⚠</span><div><b>' + h(a.event) + '</b>' + (when(a) ? '<div>' + h(when(a)) + '</div>' : '') +
+        (a.areaDesc ? '<div class="tw-src">For: ' + h(a.areaDesc) + '</div>' : '') + '</div></div>';
     }).join('');
   }
   function renderCharts(){
