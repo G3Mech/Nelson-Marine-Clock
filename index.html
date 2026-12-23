@@ -265,12 +265,12 @@
   .in-shop > .app, .in-shop > .dock, .in-shop > .menu, .in-shop .grab, .in-shop .sheet-head .round[aria-label="Close"], .in-shop .sheet-head.sw::before{ display:none !important; }
   .in-shop #sheetOverlay{ display:block; background:none; }
   .in-shop #sheetOverlay .sheet{ max-width:none; height:100%; max-height:none; border-radius:0; box-shadow:none; padding-left:16px; padding-right:16px; scrollbar-width:thin; }
-  .in-shop #sheetOverlay #orderSheet{ padding:12px 0 0; }
   .in-shop .sheet-head{ cursor:default; touch-action:auto; }
   .in-shop #sheet .sheet-head.sw{ margin:-12px -16px 0; padding:8px 8px 0; }
-  .in-shop #orderHead{ padding:0 16px; } .in-shop #orderHead .sheet-head.sw{ margin:-12px -16px 0; padding:8px 8px 0; }
   .in-shop .parts-sw button{ min-height:52px; border-radius:12px 12px 0 0; }
   .in-shop .pt-top{ margin:-12px -16px 0; padding:12px 16px 8px; }
+  .in-shop #sheet{ gap:12px; } .in-shop .pt-wrap{ gap:12px; } .in-shop .pt-main{ gap:16px; }
+  .in-shop .pt-top .search-field .box{ height:48px; } .in-shop .pt-top .scan-btn{ width:48px; height:48px; } .in-shop .pt-new, .in-shop .pt-cancel{ height:44px; }
   @media (max-width:400px){
     .in-shop .parts-sw button{ font-size:15px; } .in-shop .parts-sw svg{ display:none; }
     .in-shop .list-row{ flex-wrap:wrap; gap:4px 12px; } .in-shop .list-row .grow{ flex:1 1 100%; } .in-shop .list-row .x-btn{ margin-left:auto; }
@@ -908,7 +908,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612243700';
+const BUILD_VERSION = '202612243800';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3458,6 +3458,7 @@ function partsHead_(order){
     { raw: true, back: s.ret ? 'openConfirmDone(' + jsArg(s.ret) + ')' : '' });
 }
 function partsMode_(order){
+  if (IN_SHOP_ && order){ window.parent.partsFrameOrder_(currentProfileBoatId); return; } // Shop has its own Parts tab
   if (!currentSheet_ || !!currentSheet_.order === order) return;
   currentSheet_.order = order; renderSheet_();
   if (!order) refreshData();
@@ -3470,7 +3471,7 @@ function orderFrame_(){
     orderEl_.innerHTML = '<div id="orderHead"></div><iframe id="orderFrame" title="Order parts"></iframe>';
     f = document.getElementById('orderFrame');
     f.addEventListener('load', orderTell_);
-    f.src = 'board.html?parts&inmobile' + (IN_SHOP_ ? '&inshop' : '') + '&v=' + BUILD_VERSION;
+    f.src = 'board.html?parts&inmobile&v=' + BUILD_VERSION;
   }
   return f;
 }
@@ -3488,7 +3489,8 @@ function orderShow_(on){
 // Something ordered with no signal, and the page closed before it sent: load Order
 // Parts in the background to send it.
 function orderCatchUp_(){
-  try{ if (JSON.parse(localStorage.getItem(IN_SHOP_ ? 'nelsonMarineShopOrderQueue_v1' : 'nelsonMarineBoardQueue_v1') || '[]').length) orderFrame_(); } catch(e){}
+  if (IN_SHOP_) return; // Shop sends its own
+  try{ if (JSON.parse(localStorage.getItem('nelsonMarineBoardQueue_v1') || '[]').length) orderFrame_(); } catch(e){}
 }
 function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
 function partsSheetHtml_(){
@@ -3961,11 +3963,9 @@ function shopShow_(boatId, data, askedAt, who, online){
   const s = currentSheet_;
   if (other || !s){ sheetOverlay_.classList.add('show'); if (askDone_) askDone_(false); openParts(); return; }
   // Not while they're in the middle of something.
-  if (s.order || s.view !== 'main' || s.searching || s.pickFor || s.jobFor) return;
+  if (s.view !== 'main' || s.searching || s.pickFor || s.jobFor) return;
   const top = sheetEl_.scrollTop; renderSheet_(); sheetEl_.scrollTop = top;
 }
-// The boat page was closed: Order Parts stops keeping itself up to date.
-function shopHide_(){ if (currentSheet_ && currentSheet_.order){ currentSheet_.order = false; renderSheet_(); } }
 
 // When a temp task id becomes real, carry it into queued part adds too.
 const reconcileTempTaskIdClassic_ = reconcileTempTaskId;

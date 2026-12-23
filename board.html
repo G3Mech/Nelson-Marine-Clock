@@ -854,6 +854,31 @@
   .bp-photos{ display:flex; gap:12px; flex-wrap:wrap; }
   .bp-photos img, .bp-photos .add{ width:84px; height:84px; border-radius:12px; object-fit:cover; cursor:pointer; background:#dde3ea; }
   .bp-photos .add{ border:2px dashed var(--blue); background:var(--tint); color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:600; }
+  #bpDone{ grid-column:1 / -1; }
+  /* On a computer or tablet the whole boat page fits the screen: only the lists scroll. */
+  @media (min-width:901px) and (min-height:600px){
+    #profileContent{ height:calc(100vh - 32px); height:calc(100dvh - 32px); overflow:hidden !important; grid-template-rows:auto minmax(0, 1fr); grid-template-columns:minmax(0, 1fr) minmax(0, 2.1fr) !important; padding:24px 32px !important; gap:20px 28px !important; }
+    #profileContent .bp-header{ margin:-24px -32px 0; padding-top:8px; padding-bottom:8px; }
+    #profileContent .bp-header .bp-x{ width:44px; height:44px; font-size:28px; }
+    .bp-left{ display:flex; flex-direction:column; min-height:0; }
+    .bp-left > *{ flex-shrink:0; }
+    #profileContent .bp-photo{ height:clamp(120px, 24vh, 260px); }
+    #profileContent .bp-name{ margin-top:12px; font-size:30px; line-height:1.2; }
+    #profileContent .bp-h{ margin:14px 0 6px; }
+    .bp-tasks{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+    #profileContent .bp-tasks .sb-row{ min-height:60px; }
+    #profileContent .bp-cols{ gap:12px 28px; min-height:0; align-content:stretch; grid-template-rows:minmax(0, 1fr) auto; }
+    .bp-panel{ height:auto; min-height:0; }
+    #bpPhotos, #bpDone{ grid-column:auto; border:0; padding:0; min-width:0; } #bpPhotos.wide{ grid-column:1 / -1; }
+    #bpPhotos .bp-h, #bpDone .bp-h{ margin-top:0; }
+    .bp-photos{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+    #profileContent .bp-photos img, #profileContent .bp-photos .add{ flex:none; width:104px; height:104px; box-sizing:border-box; }
+    .bp-donestrip{ gap:12px; padding:0; scrollbar-width:thin; }
+    #profileContent .bp-donestrip .bp-done{ position:relative; flex:0 0 min(320px, 100%); box-sizing:border-box; height:104px; padding:10px 14px; gap:2px; font-size:16px; border-radius:14px; }
+    .bp-donestrip .bp-done b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .bp-donestrip .bp-done small{ font-size:13px; } .bp-donestrip .bp-bar{ display:none; }
+    .bp-donestrip .bp-done > small{ max-width:calc(100% - 92px); overflow:hidden; text-overflow:ellipsis; }
+    #profileContent .bp-donestrip .bp-reopen{ position:absolute; right:12px; bottom:12px; width:auto; height:44px; margin:0; padding:0 14px; font-size:14px; } .bp-reopen .rt{ display:none; }
+  }
   .bp-composer textarea{ width:100%; min-height:72px; border:2px solid var(--brass); background:#fdf8ec; border-radius:12px; padding:10px; font:inherit; font-size:16px; box-sizing:border-box; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
 </style>
@@ -1308,7 +1333,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243700';
+const BUILD_VERSION = '202612243800';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1365,8 +1390,7 @@ let lastStatusChangeAt = 0;
 const SAME_USER_WINDOW_MS = 5000;
 
 const STORAGE_KEY = 'nelsonMarineBoardState_v1';
-// Order Parts opened inside Shop's own boat page keeps a separate list, so the two never send the same one.
-const QUEUE_KEY = IN_MOBILE_ && new URLSearchParams(location.search).has('inshop') ? 'nelsonMarineShopOrderQueue_v1' : 'nelsonMarineBoardQueue_v1';
+const QUEUE_KEY = 'nelsonMarineBoardQueue_v1';
 const CACHE_KEY = 'nelsonMarineBoardCache_v1';
 
 // ======================= sounds (same tones as the phone page) =======================
@@ -3138,6 +3162,7 @@ function renderSlipChartTab(){
   if (editMode) renderPierEditor(); else renderSlipChart();
 }
 function showTab(tabName){
+  if (!IN_MOBILE_) MOBILE_.boatId = ''; // set again when a boat page opens the Parts tab
   activeTab = tabName;
   document.getElementById('tabWorkOrdersBtn').classList.toggle('active', tabName === 'workorders');
   document.getElementById('tabSlipChartBtn').classList.toggle('active', tabName === 'slipchart');
@@ -4101,7 +4126,7 @@ openBoatProfile = function(boatId){
 closeBoatProfile = function(){
   currentProfileBoatId = null;
   document.getElementById('profileView').style.display = 'none';
-  render(); partsFrameTell_();
+  render();
 };
 function closeWho_(){ document.getElementById('whoamiOverlay').style.display = 'none'; pendingWhoamiAction = null; }
 document.getElementById('whoamiOverlay').addEventListener('click', e => { if (e.target.id === 'whoamiOverlay') closeWho_(); });
@@ -4221,7 +4246,7 @@ renderBoatProfile = function(){
     return '<div class="bp-done"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(t.name) + '</b><small>' + (t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + '</small></div>' +
       '<small>' + (isTimed_(t) ? 'Crew time ' + shortTime_(ms) + (est ? ' of ' + shortTime_(est) + ' estimate' : '') : 'Checked off') + '</small>' +
       (est ? '<div class="bp-bar"><i style="width:' + Math.min(100, Math.round(ms / est * 100)) + '%"></i></div>' : '') +
-      '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
+      '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen<span class="rt"> task</span></button></div>';
   }).join('');
   const noteCard = n => '<div class="bp-note" data-note="' + esc(n.noteId) + '"><div class="bp-nbody"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
     '<div class="bp-ntext">' + esc(n.text) + '</div>' + '</div>' +
@@ -4235,6 +4260,9 @@ renderBoatProfile = function(){
   // A refresh rebuilds this page: remember where the pad was scrolled and where they were typing.
   const oldPad = document.getElementById('bpPaper'), padTop = oldPad && oldPad.dataset.boat === String(boat.boatId) ? oldPad.scrollTop : 0;
   const oldTa = document.getElementById('sbNoteText'), typing = oldTa && document.activeElement === oldTa ? [oldTa.selectionStart, oldTa.selectionEnd] : null;
+  // These scroll on their own too: keep their place through a refresh.
+  const spots = { bpTasks: 'scrollTop', bpPhotoStrip: 'scrollLeft', bpDoneStrip: 'scrollLeft' }, at = {}, same = oldPad && oldPad.dataset.boat === String(boat.boatId);
+  if (same) Object.keys(spots).forEach(id => { const e = document.getElementById(id); if (e) at[id] = e[spots[id]]; });
   const put = (id, html) => { document.getElementById(id).innerHTML = html; };
   bpFrame_();
   put('bpLeft',
@@ -4243,17 +4271,19 @@ renderBoatProfile = function(){
       '<div class="sb-sub" style="font-size:15px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
       '<div style="font-size:15px">' + (cust ? esc(cust.name) : '') + '</div>' +
       '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (boat.currentWorkOrder ? '<span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span>' : '') + '</div>' +
-      '<div class="bp-h">Open tasks · ' + open.length + '</div>' + (taskRows || '<div class="sb-sub">Nothing open.</div>') +
+      '<div class="bp-h">Open tasks · ' + open.length + '</div><div class="bp-tasks" id="bpTasks">' + (taskRows || '<div class="sb-sub">Nothing open.</div>') + '</div>' +
       '<button class="sb-add" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Task</button>');
   put('bpNotes',
         '<div class="bp-pad"><div class="bp-pad-top"><span>Notes · ' + notes.length + '</span>' + (sbNoteDraft_ === null ? '<button class="bp-addnote" onclick="sbNewNote_()">+ Add note</button>' : '') + '</div>' + composer + '<div class="bp-paper" id="bpPaper" data-boat="' + esc(boat.boatId) + '">' +
           (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
         '</div></div>');
-  put('bpPhotos', '<div class="bp-h">Photos · ' + photos.length + '</div><div class="bp-photos">' +
-        photos.slice(-12).reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') +
-        '<div class="add" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add</div></div>');
-  put('bpDone', done.length ? '<div class="bp-h">Completed · ' + done.length + '</div><div class="bp-donestrip">' + doneRows + '</div>' : '');
+  put('bpPhotos', '<div class="bp-h">Photos · ' + photos.length + '</div><div class="bp-photos" id="bpPhotoStrip">' +
+        '<div class="add" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add</div>' +
+        photos.slice(-12).reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') + '</div>');
+  put('bpDone', done.length ? '<div class="bp-h">Completed · ' + done.length + '</div><div class="bp-donestrip" id="bpDoneStrip">' + doneRows + '</div>' : '');
   document.getElementById('bpDone').style.display = done.length ? '' : 'none';
+  document.getElementById('bpPhotos').classList.toggle('wide', !done.length);
+  Object.keys(at).forEach(id => { const e = document.getElementById(id); if (e) e[spots[id]] = at[id]; });
   const ta = document.getElementById('sbNoteText');
   if (ta){
     ta.addEventListener('input', () => { sbNoteDraft_ = ta.value; });
@@ -4271,8 +4301,7 @@ function bpFrame_(){
   document.getElementById('profileContent').innerHTML =
     '<div class="bp-header"><span class="bp-header-title">Boat Profile</span><button class="bp-x" onclick="closeBoatProfile()" aria-label="Close">&times;</button></div>' +
     '<div class="bp-left" id="bpLeft"></div>' +
-    '<div class="bp-cols"><div class="bp-panel" id="bpNotes"></div><div class="bp-panel"><iframe id="bpParts" title="Parts"></iframe></div><div id="bpPhotos"></div></div>' +
-    '<div class="bp-donewrap" id="bpDone"></div>';
+    '<div class="bp-cols"><div class="bp-panel" id="bpNotes"></div><div class="bp-panel"><iframe id="bpParts" title="Parts"></iframe></div><div id="bpPhotos"></div><div class="bp-donewrap" id="bpDone"></div></div>';
   const f = document.getElementById('bpParts');
   f.addEventListener('load', partsFrameTell_);
   f.src = 'index.html?inshop&v=' + BUILD_VERSION;
@@ -4280,15 +4309,16 @@ function bpFrame_(){
 // Give the parts list what this page has, each time it's drawn.
 function partsFrameTell_(){
   const f = document.getElementById('bpParts'), w = f && f.contentWindow;
-  if (!w || !w.shopShow_) return; // still loading: its load event says it again
-  if (!currentProfileBoatId){ w.shopHide_(); return; }
+  if (!w || !w.shopShow_ || !currentProfileBoatId) return; // still loading: its load event says it again
   w.shopShow_(currentProfileBoatId, DATA, dataAskedAt_, currentEmployee, lastFetchOk);
 }
+// "Order Parts" on a boat page: Shop's Parts tab, with that boat offered first.
+function partsFrameOrder_(boatId){ closeBoatProfile(); showTab('parts'); MOBILE_.boatId = boatId; }
 // Called by the parts list after it saves something.
 function partsFrameChanged_(){ if (refreshing_) refreshing_.then(refreshData); else refreshData(); }
 // Parts added with no signal, and the page closed before they were sent.
 if (!PARTS_ONLY_) setTimeout(() => {
-  try{ if (['nelsonMarineShopPartsQueue_v1', 'nelsonMarineShopOrderQueue_v1'].some(k => JSON.parse(localStorage.getItem(k) || '[]').length)) bpFrame_(); } catch(e){}
+  try{ if (JSON.parse(localStorage.getItem('nelsonMarineShopPartsQueue_v1') || '[]').length) bpFrame_(); } catch(e){}
 }, 3000);
 function sbNewNote_(){
   sbNoteDraft_ = ''; sbNotePin_ = false; renderBoatProfile();
