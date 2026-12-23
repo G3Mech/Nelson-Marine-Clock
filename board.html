@@ -513,9 +513,10 @@
   .pt-tabs button.on{ background:var(--navy); color:#fff; } .pt-tabs button.fresh{ animation:odFresh 1.6s ease-out; }
   .pt-tabs .count{ background:var(--tint); color:var(--navy); font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; } .pt-tabs .on .count{ background:var(--brass); color:var(--brass-ink); }
   #ptBlocked .pt-note{ margin:12px 20px 0; }
-  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView:not([data-tab="inv"]) .pt-main, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
+  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView[data-tab="ship"] .pt-main, #partsView[data-tab="order"] #ptFilters, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
+  #partsView[data-tab="order"] .pt{ flex-direction:column; align-items:stretch; gap:8px; } #partsView[data-tab="order"] .pc{ gap:8px; } #partsView[data-tab="order"] .pt-main, #partsView[data-tab="order"] .pt-side{ flex:none; } #partsView .empty-note[hidden]{ display:none; }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   .od-opts{ align-self:flex-start; display:flex; flex-wrap:wrap; gap:0 24px; padding:0 14px; background:#fff; border:1px solid var(--line); border-radius:12px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
   .od-setup{ min-height:44px; padding:0; border:0; background:none; color:var(--navy); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer; }
@@ -809,7 +810,6 @@
   .parts-only header{ grid-template-columns:1fr auto !important; gap:12px !important; }
   @media (max-width:700px){
     .parts-only header{ padding:10px 12px !important; }
-    .parts-only .brand .beta-pill{ display:none; }
     /* long status words (Connecting) need the room: let the title drop to two lines */
     .parts-only header{ grid-template-columns:minmax(0,1fr) auto !important; }
     .parts-only .brand{ min-width:0; }
@@ -824,6 +824,8 @@
     .parts-only .sbp-body{ padding:16px; }
     .parts-only .sbp-title{ font-size:22px; }
   }
+  /* phones: no room for the Beta pill next to the title and a long status */
+  @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
@@ -1220,7 +1222,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230130';
+const BUILD_VERSION = '202612230200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4487,7 +4489,9 @@ function ptRender(){
 function ptTab(t){
   PT.tab = t; try{ localStorage.setItem('nmb_parts_tab', t); } catch(e){}
   const v = document.getElementById('partsView'); v.dataset.tab = t; v.scrollTop = 0;
+  const q = document.getElementById('ptSearch'); PT.q = q.value = ''; q.placeholder = t === 'order' ? 'Find a part to order' : 'Search parts';
   ['order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
+  ptRenderCat();
 }
 function ptTabCounts_(want, way){ [['order', want], ['ship', way]].forEach(x => { document.querySelector('#ptTab_' + x[0] + ' .count').textContent = x[1].length; }); }
 function ptRenderCat(){
@@ -4497,7 +4501,8 @@ function ptRenderCat(){
   const is = { all: () => true, stock: c => c.stock > 0, ordered: c => c.wanted + c.coming > 0, noprice: c => ptNoPrice_(c) > 0 };
   if (PT.filter === 'noprice' && !all.some(is.noprice)) PT.filter = 'all';
   document.getElementById('ptFilters').innerHTML = [['all', 'All parts'], ['stock', 'In stock'], ['ordered', 'On order'], ['noprice', 'No price']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=' + esc(JSON.stringify(f[0])) + ';ptRenderCat()">' + f[1] + ' · ' + all.filter(is[f[0]]).length + '</button>').join('');
-  const list = all.filter(c => PT.sel[c.key] || (is[PT.filter](c) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1)));
+  // To Order shows only what was searched for or ticked. Inventory shows everything.
+  const find = PT.tab === 'order', list = all.filter(c => PT.sel[c.key] || (find ? !!term : is[PT.filter](c)) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1));
   document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
     const open = PT.open === c.key, s = PT.sel[c.key], k = jsArg(c.key);
     return '<div class="pt-card' + (open ? ' open' : '') + (s ? ' picked' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : k) + ';ptRenderCat()">' +
@@ -4513,7 +4518,7 @@ function ptRenderCat(){
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
-  }).join('') || '<div class="empty-note">No parts match.</div>');
+  }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>No parts match. To add one, use + New part.</div>');
   ptRenderSend();
 }
 // ---- picking parts to order ----
@@ -4537,7 +4542,7 @@ function ptSendPicked(){
     return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier: c.supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice: c.price || '', link: ptWeb_(c.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
   enqueue('requestParts', { items, employee: currentEmployee || '' });
-  PT.sel = {}; PT.extra = []; if (PARTS_PC_) ptTab('order'); render();
+  PT.sel = {}; PT.extra = []; ptTab(PT.tab === 'order' || PARTS_PC_ ? 'order' : PT.tab); render();
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
@@ -4682,7 +4687,7 @@ function odRender(){
   v.innerHTML = '<div class="tab-order"><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>' +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
-      : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts under Inventory, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
+      : ptShared_() ? '<div class="empty-note">Nothing to order. Find a part above, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
     (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
     (today.length ? '<section class="od-sec"><div class="od-head"><h2>Just arrived · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
 }
