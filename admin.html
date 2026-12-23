@@ -156,8 +156,56 @@
   td{ padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
   tr:hover td{ background:#fafcfc; }
 
-  .summary-row{ margin-top:14px; font-size:13px; color:var(--slate); }
-  .summary-row b{ color:var(--ink); }
+  /* ---------- Hours log ---------- */
+  .hl-filters{ align-items:center; }
+  .hl-filters select{ max-width:260px; }
+  .filters input[type="date"]{ background:#fff; border:1px solid var(--line); border-radius:8px; font-family:inherit; color:var(--ink); }
+  .hl-ranges{ display:flex; background:#fff; border:1px solid var(--line); border-radius:10px; padding:3px; }
+  .hl-ranges button{ border:none; background:none; border-radius:7px; padding:6px 12px; font:600 13px Inter,sans-serif; color:var(--slate); cursor:pointer; white-space:nowrap; }
+  .hl-ranges button.on{ background:var(--navy-2); color:#fff; }
+  .hl-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; min-width:0; }
+  .hl-card h3{ margin:0 0 12px; font-size:15px; }
+  .hl-tiles{ display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:14px; }
+  .hl-tiles .hl-card{ margin:0; padding:12px 16px; }
+  .hl-num{ font:600 28px "Space Grotesk",Inter,sans-serif; color:var(--navy); line-height:1.15; }
+  .hl-lab{ font-size:12px; color:var(--slate); }
+  .hl-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .hl-legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--slate); margin-bottom:8px; }
+  .hl-dot{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+  .hl-plot{ display:flex; gap:8px; }
+  .hl-yaxis{ position:relative; width:30px; height:180px; font-size:11px; color:var(--slate); }
+  .hl-yaxis span{ position:absolute; right:0; transform:translateY(50%); }
+  .hl-area{ flex:1; min-width:0; }
+  .hl-cols{ position:relative; display:flex; align-items:flex-end; height:180px; border-bottom:1px solid #b9c3d0; }
+  .hl-grid{ position:absolute; left:0; right:0; border-top:1px solid #edf0f4; }
+  .hl-col{ flex:1; min-width:0; height:100%; display:flex; flex-direction:column-reverse; align-items:center; position:relative; }
+  .hl-col:hover{ background:rgba(11,26,43,.04); }
+  .hl-seg{ width:70%; max-width:34px; flex:0 0 auto; border-bottom:2px solid #fff; }
+  .hl-seg:last-child{ border-radius:4px 4px 0 0; }
+  .hl-seg:first-child{ border-bottom:none; }
+  .hl-xaxis{ display:flex; font-size:11px; color:var(--slate); margin-top:5px; }
+  .hl-xaxis div{ flex:1; min-width:0; white-space:nowrap; display:flex; justify-content:center; }
+  .hl-pair{ display:grid; grid-template-columns:3fr 2fr; gap:14px; align-items:start; }
+  .hl-bar{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr) 54px; gap:10px; align-items:center; width:100%; padding:5px 6px; border:none; border-radius:8px; background:none; font:13px Inter,sans-serif; color:var(--ink); text-align:left; }
+  button.hl-bar{ cursor:pointer; }
+  button.hl-bar:hover, .hl-bar.on{ background:var(--paper); }
+  .hl-bar .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hl-bar .nm small{ color:var(--slate); font-size:11.5px; }
+  .hl-track{ display:flex; gap:2px; height:14px; }
+  .hl-track i{ display:block; height:100%; }
+  .hl-track i:last-child{ border-radius:0 4px 4px 0; }
+  .hl-bar .val{ text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+  .hl-note{ background:var(--caution-bg); border:1px solid var(--caution-border); color:var(--caution-text); border-radius:10px; padding:9px 14px; font-size:13px; margin-bottom:14px; }
+  .hl-note label{ display:inline-flex; align-items:center; gap:6px; margin:0 0 0 10px; color:inherit; cursor:pointer; }
+  .hl-muted{ color:var(--slate); font-size:12px; }
+  /* The log scrolls in its own box, so a long list doesn't run off the page. body's zoom also scales vh. */
+  .hl-table{ padding:0 10px; overflow:auto; max-height:calc(70vh / 1.15); }
+  .hl-table th{ position:sticky; top:0; background:#fff; padding-top:12px; z-index:1; }
+  .hl-table td.num, .hl-table th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .hl-table td.act{ white-space:nowrap; text-align:right; }
+  .hl-table tr:last-child td{ border-bottom:none; }
+  .hl-tag{ display:inline-block; font-size:10.5px; font-weight:700; padding:1px 8px; border-radius:10px; margin-left:6px; background:var(--caution-bg); color:var(--caution-text); border:1px solid var(--caution-border); }
+  .hl-tip{ position:fixed; z-index:500; pointer-events:none; background:var(--navy); color:#fff; font-size:12px; line-height:1.5; padding:7px 10px; border-radius:8px; white-space:pre; box-shadow:0 6px 18px rgba(11,26,43,.25); }
 
   .loc-card{ border:1px solid var(--line); border-radius:10px; margin-bottom:16px; overflow:hidden; }
   .loc-head{ padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-left:4px solid var(--slate); }
@@ -450,12 +498,29 @@
   .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  /* Too narrow for the log's six columns: each job becomes a small block. */
+  @media (max-width: 1000px){
+    .hl-pair{ grid-template-columns:minmax(0,1fr); }
+    .hl-table thead{ display:none; }
+    .hl-table table, .hl-table tbody, .hl-table td{ display:block; }
+    .hl-table tr{ display:grid; grid-template-columns:1fr 1fr; column-gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .hl-table tr:last-child{ border-bottom:none; }
+    .hl-table td{ border:none; padding:2px 0; min-width:0; overflow-wrap:anywhere; }
+    .hl-table td.num{ text-align:left; font-weight:700; align-self:center; }
+    .hl-table td.act{ align-self:center; }
+  }
   @media (max-width: 760px){
     .app{ flex-direction:column; }
     .side{ width:auto; height:auto; position:static; flex-direction:row; flex-wrap:wrap; }
     .side-group, .side-sub{ display:none; }
     .tab-btn{ width:auto; }
     .panel{ padding:18px 14px 30px; }
+    .hl-ranges{ width:100%; }
+    .hl-ranges button{ flex:1; padding:6px 2px; font-size:12px; }
+    .hl-tiles{ grid-template-columns:1fr 1fr; gap:10px; }
+    .hl-pair{ grid-template-columns:minmax(0,1fr); }
+    .hl-bar{ grid-template-columns:minmax(0,3fr) minmax(0,2fr) 50px; }
+    .hl-bar .nm small{ display:none; }
     .bw-row{ grid-template-columns:1.6fr 1fr 1.6fr; }
     .bw-row > :nth-child(3), .bw-row > :nth-child(5), .bw-row > :nth-child(6){ display:none; }
   }
@@ -622,15 +687,24 @@
 <!-- LOG -->
 <div class="panel" id="panel-log">
   <h2>Hours log</h2>
-  <div class="filters">
-    <input type="date" id="dateFilter">
-    <select id="empFilter"><option value="">All employees</option></select>
-    <select id="locFilter"><option value="">All boats</option></select>
-    <input type="text" id="logSearch" placeholder="Search boats or customers…">
+  <p class="subtext">Pick dates, a person or a boat. Click a bar in a chart to see just those jobs.</p>
+  <div class="filters hl-filters">
+    <div class="hl-ranges" id="hlRanges" role="group" aria-label="Dates">
+      <button type="button" data-range="today">Today</button>
+      <button type="button" data-range="7">7 days</button>
+      <button type="button" data-range="30" class="on">30 days</button>
+      <button type="button" data-range="year">This year</button>
+      <button type="button" data-range="all">All</button>
+    </div>
+    <input type="date" id="dateFilter" title="Show one day" aria-label="Show one day">
+    <select id="empFilter" aria-label="Employee"><option value="">All employees</option></select>
+    <select id="locFilter" aria-label="Boat"><option value="">All boats</option></select>
+    <input type="text" id="logSearch" placeholder="Search boats, owners or jobs…">
   </div>
+  <div id="hlCharts"></div>
   <div id="logTableWrap" class="loading">Loading…</div>
-  <div class="summary-row" id="summaryRow"></div>
 </div>
+<div class="hl-tip" id="hlTip" hidden></div>
 
 <!-- PHOTOS -->
 <div class="panel" id="panel-photos">
@@ -1372,7 +1446,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612231400';
+const BUILD_VERSION = '202612242800';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1636,20 +1710,27 @@ function describeLocation(loc){
 function populateFilters(){
   const empFilter = document.getElementById('empFilter');
   const locFilter = document.getElementById('locFilter');
-  const dateFilter = document.getElementById('dateFilter');
   // Keep whatever filters are already picked -- this re-runs on every
-  // data reload, including the 30-second auto-refresh, which would
-  // otherwise snap the Today's Log filters back to their defaults.
+  // data reload.
   const prevEmp = empFilter.value, prevLoc = locFilter.value;
+  const names = [...new Set(DATA.employees.concat(DATA.entries.map(r => r.employee)).filter(Boolean))];
   empFilter.innerHTML = '<option value="">All employees</option>' +
-    DATA.employees.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+    names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  const logged = new Set(DATA.entries.map(r => r.boatId));
   locFilter.innerHTML = '<option value="">All boats</option>' +
-    DATA.boats.map(b=>{ const d=describeBoat(b); return '<option value="'+esc(b.boatId)+'">'+esc(d.customerName)+' — '+esc(d.model)+'</option>'; }).join('');
+    DATA.boats.filter(b => logged.has(b.boatId) || b.boatId === prevLoc)
+      .map(b => ({ id: b.boatId, label: hlBoat_(b.boatId).full }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map(o => '<option value="'+esc(o.id)+'">'+esc(o.label)+'</option>').join('');
   if (prevEmp) empFilter.value = prevEmp;
   if (prevLoc) locFilter.value = prevLoc;
-  if (!dateFilter.value) dateFilter.value = new Date().toISOString().slice(0,10);
 }
-document.getElementById('dateFilter').addEventListener('change', renderLog);
+document.getElementById('dateFilter').addEventListener('change', e => hlSetRange_(e.target.value ? 'day' : '30'));
+document.getElementById('hlRanges').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.getElementById('dateFilter').value = '';
+  hlSetRange_(b.dataset.range);
+});
 document.getElementById('empFilter').addEventListener('change', renderLog);
 document.getElementById('locFilter').addEventListener('change', renderLog);
 document.getElementById('logSearch').addEventListener('input', renderLog);
@@ -2424,48 +2505,275 @@ async function confirmAssign(){
 function cancelAssign(){ pendingQBImportId = null; document.getElementById('assignReview').innerHTML = ''; }
 
 // ================== LOG ==================
+// Recorded Times has one row per finished job: everyone's time added together,
+// under whoever finished it. When the server also sends jobSegments (each
+// person's own clock), a joint job is split by person and by day; without it,
+// or if the office has since edited the entry, the row is used as it stands.
+// Days are Eastern time.
+const HL_TZ = 'America/New_York';
+const HL_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600']; // by position in the Employees list
+const HL_LONG_MIN = 600;      // a job with no clock detail, 10 h or more: check it
+const HL_LONG_CLOCK_MIN = 720; // one unbroken clock of 12 h or more: left running
+const HL_TEST_BOAT = 'b999';
+let HL_RANGE = '30', HL_COUNT_LONG = false, HL_SHOWN = 100;
+
+const hlDayFmt_ = new Intl.DateTimeFormat('en-CA', { timeZone: HL_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+function hlDay_(iso){ const d = new Date(iso); return iso && !isNaN(d) ? hlDayFmt_.format(d) : ''; }
+function hlTime_(iso){ const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleTimeString('en-US', { timeZone: HL_TZ, hour: 'numeric', minute: '2-digit' }) : ''; }
+// Day keys ("2026-12-22") are calendar dates; do the arithmetic in UTC.
+function hlDate_(key){ return new Date(key + 'T12:00:00Z'); }
+function hlAdd_(key, days){ const d = hlDate_(key); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
+function hlLabel_(key, opts){ return hlDate_(key).toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, opts || { month: 'short', day: 'numeric' })); }
+function hlHrs_(min){ const h = min / 60; return (h && h < 10 ? h.toFixed(1) : String(Math.round(h * 10) / 10)) + ' h'; }
+function hlDur_(min){ return min < 60 ? Math.round(min) + ' min' : hlHrs_(min); }
+function hlColor_(name){ const i = DATA.employees.indexOf(name); return i >= 0 && i < HL_COLORS.length ? HL_COLORS[i] : '#7d8899'; }
+function hlBoat_(boatId){
+  const b = boatById(boatId);
+  if (!b) return { title: 'Unknown boat', model: '', owner: '', full: 'Unknown boat' };
+  const d = describeBoat(b);
+  const title = d.boatName || d.model || 'Boat', owner = d.customerName === '—' ? '' : d.customerName;
+  return { title: String(title), model: d.boatName ? String(d.model || '') : '', owner: owner, full: title + (owner ? ' — ' + owner : '') };
+}
+function hlEntries_(){
+  const segs = {};
+  (DATA.jobSegments || []).forEach(s => { if (s.endedAt) (segs[s.taskId] = segs[s.taskId] || []).push(s); });
+  return DATA.entries.map(r => {
+    const dur = Number(r.durationMin) || 0;
+    let start = r.segStart, end = r.segEnd;
+    let pieces = [{ emp: r.employee || 'Unknown', min: dur, day: hlDay_(end || start) }];
+    let long = dur >= HL_LONG_MIN;
+    const own = segs[r.taskId] || [];
+    const total = own.reduce((n, s) => n + (Number(s.ms) || 0) / 60000, 0);
+    if (own.length && Math.abs(total - dur) <= 2 && own.some(s => s.employee === r.employee)){
+      pieces = own.map(s => ({ emp: s.employee || 'Unknown', min: (Number(s.ms) || 0) / 60000, day: hlDay_(s.endedAt) }));
+      long = pieces.some(p => p.min >= HL_LONG_CLOCK_MIN);
+      start = own.map(s => s.startedAt).sort((a, b) => new Date(a) - new Date(b))[0];
+    }
+    return { r: r, boat: hlBoat_(r.boatId), pieces: pieces, long: long, test: r.boatId === HL_TEST_BOAT, start: start, end: end };
+  });
+}
+// First and last day shown; '' means no limit on that side.
+function hlBounds_(){
+  const today = hlDay_(new Date().toISOString());
+  if (HL_RANGE === 'day'){ const d = document.getElementById('dateFilter').value; return [d, d]; }
+  if (HL_RANGE === 'today') return [today, today];
+  if (HL_RANGE === 'year') return [today.slice(0, 4) + '-01-01', today];
+  if (HL_RANGE === 'all') return ['', ''];
+  return [hlAdd_(today, 1 - Number(HL_RANGE)), today];
+}
+function hlSetRange_(range){
+  HL_RANGE = range; HL_SHOWN = 100;
+  document.querySelectorAll('#hlRanges button').forEach(b => b.classList.toggle('on', b.dataset.range === range));
+  renderLog();
+}
+function hlPick_(id, value){
+  const sel = document.getElementById(id);
+  sel.value = sel.value === value ? '' : value;
+  renderLog();
+}
+function hlCountLong_(on){ HL_COUNT_LONG = on; renderLog(); }
+function hlShowMore_(){ HL_SHOWN += 200; renderLog(); }
 
 function renderLog(){
-  const dateVal = document.getElementById('dateFilter').value;
   const empVal = document.getElementById('empFilter').value;
   const locVal = document.getElementById('locFilter').value;
-  const searchVal = document.getElementById('logSearch').value.trim().toLowerCase();
+  const q = document.getElementById('logSearch').value.trim().toLowerCase();
+  const [from, to] = hlBounds_();
 
-  let rows = DATA.entries.slice();
-  if (dateVal) rows = rows.filter(r => r.segStart && String(r.segStart).slice(0,10) === dateVal);
-  if (empVal) rows = rows.filter(r => r.employee === empVal);
-  if (locVal) rows = rows.filter(r => r.boatId === locVal);
-  if (searchVal) rows = rows.filter(r => { const d = describeBoat(boatById(r.boatId)); return (d.customerName+' '+d.model).toLowerCase().includes(searchVal); });
-  rows.sort((a,b)=> new Date(b.segStart) - new Date(a.segStart));
+  const rows = [];
+  hlEntries_().forEach(e => {
+    if (locVal && e.r.boatId !== locVal) return;
+    if (q && ![e.boat.title, e.boat.model, e.boat.owner, e.r.taskName, e.r.workOrder].join(' ').toLowerCase().includes(q)) return;
+    const pieces = e.pieces.filter(p => (!from || (p.day && p.day >= from)) && (!to || (p.day && p.day <= to)) && (!empVal || p.emp === empVal));
+    if (!pieces.length) return;
+    rows.push(Object.assign({}, e, { shown: pieces, min: pieces.reduce((n, p) => n + p.min, 0), day: pieces.map(p => p.day).sort().pop() }));
+  });
+  rows.sort((a, b) => b.day.localeCompare(a.day) || new Date(b.end || 0) - new Date(a.end || 0));
 
+  renderLogCharts_(rows, from, to, locVal);
+  renderLogTable_(rows);
+}
+
+function renderLogCharts_(rows, from, to, locVal){
+  const box = document.getElementById('hlCharts');
+  document.getElementById('hlTip').hidden = true;
+  if (!rows.length){ box.innerHTML = ''; return; }
+  // The test boat only charts when it is the boat picked.
+  const real = rows.filter(e => !e.test || locVal === HL_TEST_BOAT);
+  const long = real.filter(e => e.long);
+  const used = real.filter(e => HL_COUNT_LONG || !e.long);
+
+  let note = '';
+  if (long.length){
+    const list = long.slice(0, 3).map(e => esc(e.boat.title) + ' “' + esc(e.r.taskName) + '” (' + hlHrs_(e.min) + ')').join(', ');
+    note = '<div class="hl-note">⚠ ' + (long.length === 1 ? '1 job has' : long.length + ' jobs have') + ' unusually long time and ' +
+      (HL_COUNT_LONG ? 'is counted' : 'is left out of the charts') + ': ' + list + (long.length > 3 ? ' and ' + (long.length - 3) + ' more' : '') + '.' +
+      '<label><input type="checkbox" ' + (HL_COUNT_LONG ? 'checked ' : '') + 'onchange="hlCountLong_(this.checked)"> Count long jobs</label></div>';
+    if (long.length > 1) note = note.replace(' and is ', ' and are ');
+  }
+
+  const people = {}, boats = {};
+  let total = 0;
+  used.forEach(e => e.shown.forEach(p => {
+    total += p.min;
+    const per = people[p.emp] = people[p.emp] || { min: 0, jobs: new Set() };
+    per.min += p.min; per.jobs.add(e.r.taskId);
+    const bt = boats[e.r.boatId] = boats[e.r.boatId] || { id: e.r.boatId, boat: e.boat, min: 0, by: {} };
+    bt.min += p.min; bt.by[p.emp] = (bt.by[p.emp] || 0) + p.min;
+  }));
+  const names = Object.keys(people).sort((a, b) => {
+    const i = DATA.employees.indexOf(a), j = DATA.employees.indexOf(b);
+    return (i < 0 ? 99 : i) - (j < 0 ? 99 : j);
+  });
+  const tile = (n, lab) => '<div class="hl-card"><div class="hl-num">' + n + '</div><div class="hl-lab">' + lab + '</div></div>';
+  const tiles = '<div class="hl-tiles">' +
+    tile(hlHrs_(total), 'Hours worked') +
+    tile(used.length, used.length === 1 ? 'Job finished' : 'Jobs finished') +
+    tile(Object.keys(boats).length, Object.keys(boats).length === 1 ? 'Boat' : 'Boats') +
+    tile(used.length ? hlHrs_(total / used.length) : '—', 'Average per job') + '</div>';
+
+  const barSegs = (by, max) => names.filter(n => by[n]).map(n =>
+    '<i style="width:' + (by[n] / max * 100).toFixed(2) + '%;background:' + hlColor_(n) + '" data-tip="' + esc(n + ': ' + hlHrs_(by[n])) + '"></i>').join('');
+
+  const boatList = Object.values(boats).sort((a, b) => b.min - a.min);
+  const boatMax = Math.max(1, ...boatList.map(b => b.min));
+  const boatRows = boatList.slice(0, 8).map(b =>
+    '<button type="button" class="hl-bar' + (locVal === b.id ? ' on' : '') + '" onclick="hlPick_(\'locFilter\',' + jsArg(b.id) + ')">' +
+    '<span class="nm">' + esc(b.boat.title) + (b.boat.owner ? ' <small>' + esc(b.boat.owner) + '</small>' : '') + '</span>' +
+    '<span class="hl-track">' + barSegs(b.by, boatMax) + '</span><span class="val">' + hlHrs_(b.min) + '</span></button>').join('') +
+    (boatList.length > 8 ? '<div class="hl-muted" style="padding:6px">' + (boatList.length - 8) + ' more boats with ' +
+      hlHrs_(boatList.slice(8).reduce((n, b) => n + b.min, 0)) + ' in all.</div>' : '');
+
+  const personMax = Math.max(1, ...names.map(n => people[n].min));
+  const empVal = document.getElementById('empFilter').value;
+  const personRows = names.map(n =>
+    '<button type="button" class="hl-bar' + (empVal === n ? ' on' : '') + '" onclick="hlPick_(\'empFilter\',' + jsArg(n) + ')">' +
+    '<span class="nm"><span class="hl-dot" style="background:' + hlColor_(n) + '"></span>' + esc(n) +
+    ' <small>' + people[n].jobs.size + (people[n].jobs.size === 1 ? ' job' : ' jobs') + '</small></span>' +
+    '<span class="hl-track">' + barSegs({ [n]: people[n].min }, personMax) + '</span><span class="val">' + hlHrs_(people[n].min) + '</span></button>').join('');
+
+  box.innerHTML = note + tiles + hlTimeChart_(used, names, from, to) +
+    (used.length ? '<div class="hl-pair"><div class="hl-card"><h3>Hours by boat</h3>' + boatRows + '</div>' +
+      '<div class="hl-card"><h3>Hours by person</h3>' + personRows + '</div></div>' : '');
+}
+
+// Columns by day, week or month, depending on how long a stretch is showing.
+// Left off for a single day.
+function hlTimeChart_(used, names, from, to){
+  const pieces = [];
+  used.forEach(e => e.shown.forEach(p => pieces.push(p)));
+  const dated = pieces.filter(p => p.day);
+  if (!dated.length || (from && from === to)) return '';
+  const days = dated.map(p => p.day).sort();
+  const first = from && HL_RANGE !== 'year' ? from : days[0];
+  const last = to || hlDay_(new Date().toISOString());
+  const span = Math.round((hlDate_(last) - hlDate_(first)) / 86400000) + 1;
+  const unit = span <= 31 ? 'day' : span <= 183 ? 'week' : 'month';
+  const keyOf = day => unit === 'day' ? day : unit === 'month' ? day.slice(0, 7) + '-01' : hlAdd_(day, -((hlDate_(day).getUTCDay() + 6) % 7));
+  const cols = [];
+  for (let d = keyOf(first); d <= last; d = unit === 'month' ? keyOf(hlAdd_(d, 32)) : hlAdd_(d, unit === 'week' ? 7 : 1)) cols.push({ key: d, by: {}, total: 0 });
+  const at = {};
+  cols.forEach(c => at[c.key] = c);
+  dated.forEach(p => { const c = at[keyOf(p.day)]; if (c){ c.by[p.emp] = (c.by[p.emp] || 0) + p.min; c.total += p.min; } });
+  const most = Math.max(...cols.map(c => c.total)) / 60;
+  const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find(n => most / n <= 4) || 1000;
+  const top = Math.max(1, Math.ceil(most / step)) * step;
+  const lines = [];
+  for (let v = 0; v <= top + 0.001; v += step) lines.push(v);
+  const every = Math.ceil(cols.length / (window.innerWidth < 760 ? 5 : 10));
+  const label = c => unit === 'month' ? hlLabel_(c.key, { month: 'short' }) : hlLabel_(c.key);
+  const tip = c => (unit === 'week' ? 'Week of ' : '') + (unit === 'month' ? hlLabel_(c.key, { month: 'long', year: 'numeric' }) : hlLabel_(c.key, { weekday: 'short', month: 'short', day: 'numeric' })) +
+    '\n' + (c.total ? names.filter(n => c.by[n]).map(n => n + ': ' + hlHrs_(c.by[n])).join('\n') + (Object.keys(c.by).length > 1 ? '\nTotal: ' + hlHrs_(c.total) : '') : 'No hours');
+  const undated = pieces.length - dated.length;
+  return '<div class="hl-card"><div class="hl-head"><h3>Hours by ' + unit + '</h3><div class="hl-legend">' +
+    names.map(n => '<span><span class="hl-dot" style="background:' + hlColor_(n) + '"></span>' + esc(n) + '</span>').join('') + '</div></div>' +
+    '<div class="hl-plot"><div class="hl-yaxis">' + lines.map(v => '<span style="bottom:' + (v / top * 100) + '%">' + v + ' h</span>').join('') + '</div>' +
+    '<div class="hl-area"><div class="hl-cols">' + lines.slice(1).map(v => '<div class="hl-grid" style="bottom:' + (v / top * 100) + '%"></div>').join('') +
+    cols.map(c => '<div class="hl-col" data-tip="' + esc(tip(c)) + '">' + names.filter(n => c.by[n]).map(n =>
+      '<div class="hl-seg" style="height:' + (c.by[n] / 60 / top * 100).toFixed(2) + '%;background:' + hlColor_(n) + '"></div>').join('') + '</div>').join('') +
+    '</div><div class="hl-xaxis">' + cols.map((c, i) => '<div>' + ((cols.length - 1 - i) % every ? '' : esc(label(c))) + '</div>').join('') + '</div></div></div>' +
+    (undated ? '<div class="hl-muted">Time with no date is not in this chart.</div>' : '') + '</div>';
+}
+
+function renderLogTable_(rows){
   const wrap = document.getElementById('logTableWrap');
-  if (rows.length === 0){
-    wrap.innerHTML = '<div class="empty-note">No entries match these filters.</div>';
-    document.getElementById('summaryRow').innerHTML = '';
+  wrap.classList.remove('loading');
+  if (!rows.length){
+    wrap.innerHTML = '<div class="hl-card"><div class="empty-note">No jobs for these choices. Try a longer date range or “All”.</div></div>';
     return;
   }
-  wrap.innerHTML = '<table><thead><tr>' +
-    '<th>Employee</th><th>Boat</th><th>Work Order</th><th>Task</th><th>Start</th><th>End</th><th>Min</th><th></th>' +
-    '</tr></thead><tbody>' +
-    rows.map(r => { const d = describeBoat(boatById(r.boatId)); return '<tr>' +
-      '<td>'+esc(r.employee)+'</td><td>'+esc(d.customerName)+' — '+esc(d.model)+'</td><td>'+(esc(r.workOrder)||'—')+'</td><td>'+esc(r.taskName)+'</td>' +
-      '<td>'+fmtDT(r.segStart)+'</td><td>'+fmtDT(r.segEnd)+'</td><td>'+r.durationMin+'</td>' +
-      '<td><button class="btn small" onclick="editEntry('+jsArg(r.taskId)+')">Edit</button>' +
-      '<button class="btn small danger" onclick="deleteEntry('+jsArg(r.taskId)+')">Delete</button></td></tr>'; }).join('') +
-    '</tbody></table>';
-
-  const totals = {};
-  rows.forEach(r => { totals[r.employee] = (totals[r.employee]||0) + Number(r.durationMin || 0); });
-  document.getElementById('summaryRow').innerHTML = 'Totals shown: ' +
-    Object.entries(totals).map(([n,m]) => '<b>'+esc(n)+'</b>: '+m+' min').join(' &nbsp;·&nbsp; ');
+  const body = rows.slice(0, HL_SHOWN).map(e => {
+    const r = e.r;
+    const who = [...new Set(e.shown.map(p => p.emp))];
+    const startDay = hlDay_(e.start), endDay = hlDay_(e.end);
+    const clock = startDay && endDay ? (startDay !== endDay ? hlLabel_(startDay) + ' ' : '') + hlTime_(e.start) + ' – ' + hlTime_(e.end) : '';
+    const whole = e.pieces.reduce((n, p) => n + p.min, 0);
+    return '<tr><td>' + (e.day ? hlLabel_(e.day, { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date') +
+      '<div class="hl-muted">' + esc(clock) + '</div></td>' +
+      '<td>' + who.map(n => '<span style="white-space:nowrap"><span class="hl-dot" style="background:' + hlColor_(n) + '"></span>' + esc(n) + '</span>').join('<br>') + '</td>' +
+      '<td><b>' + esc(e.boat.title) + '</b><div class="hl-muted">' + esc([e.boat.model, e.boat.owner].filter(Boolean).join(' · ')) + '</div></td>' +
+      '<td>' + esc(r.taskName) + (e.long ? '<span class="hl-tag">Check time</span>' : '') + (e.test ? '<span class="hl-tag">Test</span>' : '') +
+      (r.workOrder ? '<div class="hl-muted">' + esc(/^wo/i.test(r.workOrder) ? r.workOrder : 'WO #' + r.workOrder) + '</div>' : '') + '</td>' +
+      '<td class="num">' + hlDur_(e.min) + (whole - e.min > 0.5 ? '<div class="hl-muted">of ' + hlDur_(whole) + '</div>' : '') + '</td>' +
+      '<td class="act"><button class="btn small" onclick="editEntry(' + jsArg(r.taskId) + ')">Edit</button>' +
+      '<button class="btn small danger" onclick="deleteEntry(' + jsArg(r.taskId) + ')">Delete</button></td></tr>';
+  }).join('');
+  wrap.innerHTML = '<div class="hl-card hl-table"><table><thead><tr><th>Date</th><th>Who</th><th>Boat</th><th>Job</th><th class="num">Time</th><th></th></tr></thead><tbody>' +
+    body + '</tbody></table></div>' +
+    (rows.length > HL_SHOWN ? '<button type="button" class="btn" onclick="hlShowMore_()">Show more (' + (rows.length - HL_SHOWN) + ' left)</button>' : '');
 }
+
+// Hover (or tap) details on the charts.
+(function(){
+  const move = e => {
+    const tip = document.getElementById('hlTip');
+    const t = e.target.closest && e.target.closest('#hlCharts [data-tip]');
+    if (!t){ tip.hidden = true; return; }
+    tip.textContent = t.getAttribute('data-tip');
+    tip.hidden = false;
+    const z = Number(getComputedStyle(document.body).zoom) || 1;
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth * z - 8);
+    tip.style.left = (x / z) + 'px';
+    tip.style.top = ((e.clientY + 16) / z) + 'px';
+  };
+  document.addEventListener('mousemove', move);
+  document.addEventListener('click', move);
+  document.addEventListener('scroll', () => { document.getElementById('hlTip').hidden = true; }, true);
+})();
+
+// The edit boxes show and take Eastern time; the Sheet keeps UTC.
+function hlEastern_(iso){
+  const d = new Date(iso);
+  if (!iso || isNaN(d)) return '';
+  return hlDay_(iso) + ' ' + d.toLocaleTimeString('en-GB', { timeZone: HL_TZ, hour: '2-digit', minute: '2-digit' });
+}
+function hlFromEastern_(text){
+  const m = String(text).trim().match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d?):(\d\d)$/);
+  if (!m) return '';
+  const want = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  let t = want;
+  for (let i = 0; i < 2; i++) t += want - Date.parse(hlEastern_(new Date(t).toISOString()).replace(' ', 'T') + ':00Z');
+  return new Date(t).toISOString();
+}
+// Only what was changed is sent, so saving an entry without touching the times
+// leaves them (and the minutes) exactly as they were.
 async function editEntry(id){
   const entry = DATA.entries.find(e => e.taskId === id);
+  const oldStart = hlEastern_(entry.segStart), oldEnd = hlEastern_(entry.segEnd);
   const newEmp = prompt('Employee:', entry.employee); if (newEmp === null) return;
-  const newStart = prompt('Start (YYYY-MM-DDTHH:MM):', entry.segStart ? entry.segStart.slice(0,16) : ''); if (newStart === null) return;
-  const newEnd = prompt('End (YYYY-MM-DDTHH:MM):', entry.segEnd ? entry.segEnd.slice(0,16) : ''); if (newEnd === null) return;
-  const mins = Math.round((new Date(newEnd) - new Date(newStart)) / 60000);
-  await run('adminEditEntry', { id, employee:newEmp, segStart:newStart, segEnd:newEnd, durationMin:mins });
+  const newStart = prompt('Start, Eastern time (YYYY-MM-DD HH:MM):', oldStart); if (newStart === null) return;
+  const newEnd = prompt('End, Eastern time (YYYY-MM-DD HH:MM):', oldEnd); if (newEnd === null) return;
+  const change = { id: id };
+  if (newEmp.trim() && newEmp.trim() !== entry.employee) change.employee = newEmp.trim();
+  if (newStart !== oldStart || newEnd !== oldEnd){
+    const a = newStart !== oldStart ? hlFromEastern_(newStart) : entry.segStart;
+    const b = newEnd !== oldEnd ? hlFromEastern_(newEnd) : entry.segEnd;
+    const mins = Math.round((new Date(b) - new Date(a)) / 60000);
+    if (!a || !b || !(mins >= 0)){ alert('Those times could not be read, so nothing was changed. Type them like 2026-12-22 14:30, with the end after the start.'); return; }
+    Object.assign(change, { segStart: a, segEnd: b, durationMin: mins });
+  }
+  if (Object.keys(change).length === 1) return;
+  await run('adminEditEntry', change);
   await loadAll();
 }
 async function deleteEntry(id){

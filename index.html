@@ -192,6 +192,16 @@
   .grab{ position:relative; width:100%; height:44px; margin:-12px 0 -28px; flex-shrink:0; }
   .grab::after{ content:''; position:absolute; left:50%; top:12px; width:40px; height:4px; margin-left:-20px; border-radius:2px; background:var(--line); }
   .sheet-head{ display:flex; align-items:center; gap:8px; }
+  /* Use Parts / Order Parts: folder tabs on a navy band. The open one runs into the page under it. */
+  .sheet-head.sw{ position:relative; margin:-12px -24px 0; padding:28px 12px 0; align-items:flex-end; background:var(--panel); }
+  .sheet-head.sw::before{ content:''; position:absolute; left:50%; top:10px; width:40px; height:4px; margin-left:-20px; border-radius:2px; background:rgba(255,255,255,.35); }
+  .sheet-head.sw .round{ margin-bottom:8px; background:rgba(255,255,255,.12); color:var(--white); }
+  .parts-sw{ flex:1; min-width:0; display:flex; gap:4px; }
+  .parts-sw button{ flex:1; min-width:0; min-height:60px; padding:0 4px; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:16px 16px 0 0; background:rgba(255,255,255,.08); color:#b8cde6; font:inherit; font-size:17px; font-weight:600; white-space:nowrap; touch-action:manipulation; }
+  .parts-sw button.on{ background:var(--white); color:var(--ink); font-weight:700; box-shadow:inset 0 4px 0 var(--brass); }
+  .round + .parts-sw svg{ display:none; } /* with a Back button there's only room for the words */
+  #orderSheet{ gap:0; padding:12px 0 0; overflow:hidden; } #orderHead{ padding:0 24px; flex-shrink:0; }
+  #orderSheet iframe{ flex:1 1 0; min-height:0; width:100%; border:0; background:#f5f4f0; }
   .sheet-head h2{ flex:1; margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
   .round{ width:44px; height:44px; border-radius:50%; border:0; background:var(--soft); color:var(--text); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .field{ display:flex; flex-direction:column; gap:8px; }
@@ -413,6 +423,12 @@
   @media (prefers-reduced-motion: reduce){ .dn-ring{ animation-duration:3s; } .dn-mark.ok{ animation:none; } .dn-tick path{ transition:none !important; } }
   .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:100; background:var(--panel); color:var(--white); border-radius:999px; padding:12px 24px; font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(11,26,43,.3); display:none; align-items:center; gap:8px; max-width:calc(100% - 32px); }
   .toast.show{ display:flex; }
+  .ask-ov{ position:fixed; inset:0; z-index:140; display:none; align-items:flex-end; justify-content:center; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); background:rgba(11,26,43,.55); }
+  .ask-ov.show{ display:flex; }
+  .ask{ width:100%; max-width:456px; max-height:100%; overflow-y:auto; box-sizing:border-box; display:flex; flex-direction:column; gap:20px; padding:24px; border-top:4px solid var(--brass); border-radius:24px; background:var(--white); box-shadow:0 8px 32px rgba(11,26,43,.35); }
+  .ask h2{ margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:22px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .ask p{ margin:-12px 0 0; font-size:17px; line-height:24px; color:var(--text); overflow-wrap:anywhere; }
+  .ask .btn-grid:has(> :only-child){ grid-template-columns:1fr; } .ask .input{ font-size:16px; }
   .toast svg{ color:var(--brass); }
   .slip-chart-canvas{ position:relative; display:inline-grid; grid-template-columns:repeat(40, 60px); grid-template-rows:repeat(32, 52px); gap:6px; }
   .slip-chart-canvas.marina{ display:inline-grid; gap:4px; padding:16px; background:#e6eff8; border:2px solid #c9d9ea; border-radius:18px; }
@@ -681,7 +697,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   <div id="nameButtons"></div>
 </div></div>
 
-<div class="overlay" id="sheetOverlay"><div class="sheet" id="sheet"></div></div>
+<div class="overlay" id="sheetOverlay"><div class="sheet" id="sheet"></div><div class="sheet tall" id="orderSheet" style="display:none"></div></div>
 
 <div class="viewer" id="photoViewer">
   <img id="photoViewImg" src="" alt="Photo">
@@ -689,6 +705,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 </div>
 
 <div class="dn-ov" id="doneOv" role="dialog" aria-label="Done"></div>
+<div class="ask-ov" id="askOv"></div>
 <div class="toast" id="toast"></div>
 
 <input type="file" accept="image/*" capture="environment" id="cameraInput" style="display:none">
@@ -871,7 +888,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612231400';
+const BUILD_VERSION = '202612242800';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1723,10 +1740,10 @@ menuSwitchUser.addEventListener('click', ()=>{
 // for boat profiles. Tapping it by mistake on a personal phone leaves
 // you stuck using the browser's own Back button to escape, so this
 // confirms first rather than navigating instantly. Returning false from
-// an onclick on an <a> cancels the navigation entirely; true lets it
-// proceed as normal.
+// an onclick on an <a> cancels the navigation; it goes there once they say yes.
 function confirmShopMode(){
-  return confirm('Switch to Shop Mode?\n\nTo get back, use your browser\'s Back button — there\'s no menu button once you\'re there.');
+  ask_('Switch to Shop Mode?', 'There\'s no menu there. To get back, use your browser\'s Back button.', 'Switch').then(ok => { if (ok) location.href = 'board.html'; });
+  return false;
 }
 
 // ======================= search =======================
@@ -2024,7 +2041,7 @@ async function uploadPhoto(file, boatId, taskId){
     const base64 = dataUrl.split(',')[1];
     return await postToSheet('uploadPhoto', { boatId, taskId: taskId || '', imageData: base64, mimeType: 'image/jpeg', employee: currentUser || '' });
   } catch(err){
-    alert('Photo upload failed: ' + err.message);
+    say_('Photo upload failed: ' + err.message);
     return null;
   }
 }
@@ -2041,6 +2058,7 @@ function ic_(path, size, sw){
   return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 }
 const I_ = {
+  truck: '<path d="M4 17H2V5h12v12H9M14 9h4l4 4v4h-2M14 17h1"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
@@ -2094,6 +2112,34 @@ function noteLines_(text){
   return String(text || '').split(/\r?\n/).map(s => s.replace(/^\s*[•\-*]\s*/, '').trim()).filter(Boolean);
 }
 let toastTimer_ = null;
+// Inlet's own question pop-up, in place of the browser's boxes. Gives true or false, or
+// with fields ({ key: [label, value] }) what was typed, or null if they backed out.
+let askDone_ = null;
+function ask_(title, detail, yes, fields){
+  if (askDone_) askDone_(false);
+  const ov = document.getElementById('askOv'), before = document.activeElement;
+  ov.innerHTML = '<form class="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT">' + esc(title) + '</h2>' + (detail ? '<p>' + esc(detail) + '</p>' : '') +
+    Object.keys(fields || {}).map(k => '<label class="field"><span class="label">' + esc(fields[k][0]) + '</span><input class="input" name="' + k + '" autocomplete="off" value="' + esc(fields[k][1] || '') + '"></label>').join('') +
+    '<div class="btn-grid">' + (yes ? '<button type="button" class="btn secondary" id="askNo">Cancel</button>' : '') + '<button type="submit" class="btn primary" id="askYes">' + esc(yes || 'OK') + '</button></div></form>';
+  ov.classList.add('show');
+  const form = ov.querySelector('form');
+  if (!fields) document.getElementById('askYes').focus({ preventScroll: true });
+  return new Promise(res => {
+    askDone_ = ok => {
+      askDone_ = null; ov.classList.remove('show'); document.removeEventListener('keydown', key);
+      const out = fields ? (ok ? Object.fromEntries(new FormData(form)) : null) : ok;
+      ov.innerHTML = ''; if (before && before.isConnected && before.focus) before.focus({ preventScroll: true });
+      res(out);
+    };
+    const key = e => { if (e.key === 'Escape' && askDone_) askDone_(false); };
+    document.addEventListener('keydown', key);
+    form.onsubmit = e => { e.preventDefault(); askDone_(true); };
+    if (yes) document.getElementById('askNo').onclick = () => askDone_(false);
+    ov.onclick = e => { if (e.target === ov) askDone_(false); };
+  });
+}
+// Something went wrong: stays up until they tap OK.
+function say_(msg){ return ask_(String(msg), '', ''); }
 function toast_(html){
   const el = document.getElementById('toast');
   el.innerHTML = html;
@@ -2191,10 +2237,10 @@ function linkTaskForBoat_(boatId){
 // With per-person clocks, Start on someone else's job adds your clock
 // alongside theirs. On the older server there's one clock per task, so
 // it asks before taking it over.
-function joinTask_(taskId){
+async function joinTask_(taskId){
   const t = findTaskById(taskId);
   if (!t) return;
-  if (!clocksOn_() && !confirm(t.activeEmployee + ' is already timing this. Take over the clock?')) return;
+  if (!clocksOn_() && !await ask_('Take over the clock?', t.activeEmployee + ' is already timing this.', 'Take over')) return;
   startTaskBeta(taskId);
 }
 function startTaskBeta(taskId){
@@ -2349,7 +2395,7 @@ async function verifyDone_(taskId, who, at){
 // ======================= sheet plumbing =======================
 let currentSheet_ = null; // { kind, ... }
 const sheetOverlay_ = document.getElementById('sheetOverlay');
-const sheetEl_ = document.getElementById('sheet');
+const sheetEl_ = document.getElementById('sheet'), orderEl_ = document.getElementById('orderSheet');
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
   sheetEl_.classList.toggle('full', kind === 'notes');
@@ -2364,6 +2410,7 @@ function closeSheet_(){
   const was = sheetOverlay_.classList.contains('show');
   currentSheet_ = null;
   sheetOverlay_.classList.remove('show');
+  orderShow_(false);
   sheetEl_.innerHTML = '';
   // And a "whoosh down" on close, unless the tap that closed it already made
   // its own sound (Start, Pause, Done) or opened another pop-up.
@@ -2371,7 +2418,7 @@ function closeSheet_(){
 }
 sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_) closeSheet_(); });
 // Pull a pop-up down by its top bar (the pill and title row) to close it.
-(function(){
+[sheetEl_, orderEl_].forEach(sheetEl_ => {
   let y0 = null, dy = 0, pid = null, lastY = 0, lastT = 0, vel = 0;
   sheetEl_.addEventListener('pointerdown', e => {
     if (!e.target.closest('.grab, .sheet-head') || e.target.closest('button')) return;
@@ -2390,17 +2437,19 @@ sheetOverlay_.addEventListener('click', (e) => { if (e.target === sheetOverlay_)
     else { sheetEl_.style.transform = ''; }
   };
   sheetEl_.addEventListener('pointerup', end); sheetEl_.addEventListener('pointercancel', end);
-})();
+});
 function sheetHead_(title, opts){
   opts = opts || {};
-  return '<div class="grab"></div><div class="sheet-head">' +
+  return (opts.raw ? '' : '<div class="grab"></div>') + '<div class="sheet-head'+(opts.raw ? ' sw' : '')+'">' +
     (opts.back ? '<button class="round" aria-label="Back" onclick="'+opts.back+'">'+ic_(I_.back, 20, 2.25)+'</button>' : '') +
-    '<h2>'+title+'</h2>' +
+    (opts.raw ? title : '<h2>'+title+'</h2>') +
     '<button class="round" aria-label="Close" onclick="closeSheet_()">'+ic_(I_.x, 18, 2.25)+'</button></div>';
 }
 function renderSheet_(){
   if (!currentSheet_) return;
   const k = currentSheet_.kind;
+  orderShow_(k === 'parts' && currentSheet_.order);
+  if (k === 'parts' && currentSheet_.order) return;
   let html = '';
   if (k === 'newTask') html = newTaskSheetHtml_();
   else if (k === 'taskActions') html = taskActionsSheetHtml_();
@@ -2883,11 +2932,9 @@ function fitMoveBrief_(){
 function closeMoveBrief_(){ const ov = document.getElementById('mvBrief'); if (ov){ ov.classList.remove('show'); ov.innerHTML = ''; } if (window.mvKeepTurn_ !== undefined) window.scTurn_ = window.mvKeepTurn_; }
 // Add a part from the review, then come back to it.
 function reviewAddPart_(taskId){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null, ret: taskId }); }
-// The classic page's flag confirm uses its own overlay; the beta asks
-// with a plain confirm instead.
-function openFlagConfirm(task){
+async function openFlagConfirm(task){
   if (!task) return;
-  if (confirm('Flag "' + task.name + '" as something that can\'t be finished? The office will see it.')) setFlag(task, true);
+  if (await ask_('Flag this job?', '"' + task.name + '" can\'t be finished. The office will see it.', 'Flag it')) setFlag(task, true);
 }
 function openCompleted(taskId){ showSheet_('completed', { taskId }); }
 function completedSheetHtml_(){
@@ -2911,10 +2958,10 @@ function completedSheetHtml_(){
 // (Code.gs's updateTask_ -> moveTaskBackToActive_, the same "undo" the
 // office uses). Completing it again replaces its Recorded Times entry
 // with the new total.
-function reopenTask_(taskId){
+async function reopenTask_(taskId){
   const t = (DATA.completedTasks || []).find(x => x.taskId === taskId);
   if (!t) return;
-  if (!confirm('Reopen "' + t.name + '"? It goes back on the to-do list with its time so far.')) return;
+  if (!await ask_('Reopen this job?', '"' + t.name + '" goes back on the to-do list with its time so far.', 'Reopen')) return;
   const existing = DATA.tasks.filter(x => x.boatId === t.boatId);
   DATA.completedTasks = DATA.completedTasks.filter(x => x.taskId !== taskId);
   const row = { taskId, boatId: t.boatId, name: t.name, status: 'pending', note: t.note || '', order: existing.length + 1, billMode: t.billMode || 'timed', priority: t.priority || 2, workOrder: t.workOrder || '', source: t.source || 'admin', accumulatedMs: completedMs_(t), activeSince: '', activeEmployee: '' };
@@ -2957,7 +3004,7 @@ async function setLandLocation_(boatId, key, quiet){
     try { await postToSheet('logBoatLocation', { boatId, where: names[key], type: key + '@' + wasAt, slipId: '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData();
     if (window.ywOpen_) ywRender_();
-  } catch (err){ dropPendingLoc_(boatId); if (window.ywOpen_) ywRender_(); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
+  } catch (err){ dropPendingLoc_(boatId); if (window.ywOpen_) ywRender_(); say_('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 
 // ======================= yard walk =======================
@@ -2998,10 +3045,10 @@ function ywRender_(){
   list.scrollTop = keep;
 }
 function ywTab(t){ ywTab_ = t; ywRender_(); }
-function ywSet(boatId, key){
+async function ywSet(boatId, key){
   const loc = slipForBoat(boatId), b = boatById(boatId); if (!b) return;
   if (!loc && b.locType === key) return;
-  if (loc && !confirm((b.boatName || b.model || 'This boat') + ' is in ' + slipDisp_(loc.slipId) + '. Move it to ' + ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[key]) + '?')) return;
+  if (loc && !await ask_('Move ' + (b.boatName || b.model || 'this boat') + '?', 'It\'s in ' + slipDisp_(loc.slipId) + ' now. It will show as ' + ({ stands: 'on stands', trailer: 'on a trailer', left: 'left the yard' }[key] || key) + '.', 'Move it')) return;
   ywTouched_.add(boatId); mmSnd_('drop');
   setLandLocation_(boatId, key, true); ywRender_();
 }
@@ -3119,12 +3166,12 @@ async function makeBoatPhoto_(){
   closePhotoViewer_();
   renderBoatProfile();
   try{ await postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: p.photoId }); }
-  catch(err){ alert('Could not save the boat photo: ' + (err && err.message ? err.message : err)); }
+  catch(err){ say_('Could not save the boat photo: ' + (err && err.message ? err.message : err)); }
 }
 async function deleteViewedPhoto_(){
   const photoId = viewedPhotoId_;
   const p = (DATA.photos || []).find(x => x.photoId === photoId);
-  if (!p || !confirm('Delete this photo? This can\'t be undone.')) return;
+  if (!p || !await ask_('Delete this photo?', 'This can\'t be undone.', 'Delete')) return;
   closePhotoViewer_();
   try{
     await postToSheet('deletePhoto', { photoId });
@@ -3135,7 +3182,7 @@ async function deleteViewedPhoto_(){
       postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: '' }).catch(()=>{});
     }
   } catch(err){
-    alert('Could not delete that photo: ' + (err && err.message ? err.message : err));
+    say_('Could not delete that photo: ' + (err && err.message ? err.message : err));
   }
   renderBoatProfile();
   if (currentSheet_) renderSheet_();
@@ -3181,7 +3228,7 @@ async function setNoteJob_(noteId, taskId){
   n.taskId = taskId;
   renderSheet_(); renderBoatProfile();
   try{ await postToSheet('updateBoatNote', { noteId, taskId }); }
-  catch(err){ n.taskId = before; renderSheet_(); renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+  catch(err){ n.taskId = before; renderSheet_(); renderBoatProfile(); say_('Could not change that pin: ' + (err && err.message ? err.message : err)); }
 }
 function noteJobPickerHtml_(boatId){
   const target = currentSheet_.pick;
@@ -3215,7 +3262,7 @@ async function togglePin_(noteId){
   n.pinned = now ? 'yes' : '';
   renderSheet_(); renderBoatProfile();
   try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
-  catch(err){ n.pinned = now ? '' : 'yes'; renderSheet_(); renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
+  catch(err){ n.pinned = now ? '' : 'yes'; renderSheet_(); renderBoatProfile(); say_('Could not change that pin: ' + (err && err.message ? err.message : err)); }
 }
 function openNotes(){ showSheet_('notes', {}); }
 function notesSheetHtml_(){
@@ -3267,19 +3314,19 @@ async function addNoteBeta_(){
     } catch(err){
       DATA.boatNotes = DATA.boatNotes.filter(n => n.noteId !== tempId);
       if (currentSheet_ && currentSheet_.kind === 'notes') currentSheet_.draft = text;
-      alert('Could not save that note: ' + (err && err.message ? err.message : err));
+      say_('Could not save that note: ' + (err && err.message ? err.message : err));
       renderSheet_(); renderBoatProfile();
     } finally { noteSaving_ = false; }
   });
 }
 async function deleteNoteBeta_(noteId){
-  if (!confirm('Delete this note?')) return;
+  if (!await ask_('Delete this note?', '', 'Delete')) return;
   const before = DATA.boatNotes || [];
   DATA.boatNotes = before.filter(n => n.noteId !== noteId);
   renderSheet_(); renderBoatProfile();
   if (String(noteId).indexOf('temp_') === 0) return;
   try{ await postToSheet('deleteBoatNote', { noteId }); }
-  catch(err){ DATA.boatNotes = before; renderSheet_(); renderBoatProfile(); alert('Could not delete that note: ' + (err && err.message ? err.message : err)); }
+  catch(err){ DATA.boatNotes = before; renderSheet_(); renderBoatProfile(); say_('Could not delete that note: ' + (err && err.message ? err.message : err)); }
 }
 
 // ======================= parts =======================
@@ -3316,6 +3363,16 @@ function partCatalog_(){
   list.forEach(e => { have[stockKey_(e)] = true; });
   ((DATA && DATA.partsInventory) || []).forEach(i => {
     if (i.partName && !have[i.partKey]) list.push({ key: partKey_(i), partName: i.partName, partNumber: String(i.partNumber || ''), supplier: i.supplier || '', count: 0, last: '', quantity: qtyStr_(1, i.unit || ''), listPrice: i.listPrice || '' });
+  });
+  // A new job gets today's price: the newest saved one from that supplier, else the one in
+  // Parts Inventory, else the last one logged. Jobs already logged keep theirs.
+  const low = v => String(v || '').trim().toLowerCase(), inv = {}, saved = {};
+  ((DATA && DATA.partsInventory) || []).forEach(i => { inv[i.partKey] = i; });
+  ((DATA && DATA.partPrices) || []).forEach(x => { (saved[x.partKey] = saved[x.partKey] || []).push(x); });
+  list.forEach(e => {
+    const fits = x => !low(x.supplier) || !low(e.supplier) || low(x.supplier) === low(e.supplier), i = inv[stockKey_(e)];
+    const s = (saved[stockKey_(e)] || []).filter(fits).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+    if (s) e.listPrice = String(s.price); else if (i && i.listPrice && fits(i)) e.listPrice = i.listPrice;
   });
   return list.sort((a,b)=> b.last.localeCompare(a.last));
 }
@@ -3367,6 +3424,46 @@ function setPartFor_(taskId){
   const s = currentSheet_, go = s.pending; s.forJob = taskId; s.pickFor = false; s.pending = null;
   if (go) logPart_(go); else renderSheet_();
 }
+// ---- Use Parts / Order Parts, at the top of the Parts pop-up ----
+// Order Parts is the Parts Catalog itself (board.html?parts), so both are always the
+// same. It stays loaded once opened, so switching back and forth keeps your place.
+function partsHead_(order){
+  const s = currentSheet_, b = (on, icon, name, to) => '<button class="'+(on ? 'on' : '')+'" aria-pressed="'+on+'" onclick="partsMode_('+to+')">'+ic_(icon, 22, 2)+name+'</button>';
+  return sheetHead_('<div class="parts-sw" role="group" aria-label="Parts">' + b(!order, I_.parts, 'Use Parts', false) + b(order, I_.truck, 'Order Parts', true) + '</div>',
+    { raw: true, back: s.ret ? 'openConfirmDone(' + jsArg(s.ret) + ')' : '' });
+}
+function partsMode_(order){
+  if (!currentSheet_ || !!currentSheet_.order === order) return;
+  currentSheet_.order = order; renderSheet_();
+  if (!order) refreshData();
+}
+function partsFrameData_(){ return DATA; } // Order Parts starts from this
+function orderFrame_(){
+  let f = document.getElementById('orderFrame');
+  if (!f){
+    orderEl_.innerHTML = '<div id="orderHead"></div><iframe id="orderFrame" title="Order parts"></iframe>';
+    f = document.getElementById('orderFrame');
+    f.addEventListener('load', orderTell_);
+    f.src = 'board.html?parts&inmobile&v=' + BUILD_VERSION;
+  }
+  return f;
+}
+function orderTell_(){
+  const f = document.getElementById('orderFrame');
+  try{ f.contentWindow.mobileShown_(!!(currentSheet_ && currentSheet_.order), currentProfileBoatId); } catch(e){} // not loaded yet: its load event says it again
+}
+function orderShow_(on){
+  on = !!on;
+  if (on === (orderEl_.style.display !== 'none')) return;
+  if (on){ orderFrame_(); document.getElementById('orderHead').innerHTML = partsHead_(true); }
+  orderEl_.style.display = on ? '' : 'none'; sheetEl_.style.display = on ? 'none' : '';
+  orderTell_();
+}
+// Something ordered with no signal, and the page closed before it sent: load Order
+// Parts in the background to send it.
+function orderCatchUp_(){
+  try{ if (JSON.parse(localStorage.getItem('nelsonMarineBoardQueue_v1') || '[]').length) orderFrame_(); } catch(e){}
+}
 function openParts(){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null }); }
 function partsSheetHtml_(){
   const s = currentSheet_;
@@ -3386,7 +3483,7 @@ function partsSheetHtml_(){
     : boatParts.filter(p => p.loggedAt && new Date(p.loggedAt).toDateString() === today);
   const before = boatParts.filter(p => current.indexOf(p) === -1);
   const heading = linkTask ? ic_(I_.clock, 14, 2.25) + esc(linkTask.name) + ' · ' + current.length : 'Added today · ' + current.length;
-  return sheetHead_('Parts · ' + boatParts.length, s.ret ? { back: 'openConfirmDone(' + jsArg(s.ret) + ')' } : null) +
+  return partsHead_(false) +
     '<div class="pt-wrap'+(s.searching ? ' searching' : '')+'" id="ptWrap"><div class="pt-top">' + partsSearchBar_(!!s.searching) +
     '<div class="pt-acts"><button class="pt-cancel" onclick="partSearchCancel_()">Cancel</button><button class="pt-new" id="ptNew" onclick="openNewPart_()">'+ic_(I_.plus, 20, 2.5)+'<span>'+partNewLabel_()+'</span></button></div></div>' +
     '<div class="result-list" id="partResults" ontouchstart="partResultsTouch_()">'+(s.searching ? partResultsHtml_() : '')+'</div>' +
@@ -3501,9 +3598,14 @@ function bumpPart_(partId, delta){
   clearTimeout(partSaveTimers_[partId]);
   partSaveTimers_[partId] = setTimeout(() => enqueue('updatePart', { partId, quantity: p.quantity }), 900);
 }
+function partGone_(p){
+  const job = noteJob_(p.taskId);
+  return (job ? 'It comes off "' + job.name + '".' : 'It comes off this boat.') + (Number(p.fromStock) > 0 ? ' It goes back in stock.' : '');
+}
 async function removePart_(partId){
   const p = (DATA.parts || []).find(x => x.partId === partId);
-  if (!p || !confirm('Remove ' + p.partName + '?')) return;
+  if (!p || !await ask_('Remove ' + p.partName + '?', partGone_(p), 'Remove')) return;
+  partId = p.partId; // a part just added may have got its real id while they were asked
   DATA.parts = DATA.parts.filter(x => x.partId !== partId);
   renderSheet_(); renderBoatProfile();
   if (String(partId).indexOf('temp_') === 0){
@@ -3511,7 +3613,7 @@ async function removePart_(partId){
     return;
   }
   try{ await postToSheet('deletePart', { partId }); }
-  catch(err){ DATA.parts.push(p); renderSheet_(); renderBoatProfile(); alert('Could not remove that part: ' + (err && err.message ? err.message : err)); }
+  catch(err){ DATA.parts.push(p); renderSheet_(); renderBoatProfile(); say_('Could not remove that part: ' + (err && err.message ? err.message : err)); }
 }
 function logPart_(fields){
   requireUser(() => {
@@ -3766,10 +3868,10 @@ document.getElementById('scanInput').addEventListener('change', async (e) => {
     const codes = (await readCodes_(file)).map(v => /^0\d{12}$/.test(v) ? v.slice(1) : v);
     document.getElementById('toast').classList.remove('show');
     if (currentSheet_ !== sheet) return;
-    if (!codes.length){ alert('No barcode found. Try again a little closer, with the label flat and in good light.'); return; }
+    if (!codes.length){ say_('No barcode found. Try again a little closer, with the label flat and in good light.'); return; }
     applyScan_(codes);
   } catch(err){
-    alert('Could not read that barcode: ' + (err && err.message ? err.message : err));
+    say_('Could not read that barcode: ' + (err && err.message ? err.message : err));
   }
 });
 
@@ -3825,19 +3927,16 @@ async function openEditBoatProfile(boatId){
   const boat = boatById(boatId);
   if (!boat) return;
 
-  const model = prompt('Boat model:', boat.model);
-  if (model === null) return;
-  const boatName = prompt('Boat name:', boat.boatName);
-  if (boatName === null) return;
-  const loa = prompt('LOA / length:', boat.loa);
-  if (loa === null) return;
+  const v = await ask_('Boat details', '', 'Save', { model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] });
+  if (!v) return;
+  const { model, boatName, loa } = v;
 
   try{
     await postToSheet('updateBoat', { id: boat.boatId, model, boatName, loa });
     Object.assign(boat, { model, boatName, loa });
     renderBoatProfile();
   } catch(err){
-    alert('Could not save those changes: ' + (err && err.message ? err.message : err));
+    say_('Could not save those changes: ' + (err && err.message ? err.message : err));
   }
 }
 
@@ -3871,7 +3970,7 @@ async function setBoatLocation(toSlipId){
     await refreshData();
     if (currentProfileBoatId === boatId) renderBoatProfile();
   } catch(err){
-    alert('Could not update the location: ' + (err && err.message ? err.message : err));
+    say_('Could not update the location: ' + (err && err.message ? err.message : err));
   }
 }
 
@@ -3933,7 +4032,8 @@ function restoreSearchProfileIfAny(isLiveData){
 async function deleteTaskHandler(taskId){
   const task = findTaskById(taskId);
   if (!task) return;
-  if (!confirm('Delete "'+task.name+'"? This can\'t be undone.')) return;
+  if (!await ask_('Delete this job?', '"' + task.name + '" will be gone for good.', 'Delete')) return;
+  taskId = task.taskId; // a job just added may have got its real id while they were asked
 
   // A temp_ id means the addTask that created this task is still sitting
   // in the local queue, not yet sent (or its response not yet back) --
@@ -3962,7 +4062,7 @@ async function deleteTaskHandler(taskId){
     pendingDeletedTaskIds.delete(taskId); // it didn't actually get deleted -- stop suppressing it
     DATA.tasks.push(task);
     renderBoatProfile();
-    alert('Could not delete that task: ' + (err && err.message ? err.message : err));
+    say_('Could not delete that task: ' + (err && err.message ? err.message : err));
   }
 }
 
@@ -4159,7 +4259,7 @@ async function scPickConfirm_(){
     savedPendingLoc_(boatId);
     try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: (key.indexOf('slip:') === 0 ? 'slip' : key) + '@' + wasAt, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
     await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
-  } catch (err){ dropPendingLoc_(boatId); refreshData(); alert('Could not update the location: ' + (err && err.message ? err.message : err)); }
+  } catch (err){ dropPendingLoc_(boatId); refreshData(); say_('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 function closeSlipChart_(){ const oc = window.scPick_ && window.scPick_.onCancel; if (oc) setTimeout(oc, 0); window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); scFillClose_(); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
@@ -4514,6 +4614,7 @@ function drawMvArrow_(c){
 }
 
 boot();
+setTimeout(orderCatchUp_, 3000);
 
 </script>
 </body>
