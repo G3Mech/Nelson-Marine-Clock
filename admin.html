@@ -529,6 +529,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612244700">
+<script src="tide-wind.js?v=202612244700" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -559,6 +561,7 @@
     <div class="side-group">Yard</div>
     <button class="tab-btn" data-tab="chart">Slip chart</button>
     <button class="tab-btn" data-tab="moves">Boat moves</button>
+    <button class="tab-btn" data-tab="tides">Tide &amp; wind</button>
     <div class="side-group">Records</div>
     <button class="tab-btn" data-tab="log">Hours log</button>
     <button class="tab-btn" data-tab="photos">Photos</button>
@@ -758,6 +761,37 @@
 </div>
 
 <!-- BOATS IN WORK -->
+<div class="panel" id="panel-tides">
+  <div class="page-head">
+    <h2>Tide &amp; wind</h2>
+    <span class="tw-stamp" id="twStamp"></span>
+    <button class="btn small" id="twRefresh" style="margin:0;">Refresh</button>
+  </div>
+  <div id="twAlerts"></div>
+  <div class="tw-tiles" id="twTiles"></div>
+  <section class="card tw-card">
+    <h3>Tide, next 48 hours</h3>
+    <div class="tw-src">Predicted by NOAA for Toms River, in feet above average low water. Wind can push the real water well above or below this.</div>
+    <div class="tw-chart" id="twTideChart"></div>
+  </section>
+  <section class="card tw-card">
+    <div class="tw-head"><h3>Wind, next 48 hours</h3>
+      <div class="tw-legend"><span><i style="background:#1d5fa8"></i>Steady</span><span><i style="background:#b97d10"></i>Gusts</span></div></div>
+    <div class="tw-src">National Weather Service forecast for Island Heights, in miles per hour.</div>
+    <div class="tw-chart" id="twWindChart"></div>
+  </section>
+  <section class="card tw-card">
+    <h3>Water measured, last 3 days</h3>
+    <div class="tw-src" id="twWaterNote"></div>
+    <div class="tw-chart" id="twWaterChart"></div>
+  </section>
+  <section class="card tw-card">
+    <h3>The week ahead</h3>
+    <div class="tw-src">Bold tides fall between 7 AM and 5 PM. “Windy” means 15 mph or more steady, or gusts of 25 or more.</div>
+    <div id="twWeek"></div>
+  </section>
+</div>
+
 <div class="panel" id="panel-boats">
   <div class="page-head">
     <h2>Boats in work</h2>
@@ -950,6 +984,7 @@ function showTab(tab){
   if (tab === 'qbimports') loadQBImportsTab();
   if (tab === 'moves') loadBoatLocations_(false).then(renderMoves);
   if (tab === 'chart') renderChart();
+  if (tab === 'tides' && window.tideWindShow_) tideWindShow_();
 }
 
 // ---------- the crew's routes the office page reaches with the crew passcode ----------
@@ -1446,7 +1481,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612244600';
+const BUILD_VERSION = '202612244700';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
