@@ -809,7 +809,6 @@
   .parts-only header{ grid-template-columns:1fr auto !important; gap:12px !important; }
   @media (max-width:700px){
     .parts-only header{ padding:10px 12px !important; }
-    .parts-only .brand .beta-pill{ display:none; }
     /* long status words (Connecting) need the room: let the title drop to two lines */
     .parts-only header{ grid-template-columns:minmax(0,1fr) auto !important; }
     .parts-only .brand{ min-width:0; }
@@ -824,6 +823,8 @@
     .parts-only .sbp-body{ padding:16px; }
     .parts-only .sbp-title{ font-size:22px; }
   }
+  /* phones: no room for the Beta pill next to the title and a long status */
+  @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
@@ -1220,7 +1221,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230130';
+const BUILD_VERSION = '202612230200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
