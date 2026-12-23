@@ -3185,7 +3185,7 @@ function toggleEditMode(){
 }
 
 function render(){
-  { const n = ptOrders_().filter(o => o.status === 'toorder').length, c = document.getElementById('tabPartsCount'); c.textContent = n; c.style.display = n ? '' : 'none'; } // parts waiting to be ordered
+  { const n = ptListed_().filter(o => o.status === 'toorder').length, c = document.getElementById('tabPartsCount'); c.textContent = n; c.style.display = n ? '' : 'none'; } // parts waiting to be ordered
   if (!DATA) return;
   saveLocalState();
   updateUnassigned_();
@@ -4020,6 +4020,8 @@ renderWorkOrders = function(){
 const TEST_BOAT_ = 'b999';
 let testView_ = false;
 function inView_(boatId){ return (boatId === TEST_BOAT_) === testView_; }
+// On the Parts tab the test boat only shows while Test is on. The parts page by itself has no Test button, so it's always there.
+function testShown_(){ return testView_ || PARTS_ONLY_; }
 function toggleTestView_(){
   testView_ = !testView_;
   const b = document.getElementById('testBoatBtn');
@@ -4649,6 +4651,7 @@ function ptSettle_(id, row){
   if ((same && !early) || (Date.now() - p.t > 180000 && !loadQueue().length)){ delete ptPending_[id]; ptSavePend_(); return row; }
   return Object.assign({}, row, p.patch);
 }
+function ptListed_(){ return ptOrders_().filter(o => o.boatId !== TEST_BOAT_ || testShown_()); } // the ones to show
 function ptOrders_(){
   if (!DATA) return [];
   const out = [], seen = {};
@@ -4972,14 +4975,14 @@ function usRender_(){
   usFrame_();
   document.getElementById('partsView').style.setProperty('--us-top', document.querySelector('.pt-top').offsetHeight + 'px');
   const term = US.q.trim().toLowerCase(), jobs = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done');
-  if (US.boat && !boatById(US.boat)) US.boat = '';
+  if (US.boat && !(boatById(US.boat) && inView_(US.boat))) US.boat = '';
   const name = b => b.boatName || b.model || 'Test boat';
-  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || !testView_)
+  const boats = DATA.boats.filter(b => inView_(b.boatId))
     .filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, b.currentWorkOrder, cu && cu.name, b.boatId === TEST_BOAT_ ? 'test boat' : ''].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; });
   // Open work orders first, the same ones in the same order as the Shop tab. Then every other boat by name.
   const isOpen = b => !!b.currentWorkOrder && jobs(b).length > 0;
   const open = boats.filter(isOpen).sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
-  const rest = boats.filter(b => !isOpen(b)).sort((a, b) => (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || name(a).localeCompare(name(b)));
+  const rest = boats.filter(b => !isOpen(b)).sort((a, b) => name(a).localeCompare(name(b)));
   const row = b => {
     const cu = customerById(b.customerId), js = jobs(b), n = js.length, sel = b.boatId === US.boat;
     return '<button class="us-boat' + (sel ? ' on' : '') + '" aria-pressed="' + sel + '" onclick="usPick_(' + jsArg(b.boatId) + ')"><span class="sb-dot' + (js.some(t => t.status === 'active') ? ' run' : '') + '"></span><span class="grow"><b>' + esc(name(b)) + '</b><small>' +
@@ -5299,7 +5302,7 @@ function ptForList_(){
   const jobsOf = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !isMoveTask_(t));
   // Boats with open jobs, plus the test boat (last). A search looks through every
   // boat, because the job can be added right here.
-  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || (!testView_ && (term || jobsOf(b).length || b.boatId === MOBILE_.boatId)))
+  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ ? testShown_() : (!testView_ && (term || jobsOf(b).length || b.boatId === MOBILE_.boatId)))
     .filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, cu && cu.name, b.boatId === TEST_BOAT_ ? 'test boat' : ''].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; })
     .sort((a, b) => (b.boatId === MOBILE_.boatId) - (a.boatId === MOBILE_.boatId) || (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || !jobsOf(a).length - !jobsOf(b).length || workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder) || 0);
   document.getElementById('ptForList').innerHTML = boats.slice(0, 60).map(b => {
@@ -5393,7 +5396,7 @@ function ptOrderMore_(key){ ptTab('order'); if (!PT.sel[key]) ptToggle(key); }
 function ptWeb_(u){ const x = String(u || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(x) ? x : ''; }
 function ptRenderOrders(){
   if (OD.playing) return; // a Received animation is running; it redraws when it ends
-  const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
+  const all = ptListed_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const card = (o, btns) => { const f = ptForName_(o); return '<div class="pt-order" data-id="' + esc(o.orderId) + '"><div class="pt-ohead"><b>' + esc(o.partName) + '</b><span class="pt-q">' + esc(ptQty_(o)) + '</span></div><small>' + [esc(o.partNumber), 'For ' + esc(f.boat) + (f.job ? ', ' + esc(f.job) : ''), o.status === 'ordered' && o.orderedAt ? 'ordered ' + ptAgo_(o.orderedAt) : ''].filter(Boolean).join(' · ') + '</small><div class="pt-obtns">' + btns + '</div></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptOrders').innerHTML = '<div class="tab-order">' +
@@ -5435,7 +5438,7 @@ function odRender(){
   if (OD.playing) return; // an Ordered or Received animation is running; it redraws when it ends
   const f = document.activeElement; if (f && f.tagName === 'INPUT' && f.type !== 'checkbox' && v.contains(f)){ OD.dirty = true; return; }
   OD.dirty = false;
-  const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
+  const all = ptListed_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const today = all.filter(o => ptHere_(o) && (!o.receivedAt || Date.now() - new Date(o.receivedAt).getTime() < 86400000));
   if (PARTS_ONLY_) document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts Catalog';
   // One group per website, so everything from one place is ordered together.
@@ -5567,7 +5570,7 @@ function odSetOpt(k, on){
 function odOpen(id){ const o = odFind_(id), url = o && odLinkOf_(o); if (!url) return; const ok = odGo_(url, id); OD.blocked = !ok; if (ok) OD.opened[id] = true; odRender(); }
 function odOpenAll(host){
   let blocked = 0;
-  ptOrders_().filter(o => o.status === 'toorder' && odHost_(odLinkOf_(o)) === host).forEach(o => { if (odGo_(odLinkOf_(o), o.orderId)) OD.opened[o.orderId] = true; else blocked++; });
+  ptListed_().filter(o => o.status === 'toorder' && odHost_(odLinkOf_(o)) === host).forEach(o => { if (odGo_(odLinkOf_(o), o.orderId)) OD.opened[o.orderId] = true; else blocked++; });
   OD.blocked = blocked > 0; odRender();
 }
 function odSearch(id){ const o = odFind_(id); if (o) { OD.blocked = !odGo_('https://www.google.com/search?q=' + encodeURIComponent([o.supplier, (ptSaved_()(o) || {}).number || o.partNumber, o.partName].filter(Boolean).join(' ')), id, true); OD.link[id] = OD.link[id] || ''; odRender(); } }
