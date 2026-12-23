@@ -10,10 +10,12 @@
   var SPOT = { lat: 39.939, lon: -74.1444 };                 // 12 Lake Drive, Island Heights
   var NOAA_ST = { id: '8533051', name: 'Toms River', lat: 39.95, lon: -74.1983 };
   var TW_GAUGES = [                                          // first one reporting wins
+    { id: 'USGS-01408748', name: 'Barnegat Bay at Seaside Heights' },
     { id: 'USGS-01408168', name: 'Barnegat Bay at Mantoloking' },
     { id: 'USGS-01409124', name: 'Barnegat Bay near Waretown' }
   ];
-  // Ocean County Airport: the closest wind reading, but not in the forecast point's station list.
+  var BAY_WIND = 'USGS-395629074050201';                     // USGS weather station, Seaside Heights
+  // Ocean County Airport is the next choice for wind, but not in the forecast point's station list.
   var WIND_STATION = { properties: { stationIdentifier: 'KMJX', name: 'Ocean County Airport' }, geometry: { coordinates: [-74.292, 39.927] } };
   var WINDY_SUSTAINED = 15, WINDY_GUST = 25;                 // mph
   var DAY_START = 7, DAY_END = 17;                           // working hours for the week table
@@ -68,6 +70,17 @@
       .filter(function(p){ return isFinite(p.t) && isFinite(p.v) && p.v > -100; })
       .sort(function(a, b){ return a.t - b.t; });
   }
+  // Average of the last 30 days, worked out once per page load (it hardly moves).
+  var usual = {};
+  async function usualLevel(id){
+    if (usual[id] == null){
+      try {
+        var p = points(await usgsItems('continuous', id, '&time=P30D&limit=10000&properties=time,value&skipGeometry=true'));
+        if (p.length > 3000) usual[id] = p.reduce(function(s, x){ return s + x.v; }, 0) / p.length;
+      } catch (e) {}
+    }
+    return usual[id] != null ? usual[id] : null;
+  }
   async function loadWater(){
     var lastErr = new Error('No water gauge is reporting');
     for (var i = 0; i < TW_GAUGES.length; i++){
@@ -77,11 +90,7 @@
         var series = points(feats);
         if (!series.length || Date.now() - series[series.length - 1].t > 6 * HOUR) continue;
         var geo = feats[0].geometry && feats[0].geometry.coordinates;
-        var avg = null;
-        try {
-          var daily = points(await usgsItems('daily', g.id, '&statistic_id=00003&time=P30D&limit=100'));
-          if (daily.length >= 10) avg = daily.reduce(function(s, p){ return s + p.v; }, 0) / daily.length;
-        } catch (e) {}
+        var avg = await usualLevel(g.id);
         return { name: g.name, id: g.id, series: series, avg: avg, pos: geo ? { lon: geo[0], lat: geo[1] } : null };
       } catch (e) { lastErr = e; }
     }
@@ -93,7 +102,21 @@
     return pointInfo;
   }
   var KMH = 0.621371;
+  async function bayWind(){
+    var out = await getJson(USGS + 'latest-continuous/items?f=json&limit=50&monitoring_location_id=' + BAY_WIND);
+    var got = {}, pos = null;
+    (out.features || []).forEach(function(f){
+      var t = Date.parse(f.properties.time), v = Number(f.properties.value);
+      if (f.properties.value == null || !isFinite(v) || !(Date.now() - t < 3 * HOUR)) return;
+      got[f.properties.parameter_code] = { t: t, v: v };
+      if (f.geometry) pos = { lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
+    });
+    if (!got['00035']) throw new Error('Seaside Heights has no current wind');
+    return { name: 'Seaside Heights weather station', t: got['00035'].t, speed: got['00035'].v,   // already mph
+      gust: got['61728'] ? got['61728'].v : null, dir: got['00036'] ? got['00036'].v : null, pos: pos };
+  }
   async function loadObs(){
+    try { return await bayWind(); } catch (e) {}
     var list = [WIND_STATION];
     try { var p = await nwsPoint(); list = list.concat((await getJson(p.observationStations)).features || []); } catch (e) {}
     for (var i = 0; i < Math.min(list.length, 4); i++){
@@ -362,9 +385,9 @@
       // keep it current while it is the tab on screen
       timer = setInterval(function(){
         if (document.hidden || !el('panel-tides').classList.contains('show')) return;
-        if (Date.now() - S.at > 6 * 60000) load(); else render();
+        if (Date.now() - S.at > 15 * 60000) load(); else render();
       }, 60000);
     }
-    if (Date.now() - S.at > 6 * 60000) load(); else render();
+    if (Date.now() - S.at > 15 * 60000) load(); else render();
   };
 })();
