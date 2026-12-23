@@ -307,8 +307,9 @@
   function when(a){
     var from = Date.parse(a.onset || a.effective), to = Date.parse(a.ends || a.expires);
     var at = function(t){ return dayName(t).replace(/^To/, 'to') + ' ' + clock(t); };
-    if (from > Date.now() && to) return 'From ' + at(from) + ' until ' + at(to);
-    return to ? 'Now, until ' + at(to) : '';
+    var end = at(to).replace(/^today /, '');
+    if (from > Date.now() && to) return 'From ' + at(from) + ' until ' + end;
+    return to ? 'Now until ' + end : '';
   }
   function renderAlerts(){
     var list = ok(S.alerts) ? S.alerts : [];
@@ -397,18 +398,34 @@
   }
 
   // ---------- squall watch: runs on every Office screen while the page is open ----------
-  var hushed = {};
+  var hushed = {}, tapeSig = '';
   function renderSquall(){
     var bar = el('squallBar');
     if (!bar) return;
     var hot = ok(S.alerts) ? S.alerts.filter(function(a){
       return SQUALL.test(a.event) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
     }) : [];
+    // Redraw only when the warnings change, so the tape doesn't jump back every check.
+    var sig = hot.map(function(a){ return a.id + '|' + when(a); }).join();
+    if (sig === tapeSig) return;
+    tapeSig = sig;
     bar.classList.toggle('show', hot.length > 0);
-    bar.innerHTML = hot.length ? '<span><b>⚠ ' + h(hot[0].event) + '</b> ' + h(when(hot[0])) + (hot.length > 1 ? ' (+' + (hot.length - 1) + ' more)' : '') + '</span><button class="btn small" data-go>Tide &amp; wind</button><button class="btn small" data-hush>Hide</button>' : '';
-    if (!hot.length) return;
-    bar.querySelector('[data-go]').onclick = function(){ window.showTab('tides'); };
-    bar.querySelector('[data-hush]').onclick = function(){ hot.forEach(function(a){ hushed[a.id] = 1; }); renderSquall(); };
+    document.body.classList.toggle('has-squall', hot.length > 0);
+    if (!hot.length){ bar.innerHTML = ''; return; }
+    var icon = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 23 20.5H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v6M12 16.4v1.8" stroke="currentColor" stroke-width="2.2"/></svg>';
+    var once = hot.map(function(a){
+      return '<span class="sq-item">' + icon + '<b>CAUTION</b></span><span class="sq-item">' + h(a.event) + '</span><span class="sq-item sq-when">' + h(when(a)) + '</span>';
+    }).join('');
+    bar.innerHTML = '<span class="sq-read">' + h(hot.map(function(a){ return 'Caution. ' + a.event + '. ' + when(a); }).join('. ')) + '</span>' +
+      '<div class="sq-tape" title="Open Tide &amp; wind"><div class="sq-track" aria-hidden="true"><div class="sq-half">' + once + '</div></div></div>' +
+      '<button class="sq-hide" type="button">Hide</button>';
+    // Fill the width with whole copies, then double it: sliding by one half loops with no seam.
+    var track = bar.querySelector('.sq-track'), half = track.firstChild;
+    half.innerHTML = new Array(Math.ceil(Math.max(window.innerWidth, 2600) / Math.max(200, half.offsetWidth)) + 1).join(once);
+    track.appendChild(half.cloneNode(true));
+    track.style.animationDuration = Math.round(half.offsetWidth / 80) + 's';   // 80px a second
+    bar.querySelector('.sq-tape').onclick = function(){ window.showTab('tides'); };
+    bar.querySelector('.sq-hide').onclick = function(){ hot.forEach(function(a){ hushed[a.id] = 1; }); renderSquall(); };
   }
   async function watchSqualls(){
     try { S.alerts = await loadAlerts(); }
