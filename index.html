@@ -665,12 +665,13 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612251200">
-<script src="nm-photos.js?v=202612251200"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612251200">
-<script src="nm-squall.js?v=202612251200" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612251200">
-<script src="tide-wind.js?v=202612251200" defer></script>
+<script src="nm-clockcheck.js?v=202612251800"></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612251800">
+<script src="nm-photos.js?v=202612251800"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612251800">
+<script src="nm-squall.js?v=202612251800" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612251800">
+<script src="tide-wind.js?v=202612251800" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -924,7 +925,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612251200';
+const BUILD_VERSION = '202612251800';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1650,7 +1651,7 @@ async function refreshData_(){
   const wasOnline = isOnline;
   try{
     const json = await fetchAllData();
-    if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); return; }
+    if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); clockCheck_(); return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
     applyPendingLocs_(json); applyQueuedParts_(json);
@@ -1660,6 +1661,7 @@ async function refreshData_(){
     cacheData();
     isOnline = true; netLog_.okAt = Date.now();
     if (!wasOnline) sendWaiting_();   // signal is back: send what's waiting now
+    setTimeout(clockCheck_, 0); // after this refresh has drawn
   } catch(e){
     console.warn('Could not reach the marina system, using last cached data:', e);
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
@@ -1731,6 +1733,7 @@ function renderSetupButtons_(){
       // previous person's running timer doesn't stay on screen.
       try { if (currentProfileBoatId) renderBoatProfile(); else renderDock_(null); } catch (_) {}
       if (pendingAfterSignIn){ const fn = pendingAfterSignIn; pendingAfterSignIn = null; fn(); }
+      clockCheckDue_ = true; clockCheck_();
     });
   });
 }
@@ -2251,8 +2254,9 @@ function clockInLocal_(t){
   enqueue('clockIn', { taskId: t.taskId, employee: currentUser, at });
   playStartSound();
 }
-function clockOutLocal_(t, done){
-  const at = new Date().toISOString();
+// stop: { at, note } when they told us they stopped earlier than now.
+function clockOutLocal_(t, done, stop){
+  const at = stop ? stop.at : new Date().toISOString();
   window.lastClockOutAt_ = at;
   closeMySeg_(t, at);
   const othersOpen = openSegs_(t.taskId).length;
@@ -2262,10 +2266,48 @@ function clockOutLocal_(t, done){
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
     markDoneLocal_(t, liveMs(t));
   } else syncTaskFromSegs_(t);
-  enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done });
+  enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done, note: stop ? stop.note : undefined });
   if (done) playDoneSound(); else playPauseSound();
   return othersOpen;
 }
+// ----- clocks left running (nm-clockcheck.js) -----
+// Asked when Mobile is opened or brought back up, and again on Pause, Done or
+// starting another job, so a forgotten clock is never closed at "now" unseen.
+let clockCheckDue_ = true;
+function longSeg_(taskId){
+  if (!window.NMBClock || !clocksOn_() || !currentUser) return null;
+  const s = NMBClock.openSeg(DATA, taskId, currentUser);
+  return s && NMBClock.due(s) ? s : null;
+}
+function oldSeg_(exceptTaskId){
+  return window.NMBClock && clocksOn_() && currentUser ? NMBClock.dueFor(DATA, currentUser, exceptTaskId) : null;
+}
+// Gives null if they backed out or the clock was already stopped elsewhere.
+function askStop_(seg, words){
+  const t = findTaskById(seg.taskId), boat = t ? boatById(t.boatId) : null, who = currentUser;
+  return NMBClock.ask(Object.assign({ who, mine: true, where: 'Mobile', job: t ? t.name : 'a job', boat: boat ? (boat.boatName || boat.model || '') : '', startedAt: seg.startedAt }, words)).then(a => {
+    if (!a || currentUser !== who) return null;
+    if (!findTaskById(seg.taskId) || !NMBClock.openSeg(DATA, seg.taskId, who)){ toast_('<span>That clock was already stopped.</span>'); return null; }
+    if (a.now) NMBClock.stillWorking(seg);
+    return a;
+  });
+}
+// They stopped earlier and didn't just tap Pause or Done: close it at their time.
+function stopEarlier_(seg, stop){
+  const t = findTaskById(seg.taskId); if (!t) return;
+  clockOutLocal_(t, false, stop);
+  renderBoatProfile();
+  toast_(ic_(I_.check, 20, 2.5) + '<span>Saved · ' + NMBClock.length(Date.parse(stop.at) - Date.parse(seg.startedAt)) + ' on ' + esc(t.name) + '</span>');
+}
+function clockCheck_(){
+  if (!clockCheckDue_ || IN_SHOP_ || !netLog_.okAt || !currentUser || !clocksOn_() || overlay.style.display === 'flex') return;
+  if (!window.NMBClock || NMBClock.busy()) return;
+  clockCheckDue_ = false;
+  const seg = oldSeg_();
+  if (seg) askStop_(seg).then(a => { if (a && a.at) stopEarlier_(seg, a); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) clockCheckDue_ = true; });
+
 // The task new photos/parts should link to on the open boat: your own
 // running task if it's on this boat.
 function linkTaskForBoat_(boatId){
@@ -2290,6 +2332,15 @@ function startTaskBeta(taskId){
   requireUser(() => {
     const task = findTaskById(taskId);
     if (!task) return;
+    const old = oldSeg_(taskId);
+    if (old){
+      askStop_(old, { now: 'I was on it until now', later: 'Cancel' }).then(a => {
+        if (!a) return;
+        if (a.at) stopEarlier_(old, a);
+        startTaskBeta(taskId);
+      });
+      return;
+    }
     if (clocksOn_()){
       clockInLocal_(task);
       closeSheet_(); renderBoatProfile();
@@ -2307,11 +2358,21 @@ function startTaskBeta(taskId){
 function pauseTaskBeta(taskId){
   const task = findTaskById(taskId);
   if (!task) return;
-  if (clocksOn_() && isMine_(task)){ clockOutLocal_(task, false); closeSheet_(); renderBoatProfile(); return; }
+  if (clocksOn_() && isMine_(task)){
+    const long = longSeg_(taskId);
+    if (long){
+      askStop_(long, { now: 'I stopped just now', later: 'Cancel' }).then(a => {
+        if (!a) return;
+        if (a.at){ stopEarlier_(long, a); closeSheet_(); } else pauseTaskBeta(taskId);
+      });
+      return;
+    }
+    clockOutLocal_(task, false); closeSheet_(); renderBoatProfile(); return;
+  }
   pauseTask(task);
   closeSheet_();
 }
-function finishTaskBeta(taskId){
+function finishTaskBeta(taskId, stop){
   const task = findTaskById(taskId);
   if (!task) return;
   let movedTo = '';
@@ -2319,7 +2380,14 @@ function finishTaskBeta(taskId){
     const s = currentSheet_ && currentSheet_.kind === 'confirmDone' && currentSheet_.taskId === taskId ? currentSheet_ : null;
     if (!s){ openConfirmDone(taskId); return; }
     if (!s.dest){ s.need = true; renderSheet_(); mmSnd_('no'); const m = document.getElementById('drMv'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    movedTo = moveBoatTo_(task.boatId, s.dest);
+  }
+  const long = !stop && clocksOn_() && isTimed_(task) && isMine_(task) && longSeg_(taskId);
+  if (long){
+    askStop_(long, { now: 'I finished just now', later: 'Cancel' }).then(a => { if (a) finishTaskBeta(taskId, a.at ? a : undefined); });
+    return;
+  }
+  if (isMoveTask_(task)){
+    movedTo = moveBoatTo_(task.boatId, currentSheet_.dest);
   }
   // Held parts they didn't use stay in stock. Sent ahead of the Done, because
   // finishing the job puts everything still held for it on the boat.
@@ -2328,7 +2396,7 @@ function finishTaskBeta(taskId){
   if (unused_.length){ enqueue('releaseParts', { taskId, orderIds: unused_ }); unused_.forEach(id => { releasedParts_[id] = true; }); }
   if (clocksOn_() && isTimed_(task) && isMine_(task)){
     const mine = personMs_(task.taskId, currentUser);
-    clockOutLocal_(task, true);
+    clockOutLocal_(task, true, stop);
     const snap = { at: window.lastClockOutAt_, mine: personMs_(task.taskId, currentUser), crew: [] };
     const names = []; (DATA.timeSegments || []).forEach(g => { if (g.taskId === task.taskId && g.employee && names.indexOf(g.employee) < 0) names.push(g.employee); });
     names.sort((a, b) => (a === currentUser ? -1 : b === currentUser ? 1 : 0)).forEach(n => {
@@ -4943,6 +5011,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612251200" defer></script>
+<script src="nm-lights.js?v=202612251800" defer></script>
 </body>
 </html>
