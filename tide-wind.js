@@ -452,9 +452,9 @@
   function renderSquall(){
     var bar = el('squallBar');
     if (!bar) return;
-    var hot = ok(S.alerts) ? S.alerts.filter(function(a){
+    var hot = (testAlert ? [testAlert] : []).concat(ok(S.alerts) ? S.alerts : []).filter(function(a){
       return isSquall(a) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
-    }) : [];
+    });
     var fresh = hot.filter(function(a){ return !sounded[a.id]; });
     fresh.forEach(function(a){ sounded[a.id] = 1; });
     if (!hot.length) sirenDue = false;
@@ -468,9 +468,9 @@
     if (!hot.length){ bar.innerHTML = ''; return; }
     var icon = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 23 20.5H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v6M12 16.4v1.8" stroke="currentColor" stroke-width="2.2"/></svg>';
     var once = hot.map(function(a){
-      return '<span class="sq-item">' + icon + '<b>CAUTION</b></span><span class="sq-item">' + h(title(a)) + '</span><span class="sq-item sq-when">' + h(when(a)) + '</span>';
+      return '<span class="sq-item">' + icon + '<b>' + (a.test ? 'TEST ONLY' : 'CAUTION') + '</b></span><span class="sq-item">' + h(title(a)) + '</span><span class="sq-item sq-when">' + h(when(a)) + '</span>';
     }).join('');
-    bar.innerHTML = '<span class="sq-read">' + h(hot.map(function(a){ return 'Caution. ' + title(a) + '. ' + when(a); }).join('. ')) + '</span>' +
+    bar.innerHTML = '<span class="sq-read">' + h(hot.map(function(a){ return (a.test ? 'Test only. ' : 'Caution. ') + title(a) + '. ' + when(a); }).join('. ')) + '</span>' +
       '<div class="sq-tape" title="Open Tide &amp; wind"><div class="sq-track" aria-hidden="true"><div class="sq-half">' + once + '</div></div></div>' +
       '<button class="sq-hide" type="button">Hide</button>';
     // Fill the width with whole copies, then double it: sliding by one half loops with no seam.
@@ -480,6 +480,18 @@
     track.style.animationDuration = Math.round(half.offsetWidth / 80) + 's';   // 80px a second
     bar.querySelector('.sq-tape').onclick = function(){ window.showTab('tides'); };
     bar.querySelector('.sq-hide').onclick = function(){ hot.forEach(function(a){ hushed[a.id] = 1; }); renderSquall(); };
+  }
+  // "Test warning" button: a made-up warning on this screen only, gone after 30 seconds.
+  var testAlert = null, testTimer = null;
+  function testSquall(){
+    var now = Date.now();
+    clearTimeout(testTimer);
+    testAlert = { test: true, id: 'test-' + now, event: 'Special Marine Warning',
+      onset: new Date(now - 1000).toISOString(), ends: new Date(now + 45 * 60000).toISOString(),
+      description: 'Severe thunderstorms were located along a line. HAZARD...Waterspouts and wind gusts to 40 knots. SOURCE...Test.',
+      parameters: { maxWindGust: ['40 knots'] } };
+    renderSquall();
+    testTimer = setTimeout(function(){ testAlert = null; renderSquall(); }, 30000);
   }
   async function watchSqualls(){
     try { S.alerts = await loadAlerts(); }
@@ -497,6 +509,7 @@
     if (!wired){
       wired = true;
       el('twRefresh').onclick = load;
+      el('twTest').onclick = testSquall;
       var rt = null;
       window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(render, 150); });
       // keep it current while it is the tab on screen
