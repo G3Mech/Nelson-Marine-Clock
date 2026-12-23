@@ -309,7 +309,25 @@
     } else out += missing('Strongest wind, next 24 hours', S.fc);
     el('twTiles').innerHTML = out;
   }
-  function title(a){ return a.event === 'Special Weather Statement' && isSquall(a) ? 'Strong storm nearby' : a.event; }
+  // What kind of warning it is, from the warning's own wording: "Squall line, waterspouts, gusts to 46 mph".
+  function kind(a){
+    if (!isSquall(a)) return '';
+    var text = (a.description || '').replace(/\s+/g, ' '), p = a.parameters || {}, out = [];
+    var hazard = (/HAZARD\.\.\.(.*?)(SOURCE\.\.\.|IMPACT\.\.\.|$)/.exec(text) || [])[1] || '';
+    if (/snow squall/i.test(a.event)) out.push('snow squall');
+    else if (/squall|thunderstorms[^.]{0,60}along a line|line of[^.]{0,20}thunderstorms/i.test(text)) out.push('squall line');
+    else if (/thunderstorm/i.test(text) && !/thunderstorm|tornado/i.test(a.event)) out.push('thunderstorm');
+    if (/waterspout/i.test(hazard)) out.push('waterspouts');
+    if (parseFloat(String((p.maxHailSize || [])[0]).replace(/[^0-9.]/g, '')) >= 0.75) out.push('hail');
+    var gust = String((p.maxWindGust || [])[0] || /gusts?[^.]{0,30}?\d+ ?(knots|mph)/i.exec(hazard || text) || ''), n = /(\d+) ?(knots|kt|mph)/i.exec(gust);
+    if (n) out.push('gusts to ' + Math.round(n[1] * (/mph/i.test(n[2]) ? 1 : 1.15078)) + ' mph');
+    var line = out.join(', ');
+    return line.charAt(0).toUpperCase() + line.slice(1);
+  }
+  function title(a){
+    var name = a.event === 'Special Weather Statement' && isSquall(a) ? 'Strong storm nearby' : a.event, k = kind(a);
+    return k ? name + ': ' + k : name;
+  }
   function when(a){
     var from = Date.parse(a.onset || a.effective), to = Date.parse(a.ends || a.expires);
     var at = function(t){ return dayName(t).replace(/^To/, 'to') + ' ' + clock(t); };
