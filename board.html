@@ -685,8 +685,8 @@
   #drParts .sbp-row small, #drParts .sb-sub{ color:#6b5420; }
   .dr-crew{ display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding:14px 0; font-size:17px; }
   .tc-unit{ font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; margin-left:6px; opacity:.75; }
-  .tc-group{ border:4px solid var(--brass); border-right:none; border-radius:20px 0 0 20px; padding:10px 0 0 10px; margin:0 0 12px; }
-  .tc-group .tc{ border-radius:16px 0 0 16px; margin-bottom:10px; }
+  .tc-group{ position:relative; padding:18px 0 18px 18px; margin:0 0 12px; } /* room for the rope (ropeAround_) */
+  .tc-group .tc{ position:relative; z-index:1; border-radius:16px 0 0 16px; margin-bottom:10px; } .tc-group .tc:last-of-type{ margin-bottom:0; }
   .tc-group-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px 8px 4px; font-size:13px; font-weight:700; color:var(--brass-ink); }
   .tc-group-h span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sub-tab-bar{ flex-shrink:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px; background:#fff; border-bottom:1px solid var(--line); padding:6px 24px; }
@@ -1286,7 +1286,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612242500';
+const BUILD_VERSION = '202612242700';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3338,6 +3338,7 @@ async function refreshData_(){
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
     applyPendingLocs_(json);
+    dropTestSegs_(json);
     DATA = json;
     cacheData();
     lastFetchOk = true;
@@ -3949,7 +3950,29 @@ function toggleTestView_(){
   b.classList.toggle('on', testView_);
   b.setAttribute('aria-pressed', String(testView_));
   if (testView_ && activeTab && activeTab !== 'workorders') showTab('workorders');
+  resetTestTimers_();
   render();
+}
+// Every press of Test, on or off, puts the test boat's open jobs back to not started.
+let testResetAt_ = '';
+function resetTestTimers_(){
+  if (!DATA || !DATA.canResetTest) return; // needs the Code.gs that knows how
+  testResetAt_ = new Date().toISOString();
+  dropTestSegs_(DATA);
+  (DATA.tasks || []).filter(t => t.boatId === TEST_BOAT_).forEach(t => {
+    t.accumulatedMs = 0; t.activeSince = ''; t.activeEmployee = '';
+    if (t.status !== 'active' && t.status !== 'paused') return;
+    t.status = 'pending';
+    setPendingOverride_(t.taskId, { status: 'pending', activeSince: '', accumulatedMs: 0, activeEmployee: '' });
+  });
+  enqueue('resetTestTimers', {});
+}
+// Also run on each refresh, since one that left before the reset was saved brings the old clocks back.
+function dropTestSegs_(d){
+  if (!testResetAt_ || !Array.isArray(d.timeSegments)) return;
+  const test = {};
+  (d.tasks || []).forEach(t => { if (t.boatId === TEST_BOAT_) test[t.taskId] = 1; });
+  d.timeSegments = d.timeSegments.filter(s => !(test[s.taskId] && String(s.startedAt) < testResetAt_));
 }
 function timerCards_(){
   const cards = [];
@@ -3981,7 +4004,7 @@ function timerCards_(){
 renderRunning = function(){
   const cards = timerCards_().filter(c => inView_(c.t.boatId));
   runCount.textContent = cards.filter(c => c.running).length;
-  if (!cards.length){ runList.innerHTML = '<div class="run-empty">Nothing running right now.</div>'; return; }
+  if (!cards.length){ runList.innerHTML = '<div class="run-empty">Nothing running right now.</div>'; timerRopes_(); return; }
   const segMin_ = (taskId, who) => { const ss = (DATA.timeSegments || []).filter(s => s.taskId === taskId && (!who || s.employee === who)).map(s => new Date(s.startedAt).getTime()); return ss.length ? Math.min.apply(null, ss) : 0; };
   cards.sort((a, b) => (a.running === b.running ? 0 : (a.running ? -1 : 1)) || segMin_(a.t.taskId) - segMin_(b.t.taskId) || String(a.t.taskId).localeCompare(String(b.t.taskId)) || segMin_(a.t.taskId, a.who) - segMin_(b.t.taskId, b.who) || String(a.who).localeCompare(String(b.who)));
   const cardHtml_ = ({ who, t, running }) => {
@@ -4001,9 +4024,18 @@ renderRunning = function(){
   const liveTasks = {}; cards.forEach(c => { if (c.running) liveTasks[c.t.taskId] = 1; });
   cards.forEach(c => { const g = groups.find(x => x.t.taskId === c.t.taskId); if (g) g.items.push(c); else groups.push({ running: c.running, t: c.t, items: [c] }); });
   runList.innerHTML = groups.map(g => g.items.length > 1
-    ? '<div class="tc-group"><div class="tc-group-h"><span>' + esc(g.t.name) + '</span></div>' + g.items.map(cardHtml_).join('') + '</div>'
+    ? '<div class="tc-group" data-task="' + esc(g.t.taskId) + '"><div class="tc-group-h"><span>' + esc(g.t.name) + '</span></div>' + g.items.map(cardHtml_).join('') + '</div>'
     : cardHtml_(g.items[0])).join('');
+  timerRopes_();
 };
+// People on the same job are roped together. A rope pays out when its group forms, lets out when
+// someone joins and tightens when someone leaves. Groups already there when the page opens just show.
+let timerRopeOf_ = null, timerRopeWatch_ = [];
+function timerRopes_(){
+  const was = timerRopeOf_, now = {}; timerRopeWatch_.forEach(w => w.disconnect());
+  timerRopeWatch_ = Array.from(runList.querySelectorAll('.tc-group')).map(g => ropeAround_(g, now[g.dataset.task] = (was && was[g.dataset.task]) || { drawAt: was ? Date.now() : 0 }));
+  timerRopeOf_ = now;
+}
 tickTimers = function(){
   if (!DATA) return;
   document.querySelectorAll('[data-sbtask]').forEach(el => {
@@ -4849,31 +4881,37 @@ function ptRenderCat(){
   ptDrawLine_();
 }
 // ---- picking parts to order ----
-// Two or more picked parts are roped together. The rope runs from the top right, around the
-// parts, to its other end, and pays out along that path when the 2nd part is picked. For each
-// part after that it lets out more rope: the bottom slides down behind the new part and comes up
-// snug under it. Unpicking one tightens it again. If the list redraws partway, it carries on.
+// Two or more picked parts are roped together, like people on one job in Shop Mode.
 function ptDrawLine_(){
   const g = document.querySelector('.pt-group.many');
-  if (PT.tab === 'order'){ if (g && !PT.many){ PT.drawAt = Date.now(); PT.rope = null; } PT.many = !!g; }
-  if (ptDrawLine_.ro) ptDrawLine_.ro.disconnect();
-  if (!g) return;
+  if (PT.tab === 'order'){ if (g && !PT.many) PT.rope = { drawAt: Date.now() }; PT.many = !!g; }
+  if (ptDrawLine_.watch) ptDrawLine_.watch.disconnect();
+  ptDrawLine_.watch = g && PT.rope ? ropeAround_(g, PT.rope) : null;
+}
+// Ties a rope around g, which has room for it on the left, top and bottom. The rope runs from the
+// top right, around what's in g, to its other end, and pays out along that path from r.drawAt.
+// When g gets taller it lets out more rope: the bottom slides down behind what's new and comes up
+// snug under it. When g gets shorter it tightens. r remembers the rope between redraws, so one
+// partway through carries on. Returns what watches g's size, to disconnect before the next redraw.
+function ropeAround_(g, r){
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const part = () => Math.min(1, (performance.now() - PT.rope.at) / 340), high = () => { const u = part() - 1, r = PT.rope; return r.from + (r.to - r.from) * (1 + 2 * u * u * u + u * u); }; // goes a touch past, then settles
+  const part = () => Math.min(1, (performance.now() - r.at) / 340), high = () => { const u = part() - 1; return r.from + (r.to - r.from) * (1 + 2 * u * u * u + u * u); }; // goes a touch past, then settles
   const draw = () => {
     if (!g.isConnected) return;
-    const gone = Date.now() - (PT.drawAt || 0), old = g.querySelector('.pt-rope'); if (old) old.remove();
-    g.insertAdjacentHTML('beforeend', ptRope_(PT.rope.w, high(), gone < 500 && !still ? gone : -1));
+    const gone = Date.now() - r.drawAt, old = g.querySelector('.pt-rope'); if (old) old.remove();
+    g.insertAdjacentHTML('beforeend', ptRope_(r.w, high(), gone < 500 && !still ? gone : -1));
     if (part() < 1) requestAnimationFrame(draw);
   };
+  let size = '';
   const put = () => {
-    const w = g.offsetWidth, h = g.offsetHeight, r = PT.rope;
-    if (!r || r.w !== w || still || Date.now() - PT.drawAt < 500) PT.rope = { w, from: h, to: h, at: -1000 };
-    else if (r.to !== h) PT.rope = { w, from: high(), to: h, at: performance.now() };
-    put.size = w + 'x' + h; draw();
+    const w = g.offsetWidth, h = g.offsetHeight;
+    if (!w || size === w + 'x' + h) return; // no size while its page is hidden
+    if (r.w !== w || still || Date.now() - r.drawAt < 500) Object.assign(r, { w, from: h, to: h, at: -1000 });
+    else if (r.to !== h) Object.assign(r, { from: high(), to: h, at: performance.now() });
+    size = w + 'x' + h; draw();
   };
   put();
-  if (window.ResizeObserver){ ptDrawLine_.ro = new ResizeObserver(() => { if (put.size !== g.offsetWidth + 'x' + g.offsetHeight) put(); }); ptDrawLine_.ro.observe(g); }
+  const watch = new ResizeObserver(put); watch.observe(g); return watch;
 }
 // The rope's line art, for a rope len long: an open S for each strand and a few flecks.
 // at(s, n) turns "s along the rope, n off its middle" into a point.
@@ -4895,6 +4933,7 @@ const ptKnot_ = move => '<g class="knot" transform="' + move + '">' + [-6.6, 0, 
   '<path d="M-4.7 5.2C-4.7 10 1.4 10 2.4 5L4.7-5.2C4.7-10-1.4-10-2.4-5Z"/><path class="lines flecks" d="M-1.7 4l2.6-1.6M-.7.6l2.6-1.6M.3-2.8l2.4-1.5"/></g>').join('') + '</g>';
 // A hand-drawn rope around three sides of a w by h box, bending with the corners.
 function ptRope_(w, h, gone){
+  const id = 'ropeM' + (ptRope_.n = (ptRope_.n || 0) + 1); // each rope on the page has its own mask
   const m = 5.5, rad = 16, x1 = m + rad, top = w - x1, arc = Math.PI / 2 * rad, side = h - 2 * x1, len = 2 * (top + arc) + side;
   const at = (s, n) => {
     let x, y, a; // a: which way the rope is heading
@@ -4906,8 +4945,8 @@ function ptRope_(w, h, gone){
     return (x - n * Math.sin(a)).toFixed(1) + ' ' + (y + n * Math.cos(a)).toFixed(1);
   };
   const mid = 'M' + w + ' ' + m + 'H' + x1 + 'A' + rad + ' ' + rad + ' 0 0 0 ' + m + ' ' + x1 + 'V' + (h - x1) + 'A' + rad + ' ' + rad + ' 0 0 0 ' + x1 + ' ' + (h - m) + 'H' + w;
-  return '<svg class="pt-rope" aria-hidden="true"><mask id="ptRopeM" maskUnits="userSpaceOnUse" x="-10" y="-10" width="' + (w + 20) + '" height="' + (h + 20) + '"><path pathLength="1"' + (gone < 0 ? '' : ' class="draw" style="animation-delay:-' + gone + 'ms"') + ' d="' + mid + '"/></mask>' +
-    '<g mask="url(#ptRopeM)"><path class="body" d="' + mid + '"/>' + ptStrands_(at, len) + '<path class="ends" d="M' + w + ' ' + m + 'h-4M' + w + ' ' + (h - m) + 'h-4"/>' + ptKnot_('translate(' + (w - 18) + ' ' + m + ')') + ptKnot_('translate(' + (w - 18) + ' ' + (h - m) + ')') + '</g></svg>'; // the ends are whipped, so they don't fray
+  return '<svg class="pt-rope" aria-hidden="true"><mask id="' + id + '" maskUnits="userSpaceOnUse" x="-10" y="-10" width="' + (w + 20) + '" height="' + (h + 20) + '"><path pathLength="1"' + (gone < 0 ? '' : ' class="draw" style="animation-delay:-' + gone + 'ms"') + ' d="' + mid + '"/></mask>' +
+    '<g mask="url(#' + id + ')"><path class="body" d="' + mid + '"/>' + ptStrands_(at, len) + '<path class="ends" d="M' + w + ' ' + m + 'h-4M' + w + ' ' + (h - m) + 'h-4"/>' + ptKnot_('translate(' + (w - 18) + ' ' + m + ')') + ptKnot_('translate(' + (w - 18) + ' ' + (h - m) + ')') + '</g></svg>'; // the ends are whipped, so they don't fray
 }
 // Who a picked part is coming from: the one switched to, the one typed under New part, or its usual supplier.
 function ptFrom_(c, s, saved){
