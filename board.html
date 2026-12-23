@@ -514,7 +514,7 @@
   /* The picked parts sit in one brass bracket, like two people on one task in the Shop. Its top line runs
      under the bar (--b is the bar's bottom padding), then turns up into the button. */
   #ptSend:has(.pt-send){ padding-bottom:10px; background:#d5e2f0; }
-  .pt-send{ --b:12px; --l:16px; margin:0 !important; }
+  .pt-send{ position:relative; --b:12px; --l:16px; margin:0 !important; }
   .pt-send span{ position:relative; flex:1; align-self:stretch; display:flex; align-items:center; } .pt-send button{ position:relative; }
   .pt-send span::after, .pt-send button::after, .pt-group::before{ content:''; position:absolute; box-sizing:border-box; border:0 solid var(--brass); pointer-events:none; }
   .pt-send span::after{ top:calc(100% + var(--b) + 6px); left:calc(-1 * var(--l)); right:-24px; height:20px; border-width:4px 0 0 4px; border-radius:20px 0 0 0; }
