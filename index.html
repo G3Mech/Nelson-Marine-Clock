@@ -239,6 +239,12 @@
   .for-btn span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .for-btn b{ font-size:13px; font-weight:600; color:var(--panel); text-decoration:underline; }
   .for-btn.empty{ border:2px dashed var(--panel); color:var(--panel); }
   .result .btn.primary{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .btn.primary[onclick^="saveNewPart_"]{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .job-picks{ display:flex; flex-direction:column; gap:12px; }
+  .job-picks .for-part{ margin-top:-16px; font-size:17px; color:var(--muted); overflow-wrap:anywhere; } .job-picks .label{ margin-top:12px; }
+  .job-pick{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:12px 16px; border:2px solid var(--panel); border-radius:16px; background:var(--white); color:var(--ink); font:inherit; text-align:left; touch-action:manipulation; }
+  .job-pick .nm{ flex:1; min-width:0; font-size:18px; line-height:24px; font-weight:600; overflow-wrap:anywhere; } .job-pick svg{ flex-shrink:0; }
+  .job-pick .tag{ flex-shrink:0; padding:4px 12px; border-radius:999px; background:var(--soft); color:var(--muted); font-size:13px; font-weight:600; } .job-pick .tag.run{ background:var(--blue-tint); color:var(--blue); }
+  .job-pick.nojob{ border:1px solid var(--line); color:var(--muted); } .job-pick.on{ border:2px solid var(--brass); background:#fbf3e1; color:var(--ink); } .job-pick:active{ background:var(--blue-tint); }
   .result-list{ display:flex; flex-direction:column; gap:8px; }
   .sheet.tall{ height:calc(100vh - 32px); height:calc(100dvh - 16px - env(safe-area-inset-top)); max-height:none; }
   .pt-wrap{ display:flex; flex-direction:column; gap:16px; }
@@ -860,7 +866,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612230900';
+const BUILD_VERSION = '202612230930';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2342,7 +2348,6 @@ const sheetEl_ = document.getElementById('sheet');
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
   sheetEl_.classList.toggle('full', kind === 'notes');
-  sheetEl_.classList.toggle('tall', kind === 'parts');
   sheetEl_.classList.toggle('dr-sheet', kind === 'confirmDone');
   renderSheet_();
   // A soft "whoosh up" when a pop-up opens (not when one pop-up swaps for another).
@@ -2402,6 +2407,8 @@ function renderSheet_(){
   else if (k === 'parts') html = partsSheetHtml_();
   else if (k === 'location') html = locationSheetHtml_();
   else if (k === 'conn') html = connSheetHtml_();
+  // The job list only takes the height it needs, so it sits by the thumb.
+  sheetEl_.classList.toggle('tall', k === 'parts' && !currentSheet_.pickFor && !currentSheet_.jobFor);
   sheetEl_.innerHTML = html;
   const focusEl = sheetEl_.querySelector('[data-autofocus]');
   if (focusEl) setTimeout(() => focusEl.focus(), 60);
@@ -3333,14 +3340,20 @@ function partForHtml_(){
 function partAddLabel_(){ const f = partFor_(); return !f.set ? 'Add to job' : f.task ? 'Add to ' + esc(f.task.name) : 'Add to boat'; }
 function pickPartFor_(){ currentSheet_.pending = null; currentSheet_.pickFor = true; renderSheet_(); sheetEl_.scrollTop = 0; }
 function partForBack_(){ currentSheet_.pickFor = false; currentSheet_.pending = null; renderSheet_(); }
+// Big rows to tap, shared by "What is it for?" and changing the job on a logged part.
+function jobPickRow_(id, name, tag, on, fn){
+  return '<button class="job-pick'+(on ? ' on' : '')+(id ? '' : ' nojob')+'" aria-pressed="'+on+'" onclick="'+fn+'('+jsArg(id)+')"><span class="nm">'+esc(name)+'</span>' +
+    (tag ? '<span class="tag'+(tag === 'Timing' ? ' run' : '')+'">'+esc(tag)+'</span>' : '')+(on ? ic_(I_.check, 24, 2.5) : '')+'</button>';
+}
+function jobTag_(t){ return { active: 'Timing', paused: 'Paused', flagged: 'Flagged' }[t.status] || ''; }
+// Jobs already under way come first.
+function jobsUnderWayFirst_(list){ const n = t => ({ active: 0, paused: 1 }[t.status] ?? 2); return list.slice().sort((a, b) => n(a) - n(b)); }
 function partForPickerHtml_(){
   const f = partFor_(), cur = f.set ? (f.task ? f.task.taskId : '') : null;
-  const row = (id, name, sub) => '<button class="done-row" aria-pressed="'+(id === cur)+'" onclick="setPartFor_('+jsArg(id)+')"><span class="check">'+(id === cur ? ic_(I_.check, 18, 2.5) : '<span style="display:inline-block;width:18px"></span>')+'</span>' +
-    '<span class="grow">'+esc(name)+'</span><span class="date">'+sub+'</span></button>';
   const e = currentSheet_.pending || (currentSheet_.view === 'new' ? currentSheet_.draft : partCatalog_().find(x => x.key === currentSheet_.picked)) || {};
-  return sheetHead_('What is it for?', { back: 'partForBack_()' }) + '<div>' + (e.partName ? '<div class="sub" style="font-size:15px;color:var(--muted);margin-bottom:8px">'+esc(e.partName)+'</div>' : '') +
-    partJobs_(currentProfileBoatId).map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') +
-    row('', 'No job, just this boat', '') + '</div>';
+  return sheetHead_('What is it for?', { back: 'partForBack_()' }) + '<div class="job-picks">' + (e.partName ? '<div class="for-part">'+esc(e.partName)+'</div>' : '') +
+    jobsUnderWayFirst_(partJobs_(currentProfileBoatId)).map(t => jobPickRow_(t.taskId, t.name, jobTag_(t), t.taskId === cur, 'setPartFor_')).join('') +
+    jobPickRow_('', 'No job, just this boat', '', cur === '', 'setPartFor_') + '</div>';
 }
 // Picked after tapping Add: go ahead and add it.
 function setPartFor_(taskId){
@@ -3394,12 +3407,10 @@ function partJobPickerHtml_(){
   const p = (DATA.parts || []).find(x => x.partId === currentSheet_.jobFor);
   if (!p){ currentSheet_.jobFor = null; return partsSheetHtml_(); }
   const cur = p.taskId || '', jobs = noteJobs_(p.boatId), ok = t => t.taskId === cur || !isMoveTask_(t);
-  const row = (id, name, sub) => '<button class="done-row" aria-pressed="'+(id === cur)+'" onclick="setPartJob_('+jsArg(id)+')"><span class="check">'+(id === cur ? ic_(I_.check, 18, 2.5) : '<span style="display:inline-block;width:18px"></span>')+'</span>' +
-    '<span class="grow">'+esc(name)+'</span><span class="date">'+esc(sub)+'</span></button>';
-  const open = jobs.open.filter(ok), done = jobs.done.filter(ok);
-  return sheetHead_('Which job is it for?', { back: 'pickPartJob_(null)' }) + '<div><div class="sub" style="font-size:15px;color:var(--muted);margin-bottom:8px">'+esc(p.partName)+'</div>' +
-    row('', 'No job, just this boat', '') +
-    (open.length ? '<span class="label">Open</span>' + open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
+  const row = (id, name, tag) => jobPickRow_(id, name, tag, id === cur, 'setPartJob_');
+  const open = jobsUnderWayFirst_(jobs.open.filter(ok)), done = jobs.done.filter(ok);
+  return sheetHead_('Which job is it for?', { back: 'pickPartJob_(null)' }) + '<div class="job-picks"><div class="for-part">'+esc(p.partName)+'</div>' +
+    open.map(t => row(t.taskId, t.name, jobTag_(t))).join('') + row('', 'No job, just this boat', '') +
     (done.length ? '<span class="label">Completed</span>' + done.map(t => row(t.taskId, t.name, fmtDay(t.completedAt))).join('') : '') + '</div>';
 }
 function setPartJob_(taskId){
