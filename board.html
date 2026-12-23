@@ -524,6 +524,11 @@
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
   #partsView[data-tab="order"] .pt{ flex-direction:column; align-items:stretch; gap:8px; } #partsView[data-tab="order"] .pc{ gap:8px; } #partsView[data-tab="order"] .pt-main, #partsView[data-tab="order"] .pt-side{ flex:none; } #partsView .empty-note[hidden]{ display:none; }
+  /* While finding parts, the search and what it found sit in one panel, and the order list gets its own heading. */
+  .pt-listhead{ display:none; }
+  #partsView.finding .pt-main{ background:#d5e2f0; border-radius:12px; box-shadow:0 0 0 8px #d5e2f0; } /* drawn around it, so the search box doesn't move as you type */
+  #partsView.finding .pt-listhead{ display:flex; align-items:center; gap:14px; margin:28px 0 6px; font-size:20px; font-weight:800; color:var(--navy); }
+  #partsView.finding .pt-listhead::after{ content:''; flex:1; height:3px; border-radius:2px; background:var(--brass); }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   /* a slim bar under the tabs */
   .od-opts{ display:flex; flex-wrap:wrap; gap:0 24px; padding:0 36px; background:var(--tint); border-bottom:1px solid var(--line); } .od-opts label{ display:flex; align-items:center; gap:7px; min-height:34px; font-size:13px; font-weight:500; color:var(--ink); cursor:pointer; }
@@ -1232,7 +1237,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230500';
+const BUILD_VERSION = '202612230530';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4500,8 +4505,9 @@ function ptRender(){
   if (!v.dataset.pt){
     v.dataset.pt = '1';
     const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
+    const head = '<h2 class="pt-listhead" id="ptListHead"></h2>'; // only while the parts found above are showing
     // One tab at a time (ptTab): what to order, what is ordered, and every part.
-    v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + head + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + head + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
     ptTab(PT.tab);
     document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
     // A refresh mid-typing would wipe the box, so it waits until they leave it.
@@ -4516,7 +4522,7 @@ function ptTab(t){
   ['order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
   ptRenderCat();
 }
-function ptTabCounts_(want, way){ [['order', want], ['ship', way]].forEach(x => { document.querySelector('#ptTab_' + x[0] + ' .count').textContent = x[1].length; }); }
+function ptTabCounts_(want, way){ [['order', want], ['ship', way]].forEach(x => { document.querySelector('#ptTab_' + x[0] + ' .count').textContent = x[1].length; }); document.getElementById('ptListHead').textContent = 'Order list' + (want.length ? ' · ' + want.length : ''); }
 function ptRenderCat(){
   const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_();
   const sum = (c, ok) => orders.filter(o => ptKey_(o) === c.key && ok(o)).reduce((n, o) => n + (Number(o.quantity) || 1), 0);
@@ -4528,6 +4534,7 @@ function ptRenderCat(){
   const find = PT.tab === 'order', hit = c => !term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1;
   const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key) && hit(c));
   const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
+  document.getElementById('partsView').classList.toggle('finding', find && !!(term || list.length));
   const heldFor = c => find || free || !c.held ? '' : orders.filter(o => o.status === 'held' && ptKey_(o) === c.key && findTaskById(o.taskId)).map(o => { const f = ptForName_(o); return '<small class="pt-heldfor">Held for ' + esc([f.boat, f.job].filter(Boolean).join(' · ')) + '</small>'; }).join('');
   document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
     const open = PT.open === c.key, s = PT.sel[c.key], k = jsArg(c.key);
