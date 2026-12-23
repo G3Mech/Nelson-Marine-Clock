@@ -98,9 +98,6 @@
   .profile-head-row{ display:flex; gap:16px; align-items:flex-start; }
   .profile-photo{ width:110px; height:110px; border-radius:10px; object-fit:cover; flex-shrink:0; cursor:pointer; border:1px solid var(--line); }
   .profile-photo-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--paper); border:1.5px dashed var(--line); color:var(--slate); font-size:12px; font-weight:700; text-align:center; line-height:1.3; }
-  .photo-view-actions{ position:absolute; right:24px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:16px; }
-  .photo-view-actions button{ width:52px; height:52px; border-radius:50%; border:none; background:var(--white); color:var(--ink); font-size:22px; cursor:pointer; box-shadow:0 4px 14px rgba(10,26,43,.25); }
-  .photo-view-actions button.danger{ color:var(--stop); }
   .profile-head-info{ flex:1; min-width:0; }
   .profile-cust{ font-size:22px; font-weight:800; }
   .profile-boatline{ font-size:15px; color:var(--ink); margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-weight:600; }
@@ -852,8 +849,6 @@
   .jp-row small{ flex:none; color:var(--muted); font-size:14px; font-weight:600; }
   .jp-row.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
   .bp-reopen{ width:100%; border:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; height:44px; font-weight:600; font-size:15px; cursor:pointer; margin-top:8px; }
-  .bp-photos{ display:flex; gap:12px; flex-wrap:wrap; }
-  .bp-photos img{ width:84px; height:84px; border-radius:12px; object-fit:cover; cursor:pointer; background:#dde3ea; }
   #bpLeft, #bpTasksBox, #bpNotes, #bpPhotos, #bpDone{ min-width:0; }
   /* Every part of the boat page is the same box: navy header with its button, list under it. */
   .bp-card{ position:relative; margin:-24px 12px 0; padding:14px 18px 16px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(22,54,92,.18); }
@@ -863,11 +858,17 @@
   #profileContent .bp-list .sb-act{ width:88px; min-width:0; min-height:44px; padding:0; font-size:16px; }
   .bp-list .sb-task{ min-width:0; overflow-wrap:anywhere; }
   .bp-none{ padding:16px 0; color:var(--muted); font-size:16px; }
-  .bp-photos .bp-none{ align-self:flex-start; padding:6px 4px; }
   #bpTasksBox, #bpPhotos, #bpDone{ background:#fff; height:auto; }
   #profileContent .bp-reopen{ flex:none; width:80px; padding:0; height:44px; margin:0; border:2px solid var(--brass); background:var(--brass-tint); font-size:15px; }
-  .bp-photos{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding:10px 12px; align-items:center; }
-  #profileContent .bp-photos img{ flex:none; width:96px; height:96px; border-radius:10px; }
+  .bp-photos{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; padding:10px; }
+  .bp-photos .bp-none{ grid-column:1 / -1; padding:6px 4px; }
+  .bp-head-btns{ display:flex; gap:8px; }
+  .bp-all{ min-height:40px; padding:0 14px; border:2px solid #3a5a80; border-radius:10px; background:transparent; color:#fff; font:700 16px Inter, sans-serif; cursor:pointer; }
+  .bp-more{ aspect-ratio:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; border:2px solid var(--brass); border-radius:12px; background:var(--brass-tint); color:var(--brass-ink); font:700 24px Inter, sans-serif; cursor:pointer; }
+  .bp-more small{ font-size:13px; font-weight:600; }
+  .pc-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pc-pick{ min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:12px; border:2px solid var(--navy); border-radius:20px; background:#fff; color:var(--navy); font:700 18px Inter, sans-serif; cursor:pointer; }
+  .pc-pick.main{ border-color:var(--brass); background:var(--brass); color:var(--brass-ink); }
   #profileContent .bp-photo{ height:340px; border-radius:16px; }
   .bp-side, .bp-main{ display:contents; }
   #bpNotes{ min-height:0; height:360px; } #bpDone{ max-height:340px; }
@@ -945,6 +946,8 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612244700">
+<script src="nm-photos.js?v=202612244700"></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1110,28 +1113,20 @@
 </div>
 
 <div class="overlay" id="photoChoiceOverlay" style="display:none;">
-  <div class="sheet">
-    <h3>Add Photo</h3>
-    <div class="btn-row" style="flex-direction:column;gap:10px;">
-      <button class="btn-primary" id="photoChoiceCameraBtn" style="width:100%;">📷 Take Photo</button>
-      <button class="btn-secondary" id="photoChoiceLibraryBtn" style="width:100%;">🖼️ Choose from Library</button>
-      <button class="btn-secondary" id="photoChoiceCancelBtn" style="width:100%;">Cancel</button>
+  <div class="sbp" style="max-width:520px">
+    <div class="sbp-head"><div><div class="sbp-title">Add photo</div></div><button class="bp-x" id="photoChoiceCancelBtn" aria-label="Close">&times;</button></div>
+    <div class="sbp-body">
+      <div id="photoChoiceTarget"></div>
+      <div class="pc-two">
+        <button class="pc-pick main" id="photoChoiceCameraBtn"></button>
+        <button class="pc-pick" id="photoChoiceLibraryBtn"></button>
+      </div>
     </div>
   </div>
 </div>
 <input type="file" accept="image/*" capture="environment" id="sharedPhotoCameraInput" style="display:none;">
 <input type="file" accept="image/*" multiple id="sharedPhotoLibraryInput" style="display:none;">
 
-<div class="overlay" id="photoViewOverlay" style="display:none;">
-  <div style="position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
-    <button style="position:absolute;top:20px;right:16px;width:42px;height:42px;border-radius:50%;border:none;background:var(--white);color:var(--ink);font-size:22px;font-weight:800;cursor:pointer;" id="photoViewCloseBtn">&times;</button>
-    <img id="photoViewImg" src="" alt="Photo" style="max-width:92vw;max-height:80vh;border-radius:10px;">
-    <div class="photo-view-actions">
-      <button id="photoViewUploadBtn" title="Add another photo">&#128247;</button>
-      <button id="photoViewDeleteBtn" class="danger" title="Delete this photo">&#128465;</button>
-    </div>
-  </div>
-</div>
 
 <div class="overlay" id="pierEditOverlay" style="display:none;">
   <div class="sheet">
@@ -1338,7 +1333,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612244600';
+const BUILD_VERSION = '202612244700';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1911,16 +1906,9 @@ function renderNotesPhotoList(){
   const photos = (DATA.photos || []).filter(p => p.taskId === notesTaskRef);
   wrap.innerHTML = photos.length === 0 ? '' :
     '<div class="notes-photo-grid">' + photos.map(p =>
-      '<div class="notes-photo-thumb"><img src="' + esc(p.url) + '" alt="Task photo" onclick="openPhotoView('+jsArg(p.photoId)+')">' +
+      '<div class="notes-photo-thumb"><img src="' + esc(p.url) + '" alt="Task photo" onclick="NMPhotos.open('+jsArg(p.photoId)+')">' +
         '<button class="thumb-del" onclick="deleteNotePhoto('+jsArg(p.photoId)+')" title="Delete">&times;</button></div>'
     ).join('') + '</div>';
-}
-let currentViewedPhoto = null;
-function openPhotoView(photoId){
-  const photo = (DATA.photos || []).find(p => p.photoId === photoId);
-  currentViewedPhoto = photo || null;
-  document.getElementById('photoViewImg').src = photo ? photo.url : '';
-  document.getElementById('photoViewOverlay').style.display = 'flex';
 }
 // RESTORED BLOCK (see note near the top of this file's header comment, or
 // ask Gordon/Claude for context): compressImage/uploadPhoto/uploadPhotoBatch/
@@ -1963,7 +1951,7 @@ async function uploadPhoto(file, boatId, taskId){
     const base64 = dataUrl.split(',')[1];
     return await postToSheet('uploadPhoto', { boatId, taskId: taskId || '', imageData: base64, mimeType: 'image/jpeg', employee: currentEmployee || '' });
   } catch(err){
-    alert('Photo upload failed: ' + err.message);
+    NMPhotos.ask('Photo upload failed', err.message);
     return null;
   }
 }
@@ -1975,7 +1963,17 @@ async function uploadPhotoBatch(files, boatId, taskId, progressCb, onSuccessCb){
   }
 }
 let photoUploadContext = null;
-function openPhotoChoice(ctx){ photoUploadContext = ctx; document.getElementById('photoChoiceOverlay').style.display = 'flex'; }
+function openPhotoChoice(ctx){ photoUploadContext = ctx; renderPhotoTarget_(); document.getElementById('photoChoiceOverlay').style.display = 'flex'; }
+// Opened from the boat page while a job is running: the photos can go to the job or the boat, like Mobile.
+function renderPhotoTarget_(){
+  const ctx = photoUploadContext, box = document.getElementById('photoChoiceTarget');
+  const task = ctx && ctx.jobId ? findTaskById(ctx.jobId) : null;
+  box.innerHTML = task ? '<div class="sbp-h2">Goes to</div><div class="sbp-chips">' +
+    '<button class="sbp-chip' + (ctx.taskId ? ' on' : '') + '" onclick="photoUploadContext.taskId=photoUploadContext.jobId;renderPhotoTarget_()">' + esc(task.name) + '</button>' +
+    '<button class="sbp-chip' + (ctx.taskId ? '' : ' on') + '" onclick="photoUploadContext.taskId=\'\';renderPhotoTarget_()">Boat</button></div>' : '';
+}
+document.getElementById('photoChoiceCameraBtn').innerHTML = NMPhotos.icon('camera', 40) + 'Take photo';
+document.getElementById('photoChoiceLibraryBtn').innerHTML = NMPhotos.icon('image', 40) + 'Choose from library';
 document.getElementById('photoChoiceCameraBtn').addEventListener('click', () => { document.getElementById('photoChoiceOverlay').style.display = 'none'; document.getElementById('sharedPhotoCameraInput').click(); });
 document.getElementById('photoChoiceLibraryBtn').addEventListener('click', () => { document.getElementById('photoChoiceOverlay').style.display = 'none'; document.getElementById('sharedPhotoLibraryInput').click(); });
 document.getElementById('photoChoiceCancelBtn').addEventListener('click', () => { document.getElementById('photoChoiceOverlay').style.display = 'none'; photoUploadContext = null; });
@@ -1985,47 +1983,46 @@ function handleChosenFiles(fileList){
   if (!ctx || files.length === 0) return;
   uploadPhotoBatch(files, ctx.boatId, ctx.taskId, ctx.onProgress, (result) => {
     DATA.photos = DATA.photos || [];
-    DATA.photos.push({ boatId: ctx.boatId, taskId: ctx.taskId || '', url: result.url, photoId: result.photoId });
+    DATA.photos.push({ boatId: ctx.boatId, taskId: ctx.taskId || '', url: result.url, photoId: result.photoId, employee: currentEmployee || '', uploadedAt: new Date().toISOString() });
     if (ctx.onEach) ctx.onEach(result);
   }).then(() => { if (ctx.onDone) ctx.onDone(); });
 }
 document.getElementById('sharedPhotoCameraInput').addEventListener('change', (e) => { handleChosenFiles(e.target.files); e.target.value = ''; });
 document.getElementById('sharedPhotoLibraryInput').addEventListener('change', (e) => { handleChosenFiles(e.target.files); e.target.value = ''; });
-// Both buttons act on whichever photo is currently expanded -- works the
-// same whether it's a general boat photo or a task-attached one, since
-// both carry their own boatId/taskId already.
 function refreshPhotoViews(){
   if (document.getElementById('notesOverlay').style.display === 'flex') renderNotesPhotoList();
   if (currentProfileBoatId) renderBoatProfile();
+  NMPhotos.refresh();
 }
-document.getElementById('photoViewDeleteBtn').addEventListener('click', async () => {
-  if (!currentViewedPhoto) return;
-  if (!confirm('Delete this photo? This cannot be undone.')) return;
-  const photoId = currentViewedPhoto.photoId;
-  const boatId = currentViewedPhoto.boatId;
-  await postToSheet('deletePhoto', { photoId });
-  DATA.photos = (DATA.photos || []).filter(p => p.photoId !== photoId);
-  const boat = boatById(boatId);
-  if (boat && boat.thumbnailPhotoId === photoId){
+function photoTaskName_(taskId){
+  const t = findTaskById(taskId) || (DATA.completedTasks || []).find(t => t.taskId === taskId);
+  return t ? t.name : '';
+}
+async function deletePhotoNow_(photo){
+  try{ await postToSheet('deletePhoto', { photoId: photo.photoId }); }
+  catch(err){ NMPhotos.ask('Could not delete that photo', err && err.message ? err.message : String(err)); return; }
+  DATA.photos = (DATA.photos || []).filter(p => p.photoId !== photo.photoId);
+  const boat = boatById(photo.boatId);
+  if (boat && boat.thumbnailPhotoId === photo.photoId){
     boat.thumbnailPhotoId = '';
-    postToSheet('updateBoat', { id: boatId, thumbnailPhotoId: '' }).catch(()=>{});
+    postToSheet('updateBoat', { id: photo.boatId, thumbnailPhotoId: '' }).catch(()=>{});
   }
-  document.getElementById('photoViewOverlay').style.display = 'none';
-  currentViewedPhoto = null;
   refreshPhotoViews();
-});
-document.getElementById('photoViewUploadBtn').addEventListener('click', () => {
-  if (!currentViewedPhoto) return;
-  const boatId = currentViewedPhoto.boatId;
-  const taskId = currentViewedPhoto.taskId || null;
-  document.getElementById('photoViewOverlay').style.display = 'none';
-  if (taskId){
-    openPhotoChoice({ boatId, taskId, onDone: refreshPhotoViews });
-  } else {
-    // No taskId means this is the boat's general/thumbnail photo --
-    // replacing it should update thumbnailPhotoId too, same as tapping
-    // the empty slot does for a boat that doesn't have one yet.
-    openBoatPhotoSlot(boatId);
+}
+NMPhotos.init({
+  data: () => DATA,
+  boatName: id => { const b = boatById(id); return b ? (b.boatName || b.model || 'Boat') : 'Boat'; },
+  taskName: photoTaskName_,
+  add: boatId => sbAddPhotos(boatId, sbPhotoJob_(boatId)),
+  remove: deletePhotoNow_,
+  setBoatPhoto: async photo => {
+    const boat = boatById(photo.boatId);
+    if (!boat) return;
+    const before = boat.thumbnailPhotoId;
+    boat.thumbnailPhotoId = photo.photoId;
+    refreshPhotoViews();
+    try{ await postToSheet('updateBoat', { id: photo.boatId, thumbnailPhotoId: photo.photoId }); }
+    catch(err){ boat.thumbnailPhotoId = before; refreshPhotoViews(); NMPhotos.ask('Could not save the boat photo', err && err.message ? err.message : String(err)); }
   }
 });
 // Tapping the empty photo slot on a boat profile -- taskId is left blank
@@ -2045,11 +2042,9 @@ function openBoatPhotoSlot(boatId){
     onDone: () => { if (currentProfileBoatId === boatId) renderBoatProfile(); }
   });
 }
-document.getElementById('photoViewCloseBtn').addEventListener('click', () => document.getElementById('photoViewOverlay').style.display = 'none');
 async function deleteNotePhoto(photoId){
-  if (!confirm('Delete this photo?')) return;
-  await postToSheet('deletePhoto', { photoId });
-  DATA.photos = (DATA.photos || []).filter(p => p.photoId !== photoId);
+  const photo = (DATA.photos || []).find(p => p.photoId === photoId);
+  if (photo && await NMPhotos.ask('Delete this photo?', 'This can\u2019t be undone.', 'Delete')) await deletePhotoNow_(photo);
   renderNotesPhotoList();
 }
 document.getElementById('notesAddPhotoBtn').addEventListener('click', () => {
@@ -2400,7 +2395,7 @@ function renderBoatProfile(){
   const generalPhotos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
   const boatPhoto = boat.thumbnailPhotoId ? generalPhotos.find(p => p.photoId === boat.thumbnailPhotoId) : null;
   const photoHtml = boatPhoto
-    ? '<img class="profile-photo" src="' + esc(boatPhoto.url) + '" alt="Boat photo" onclick="openPhotoView('+jsArg(boatPhoto.photoId)+')">'
+    ? '<img class="profile-photo" src="' + esc(boatPhoto.url) + '" alt="Boat photo" onclick="NMPhotos.open('+jsArg(boatPhoto.photoId)+')">'
     : '<div class="profile-photo profile-photo-empty" onclick="openBoatPhotoSlot('+jsArg(boat.boatId)+')" title="Add a photo of this boat">+<br>Photo</div>';
 
   wrap.innerHTML =
@@ -4266,12 +4261,13 @@ renderBoatProfile = function(){
   const oldPad = document.getElementById('bpPaper'), padTop = oldPad && oldPad.dataset.boat === String(boat.boatId) ? oldPad.scrollTop : 0;
   const oldTa = document.getElementById('sbNoteText'), typing = oldTa && document.activeElement === oldTa ? [oldTa.selectionStart, oldTa.selectionEnd] : null;
   // These scroll on their own too: keep their place through a refresh.
-  const spots = { bpTasks: 'scrollTop', bpPhotoStrip: 'scrollLeft', bpDoneList: 'scrollTop' }, at = {}, same = oldPad && oldPad.dataset.boat === String(boat.boatId);
+  NMPhotos.refresh();
+  const spots = { bpTasks: 'scrollTop', bpDoneList: 'scrollTop' }, at = {}, same = oldPad && oldPad.dataset.boat === String(boat.boatId);
   if (same) Object.keys(spots).forEach(id => { const e = document.getElementById(id); if (e) at[id] = e[spots[id]]; });
   const put = (id, html) => { document.getElementById(id).innerHTML = html; };
   bpFrame_();
   put('bpLeft',
-      (hero ? '<img class="bp-photo" src="' + esc(hero.url) + '" alt="" onclick="openPhotoView(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
+      (hero ? '<img class="bp-photo" src="' + esc(NMPhotos.size(hero.url, 1000)) + '" alt="" onclick="NMPhotos.open(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
       '<div class="bp-card"><div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub" style="font-size:18px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
       '<div style="font-size:18px">' + (cust ? esc(cust.name) : '') + '</div>' +
@@ -4284,8 +4280,7 @@ renderBoatProfile = function(){
         '<div class="bp-pad"><div class="bp-pad-top"><span>Notes · ' + notes.length + '</span>' + (sbNoteDraft_ === null ? '<button class="bp-addnote" onclick="sbNewNote_()">+ Add note</button>' : '') + '</div>' + composer + '<div class="bp-paper" id="bpPaper" data-boat="' + esc(boat.boatId) + '">' +
           (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
         '</div></div>');
-  put('bpPhotos', head('Photos · ' + photos.length, '<button class="bp-addnote" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add photo</button>') +
-    '<div class="bp-photos" id="bpPhotoStrip">' + (photos.slice().reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') || '<div class="bp-none">No photos yet.</div>') + '</div>');
+  put('bpPhotos', sbPhotoBox_(boat, photos, linkId));
   put('bpDone', head('Completed · ' + done.length) + '<div class="bp-list" id="bpDoneList">' + (doneRows || '<div class="bp-none">Nothing completed yet.</div>') + '</div>');
   Object.keys(at).forEach(id => { const e = document.getElementById(id); if (e) e[spots[id]] = at[id]; });
   const ta = document.getElementById('sbNoteText');
@@ -4341,8 +4336,28 @@ async function sbTogglePin(noteId){
   try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
   catch(err){ n.pinned = now ? '' : 'yes'; renderBoatProfile(); alert('Could not change that pin: ' + (err && err.message ? err.message : err)); }
 }
+// The job new photos belong to unless "Boat" is picked: the running one, yours first.
+function sbPhotoJob_(boatId){
+  const open = DATA.tasks.filter(t => t.boatId === boatId && t.status === 'active');
+  const t = open.find(t => personOn_(t, currentEmployee)) || open[0];
+  return t && String(t.taskId).indexOf('temp_') !== 0 ? t.taskId : '';
+}
+let sbUploading_ = null; // { boatId, label } while photos are on their way up
 function sbAddPhotos(boatId, taskId){
-  openPhotoChoice({ boatId, taskId: taskId || '', onDone: () => renderBoatProfile(), onEach: () => renderBoatProfile() });
+  const done = () => { sbUploading_ = null; refreshPhotoViews(); };
+  openPhotoChoice({ boatId, taskId: taskId || '', jobId: taskId || '', onDone: done, onEach: () => refreshPhotoViews(),
+    onProgress: (n, total) => { sbUploading_ = { boatId, label: total > 1 ? 'Uploading ' + n + ' of ' + total : 'Uploading…' }; renderBoatProfile(); } });
+}
+// The Photos box: one row of tiles. Past five, the last tile opens them all.
+function sbPhotoBox_(boat, photos, linkId){
+  const bid = jsArg(boat.boatId), list = photos.slice().reverse(), up = sbUploading_ && sbUploading_.boatId === boat.boatId ? sbUploading_.label : '';
+  const more = list.length > 5 ? list.length - 4 : 0;
+  const tiles = list.slice(0, more ? 4 : 5).map(p => NMPhotos.tile(p, { badge: true })).join('') +
+    (more ? '<button class="bp-more" onclick="NMPhotos.gallery(' + bid + ')">+' + more + '<small>See all</small></button>' : '');
+  return '<div class="bp-pad-top"><span>Photos · ' + photos.length + '</span><span class="bp-head-btns">' +
+      (photos.length && !more ? '<button class="bp-all" onclick="NMPhotos.gallery(' + bid + ')">See all</button>' : '') +
+      '<button class="bp-addnote" ' + (up ? 'disabled ' : '') + 'onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">' + (up || '+ Add photo') + '</button></span></div>' +
+    '<div class="bp-photos" id="bpPhotoStrip">' + (tiles || '<div class="bp-none">No photos yet.</div>') + '</div>';
 }
 // keep the pop-up current when the parts / add-task windows close
 // ---- Shop sub-tabs: Active / Completed work orders ----
