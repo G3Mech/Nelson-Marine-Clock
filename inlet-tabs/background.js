@@ -43,8 +43,48 @@ async function close(m) {
   for (const id of new Set(ids)) if (!Object.values(s.tabs).some(t => t.id === id)) await alive(chrome.tabs.remove(id));
 }
 
+// ---- The Parts Catalog docked on the left, everything else beside it ----
+const CATALOG = 'https://g3mech.github.io/Nelson-Marine-Clock/board.html?parts';
+const DOCK = 500;
+const catalogTabs = async () => (await chrome.tabs.query({ url: 'https://g3mech.github.io/*' })).filter(t => /\/board\.html\?(parts|orders)\b/.test(t.url || ''));
+
+// from: the catalog tab that just loaded, or nothing when the toolbar button was clicked.
+async function dock(from) {
+  const wins = await chrome.windows.getAll({ windowTypes: ['normal', 'popup'] });
+  const isDocked = t => wins.some(w => w.id === t.windowId && w.type === 'popup');
+  if (from && isDocked(from)) return; // a refresh of the docked catalog: leave the windows as they are
+  const tabs = await catalogTabs(), docked = tabs.find(isDocked);
+  let tab = docked || from || tabs[0];
+  const near = wins.find(w => w.focused) || wins.find(w => tab && w.id === tab.windowId) || wins[0];
+
+  const screens = await chrome.system.display.getInfo();
+  const on = (w, d) => { const x = w.left + w.width / 2, b = d.bounds; return x >= b.left && x < b.left + b.width; };
+  const screen = screens.find(d => near && on(near, d)) || screens.find(d => d.isPrimary) || screens[0];
+  const a = screen.workArea;
+  // Windows draws about 6 invisible pixels at each side and the bottom of a window.
+  const e = (await chrome.runtime.getPlatformInfo()).os === 'win' ? 6 : 0;
+  const left = { left: a.left - e, top: a.top, width: DOCK + 2 * e, height: a.height + e };
+  const rest = { left: a.left + DOCK - e, top: a.top, width: a.width - DOCK + 2 * e, height: a.height + e };
+
+  let win;
+  if (docked) {
+    win = docked.windowId;
+    if (from) await alive(chrome.tabs.remove(from.id)); // it was already open: go to that one, keeping what is typed there
+  } else {
+    const w = await chrome.windows.create(Object.assign({ type: 'popup' }, left, tab ? { tabId: tab.id } : { url: CATALOG }));
+    win = w.id;
+  }
+  if (a.width - DOCK >= 500) for (const w of wins) {
+    if (w.type !== 'normal' || w.state === 'minimized' || !on(w, screen)) continue;
+    if (w.state !== 'normal') await alive(chrome.windows.update(w.id, { state: 'normal' }));
+    await alive(chrome.windows.update(w.id, rest));
+  }
+  await alive(chrome.windows.update(win, { state: 'normal' }));
+  await alive(chrome.windows.update(win, { ...left, focused: true }));
+}
+const run = f => { queue = queue.then(f).catch(e => console.warn('Inlet Tabs:', e)); };
+chrome.action.onClicked.addListener(() => run(() => dock()));
+
 // One at a time, so "Open all" makes one window and one group.
 let queue = Promise.resolve();
-chrome.runtime.onMessage.addListener(m => {
-  queue = queue.then(() => m.close ? close(m) : open(m)).catch(e => console.warn('Inlet Tabs:', e));
-});
+chrome.runtime.onMessage.addListener((m, from) => run(() => m.dock ? dock(from.tab) : m.close ? close(m) : open(m)));

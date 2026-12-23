@@ -517,8 +517,7 @@
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
-  .od-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:var(--muted); }
-  .od-opts{ display:flex; flex-wrap:wrap; gap:0 18px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
+  .od-opts{ align-self:flex-start; display:flex; flex-wrap:wrap; gap:0 24px; padding:0 14px; background:#fff; border:1px solid var(--line); border-radius:12px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
   .od-setup{ min-height:44px; padding:0; border:0; background:none; color:var(--navy); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer; }
   .od-steps{ margin:0; padding-left:22px; font-size:16px; line-height:1.45; color:var(--ink); } .od-steps li{ margin-bottom:12px; } .od-steps a{ color:var(--navy); font-weight:700; }
   .od-opts input{ width:18px; height:18px; margin:0; accent-color:var(--navy); }
@@ -600,8 +599,7 @@
   /* The shop PC with the catalog squeezed to a strip beside a supplier's page. Mouse only, so targets can be smaller. */
   @media (max-width:700px){
     body.parts-pc .pc{ gap:14px; padding:12px; } body.parts-pc .od > div{ gap:10px; } body.parts-pc .pt-tabs{ padding:6px 12px; } body.parts-pc .pt-tabs button{ min-width:0; }
-    body.parts-pc .od-bar{ flex-wrap:nowrap; }
-    body.parts-pc .od-opts{ flex-direction:column; flex-wrap:nowrap; gap:0; flex:none; } body.parts-pc .od-opts label, body.parts-pc .od-setup{ min-height:28px; } body.parts-pc .od-setup{ text-align:left; }
+    body.parts-pc .od-opts{ align-self:stretch; justify-content:space-evenly; gap:0 12px; padding:0 10px; } body.parts-pc .od-opts label, body.parts-pc .od-setup{ min-height:36px; }
     body.parts-pc .od .empty-note{ padding:4px 0; margin:0; font-size:14px; }
     body.parts-pc .pt-tools{ flex-direction:row; gap:8px; } body.parts-pc .pt-search{ margin:0; }
     body.parts-pc .pt-search input{ min-height:44px; padding:8px 14px; font-size:16px !important; margin-bottom:8px; } body.parts-pc .pt-newbtn{ min-height:44px; padding:0 14px; margin:0 0 8px; font-size:15px; }
@@ -1222,7 +1220,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230010';
+const BUILD_VERSION = '202612230100';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4681,7 +4679,7 @@ function odRender(){
       : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptBlocked').innerHTML = OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '';
-  v.innerHTML = '<div class="tab-order"><div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs ? '' : '<button class="od-setup" onclick="odTabsHelp()">Set up grouped tabs</button>') + '</div></div>' +
+  v.innerHTML = '<div class="tab-order"><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>' +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts under Inventory, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
@@ -4725,15 +4723,20 @@ function odCloseTab_(id){
   delete OD.wins[id];
   if (OD.close) list.forEach(w => { try{ if (w && !w.closed) w.close(); } catch(e){} });
 }
+const OD_EXT_ = '1.1'; // same as the version in inlet-tabs/manifest.json
 function odTabsHelp(){
-  const edge = /Edg\//.test(navigator.userAgent), at = (edge ? 'edge' : 'chrome') + '://extensions';
-  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Set up grouped tabs</div><div class="sbp-sub">Once on this computer. Supplier pages then open as normal tabs, grouped by supplier.</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body"><ol class="od-steps">' +
-    '<li><a href="inlet-tabs.zip" download>Download Inlet Tabs</a></li>' +
-    '<li>In Downloads, right-click <b>inlet-tabs</b>, choose <b>Extract All</b>, and extract it to <b>Documents</b>. Keep that folder. The tabs stop working if it is deleted.</li>' +
-    '<li>Open a new tab, type <b>' + at + '</b> and press Enter.</li>' +
-    '<li>Turn on <b>Developer mode</b>.</li>' +
-    '<li>Click <b>Load unpacked</b> and pick the <b>inlet-tabs</b> folder that has <b>manifest</b> in it.</li>' +
-    '<li>Come back here and refresh the page.</li></ol></div></div>');
+  const edge = /Edg\//.test(navigator.userAgent), at = (edge ? 'edge' : 'chrome') + '://extensions', old = document.documentElement.dataset.inletTabs;
+  const steps = old ? [
+    'In Downloads, right-click the newest <b>inlet-tabs</b>, choose <b>Extract All</b>, and extract it to the same place as last time. Choose <b>Replace the files</b>.',
+    'Open a new tab, type <b>' + at + '</b> and press Enter.',
+    'On the <b>Inlet Tabs</b> card, click <b>Reload</b>. The version should say <b>' + OD_EXT_ + '</b>.'] : [
+    'In Downloads, right-click <b>inlet-tabs</b>, choose <b>Extract All</b>, and extract it to <b>Documents</b>. Keep that folder. The tabs stop working if it is deleted.',
+    'Open a new tab, type <b>' + at + '</b> and press Enter.',
+    'Turn on <b>Developer mode</b>.',
+    'Click <b>Load unpacked</b> and pick the <b>inlet-tabs</b> folder that has <b>manifest</b> in it.'];
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">' + (old ? 'Update Inlet Tabs' : 'Set up Inlet Tabs') + '</div><div class="sbp-sub">Once on this computer. The catalog opens on the left, and supplier pages open beside it as normal tabs, grouped by supplier.</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body"><ol class="od-steps">' +
+    '<li><a href="inlet-tabs.zip" download>Download Inlet Tabs</a></li>' + steps.map(x => '<li>' + x + '</li>').join('') +
+    '<li>Come back here and refresh the page. To open the catalog any time, click the puzzle piece at the top of the browser, then <b>Inlet Tabs</b>.</li></ol></div></div>');
 }
 function odOpt_(k, label){ return '<label><input type="checkbox" id="odOpt_' + k + '"' + (OD[k] ? ' checked' : '') + ' onchange="odSetOpt(\'' + k + '\',this.checked)">' + label + '</label>'; }
 function odSetOpt(k, on){
