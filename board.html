@@ -520,7 +520,7 @@
   .pt-tabs button.on{ background:var(--navy); color:#fff; } .pt-tabs button.fresh{ animation:odFresh 1.6s ease-out; }
   .pt-tabs .count{ background:var(--tint); color:var(--navy); font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; } .pt-tabs .on .count{ background:var(--brass); color:var(--brass-ink); }
   #ptBlocked .pt-note{ margin:12px 20px 0; }
-  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView[data-tab="ship"] .pt-main, #partsView[data-tab="order"] #ptFilters, #partsView:not([data-tab="order"]) #odOpts, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
+  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView[data-tab="ship"] .pt-main, #partsView[data-tab="order"] #ptFilters, #partsView[data-tab="inv"] .pt-newbtn, #partsView:not([data-tab="order"]) #odOpts, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
   #partsView[data-tab="order"] .pt{ flex-direction:column; align-items:stretch; gap:8px; } #partsView[data-tab="order"] .pc{ gap:8px; } #partsView[data-tab="order"] .pt-main, #partsView[data-tab="order"] .pt-side{ flex:none; } #partsView .empty-note[hidden]{ display:none; }
@@ -532,6 +532,7 @@
   .od-opts input{ width:15px; height:15px; margin:0; accent-color:var(--navy); }
   .od-sec{ background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
+  .od-head .od-ic{ width:28px; height:28px; margin-right:10px; vertical-align:-8px; color:var(--navy); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
   .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 84px 100px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
   .od-row.opened{ background:#f4f8fc; } .od-row.wait{ grid-template-columns:minmax(150px,1fr) minmax(110px,220px) 84px auto; }
@@ -571,6 +572,7 @@
   .pt-row{ display:flex; align-items:center; gap:14px; padding:12px 16px; min-height:76px; cursor:pointer; }
   .pt-row .grow{ flex:1; min-width:0; font-size:17px; }
   .pt-row small, .pt-order small, .pt-use{ display:block; color:var(--muted); font-size:14px; }
+  .pt-row .pt-heldfor{ color:var(--brass-ink); font-weight:600; }
   .pt-stock{ text-align:center; min-width:64px; } .pt-stock b{ font-size:22px; display:block; }
   .pt-badge{ background:var(--brass-tint); color:var(--brass-ink); border-radius:999px; padding:6px 12px; font-size:14px; font-weight:700; }
   .pt-badge.noprice{ background:#fff; border:1px solid var(--brass); padding:5px 11px; white-space:nowrap; }
@@ -616,7 +618,7 @@
     body.parts-pc .pt-card{ margin-bottom:6px; border-radius:12px; }
     body.parts-pc .pt-row{ flex-wrap:nowrap; gap:10px; min-height:52px; padding:6px 12px; } body.parts-pc .pt-row .grow{ flex:1 1 0; font-size:16px; overflow-wrap:anywhere; }
     body.parts-pc .pt-tick{ width:34px; height:34px; border-radius:10px; font-size:18px; }
-    body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row small{ font-size:13px; }
+    body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row .pt-badge.noprice{ max-width:none; } body.parts-pc .pt-row small{ font-size:13px; }
     body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
     body.parts-pc .pt-for{ flex-wrap:nowrap; gap:8px; padding:8px 12px; } body.parts-pc .pt-for .sbp-step button{ width:38px; } body.parts-pc .pt-for .sbp-step span{ min-width:28px; } body.parts-pc .pt-jobbtn{ flex:1 1 0; min-height:44px; font-size:15px; }
     body.parts-pc .pt-send{ padding:8px 12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
@@ -1230,7 +1232,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230300';
+const BUILD_VERSION = '202612230500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4382,8 +4384,8 @@ sbAddPart = function(boatId){
 // Orders and inventory live in the Sheet (Part Orders and Parts Inventory tabs), so
 // every device sees the same list: pick parts here for a job, Send to PC, order them
 // on the shop PC's page, mark them received, and Done on the job puts them on the boat.
-const PT = { tab: (function(){ let t = ''; try{ t = localStorage.getItem('nmb_parts_tab'); } catch(e){} return new URLSearchParams(location.search).has('orders') ? 'order' : ['order', 'ship', 'inv'].includes(t) ? t : PARTS_PC_ ? 'order' : 'inv'; })(),
-  q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], lastFor: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
+const PT = { tab: (function(){ let t = ''; try{ t = localStorage.getItem('nmb_parts_tab'); } catch(e){} return new URLSearchParams(location.search).has('orders') ? 'order' : ['order', 'ship', 'inv'].includes(t) ? t : 'order'; })(),
+  q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], sending: false, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
 function ptKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
 // False until the Sheet's code has the shared list (older Code.gs).
 function ptShared_(){ return !!(DATA && Array.isArray(DATA.partOrders)); }
@@ -4421,6 +4423,17 @@ function ptInventory_(){
   ((DATA && DATA.partsInventory) || []).forEach(i => { map[i.partKey] = i; });
   Object.keys(ptPending_).forEach(id => { if (id.indexOf('part:') === 0){ const k = id.slice(5), v = ptSettle_(id, map[k] || null); if (v) map[k] = Object.assign({ partKey: k }, v); } });
   return map;
+}
+// Parts just marked received (or taken back) that the Sheet hasn't counted yet, so the
+// shelf count changes with the tap. A count corrected by hand since then already has them.
+function ptMoving_(){
+  const out = {};
+  ((DATA && DATA.partOrders) || []).forEach(o => {
+    const p = ptPending_[o.orderId]; if (!p || !p.patch.status) return;
+    const k = ptKey_(o), c = ptPending_['part:' + k], n = ptHere_(p.patch) - ptHere_(o);
+    if (n && !(c && c.patch.inStock !== undefined && c.t >= p.t)) (out[k] = out[k] || []).push({ n: n * (Number(p.patch.quantity || o.quantity) || 1), unit: o.unit || '' });
+  });
+  return out;
 }
 function ptHeldFor_(taskId){ return ptOrders_().filter(o => o.status === 'held' && o.taskId === taskId); }
 // Who an order is for, in words.
@@ -4473,7 +4486,9 @@ function ptCatalog_(){
   ptOrders_().concat(PT.extra).forEach(o => { const k = ptKey_(o); if (k) at(k, o); });
   Object.keys(inv).forEach(k => { const i = inv[k]; if (!i.partName) return; const e = at(k, i); if (i.supplier && !e.supplier) e.supplier = i.supplier; if (i.listPrice && !(PT.extra.some(x => ptKey_(x) === k && x.listPrice))) e.price = i.listPrice; });
   PT.extra.forEach(x => { const e = map[ptKey_(x)]; if (x.listPrice) e.price = x.listPrice; if (x.link) e.link = x.link; });
+  const moving = ptMoving_();
   Object.keys(map).forEach(k => { const i = inv[k] || {}; map[k].stock = Number(i.inStock) || 0; map[k].unit = i.unit || '';
+    (moving[k] || []).forEach(m => { if (map[k].stock > 0 && map[k].unit !== m.unit) return; map[k].stock = Math.round(Math.max(0, map[k].stock + m.n) * 100) / 100; map[k].unit = m.unit; });
     // What it's ordered by: hose in inches, oil in quarts, going by the last time it was used.
     map[k].orderUnit = i.unit || (map[k].uses.length ? sbpQtySplit_(map[k].uses[map[k].uses.length - 1].quantity).u : 'ea'); map[k].link = map[k].link || i.link || ''; });
   return Object.keys(map).map(k => map[k]).sort((a, b) => String(a.name).localeCompare(String(b.name)));
@@ -4497,7 +4512,7 @@ function ptRender(){
 function ptTab(t){
   PT.tab = t; try{ localStorage.setItem('nmb_parts_tab', t); } catch(e){}
   const v = document.getElementById('partsView'); v.dataset.tab = t; v.scrollTop = 0;
-  const q = document.getElementById('ptSearch'); PT.q = q.value = ''; q.placeholder = t === 'order' ? 'Find a part to order' : 'Search parts';
+  const q = document.getElementById('ptSearch'); PT.q = q.value = ''; q.placeholder = t === 'order' ? 'Find a part to order' : 'Search what\'s in stock'; PT.open = '';
   ['order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
   ptRenderCat();
 }
@@ -4506,19 +4521,22 @@ function ptRenderCat(){
   const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_();
   const sum = (c, ok) => orders.filter(o => ptKey_(o) === c.key && ok(o)).reduce((n, o) => n + (Number(o.quantity) || 1), 0);
   all.forEach(c => { c.wanted = sum(c, o => o.status === 'toorder'); c.coming = sum(c, o => o.status === 'ordered'); c.held = sum(c, o => o.status === 'held' && !!findTaskById(o.taskId)); });
-  const is = { all: () => true, stock: c => c.stock > 0, ordered: c => c.wanted + c.coming > 0, noprice: c => ptNoPrice_(c) > 0 };
-  if (PT.filter === 'noprice' && !all.some(is.noprice)) PT.filter = 'all';
-  document.getElementById('ptFilters').innerHTML = [['all', 'All parts'], ['stock', 'In stock'], ['ordered', 'On order'], ['noprice', 'No price']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=' + esc(JSON.stringify(f[0])) + ';ptRenderCat()">' + f[1] + ' · ' + all.filter(is[f[0]]).length + '</button>').join('');
-  // To Order shows only what was searched for or ticked. Inventory shows everything.
-  const find = PT.tab === 'order', list = all.filter(c => PT.sel[c.key] || (find ? !!term : is[PT.filter](c)) && (!term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1));
+  // Inventory is only what is here: it gets in when an order is marked Received.
+  const is = { all: c => c.stock > 0, free: c => c.stock > c.held, held: c => c.stock > 0 && c.held > 0 };
+  document.getElementById('ptFilters').innerHTML = [['all', 'All inventory'], ['free', 'Available'], ['held', 'Held for job']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=\'' + f[0] + '\';ptRenderCat()">' + f[1] + ' · ' + all.filter(is[f[0]]).length + '</button>').join('');
+  // To Order finds any part ever used, by search. A part counted down to 0 stays while its card is open.
+  const find = PT.tab === 'order', hit = c => !term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1;
+  const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key) && hit(c));
+  const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
+  const heldFor = c => find || free || !c.held ? '' : orders.filter(o => o.status === 'held' && ptKey_(o) === c.key && findTaskById(o.taskId)).map(o => { const f = ptForName_(o); return '<small class="pt-heldfor">Held for ' + esc([f.boat, f.job].filter(Boolean).join(' · ')) + '</small>'; }).join('');
   document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
     const open = PT.open === c.key, s = PT.sel[c.key], k = jsArg(c.key);
     return '<div class="pt-card' + (open ? ' open' : '') + (s ? ' picked' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : k) + ';ptRenderCat()">' +
       (ptShared_() ? '<button class="pt-tick' + (s ? ' on' : '') + '" role="checkbox" aria-checked="' + !!s + '" aria-label="Order ' + esc(c.name) + '" onclick="event.stopPropagation();ptToggle(' + k + ')">' + (s ? '&#10003;' : '') + '</button>' : '') +
-      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small></div>' +
+      '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small>' + heldFor(c) + '</div>' +
       (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
       (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '') +
-      (ptShared_() ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
+      (ptShared_() ? '<div class="pt-stock"><b>' + (free ? Math.max(0, Math.round((c.stock - c.held) * 100) / 100) : c.stock) + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>' + (free ? 'available' : 'in stock') + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
         '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
@@ -4526,14 +4544,14 @@ function ptRenderCat(){
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
-  }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>No parts match. To add one, use + New part.</div>');
+  }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
 }
 // ---- picking parts to order ----
 function ptWho_(w){ return w.taskId ? [w.boat, w.job].filter(Boolean).join(' · ') : 'Stock'; }
 function ptToggle(key){
   if (PT.sel[key]) delete PT.sel[key];
-  else PT.sel[key] = { n: 1, u: (ptCatalog_().find(c => c.key === key) || {}).orderUnit || 'ea', who: PT.lastFor && (!PT.lastFor.taskId || findTaskById(PT.lastFor.taskId)) ? PT.lastFor : null };
+  else PT.sel[key] = { n: 1, u: (ptCatalog_().find(c => c.key === key) || {}).orderUnit || 'ea', who: null };
   ptRenderCat();
 }
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
@@ -4544,7 +4562,7 @@ function ptRenderSend(){
 function ptSendPicked(){
   const cat = ptCatalog_(), keys = Object.keys(PT.sel).filter(k => cat.some(c => c.key === k));
   const missing = keys.find(k => !PT.sel[k].who);
-  if (missing){ ptPickFor(missing); return; }
+  if (missing){ ptPickFor(missing); PT.sending = true; return; }
   if (!keys.length) return;
   const items = keys.map(k => { const c = cat.find(x => x.key === k), s = PT.sel[k];
     return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier: c.supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice: c.price || '', link: ptWeb_(c.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
@@ -4554,7 +4572,7 @@ function ptSendPicked(){
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
-function ptPickFor(key){ PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
+function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
 function ptRenderFor(){
   const c = ptCatalog_().find(x => x.key === PT.forKey); if (!c) return;
   ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
@@ -4586,7 +4604,7 @@ function ptAddJob(boatId){
 }
 // A job added here gets its real id a moment later; carry it to everything that points at it.
 function ptJobId_(tempId, realId){
-  Object.keys(PT.sel).map(k => PT.sel[k].who).concat(PT.lastFor).forEach(w => { if (w && w.taskId === tempId){ w.taskId = realId; if (!realId) w.boatId = ''; } });
+  Object.keys(PT.sel).map(k => PT.sel[k].who).forEach(w => { if (w && w.taskId === tempId){ w.taskId = realId; if (!realId) w.boatId = ''; } });
   Object.keys(ptPending_).forEach(id => { const p = ptPending_[id].patch; if (p.taskId === tempId) p.taskId = realId; });
   ptSavePend_();
   const q = loadQueue();
@@ -4596,9 +4614,11 @@ function ptJobId_(tempId, realId){
 function ptSetFor(taskId){
   const t = taskId ? findTaskById(taskId) : null, b = t ? boatById(t.boatId) : null;
   const who = t ? { taskId, boatId: t.boatId, boat: b ? (b.boatName || b.model) : '', job: t.name } : { taskId: '', boatId: '' };
-  // Parts ticked together are usually for the same job, so fill in the others that have none yet.
-  Object.keys(PT.sel).forEach(k => { if (k === PT.forKey || !PT.sel[k].who) PT.sel[k].who = who; });
-  PT.lastFor = who; ptCloseOv(); ptRenderCat();
+  // Only this part: every part gets asked what it's for. If that came up while adding
+  // to the order, carry on to the next part without an answer, or add them.
+  const s = PT.sel[PT.forKey], go = PT.sending; if (s) s.who = who;
+  PT.sending = false; ptCloseOv(); ptRenderCat();
+  if (go) ptSendPicked();
 }
 // A part that isn't in the catalogue yet: goes straight onto the ticked parts.
 function ptNew(){
@@ -4645,6 +4665,9 @@ function ptRenderOrders(){
 const OD = { draft: {}, link: {}, opened: {}, win: null, winKey: '', wins: {},
   tabs: (function(){ try{ return localStorage.getItem('nmb_order_tabs') !== '0'; } catch(e){ return true; } })(),
   close: (function(){ try{ return localStorage.getItem('nmb_order_close') === '1'; } catch(e){ return false; } })() };
+const odIcon_ = d => '<svg class="od-ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const OD_TRUCK_ = odIcon_('<path d="M6 23H3V8h16v15h-6M19 13h5.5l4.5 5v5h-2M19 23h1"/><circle cx="9.5" cy="23.5" r="3"/><circle cx="23.5" cy="23.5" r="3"/>');
+const OD_BOX_ = odIcon_('<circle cx="16" cy="7" r="5.5"/><path d="M16 4.3v5.2M13.6 7.3 16 9.7l2.4-2.4M10 12.5 7 14l9 4 9-4-3-1.5M7 14l-3 3.5 9 4 3-3.5 3 3.5 9-4L25 14M7 19.5V26l9 4 9-4v-6.5M16 18v12"/>');
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
 // The part's own link counts, not the copy on the order, so removing it once clears
 // it everywhere. The order's copy only fills in until the Sheet has saved the part.
@@ -4697,8 +4720,8 @@ function odRender(){
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Find a part above, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
-    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
-    (today.length ? '<section class="od-sec"><div class="od-head"><h2>Just arrived · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
+    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>' + OD_TRUCK_ + 'Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
+    (today.length ? '<section class="od-sec"><div class="od-head"><h2>' + OD_BOX_ + 'Received · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
 // Supplier pages open in their own window, filling the space beside Inlet (see odSpot_).
