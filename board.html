@@ -568,7 +568,7 @@
   .ph-sup{ display:flex; align-items:center; gap:10px; min-height:40px; border-top:1px solid var(--line); font-size:16px; } .ph-sup .grow{ flex:1; min-width:0; overflow-wrap:anywhere; } .ph-sup small{ color:var(--muted); font-size:14px; } .ph-low{ padding:3px 10px; border-radius:999px; background:#e3f2ea; color:#1f6b3a; font-size:13px; font-weight:700; }
   .ph-list{ width:100%; border-collapse:collapse; font-size:15px; } .ph-list th{ text-align:left; font-size:13px; font-weight:600; color:var(--muted); } .ph-list th, .ph-list td{ padding:8px 8px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; } .ph-list .n{ text-align:right; font-variant-numeric:tabular-nums; } .ph-list small{ display:block; color:var(--muted); font-size:13px; }
   @media (max-width:700px){ #ptOverlay .ph .sbp-body{ padding:16px 16px 20px; } #ptOverlay .ph .sbp-head{ padding:14px 16px; } }
-  .ch-tip{ display:flex; align-items:center; justify-content:space-between; gap:12px; grid-column:1 / -1; order:9; padding:6px 6px 6px 14px; border-radius:12px; background:#e3f2ea; color:#1c5233; font-size:15px; } .ch-tip.old{ background:var(--brass-tint); color:var(--brass-ink); } .ch-tip span{ min-width:0; overflow-wrap:anywhere; } .ch-tip .od-b{ flex:none; }
+  .ch-tip{ display:flex; align-items:center; justify-content:space-between; gap:12px; grid-column:1 / -1; order:9; padding:6px 6px 6px 14px; border-radius:12px; background:#e3f2ea; color:#1c5233; font-size:15px; } .ch-tip.old{ background:var(--brass-tint); color:var(--brass-ink); } .ch-tip span{ min-width:0; line-height:1.35; overflow-wrap:anywhere; } .ch-tip .od-b{ flex:none; }
   .pt-card > .ch-tip{ margin:12px; }
   .od-move{ min-height:28px; margin-top:12px; font-size:18px; font-weight:700; line-height:28px; color:var(--muted); } .od-move.up{ color:#a3341f; } .od-move.down{ color:#1f6b3a; }
   .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
@@ -1266,7 +1266,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612240000';
+const BUILD_VERSION = '202612240100';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4547,8 +4547,8 @@ function ptCheaper_(saved, key, supplier, price, qty, at){
 // The strip under a part. sw: what a tap on Switch runs.
 function chStrip_(x, key, sw){
   const when = ptDay_(x.at);
-  return x.old ? '<div class="ch-tip old"><span><b>' + esc(x.supplier) + ' was ' + ptMoney_(x.price) + '</b> on ' + when + '. It may have changed.</span><button class="od-b" onclick="chCheck_(' + jsArg(key) + ',' + jsArg(x.supplier) + ')">' + (DATA.canAddPrice ? 'Update it' : 'Price history') + '</button></div>'
-    : '<div class="ch-tip"><span><b>' + ptMoney_(x.price) + ' at ' + esc(x.supplier) + '</b>, ' + when + '. ' + (x.fromOld ? esc(x.from) + '\'s price is from ' + (ptDay_(x.fromOld) || 'a while ago') : 'Saves ' + ptMoney_(x.save)) + '.</span><button class="od-b" onclick="' + sw + '">Switch</button></div>';
+  return x.old ? '<div class="ch-tip old"><span><b>' + esc(x.supplier) + ' was ' + ptMoney_(x.price) + '</b><br>As of: ' + when + ' · May have changed</span><button class="od-b" onclick="chCheck_(' + jsArg(key) + ',' + jsArg(x.supplier) + ')">' + (DATA.canAddPrice ? 'Update it' : 'Price history') + '</button></div>'
+    : '<div class="ch-tip"><span><b>' + ptMoney_(x.price) + ' at ' + esc(x.supplier) + '</b><br>As of: ' + when + ' · ' + (x.fromOld ? esc(x.from) + '\'s price is from ' + (ptDay_(x.fromOld) || 'a while ago') : 'Saves ' + ptMoney_(x.save)) + '</span><button class="od-b" onclick="' + sw + '">Switch</button></div>';
 }
 function chCheck_(key, supplier){ if (!DATA.canAddPrice){ phOpen(key); return; } PH.key = key; phAdd_(supplier); }
 // Buy this one from someone else. The Sheet can't change an order's supplier, so it's
