@@ -577,10 +577,11 @@
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
   .od-head .od-ic{ width:28px; height:28px; margin-right:10px; vertical-align:-8px; color:var(--navy); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
-  .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 84px 120px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
+  .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 104px 120px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
   .od-row.opened{ background:#f4f8fc; } .od-row.wait{ grid-template-columns:minmax(150px,1fr) minmax(110px,220px) 84px auto; }
   .od-row b, .od-row .od-who{ font-size:16px; } .od-row small{ display:block; font-size:13px; color:var(--muted); } .od-row > div{ min-width:0; overflow-wrap:anywhere; }
   .od-row .od-in, .od-link input{ width:100%; height:44px; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; }
+  .od-qty{ display:flex; gap:8px; font-size:14px; line-height:44px; color:var(--muted); } .od-qty small{ line-height:1.3; } .od-qty span:last-child{ flex:1; min-width:0; }
   .od-btns{ display:flex; justify-content:flex-end; gap:8px; }
   .od-b{ height:44px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; }
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
@@ -619,7 +620,7 @@
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @container (max-width:980px){
-    .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px 120px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
+    .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 104px 120px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
   }
   @container (max-width:620px){
     .od-row, .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .od-btns{ grid-column:1 / -1; } .od-btns .od-b:not(.x){ flex:1; min-width:0; }
@@ -691,8 +692,10 @@
     body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
     body.parts-pc .od-b{ height:36px; } body.parts-pc .od-b.x{ width:36px; } body.parts-pc .od-row .od-in, body.parts-pc .od-link input{ height:36px; }
     body.parts-pc .od-row{ gap:6px 8px; padding:8px 12px; }
-    body.parts-pc .od-row:not(.wait){ grid-template-columns:minmax(0,1fr) 56px 112px; } body.parts-pc .od-row:not(.wait) > label{ order:1; } body.parts-pc .od-row:not(.wait) > .od-in, body.parts-pc .od-row:not(.wait) > .od-price{ order:2; }
-    body.parts-pc .od-row:not(.wait) > .od-for{ order:3; grid-column:1 / -1; } body.parts-pc .od-btns{ order:4; } body.parts-pc .od-link{ order:5; }
+    body.parts-pc .od-row:not(.wait){ grid-template-columns:minmax(0,1fr) 86px 112px; } body.parts-pc .od-qty{ gap:6px; line-height:36px; } body.parts-pc .od-row .od-qty .od-in{ padding:0 0 0 8px; } body.parts-pc .od-row:not(.wait) > label{ order:1; } body.parts-pc .od-row:not(.wait) > .od-in, body.parts-pc .od-hist{ order:2; }
+    /* Name, quantity and price share the first line; the boat and Update price share the second. */
+    body.parts-pc .od-price{ display:contents; } body.parts-pc .od-price .od-upd{ order:3; margin:0; height:36px; }
+    body.parts-pc .od-row:not(.wait) > .od-for{ order:3; grid-column:1 / 3; } body.parts-pc .od-btns{ order:4; } body.parts-pc .od-link{ order:5; }
     body.parts-pc .od-row:not(.wait) .od-for .od-who, body.parts-pc .od-row:not(.wait) .od-for small{ display:inline; font-size:14px; } body.parts-pc .od-row:not(.wait) .od-who:not(:empty) + small::before{ content:' · '; }
     body.parts-pc .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); } body.parts-pc .od-row.wait .od-btns{ grid-column:2; flex-wrap:wrap; }
   }
@@ -947,12 +950,12 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612245400">
-<script src="nm-photos.js?v=202612245400"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612245400">
-<script src="nm-squall.js?v=202612245400" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612245400">
-<script src="tide-wind.js?v=202612245400" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612245500">
+<script src="nm-photos.js?v=202612245500"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612245500">
+<script src="nm-squall.js?v=202612245500" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612245500">
+<script src="tide-wind.js?v=202612245500" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1341,7 +1344,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612245400';
+const BUILD_VERSION = '202612245500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -5472,7 +5475,7 @@ function odRender(){
   const row = o => {
     const id = jsArg(o.orderId), link = odLinkOf_(o), d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
     return '<div class="od-row' + (OD.opened[o.orderId] ? ' opened' : '') + '" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) +
-      '<label><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</label>' +
+      '<label class="od-qty"><span>Qty</span><span><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</span></label>' +
       odPriceCell_(o, saved(o)) +
       '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
       '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' + tip(o) +
