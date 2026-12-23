@@ -4,7 +4,8 @@
  *   USGS         measured water level, gauge(s) in TW_GAUGES
  *   NWS          wind observed at the nearest station, 7-day forecast, alerts
  * Each source loads on its own, so one being down leaves the others showing.
- * admin.html calls tideWindShow_() when the tab opens. */
+ * Office (admin.html) and Shop (board.html) both have an empty #panel-tides and
+ * call tideWindShow_() when the tab opens; this file fills it. */
 (function(){
   'use strict';
   // Alerts, the caution tape and the time helpers live in nm-squall.js (load it first).
@@ -369,13 +370,50 @@
     render();
   }
 
-  Q.onOpen = function(){ window.showTab('tides'); };
+  Q.onOpen = function(){
+    var boat = document.getElementById('profileView');   // Shop's boat page covers the tabs
+    if (boat && boat.style.display !== 'none') window.closeBoatProfile();
+    window.showTab('tides');
+  };
   Q.onAlerts = function(alerts){ S.alerts = alerts; if (!loading) render(); };
+
+  var PANEL = `
+  <div class="page-head">
+    <h2>Tide &amp; wind</h2>
+    <span class="tw-stamp" id="twStamp"></span>
+    <button class="btn small" id="twTest" style="margin:0;" title="Show a made-up warning on this screen for 30 seconds">Test warning</button>
+    <button class="btn small" id="twRefresh" style="margin:0;">Refresh</button>
+  </div>
+  <div id="twAlerts"></div>
+  <div class="tw-tiles" id="twTiles"></div>
+  <section class="card tw-card">
+    <h3>Tide, next 48 hours</h3>
+    <div class="tw-src">Predicted by NOAA for Toms River, in feet above average low water. Wind can push the real water well above or below this.</div>
+    <div class="tw-chart" id="twTideChart"></div>
+  </section>
+  <section class="card tw-card">
+    <div class="tw-head"><h3>Wind, next 48 hours</h3>
+      <div class="tw-legend"><span><i style="background:#1d5fa8"></i>Steady</span><span><i style="background:#b97d10"></i>Gusts</span></div></div>
+    <div class="tw-src">National Weather Service forecast for Island Heights, in miles per hour.</div>
+    <div class="tw-chart" id="twWindChart"></div>
+  </section>
+  <section class="card tw-card">
+    <h3>Water measured, last 3 days</h3>
+    <div class="tw-src" id="twWaterNote"></div>
+    <div class="tw-chart" id="twWaterChart"></div>
+  </section>
+  <section class="card tw-card">
+    <h3>The week ahead</h3>
+    <div class="tw-src">Bold tides fall between 7 AM and 5 PM. “Windy” means 15 mph or more steady, or gusts of 25 or more. Thunder is shown at a 15% chance or higher.</div>
+    <div id="twWeek"></div>
+  </section>
+`;
 
   var wired = false;
   window.tideWindShow_ = function(){
     if (!wired){
       wired = true;
+      el('panel-tides').innerHTML = PANEL;
       el('twRefresh').onclick = load;
       el('twTest').onclick = Q.test;
       var rt = null;
