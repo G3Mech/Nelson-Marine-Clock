@@ -802,19 +802,25 @@
   .bp-top{ display:flex; justify-content:space-between; align-items:center; grid-column:1/-1; }
   .bp-title{ font-size:22px; font-weight:700; }
   .bp-close{ border:none; background:var(--tint); color:var(--blue); border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; }
-  .bp-note{ border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:8px; background:#fff; }
-  .bp-note.pinned{ background:#fdf6d4; border-color:#ecd98a; }
-  .bp-nhead{ display:flex; align-items:center; gap:8px; font-size:15px; }
-  .bp-nhead .sb-av{ margin:0; flex:none; border:none; }
-  .bp-nhead small, .bp-on{ color:var(--muted); font-size:14px; }
-  .bp-ntext{ margin-top:8px; font-size:18px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
-  .bp-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  #profileContent .bp-chip{ display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; min-height:34px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  /* Notes sit on a lined pad like Mobile's. Every line is 32px so text stays on the rules. */
+  .bp-pad{ border:1px solid var(--brass); border-radius:12px; overflow:hidden; background:#fff8d6; }
+  .bp-pad-top{ height:12px; background:var(--navy); }
+  .bp-paper{ background-image:linear-gradient(90deg, transparent 31px, #e58a8a 31px, #e58a8a 33px, transparent 33px), repeating-linear-gradient(transparent 0, transparent 31px, #c9dbe6 31px, #c9dbe6 32px); padding:0 12px 32px 44px; }
+  .bp-note{ padding-top:32px; }
+  .bp-nhead{ display:flex; align-items:center; gap:8px; height:32px; font-size:15px; white-space:nowrap; }
+  .bp-nhead .sb-av{ width:24px; height:24px; margin:0; flex:none; border:none; font-size:12px; }
+  .bp-nhead small, .bp-on{ color:var(--muted); font-size:13px; }
+  .bp-on{ display:block; line-height:32px; }
+  .bp-ntext{ font-size:17px; line-height:32px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .bp-pad-empty{ padding-top:32px; line-height:32px; color:var(--muted); }
+  .bp-chips{ display:flex; flex-wrap:wrap; gap:4px 6px; padding:2px 0; }
+  #profileContent .bp-chip{ display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; height:28px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   .bp-chip svg{ width:14px; height:14px; flex:none; }
   .bp-chip span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #profileContent .bp-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
   #profileContent .bp-chip.boat{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
-  .bp-composer .bp-chips{ margin:4px 0 12px; }
+  .bp-composer{ margin-top:12px; }
+  .bp-composer .bp-chips{ margin:6px 0 12px; }
   .bp-composer-btns{ display:flex; gap:12px; }
   .jp-h{ font-size:14px; font-weight:600; color:var(--muted); margin:16px 0 8px; }
   .jp-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; margin-bottom:8px; padding:8px 16px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--navy); font:inherit; font-size:17px; font-weight:600; text-align:left; cursor:pointer; }
@@ -1286,7 +1292,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243000';
+const BUILD_VERSION = '202612243200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4196,7 +4202,7 @@ renderBoatProfile = function(){
       (est ? '<div class="bp-bar"><i style="width:' + Math.min(100, Math.round(ms / est * 100)) + '%"></i></div>' : '') +
       '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
   }).join('');
-  const noteCard = n => '<div class="bp-note' + (isPinned_(n) ? ' pinned' : '') + '"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
+  const noteCard = n => '<div class="bp-note"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
     '<div class="bp-ntext">' + esc(n.text) + '</div>' + noteActions_(n) + '</div>';
   const jobs = noteJobs_(boat.boatId);
   const composer = sbNoteDraft_ !== null
@@ -4219,7 +4225,9 @@ renderBoatProfile = function(){
     '</div>' +
     '<div class="bp-cols">' +
       '<div><div class="bp-h">Notes · ' + notes.length + '</div>' +
-        pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') + composer + '</div>' +
+        '<div class="bp-pad"><div class="bp-pad-top"></div><div class="bp-paper">' +
+          (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
+        '</div></div>' + composer + '</div>' +
       '<div><div class="bp-h">Parts</div>' +
         '<button class="bp-dash" onclick="sbAddPart(' + bid + ')">+ Add part</button>' +
         (used.length ? '<div class="bp-h">On this work order · ' + used.length + '</div>' + used.map(p => '<div class="bp-item"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), esc(p.employee)].filter(Boolean).join(' · ') + (p.taskId && taskName_(p.taskId) ? ' · ' + esc(taskName_(p.taskId)) : '') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>').join('') : '') +
