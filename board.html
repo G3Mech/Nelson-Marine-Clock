@@ -511,6 +511,12 @@
   #ptSend{ position:sticky; top:var(--pt-top, 57px); z-index:5; } /* above the list, and stays under the tabs while it scrolls */
   .pt-send{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 10px; padding:12px 16px; background:var(--navy); color:#fff; border:0; border-radius:16px; box-shadow:0 4px 16px rgba(11,26,43,.3); font-size:16px; font-weight:600; }
   .pt-main:has(.pt-send) .pt-newbtn{ background:#fff; color:var(--navy); box-shadow:inset 0 0 0 2px var(--navy); } /* one main button at a time */
+  /* The bar and the picked parts share one brass bracket, like two people on one task in the Shop. */
+  #ptSend:has(.pt-send){ padding:12px 0 8px 12px; background:#d5e2f0; }
+  #ptSend:has(.pt-send)::before{ content:''; position:absolute; inset:0; border:4px solid var(--brass); border-right:0; border-bottom:0; border-radius:20px 0 0 0; pointer-events:none; }
+  .pt-group{ margin-bottom:12px; padding:0 0 8px 8px; border:4px solid var(--brass); border-right:0; border-top:0; border-radius:0 0 0 20px; }
+  .pt-send{ position:relative; margin:0 !important; } .pt-send, .pt-group .pt-card{ border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; }
+  .pt-group .pt-card{ border-width:2px; box-shadow:none; scroll-margin:var(--pt-under, 170px) 0 16px; } .pt-group .pt-card:last-child{ margin-bottom:0 !important; }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
   .pt-note{ padding:16px; border:1px solid var(--brass); border-radius:14px; background:var(--brass-tint); color:var(--brass-ink); font-size:16px; }
@@ -1267,7 +1273,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612240300';
+const BUILD_VERSION = '202612240400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4800,10 +4806,12 @@ function ptRenderCat(){
   // To Order finds any part ever used, by search. A part counted down to 0 stays listed until they leave the tab.
   const find = PT.tab === 'order', hit = c => !term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1;
   const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key || PT.keep[c.key]) && hit(c));
+  // Picked parts come first, in the order they were picked, bracketed with the button that sends them.
+  const order = Object.keys(PT.sel), picked = find ? order.map(k => list.find(c => c.key === k)).filter(Boolean) : [];
   const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
   document.getElementById('partsView').classList.toggle('finding', find && !!(term || list.length));
   const heldFor = c => find || free || !c.held ? '' : ptHeldLines_(c.key, orders, true).map(l => '<small class="pt-heldfor">' + esc(l) + '</small>').join('');
-  document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
+  document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (((card, rest) => (picked.length ? '<div class="pt-group">' + picked.map(card).join('') + '</div>' : '') + rest.map(card).join(''))(c => {
     const open = PT.open === c.key, s = find && PT.sel[c.key], k = jsArg(c.key);
     const badges = (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
       (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '');
@@ -4822,7 +4830,7 @@ function ptRenderCat(){
         ptMergesOf_(c.key).map(m => '<div class="pt-merged"><span>' + esc([m.fromName, m.fromNumber].filter(Boolean).join(' · ')) + ' was combined into this on ' + ptDay_(m.at) + '</span><button class="od-b line" onclick="ptUndoCombine_(' + jsArg(m.mergeId) + ',this)">Undo</button></div>').join('') +
         '<div class="pt-more">' + (!find && ptShared_() ? '<button class="pt-editbtn" onclick="ptOrderMore_(' + k + ')">Order more</button>' : '') + (c.price || DATA.canAddPrice ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit part</button></div>' +
         (DATA.partMerges ? '<button class="pt-dup" onclick="ptCombine(' + k + ')">Entered twice? Combine duplicates</button>' : '') + '</div>' : '') + '</div>';
-  }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
+  }, list.filter(c => picked.indexOf(c) === -1)) || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
 }
 // ---- picking parts to order ----
@@ -4845,12 +4853,15 @@ function ptToggle(key){
     PT.sel[key] = { n: 1, u: c.orderUnit || 'ea', who: null, part: { partName: c.name, partNumber: c.number, supplier: c.supplier, listPrice: c.price || '', link: c.link || '' } };
   }
   ptRenderCat();
+  // It just moved up into the bracket. Follow it if that's off the screen.
+  const g = PT.sel[key] && document.querySelector('.pt-group'); if (g) g.lastElementChild.scrollIntoView({ block: 'nearest' });
 }
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
 function ptRenderSend(){
   const n = PT.tab === 'inv' ? 0 : Object.keys(PT.sel).length; // Inventory is for counting, not ordering
   document.getElementById('partsView').style.setProperty('--pt-top', document.querySelector('.pt-top').offsetHeight + 'px');
   document.getElementById('ptSend').innerHTML = n ? '<div class="pt-send"><span>' + n + (n === 1 ? ' part' : ' parts') + ' selected</span><button onclick="ptSendPicked()">' + (PARTS_PC_ ? 'Add ' + (n > 1 ? n + ' ' : '') + 'to order' : 'Send ' + (n > 1 ? n + ' ' : '') + 'to PC') + '</button></div>' : '';
+  document.getElementById('partsView').style.setProperty('--pt-under', document.querySelector('.pt-top').offsetHeight + document.getElementById('ptSend').offsetHeight + 'px');
 }
 function ptSendPicked(){
   const cat = ptCatalog_(), keys = Object.keys(PT.sel).filter(k => cat.some(c => c.key === k));
