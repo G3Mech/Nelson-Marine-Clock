@@ -234,6 +234,7 @@
   .scan-btn{ width:56px; height:56px; border-radius:16px; border:2px solid var(--panel); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .result{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--white); text-align:left; width:100%; color:inherit; }
   .result.picked{ border:2px solid var(--brass); padding:16px; flex-direction:column; align-items:stretch; gap:16px; }
+  .scan-note span:empty{ display:none; }
   .scan-note{ display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; border:2px solid var(--panel); background:var(--white); font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
   .scan-note button{ align-self:flex-start; min-height:36px; padding:0; border:0; background:none; color:var(--panel); font:inherit; font-size:15px; font-weight:700; text-decoration:underline; }
   .in-stock{ margin-top:4px; font-size:13px; font-weight:600; color:#1f6b3a; }
@@ -868,7 +869,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612231100';
+const BUILD_VERSION = '202612231130';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3685,10 +3686,36 @@ function findScanned_(codes){
   return cat.find(e => e.barcode && keys.indexOf(codeKey_(e.barcode)) !== -1) ||
     cat.find(e => e.partNumber && keys.indexOf(codeKey_(e.partNumber)) !== -1);
 }
+// An unknown store barcode: ask the online list what it is, and fill in only
+// what's still empty. Needs the Code.gs with lookupBarcode; without it, nothing shows.
+function lookupScan_(code){
+  const sheet = currentSheet_;
+  sheet.lookup = 'Looking it up online…';
+  renderSheet_();
+  const done = r => {
+    // Gone, or a different code since: leave the form alone.
+    if (currentSheet_ !== sheet || sheet.barcode !== code) return;
+    const d = sheet.draft, filled = [];
+    const fill = (field, id, value, label) => {
+      if (!value || !d || String(d[field] || '').trim()) return;
+      d[field] = value; filled.push(label);
+      const el = document.getElementById(id); if (el) el.value = value;
+    };
+    if (r && r.found){ fill('partName', 'npName', r.name, 'name'); fill('partNumber', 'npNumber', r.partNumber, 'part number'); }
+    sheet.lookup = filled.length ? 'Filled in the ' + filled.join(' and ') + ' from an online barcode list. Check before adding.'
+      : !r ? '' : r.limited ? 'The online barcode list is at its daily limit. Type it in this time.'
+      : r.failed ? 'Couldn\'t reach the online barcode list. Type it in this time.'
+      : r.found ? '' : 'The online barcode list doesn\'t have this one.';
+    // Only the note changes, so typing isn't interrupted.
+    const note = document.getElementById('scanLookup'); if (note) note.textContent = sheet.lookup;
+  };
+  postToSheet('lookupBarcode', { code }).then(done, () => done(null));
+}
 function scanNoteHtml_(){
   const s = currentSheet_;
   if (!s.barcode) return '';
   return '<div class="scan-note"><span>Scanned ' + esc(s.barcode.length > 32 ? s.barcode.slice(0, 32) + '…' : s.barcode) + '. It will be remembered with this part.</span>' +
+    '<span id="scanLookup" role="status">' + esc(s.lookup || '') + '</span>' +
     '<button onclick="scanPickExisting_()">Already in the list? Pick it</button></div>';
 }
 // The part was logged before, just never scanned: pick it and the code goes with it.
@@ -3713,14 +3740,16 @@ function applyScan_(codes){
   // A printed number that isn't a store barcode or a web link is most likely the part number.
   const number = codes.find(c => !isStoreCode_(c) && /^[A-Za-z0-9][A-Za-z0-9 .\-\/]{2,29}$/.test(c)) || '';
   s.barcode = store || codes[0];
+  s.lookup = '';
   if (s.view !== 'new'){
     s.scanned = number;
     s.query = '';
     openNewPart_();
-    return;
+  } else {
+    if (number && !s.draft.partNumber) s.draft.partNumber = number;
+    renderSheet_();
   }
-  if (number && !s.draft.partNumber) s.draft.partNumber = number;
-  renderSheet_();
+  if (store) lookupScan_(store);
 }
 function startScan_(){ document.getElementById('scanInput').click(); }
 document.getElementById('scanInput').addEventListener('change', async (e) => {
