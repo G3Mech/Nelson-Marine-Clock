@@ -52,3 +52,11 @@
   .tw-table th, .tw-table td{ border:none; padding:2px 0; }
   .tw-table td::before{ content:attr(data-l) ": "; color:var(--slate); font-size:12px; }
 }
+
+/* Shop (board.html): the same panel, with the few Office styles it leans on. */
+.tides-view{ flex:1; min-height:0; overflow:auto; padding:14px 24px 40px; background:var(--bg); --slate:#4a5768; --navy-2:#16365c; --amber:#7a5600; --amber-bg:#fbf3e2; --brass-tint:#fbf3e2; --danger:#b03a2e; }
+.tides-view .page-head{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.tides-view h2{ flex:1; margin:0; font-size:24px; }
+.tides-view .btn{ min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink); font:600 15px Inter,system-ui,sans-serif; cursor:pointer; }
+.tides-view .card{ background:#fff; border:1px solid var(--line); border-radius:14px; }
+.tides-view h3{ margin:0; }

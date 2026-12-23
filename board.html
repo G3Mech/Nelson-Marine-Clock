@@ -946,10 +946,12 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612245100">
-<script src="nm-photos.js?v=202612245100"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612245100">
-<script src="nm-squall.js?v=202612245100" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612245200">
+<script src="nm-photos.js?v=202612245200"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612245200">
+<script src="nm-squall.js?v=202612245200" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612245200">
+<script src="tide-wind.js?v=202612245200" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -985,6 +987,7 @@
   <button class="tab-btn active" id="tabWorkOrdersBtn" onclick="showTab('workorders')">Shop <span class="count" id="tabWoCount">0</span></button>
   <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart <span class="count alert" id="slipAlert" style="display:none">0</span></button>
   <button class="tab-btn" id="tabPartsBtn" onclick="showTab('parts')">Parts <span class="count" id="tabPartsCount" style="display:none">0</span></button>
+  <button class="tab-btn" id="tabTidesBtn" onclick="showTab('tides')">Tide &amp; Wind</button>
 </div>
 
 <div class="sub-tab-bar" id="shopSubBar">
@@ -1016,6 +1019,8 @@
   <div class="map-vp" id="slipVp"><div class="slip-chart-canvas" id="slipChartCanvas"></div></div>
   <div class="land-box" id="landBox" style="display:none"></div>
 </div>
+
+<div class="tides-view" id="panel-tides" style="display:none;"></div>
 
 <div class="parts-view" id="partsView" style="display:none;">
   <div class="parts-toolbar">
@@ -1335,7 +1340,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612245100';
+const BUILD_VERSION = '202612245200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2359,6 +2364,7 @@ function openBoatProfile(boatId){
   document.getElementById('mainView').style.display = 'none';
   document.getElementById('slipChartView').style.display = 'none';
   document.getElementById('partsView').style.display = 'none';
+  document.getElementById('panel-tides').style.display = 'none';
   document.getElementById('profileView').style.display = 'block';
   document.getElementById('backArrowBtn').style.display = 'inline-flex';
   document.querySelector('header').classList.add('profile-active');
@@ -3172,8 +3178,13 @@ function showTab(tabName){
   document.getElementById('mainView').style.display = tabName === 'workorders' ? 'flex' : 'none';
   document.getElementById('slipChartView').style.display = tabName === 'slipchart' ? 'block' : 'none';
   document.getElementById('partsView').style.display = tabName === 'parts' ? 'block' : 'none';
+  document.getElementById('tabTidesBtn').classList.toggle('active', tabName === 'tides');
+  const tides = document.getElementById('panel-tides');
+  tides.classList.toggle('show', tabName === 'tides');
+  tides.style.display = tabName === 'tides' ? 'block' : 'none';
   if (tabName === 'slipchart') renderSlipChartTab();
   else if (tabName === 'parts') renderPartsTab();
+  else if (tabName === 'tides'){ if (window.tideWindShow_) tideWindShow_(); }
   else { renderWorkOrders(); renderRunning(); }
 }
 function toggleEditMode(){
@@ -3197,6 +3208,8 @@ function render(){
     renderSlipChartTab();
   } else if (activeTab === 'parts'){
     renderPartsTab();
+  } else if (activeTab === 'tides'){
+    // draws itself (tide-wind.js)
   } else {
     renderWorkOrders();
     renderRunning();
