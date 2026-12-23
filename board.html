@@ -957,13 +957,13 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612252000"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612252000">
-<script src="nm-photos.js?v=202612252000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612252000">
-<script src="nm-squall.js?v=202612252000" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612252000">
-<script src="tide-wind.js?v=202612252000" defer></script>
+<script src="nm-clockcheck.js?v=202612252100"></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612252100">
+<script src="nm-photos.js?v=202612252100"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612252100">
+<script src="nm-squall.js?v=202612252100" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612252100">
+<script src="tide-wind.js?v=202612252100" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1001,6 +1001,7 @@
   <button class="tab-btn" id="tabSlipChartBtn" onclick="showTab('slipchart')">Slip Chart <span class="count alert" id="slipAlert" style="display:none">0</span></button>
   <button class="tab-btn" id="tabPartsBtn" onclick="showTab('parts')">Parts <span class="count" id="tabPartsCount" style="display:none">0</span></button>
   <button class="tab-btn" id="tabTidesBtn" onclick="showTab('tides')">Tide &amp; Wind</button>
+  <button class="tab-btn" id="tabEloiBtn" onclick="showTab('eloi')">Eloi</button>
 </div>
 
 <div class="sub-tab-bar" id="shopSubBar">
@@ -1034,6 +1035,8 @@
 </div>
 
 <div class="tides-view" id="panel-tides" style="display:none;"></div>
+
+<div id="eloiView" style="display:none;"></div>
 
 <div class="parts-view" id="partsView" style="display:none;">
   <div class="parts-toolbar">
@@ -1353,7 +1356,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612252000';
+const BUILD_VERSION = '202612252100';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2378,6 +2381,7 @@ function openBoatProfile(boatId){
   document.getElementById('slipChartView').style.display = 'none';
   document.getElementById('partsView').style.display = 'none';
   document.getElementById('panel-tides').style.display = 'none';
+  eloiTab_(false);
   document.getElementById('profileView').style.display = 'block';
   document.getElementById('backArrowBtn').style.display = 'inline-flex';
   document.querySelector('header').classList.add('profile-active');
@@ -3195,11 +3199,28 @@ function showTab(tabName){
   const tides = document.getElementById('panel-tides');
   tides.classList.toggle('show', tabName === 'tides');
   tides.style.display = tabName === 'tides' ? 'block' : 'none';
+  document.getElementById('tabEloiBtn').classList.toggle('active', tabName === 'eloi');
+  eloiTab_(tabName === 'eloi');
   if (tabName === 'slipchart') renderSlipChartTab();
   else if (tabName === 'parts') renderPartsTab();
   else if (tabName === 'tides'){ if (window.tideWindShow_) tideWindShow_(); }
+  else if (tabName === 'eloi'){ /* the page inside draws itself */ }
   else { renderWorkOrders(); renderRunning(); }
 }
+// Mobile's Eloi page, inside the tab. It is taken out again when the tab closes,
+// so it stops asking for readings nobody is looking at.
+function eloiTab_(on){
+  const box = document.getElementById('eloiView');
+  box.style.display = on ? 'block' : 'none';
+  if (!on){ box.innerHTML = ''; return; }
+  if (!box.firstChild) box.innerHTML = '<iframe src="eloi.html?inshop&v=' + BUILD_VERSION + '" title="Eloi" style="display:block;width:100%;border:0;"></iframe>';
+  eloiFit_();
+}
+function eloiFit_(){
+  const f = document.querySelector('#eloiView iframe');
+  if (f) f.style.height = Math.max(420, window.innerHeight - f.getBoundingClientRect().top - window.scrollY) + 'px';
+}
+window.addEventListener('resize', eloiFit_);
 function toggleEditMode(){
   editMode = !editMode;
   document.getElementById('editLayoutBtn').textContent = editMode ? 'Done Editing Layout' : 'Edit Layout';
@@ -3223,6 +3244,8 @@ function render(){
     renderPartsTab();
   } else if (activeTab === 'tides'){
     // draws itself (tide-wind.js)
+  } else if (activeTab === 'eloi'){
+    // draws itself (eloi.html)
   } else {
     renderWorkOrders();
     renderRunning();
@@ -5907,6 +5930,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612252000" defer></script>
+<script src="nm-lights.js?v=202612252100" defer></script>
 </body>
 </html>
