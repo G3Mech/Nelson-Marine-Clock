@@ -568,6 +568,8 @@
   .ph-sup{ display:flex; align-items:center; gap:10px; min-height:40px; border-top:1px solid var(--line); font-size:16px; } .ph-sup .grow{ flex:1; min-width:0; overflow-wrap:anywhere; } .ph-sup small{ color:var(--muted); font-size:14px; } .ph-low{ padding:3px 10px; border-radius:999px; background:#e3f2ea; color:#1f6b3a; font-size:13px; font-weight:700; }
   .ph-list{ width:100%; border-collapse:collapse; font-size:15px; } .ph-list th{ text-align:left; font-size:13px; font-weight:600; color:var(--muted); } .ph-list th, .ph-list td{ padding:8px 8px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; } .ph-list .n{ text-align:right; font-variant-numeric:tabular-nums; } .ph-list small{ display:block; color:var(--muted); font-size:13px; }
   @media (max-width:700px){ #ptOverlay .ph .sbp-body{ padding:16px 16px 20px; } #ptOverlay .ph .sbp-head{ padding:14px 16px; } }
+  .ch-tip{ display:flex; align-items:center; justify-content:space-between; gap:12px; grid-column:1 / -1; order:9; padding:6px 6px 6px 14px; border-radius:12px; background:#e3f2ea; color:#1c5233; font-size:15px; } .ch-tip.old{ background:var(--brass-tint); color:var(--brass-ink); } .ch-tip span{ min-width:0; overflow-wrap:anywhere; } .ch-tip .od-b{ flex:none; }
+  .pt-card > .ch-tip{ margin:12px; }
   .od-move{ min-height:28px; margin-top:12px; font-size:18px; font-weight:700; line-height:28px; color:var(--muted); } .od-move.up{ color:#a3341f; } .od-move.down{ color:#1f6b3a; }
   .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
   .od-row, .pt-order{ position:relative; }
@@ -1264,7 +1266,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612232300';
+const BUILD_VERSION = '202612240000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4502,7 +4504,7 @@ function ptPriceNum_(v){ const n = Number(String(v == null ? '' : v).replace(/[$
 function ptSameSup_(a, b){ a = String(a || '').trim().toLowerCase(); b = String(b || '').trim().toLowerCase(); return !a || !b || a === b; }
 function ptSaved_(){
   const map = {}, time = x => Date.parse(x) || 0;
-  const add = (key, p, price, at) => { const n = ptPriceNum_(price); if (key && n) (map[key] = map[key] || []).push({ price: n, supplier: String(p.supplier || '').trim(), at: at || '' }); };
+  const add = (key, p, price, at) => { const n = ptPriceNum_(price); if (key && n) (map[key] = map[key] || []).push({ price: n, supplier: String(p.supplier || '').trim(), at: at || '', number: String(p.partNumber || '') }); };
   ((DATA && DATA.partPrices) || []).forEach(x => add(String(x.partKey), x, x.price, x.at));
   const has = Object.assign({}, map), old = p => !has[ptKey_(p)];
   // A logged part repeats the last price, so its date only counts when the price changed.
@@ -4529,6 +4531,38 @@ function ptSaved_(){
   };
   find.all = key => map[key] || [];
   return find;
+}
+// ---- a cheaper supplier ----
+// A price up to 60 days old counts as cheaper. An older one (up to a year) may have gone up
+// since, so it only says to check it. Savings under a dollar or 3% aren't worth a mention.
+const CH_FRESH_ = 60 * 86400000;
+function ptCheaper_(saved, key, supplier, price, qty, at){
+  if (!(price > 0) || !supplier) return null;
+  const by = {}, now = Date.now();
+  saved.all(key).forEach(x => { const k = x.supplier.toLowerCase(), t = Date.parse(x.at) || 0; if (k && !ptSameSup_(k, supplier) && (!by[k] || t >= by[k].t)) by[k] = Object.assign({ t }, x); });
+  const list = Object.values(by).filter(x => now - x.t < PH_RECENT_ && x.price <= price * .97 && (price - x.price) * qty >= 1).sort((a, b) => a.price - b.price);
+  const fresh = list.find(x => now - x.t < CH_FRESH_), best = fresh || list[0];
+  return best ? Object.assign({ old: !fresh, save: (price - best.price) * qty, from: supplier, fromOld: at && now - (Date.parse(at) || 0) >= CH_FRESH_ ? at : '' }, best) : null;
+}
+// The strip under a part. sw: what a tap on Switch runs.
+function chStrip_(x, key, sw){
+  const when = ptDay_(x.at);
+  return x.old ? '<div class="ch-tip old"><span><b>' + esc(x.supplier) + ' was ' + ptMoney_(x.price) + '</b> on ' + when + '. It may have changed.</span><button class="od-b" onclick="chCheck_(' + jsArg(key) + ',' + jsArg(x.supplier) + ')">' + (DATA.canAddPrice ? 'Update it' : 'Price history') + '</button></div>'
+    : '<div class="ch-tip"><span><b>' + ptMoney_(x.price) + ' at ' + esc(x.supplier) + '</b>, ' + when + '. ' + (x.fromOld ? esc(x.from) + '\'s price is from ' + (ptDay_(x.fromOld) || 'a while ago') : 'Saves ' + ptMoney_(x.save)) + '.</span><button class="od-b" onclick="' + sw + '">Switch</button></div>';
+}
+function chCheck_(key, supplier){ if (!DATA.canAddPrice){ phOpen(key); return; } PH.key = key; phAdd_(supplier); }
+// Buy this one from someone else. The Sheet can't change an order's supplier, so it's
+// put on the list again under the new one and the first is taken off.
+function chSwitch_(id, supplier){
+  const o = odFind_(id); if (!o || o.status !== 'toorder') return;
+  const s = ptSaved_()({ partName: o.partName, partNumber: o.partNumber, supplier }), d = OD.draft[id] || {}, i = ptInventory_()[ptKey_(o)];
+  const n = { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: o.partName, partNumber: o.partNumber, supplier, quantity: Number(d.qty) > 0 ? Number(d.qty) : Number(o.quantity) || 1, unit: o.unit || '', listPrice: s ? String(s.price) : '', link: i && ptSameSup_(i.supplier, supplier) ? ptWeb_(i.link) : '', boatId: o.boatId || '', taskId: o.taskId || '' };
+  OD.was[n.orderId] = OD.was[id] === supplier ? '' : o.supplier;
+  delete OD.draft[id]; delete OD.link[id]; delete OD.opened[id];
+  ptPend_(n.orderId, Object.assign({ status: 'toorder', requestedBy: o.requestedBy || currentEmployee || '' }, n));
+  enqueue('requestParts', { items: [n], employee: o.requestedBy || currentEmployee || '' });
+  ptPutOrder_(id, { status: 'cancelled' }, { status: 'cancelled' });
+  ptToast_('Now ordering it from ' + supplier);
 }
 function ptMoney_(n){ return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function ptDay_(t){ const d = new Date(t || NaN); return !(d > 86400000) ? '' : d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
@@ -4593,7 +4627,7 @@ function ptSuppliers_(){
   PT.SUPPLIERS.filter(x => x !== 'Other').concat((DATA.parts || []).map(p => p.supplier), (DATA.partsInventory || []).map(p => p.supplier), (DATA.partPrices || []).map(p => p.supplier)).forEach(x => { x = String(x || '').trim(); if (x && !seen[x.toLowerCase()]) seen[x.toLowerCase()] = x; });
   return Object.values(seen);
 }
-function phAdd_(){
+function phAdd_(supplier){
   const c = ptCatalog_().find(x => x.key === PH.key); if (!c) return;
   PH.op = 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')phOpen(PH.key);else if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\')phAddSave_()"><div class="sbp-head"><div><div class="sbp-title">Add a price</div><div class="sbp-sub">' + [c.name, c.number].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
@@ -4601,7 +4635,8 @@ function phAdd_(){
     '<label for="phPrice">Price each</label><input id="phPrice" inputmode="decimal" autocomplete="off" placeholder="0.00">' +
     '<label for="phNum">Their part number, if it\'s different</label><input id="phNum" autocomplete="off">' +
     '<div class="sbp-actions"><button class="sbp-cancel" onclick="phOpen(PH.key)">Back</button><button class="sbp-save" id="phSave" onclick="phAddSave_()">Save price</button></div></div></div>');
-  document.getElementById('phSup').focus();
+  document.getElementById('phSup').value = supplier || '';
+  document.getElementById(supplier ? 'phPrice' : 'phSup').focus();
 }
 async function phAddSave_(){
   const val = id => document.getElementById(id).value.trim(), key = PH.key, c = ptCatalog_().find(x => x.key === key), typed = val('phSup'), price = val('phPrice').replace(/[$,\s]/g, ''), btn = document.getElementById('phSave');
@@ -4755,7 +4790,7 @@ function ptHeldLines_(key, orders, withJobs){
 function ptRenderCat(){
   // Someone is typing a count: a redraw would wipe it. It redraws when they leave the box.
   if (document.activeElement && document.activeElement.classList.contains('pt-n') && document.getElementById('ptCat').contains(document.activeElement)) return;
-  const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_();
+  const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_(), saved = ptSaved_();
   const sum = (c, ok) => orders.filter(o => ptKey_(o) === c.key && ok(o)).reduce((n, o) => n + (Number(o.quantity) || 1), 0);
   all.forEach(c => { c.wanted = sum(c, o => o.status === 'toorder'); c.coming = sum(c, o => o.status === 'ordered'); c.held = sum(c, o => o.status === 'held' && !!findTaskById(o.taskId)); });
   // Inventory is only what is here: it gets in when an order is marked Received.
@@ -4779,7 +4814,7 @@ function ptRenderCat(){
         '<div class="pt-count" onclick="event.stopPropagation()">' + ptStepper_(c) + '<small>' + (Math.min(c.held, c.stock) ? Math.min(c.held, c.stock) + ' held, ' + Math.max(0, Math.round((c.stock - c.held) * 100) / 100) + ' available' : (c.unit ? esc(c.unit) + ' ' : '') + 'in stock') + '</small></div>') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
-        '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
+        '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' + chPicked_(c, s, saved) : '') +
       (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info">' + (find ? '<span>In stock</span>' + ptStepper_(c) : '') +
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
@@ -4790,6 +4825,17 @@ function ptRenderCat(){
   ptRenderSend();
 }
 // ---- picking parts to order ----
+// Who a picked part is coming from: the one switched to, the one typed under New part, or its usual supplier.
+function ptFrom_(c, s, saved){
+  const typed = PT.extra.find(x => ptKey_(x) === c.key) || {}, own = typed.supplier || c.supplier, supplier = s.sup || own, got = saved({ partName: c.name, partNumber: c.number, supplier });
+  return { supplier, own, typed: ptSameSup_(supplier, own) ? typed : {}, price: (ptSameSup_(supplier, own) && typed.listPrice) || (got ? String(got.price) : ''), at: got && !(ptSameSup_(supplier, own) && typed.listPrice) ? got.at : '' };
+}
+function chPicked_(c, s, saved){
+  const f = ptFrom_(c, s, saved), k = jsArg(c.key);
+  if (s.sup) return '<div class="ch-tip"><span><b>Ordering from ' + esc(s.sup) + '</b>' + (f.price ? ', ' + ptMoney_(f.price) : '') + '</span><button class="od-b" onclick="delete PT.sel[' + k + '].sup;ptRenderCat()">Use ' + esc(f.own) + '</button></div>';
+  const x = ptCheaper_(saved, c.key, f.supplier, Number(f.price), s.n, f.at);
+  return x ? chStrip_(x, c.key, 'PT.sel[' + k + '].sup=' + jsArg(x.supplier) + ';ptRenderCat()') : '';
+}
 function ptWho_(w){ return w.taskId ? [w.boat, w.job].filter(Boolean).join(' · ') : 'Stock'; }
 function ptToggle(key){
   if (PT.sel[key]) delete PT.sel[key];
@@ -4812,10 +4858,9 @@ function ptSendPicked(){
   if (!keys.length) return;
   const saved = ptSaved_(), typedPrice = {};
   const items = keys.map(k => { const c = cat.find(x => x.key === k), s = PT.sel[k];
-    const typed = PT.extra.find(x => ptKey_(x) === k) || {}, supplier = typed.supplier || c.supplier, s0 = saved({ partName: c.name, partNumber: c.number, supplier });
-    const listPrice = typed.listPrice || (s0 ? String(s0.price) : '');
-    if (typed.listPrice) typedPrice[k] = true;
-    return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice, link: ptWeb_(ptSameSup_(supplier, c.supplier) ? c.link : typed.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
+    const f = ptFrom_(c, s, saved), supplier = f.supplier, listPrice = f.price;
+    if (f.typed.listPrice) typedPrice[k] = true;
+    return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice, link: ptWeb_(ptSameSup_(supplier, c.supplier) ? c.link : f.typed.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
   // priceTyped tells the Sheet this price is new, not a copy of the saved one.
   enqueue('requestParts', { items: items.map(i => typedPrice[ptKey_(i)] ? Object.assign({ priceTyped: true }, i) : i), employee: currentEmployee || '' });
@@ -4939,7 +4984,7 @@ function ptRenderOrders(){
 }
 
 // ======================= Orders and arrivals on the shop PC's page =======================
-const OD = { draft: {}, link: {}, opened: {}, win: null, winKey: '', wins: {},
+const OD = { was: {}, draft: {}, link: {}, opened: {}, win: null, winKey: '', wins: {},
   tabs: (function(){ try{ return localStorage.getItem('nmb_order_tabs') !== '0'; } catch(e){ return true; } })(),
   close: (function(){ try{ return localStorage.getItem('nmb_order_close') === '1'; } catch(e){ return false; } })() };
 const odIcon_ = d => '<svg class="od-ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -4979,14 +5024,20 @@ function odRender(){
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
   const title = h => { if (!h) return 'No link yet'; const n = Array.from(new Set(groups[h].map(o => String(o.supplier || '').trim()).filter(Boolean))); return n.length === 1 ? n[0] + ' · ' + h : h; };
   const who = o => { const w = ptForName_(o); return '<div class="od-for"><span class="od-who">' + esc(w.boat) + '</span>' + (w.job ? '<small>' + esc(w.job) + '</small>' : '') + '</div>'; };
-  const name = o => '<div><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div>';
+  const num = o => { const s = saved(o); return (s && ptSameSup_(s.supplier, o.supplier) && s.number) || o.partNumber; }; // that supplier's own number, if it has one
+  const name = o => '<div><b>' + esc(o.partName) + '</b><small>' + [esc(num(o)), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div>';
+  const tip = o => {
+    const s = saved(o), x = s && ptCheaper_(saved, ptKey_(o), o.supplier, s.price, Number((OD.draft[o.orderId] || {}).qty) || Number(o.quantity) || 1, s.at), id = jsArg(o.orderId);
+    if (OD.was[o.orderId]) return '<div class="ch-tip"><span>Switched from ' + esc(OD.was[o.orderId]) + '</span><button class="od-b" onclick="chSwitch_(' + id + ',' + jsArg(OD.was[o.orderId]) + ')">Switch back</button></div>';
+    return x ? chStrip_(x, ptKey_(o), 'chSwitch_(' + id + ',' + jsArg(x.supplier) + ')') : '';
+  };
   const row = o => {
     const id = jsArg(o.orderId), link = odLinkOf_(o), d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
     return '<div class="od-row' + (OD.opened[o.orderId] ? ' opened' : '') + '" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) +
       '<label><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</label>' +
       odPriceCell_(o, saved(o)) +
       '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
-      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
+      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' + tip(o) +
       (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link && !odOwnLink_(o) ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
@@ -5100,7 +5151,7 @@ function odOpenAll(host){
   ptOrders_().filter(o => o.status === 'toorder' && odHost_(odLinkOf_(o)) === host).forEach(o => { if (odGo_(odLinkOf_(o), o.orderId)) OD.opened[o.orderId] = true; else blocked++; });
   OD.blocked = blocked > 0; odRender();
 }
-function odSearch(id){ const o = odFind_(id); if (o) { OD.blocked = !odGo_('https://www.google.com/search?q=' + encodeURIComponent([o.supplier, o.partNumber, o.partName].filter(Boolean).join(' ')), id, true); OD.link[id] = OD.link[id] || ''; odRender(); } }
+function odSearch(id){ const o = odFind_(id); if (o) { OD.blocked = !odGo_('https://www.google.com/search?q=' + encodeURIComponent([o.supplier, (ptSaved_()(o) || {}).number || o.partNumber, o.partName].filter(Boolean).join(' ')), id, true); OD.link[id] = OD.link[id] || ''; odRender(); } }
 function odLink(id){
   if (OD.link[id] !== undefined) delete OD.link[id]; else { const o = odFind_(id); OD.link[id] = o ? odLinkOf_(o) : ''; }
   odRender(); const i = document.getElementById('odL_' + id); if (i){ i.focus(); i.select(); }
