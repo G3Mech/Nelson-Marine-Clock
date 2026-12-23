@@ -1,0 +1,74 @@
+/* Photos, shared by Mobile and Shop. See nm-photos.js. */
+
+/* tiles and the grouped list */
+.nmp-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; }
+.nmp-tile{ position:relative; display:block; width:100%; aspect-ratio:1/1; padding:0; border:0; border-radius:12px; overflow:hidden; background:#dde3ea; cursor:pointer; }
+.nmp-tile img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.nmp-tile.is-boat::after{ content:''; position:absolute; inset:0; border:3px solid #d9a441; border-radius:12px; pointer-events:none; }
+.nmp-badge, .nmp-star{ position:absolute; top:6px; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.nmp-badge{ left:6px; background:#16365c; color:#fff; }
+.nmp-badge.job, .nmp-star{ background:#d9a441; color:#2b1d00; }
+.nmp-star{ right:6px; }
+.nmp-date{ position:absolute; left:0; right:0; bottom:0; padding:14px 8px 5px; background:linear-gradient(transparent, rgba(11,26,43,.75)); color:#fff; font:600 12px/1.2 Inter, system-ui, sans-serif; text-align:left; pointer-events:none; }
+.nmp-group + .nmp-group{ margin-top:20px; }
+.nmp-group h3{ display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:15px; font-weight:600; color:#16365c; }
+.nmp-group h3 span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nmp-group h3 svg{ flex:none; }
+.nmp-group h3 small{ margin-left:auto; color:#6b7686; font-size:14px; }
+.nmp-none{ padding:24px 0; text-align:center; color:#6b7686; font-size:16px; }
+
+/* full screen */
+.nmv{ position:fixed; inset:0; z-index:700; display:none; flex-direction:column; background:#08131f; color:#fff; outline:none; overscroll-behavior:contain; font-family:Inter, system-ui, sans-serif; }
+.nmv.show{ display:flex; }
+.nmv button{ font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.nmv-head{ flex:none; display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 12px 10px 20px; background:#0b1a2b; border-bottom:4px solid #d9a441; }
+.nmv-titles{ flex:1; min-width:0; }
+.nmv-title{ font:700 22px/1.2 "Space Grotesk", Inter, system-ui, sans-serif; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nmv-sub{ margin-top:2px; font-size:14px; color:#b8cde6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nmv-sub b{ color:#fff; font-weight:600; }
+.nmv-count{ flex:none; font-size:14px; font-weight:600; color:#b8cde6; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.nmv-round{ flex:none; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:#16365c; color:#fff; display:flex; align-items:center; justify-content:center; }
+.nmv-round:active{ background:#d9a441; color:#2b1d00; }
+.nmv-stage{ position:relative; flex:1; min-height:0; margin:8px 0; overflow:hidden; display:flex; align-items:center; justify-content:center; touch-action:none; user-select:none; }
+.nmv-img{ max-width:100%; max-height:100%; display:block; cursor:zoom-in; transition:transform .15s; -webkit-touch-callout:default; }
+.nmv-stage.zoomed .nmv-img{ cursor:grab; transition:none; }
+.nmv-msg{ position:absolute; left:24px; right:24px; text-align:center; color:#b8cde6; }
+.nmv-arrow{ position:absolute; top:50%; transform:translateY(-50%); width:52px; height:52px; padding:0; border:0; border-radius:50%; background:rgba(11,26,43,.7); color:#fff; display:flex; align-items:center; justify-content:center; }
+.nmv-arrow.left{ left:12px; } .nmv-arrow.right{ right:12px; }
+.nmv-arrow:active{ background:#d9a441; color:#2b1d00; }
+.nmv-stage.zoomed .nmv-arrow{ display:none; }
+.nmv-caption{ flex:none; padding:0 20px 8px; text-align:center; font-size:15px; }
+.nmv-strip{ position:relative; flex:none; display:flex; justify-content:safe center; gap:8px; padding:4px 12px 10px; overflow-x:auto; scrollbar-width:none; }
+.nmv-strip button{ flex:none; width:60px; height:60px; padding:0; border:3px solid transparent; border-radius:12px; overflow:hidden; background:#16365c; opacity:.6; }
+.nmv-strip button.on{ border-color:#d9a441; opacity:1; }
+.nmv-strip img{ width:100%; height:100%; object-fit:cover; display:block; }
+.nmv-actions{ flex:none; display:flex; justify-content:center; gap:10px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#0b1a2b; }
+.nmv-btn{ min-height:52px; padding:0 20px; border:2px solid #3a5a80; border-radius:14px; background:transparent; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; }
+.nmv-btn.primary{ border-color:#d9a441; background:#d9a441; color:#2b1d00; }
+.nmv-btn.is{ border-color:#d9a441; color:#d9a441; cursor:default; }
+.nmv-btn.danger{ color:#ff9d94; }
+.nmv-btn:active{ filter:brightness(.9); }
+.nmv-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; background:#fff; color:#0b1a2b; }
+.nmv-wrap{ max-width:1100px; margin:0 auto; padding:20px 16px 32px; }
+.nmv-wrap .nmp-grid{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+@media (max-width:600px){
+  .nmv-head{ padding-left:14px; gap:8px; }
+  .nmv-title{ font-size:19px; }
+  .nmv-round{ width:44px; height:44px; }
+  .nmv-arrow{ width:44px; height:44px; }
+  .nmv-arrow.left{ left:6px; } .nmv-arrow.right{ right:6px; }
+  .nmv-actions{ gap:8px; }
+  .nmv-btn{ padding:0 14px; gap:6px; font-size:15px; }
+  .nmv-actions .nmv-btn:first-child{ flex:1; min-width:0; padding:0 8px; }
+  .nmv-actions .nmv-btn:not(:first-child):not(:only-child) svg{ display:none; }
+  .nmv-wrap .nmp-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+}
+
+/* yes / no pop-up */
+.nmp-ask{ position:fixed; inset:0; z-index:950; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(11,26,43,.6); font-family:Inter, system-ui, sans-serif; }
+.nmp-askbox{ width:min(420px, 100%); padding:24px; border-radius:24px; background:#fff; color:#0b1a2b; box-shadow:0 24px 64px rgba(11,26,43,.4); }
+.nmp-askbox h2{ margin:0 0 6px; font-size:22px; }
+.nmp-askbox p{ margin:0; color:#6b7686; font-size:16px; }
+.nmp-askbox div{ display:flex; gap:12px; margin-top:20px; }
+.nmp-askbox button{ flex:1; min-height:56px; border-radius:14px; border:2px solid #16365c; background:#fff; color:#16365c; font:700 17px Inter, system-ui, sans-serif; cursor:pointer; }
+.nmp-askbox button.yes{ border-color:#d9a441; background:#d9a441; color:#2b1d00; }
