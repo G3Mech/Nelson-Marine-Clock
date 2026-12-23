@@ -53,6 +53,17 @@
   .tw-table td::before{ content:attr(data-l) ": "; color:var(--slate); font-size:12px; }
 }
 
+/* Mobile (index.html): full screen under its own header, which already names the page. */
+.tw-mob .tides-view{ padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 32px); -webkit-overflow-scrolling:touch; }
+.tw-mob .page-head{ justify-content:flex-end; gap:8px; }
+.tw-mob .page-head h2{ display:none; }
+.tw-mob .tw-stamp{ margin-right:auto; }
+.tw-mob .btn{ height:44px; }
+.tw-mob .tw-card{ padding:14px 12px; }
+body[data-squall="page"] .squall-bar{ position:fixed; top:env(safe-area-inset-top,0px); left:50%; width:min(100%,480px); transform:translateX(-50%); z-index:90; }
+body[data-squall="page"].has-squall .tw-mob{ top:calc(84px + env(safe-area-inset-top,0px)); }
+body[data-squall="page"].has-squall .tw-mob .yw-top{ padding-top:12px; }
+
 /* Shop (board.html): the same panel, with the few Office styles it leans on. */
 .tides-view{ flex:1; min-height:0; overflow:auto; padding:14px 24px 40px; background:var(--bg); --slate:#4a5768; --navy-2:#16365c; --amber:#7a5600; --amber-bg:#fbf3e2; --brass-tint:#fbf3e2; --danger:#b03a2e; }
 .tides-view .page-head{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
