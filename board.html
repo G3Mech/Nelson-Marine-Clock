@@ -541,7 +541,7 @@
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
   .od-head .od-ic{ width:28px; height:28px; margin-right:10px; vertical-align:-8px; color:var(--navy); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
-  .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 84px 100px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
+  .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 84px 120px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
   .od-row.opened{ background:#f4f8fc; } .od-row.wait{ grid-template-columns:minmax(150px,1fr) minmax(110px,220px) 84px auto; }
   .od-row b, .od-row .od-who{ font-size:16px; } .od-row small{ display:block; font-size:13px; color:var(--muted); } .od-row > div{ min-width:0; overflow-wrap:anywhere; }
   .od-row .od-in, .od-link input{ width:100%; height:44px; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; }
@@ -549,6 +549,8 @@
   .od-b{ height:44px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; }
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
+  .od-price b{ display:block; } .od-price .od-upd{ width:100%; height:36px; margin-top:6px; padding:0 4px; font-size:14px; }
+  .od-move{ min-height:28px; margin-top:12px; font-size:18px; font-weight:700; line-height:28px; color:var(--muted); } .od-move.up{ color:#a3341f; } .od-move.down{ color:#1f6b3a; }
   .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
   .od-row, .pt-order{ position:relative; }
   .od-placed{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px; background:#1f6b3a; color:#fff; font-size:20px; font-weight:800; animation:odWipe .28s cubic-bezier(.2,.8,.2,1); }
@@ -561,7 +563,7 @@
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @container (max-width:980px){
-    .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px 110px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
+    .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px 120px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
   }
   @container (max-width:620px){
     .od-row, .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .od-btns{ grid-column:1 / -1; } .od-btns .od-b:not(.x){ flex:1; min-width:0; }
@@ -633,7 +635,7 @@
     body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
     body.parts-pc .od-b{ height:36px; } body.parts-pc .od-b.x{ width:36px; } body.parts-pc .od-row .od-in, body.parts-pc .od-link input{ height:36px; }
     body.parts-pc .od-row{ gap:6px 8px; padding:8px 12px; }
-    body.parts-pc .od-row:not(.wait){ grid-template-columns:minmax(0,1fr) 56px 104px; } body.parts-pc .od-row:not(.wait) > label{ order:1; } body.parts-pc .od-row:not(.wait) > .od-in{ order:2; }
+    body.parts-pc .od-row:not(.wait){ grid-template-columns:minmax(0,1fr) 56px 112px; } body.parts-pc .od-row:not(.wait) > label{ order:1; } body.parts-pc .od-row:not(.wait) > .od-in, body.parts-pc .od-row:not(.wait) > .od-price{ order:2; }
     body.parts-pc .od-row:not(.wait) > .od-for{ order:3; grid-column:1 / -1; } body.parts-pc .od-btns{ order:4; } body.parts-pc .od-link{ order:5; }
     body.parts-pc .od-row:not(.wait) .od-for .od-who, body.parts-pc .od-row:not(.wait) .od-for small{ display:inline; font-size:14px; } body.parts-pc .od-row:not(.wait) .od-who:not(:empty) + small::before{ content:' · '; }
     body.parts-pc .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); } body.parts-pc .od-row.wait .od-btns{ grid-column:2; flex-wrap:wrap; }
@@ -4468,6 +4470,50 @@ function ptMoving_(){
   });
   return out;
 }
+// ---- saved prices ----
+// Code.gs keeps every price with its date and supplier, and sends the newest one from
+// each supplier. For a part it has none for (or before that Code.gs is in the Sheet) the
+// price comes from the orders, the logged parts and Parts Inventory. Returns a finder:
+// give it a part or an order, get { price, supplier, at } or null. Make one per redraw.
+function ptPriceNum_(v){ const n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')); return n > 0 ? n : 0; }
+// A blank supplier could be anyone, so it matches.
+function ptSameSup_(a, b){ a = String(a || '').trim().toLowerCase(); b = String(b || '').trim().toLowerCase(); return !a || !b || a === b; }
+function ptSaved_(){
+  const map = {}, time = x => Date.parse(x) || 0;
+  const add = (key, p, price, at) => { const n = ptPriceNum_(price); if (key && n) (map[key] = map[key] || []).push({ price: n, supplier: String(p.supplier || '').trim(), at: at || '' }); };
+  ((DATA && DATA.partPrices) || []).forEach(x => add(String(x.partKey), x, x.price, x.at));
+  const has = Object.assign({}, map), old = p => !has[ptKey_(p)];
+  // A logged part repeats the last price, so its date only counts when the price changed.
+  const logged = ((DATA && DATA.parts) || []).filter(p => p.listPrice && old(p)).map(p => ({ p, at: p.loggedAt }));
+  const bought = ((DATA && DATA.partOrders) || []).filter(o => o.listPrice && o.orderedAt && o.status !== 'cancelled' && old(o)).map(o => ({ p: o, at: o.orderedAt, order: true }));
+  logged.concat(bought).sort((a, b) => time(a.at) - time(b.at)).forEach(x => {
+    const k = ptKey_(x.p), last = (map[k] || []).filter(y => ptSameSup_(y.supplier, x.p.supplier)).pop();
+    if (x.order || !last || last.price !== ptPriceNum_(x.p.listPrice)) add(k, x.p, x.p.listPrice, x.at);
+  });
+  // Parts Inventory holds the price in use now, so it wins over what was logged on a job.
+  ((DATA && DATA.partsInventory) || []).forEach(i => {
+    if (!i.listPrice || !old(i)) return;
+    const l = map[ptKey_(i)] || [], was = l.filter(y => y.price === ptPriceNum_(i.listPrice)).pop();
+    add(ptKey_(i), { supplier: i.supplier || (was && was.supplier) }, i.listPrice, was ? was.at : i.updatedAt);
+  });
+  Object.keys(has).forEach(k => map[k].sort((a, b) => time(a.at) - time(b.at)));
+  // Changed on this device and not in the Sheet yet.
+  ptOrders_().forEach(o => { const w = ptPending_[o.orderId]; if (w && w.patch.listPrice && w.patch.status !== 'toorder') add(ptKey_(o), o, w.patch.listPrice, new Date(w.t).toISOString()); });
+  return p => {
+    const s = (map[ptKey_(p)] || []).filter(x => ptSameSup_(x.supplier, p.supplier)).pop() || null;
+    // A price typed with a new order counts from when it was put on the list.
+    const own = p.orderId ? ptPriceNum_(p.listPrice) : 0, at = p.requestedAt || (own && new Date().toISOString());
+    return own && (!s || (s.price !== own && time(at) > time(s.at))) ? { price: own, supplier: String(p.supplier || '').trim(), at } : s;
+  };
+}
+function ptMoney_(n){ return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function ptDay_(t){ const d = new Date(t || NaN); return !(d > 86400000) ? '' : d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
+// "$18.32 to $21.50, up 17%"
+function ptPriceMove_(was, now){
+  if (now === was) return 'Still ' + ptMoney_(was);
+  const pct = Math.abs(now - was) / was * 100;
+  return ptMoney_(was) + ' to ' + ptMoney_(now) + ', ' + (now > was ? 'up ' : 'down ') + (pct < 1 ? 'less than 1' : Math.round(pct)) + '%';
+}
 function ptHeldFor_(taskId){ return ptOrders_().filter(o => o.status === 'held' && o.taskId === taskId); }
 // Who an order is for, in words.
 function ptForName_(o){
@@ -4530,6 +4576,9 @@ function ptCatalog_(){
   Object.keys(PT.sel).forEach(k => { const p = PT.sel[k].part, e = at(k, p); if (!e.price) e.price = p.listPrice; if (!e.link) e.link = p.link; });
   Object.keys(inv).forEach(k => { const i = inv[k]; if (!i.partName) return; const e = at(k, i); if (i.supplier && !e.supplier) e.supplier = i.supplier; if (i.listPrice && !(PT.extra.some(x => ptKey_(x) === k && x.listPrice))) e.price = i.listPrice; });
   PT.extra.forEach(x => { const e = map[ptKey_(x)]; if (x.listPrice) e.price = x.listPrice; if (x.link) e.link = x.link; });
+  // The newest saved price from the supplier shown, unless one was just typed under New part.
+  const saved = ptSaved_();
+  Object.keys(map).forEach(k => { const e = map[k], s = PT.extra.some(x => ptKey_(x) === k && x.listPrice) ? null : saved({ partName: e.name, partNumber: e.number, supplier: e.supplier }); if (s) e.price = String(s.price); });
   const moving = ptMoving_();
   Object.keys(map).forEach(k => { const i = inv[k] || {}; map[k].stock = Number(i.inStock) || 0; map[k].unit = i.unit || '';
     (moving[k] || []).forEach(m => { if (map[k].stock > 0 && map[k].unit !== m.unit) return; map[k].stock = Math.round(Math.max(0, map[k].stock + m.n) * 100) / 100; map[k].unit = m.unit; });
@@ -4614,10 +4663,15 @@ function ptSendPicked(){
   const missing = keys.find(k => !PT.sel[k].who);
   if (missing){ ptPickFor(missing); PT.sending = true; return; }
   if (!keys.length) return;
+  const saved = ptSaved_(), typedPrice = {};
   const items = keys.map(k => { const c = cat.find(x => x.key === k), s = PT.sel[k];
-    return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier: c.supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice: c.price || '', link: ptWeb_(c.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
+    const typed = PT.extra.find(x => ptKey_(x) === k) || {}, supplier = typed.supplier || c.supplier, s0 = saved({ partName: c.name, partNumber: c.number, supplier });
+    const listPrice = typed.listPrice || (s0 ? String(s0.price) : '');
+    if (typed.listPrice) typedPrice[k] = true;
+    return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice, link: ptWeb_(ptSameSup_(supplier, c.supplier) ? c.link : typed.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
-  enqueue('requestParts', { items, employee: currentEmployee || '' });
+  // priceTyped tells the Sheet this price is new, not a copy of the saved one.
+  enqueue('requestParts', { items: items.map(i => typedPrice[ptKey_(i)] ? Object.assign({ priceTyped: true }, i) : i), employee: currentEmployee || '' });
   PT.sel = {}; PT.extra = []; ptTab(PT.tab === 'order' || PARTS_PC_ ? 'order' : PT.tab); render();
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
@@ -4721,8 +4775,11 @@ const OD_TRUCK_ = odIcon_('<path d="M6 23H3V8h16v15h-6M19 13h5.5l4.5 5v5h-2M19 2
 const OD_BOX_ = odIcon_('<g class="od-drop"><circle cx="16" cy="7" r="5.5"/><path d="M16 4.3v5.2M13.6 7.3 16 9.7l2.4-2.4"/></g><path d="M10 12.5 7 14l9 4 9-4-3-1.5M7 14l-3 3.5 9 4 3-3.5 3 3.5 9-4L25 14M7 19.5V26l9 4 9-4v-6.5M16 18v12"/>');
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
 // The part's own link counts, not the copy on the order, so removing it once clears
-// it everywhere. The order's copy only fills in until the Sheet has saved the part.
+// it everywhere. The order's copy only fills in until the Sheet has saved the part, or
+// when this order is from another supplier: the part's link is its usual supplier's page.
+function odOwnLink_(o){ const i = ptInventory_()[ptKey_(o)]; return !!i && !ptSameSup_(i.supplier, o.supplier); }
 function odLinkOf_(o){
+  if (odOwnLink_(o)) return ptWeb_(o.link);
   const i = ptInventory_()[ptKey_(o)], p = ptPending_[o.orderId];
   return ptWeb_(i && i.link) || ptWeb_(i ? p && p.patch.link : o.link);
 }
@@ -4735,7 +4792,7 @@ function ptDropLink(key){
   if (document.activeElement) document.activeElement.blur();
   render(); ptToast_('Link removed from ' + c.name);
 }
-function odPriceOf_(o){ const d = OD.draft[o.orderId]; if (d && d.price !== undefined) return d.price; if (o.listPrice) return String(o.listPrice); const i = ptInventory_()[ptKey_(o)]; return String((i && i.listPrice) || ''); }
+function odPriceOf_(o, saved){ const s = saved || ptSaved_()(o), d = OD.draft[o.orderId]; return s ? String(s.price) : (d && d.price) || ''; }
 function odSetDraft(id, k, v){ (OD.draft[id] = OD.draft[id] || {})[k] = v; }
 function odRender(){
   const v = document.getElementById('odBody');
@@ -4746,7 +4803,7 @@ function odRender(){
   const today = all.filter(o => ptHere_(o) && (!o.receivedAt || Date.now() - new Date(o.receivedAt).getTime() < 86400000));
   if (PARTS_ONLY_) document.title = (want.length ? '(' + want.length + ') ' : '') + 'Inlet — Parts Catalog';
   // One group per website, so everything from one place is ordered together.
-  const groups = {};
+  const saved = ptSaved_(), groups = {};
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
   const title = h => { if (!h) return 'No link yet'; const n = Array.from(new Set(groups[h].map(o => String(o.supplier || '').trim()).filter(Boolean))); return n.length === 1 ? n[0] + ' · ' + h : h; };
   const who = o => { const w = ptForName_(o); return '<div class="od-for"><span class="od-who">' + esc(w.boat) + '</span>' + (w.job ? '<small>' + esc(w.job) + '</small>' : '') + '</div>'; };
@@ -4755,10 +4812,10 @@ function odRender(){
     const id = jsArg(o.orderId), link = odLinkOf_(o), d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
     return '<div class="od-row' + (OD.opened[o.orderId] ? ' opened' : '') + '" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) +
       '<label><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</label>' +
-      '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">' +
+      odPriceCell_(o, saved(o)) +
       '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
       '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
-      (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
+      (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link && !odOwnLink_(o) ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
     return '<div class="od-row wait" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
@@ -4773,6 +4830,40 @@ function odRender(){
       : ptShared_() ? '<div class="empty-note">Nothing to order. Find a part above, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
     (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>' + OD_TRUCK_ + 'Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
     (today.length ? '<section class="od-sec"><div class="od-head"><h2>' + OD_BOX_ + 'Received · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
+}
+// A saved price shows with where and when it's from. Changing it takes a tap on Update price,
+// so nobody changes one by accident. With none saved, there's a box for the first one.
+function odPriceCell_(o, s){
+  const id = jsArg(o.orderId);
+  if (!s) return '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">';
+  return '<div class="od-price"><b>' + ptMoney_(s.price) + '</b><small>' + [s.supplier, ptDay_(s.at)].filter(Boolean).map(esc).join(', ') + '</small><button class="od-b line od-upd" onclick="odUpdate_(' + id + ')">Update price</button></div>';
+}
+function odUpdate_(id){
+  const o = odFind_(id), s = o && ptSaved_()(o); if (!s) return;
+  const k = jsArg(id);
+  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Update price</div><div class="sbp-sub">' + [o.partName, s.supplier].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+    '<label for="odNew" style="margin-top:0">New price each</label><input id="odNew" inputmode="decimal" autocomplete="off" placeholder="0.00" oninput="odUpdShow_(' + s.price + ')" onkeydown="if(event.key===\'Enter\')odUpdSave_(' + k + ')">' +
+    '<div class="od-move" id="odMove" data-was="' + esc(ptMoney_(s.price) + ' now' + (ptDay_(s.at) ? ', saved ' + ptDay_(s.at) : '')) + '" aria-live="polite"></div>' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="odUpdSave_(' + k + ')">Save price</button></div></div></div>');
+  odUpdShow_(s.price);
+  document.getElementById('odNew').focus();
+}
+function odUpdShow_(was){
+  const m = document.getElementById('odMove'), n = ptPriceNum_(document.getElementById('odNew').value);
+  m.textContent = n ? ptPriceMove_(was, n) : m.dataset.was;
+  m.className = 'od-move' + (n > was ? ' up' : n && n < was ? ' down' : '');
+}
+function odUpdSave_(id){
+  const i = document.getElementById('odNew'), v = i.value.replace(/[$,\s]/g, ''), o = odFind_(id);
+  if (!v){ i.focus(); return; }
+  if (!(Number(v) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); i.focus(); return; }
+  if (!o){ ptCloseOv(); return; }
+  const was = ptSaved_()(o);
+  i.blur(); ptCloseOv();
+  if (OD.draft[id]) delete OD.draft[id].price;
+  const price = String(Number(v)); // as the Sheet keeps it, so the two match
+  ptPutOrder_(id, { listPrice: price }, { listPrice: price });
+  ptToast_(was ? ptPriceMove_(was.price, Number(v)) : 'Price saved');
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
 // Supplier pages open in their own window, filling the space beside Inlet (see odSpot_).
@@ -4848,7 +4939,7 @@ function odSaveLink(id){
   if (document.activeElement) document.activeElement.blur();
   delete OD.link[id]; delete OD.opened[id];
   // The link belongs to the part, so the same part on another line gets it too.
-  ptPend_('part:' + ptKey_(o), { partName: o.partName, link: url });
+  if (!odOwnLink_(o)) ptPend_('part:' + ptKey_(o), { partName: o.partName, link: url });
   ptPutOrder_(id, { link: url }, { link: url });
 }
 // The change is saved right away. Only the redraw waits for the row to show its
@@ -4887,7 +4978,7 @@ function odOrdered(id, skipPrice){
   delete OD.draft[id]; delete OD.link[id]; delete OD.opened[id];
   odCloseTab_(id);
   const body = { status: 'ordered', quantity: qty };
-  if (price) body.listPrice = price;
+  if (price) body.listPrice = String(Number(price));
   playOrderedSound();
   odPlay_(id, OD_CHECK_, 'Ordered', 'ship');
   ptPutOrder_(id, body, body);
@@ -4925,6 +5016,7 @@ async function ptEditSave(){
   const oldKey = PT.editKey, c = ptCatalog_().find(x => x.key === oldKey);
   if (!c){ ptToast_('This part just changed. Close this and open it again.'); return; }
   if (c.uses.some(p => String(p.partId).indexOf('temp_') === 0)){ ptToast_('This part is still being saved. Try again in a few seconds.'); return; }
+  const newKey = ptKey_({ partName, partNumber }), merged = newKey !== oldKey && ptCatalog_().some(x => x.key === newKey);
   const jobs = c.uses.map(p => {
     const want = { partName, partNumber, supplier }, body = {};
     if (price && !p.listPrice) want.listPrice = price;
@@ -4945,8 +5037,8 @@ async function ptEditSave(){
     alert('Saved ' + done + ' of ' + jobs.length + ', then stopped: ' + (err && err.message ? err.message : err) + '\nTap Save to try the rest again.');
     return;
   }
-  const newKey = ptKey_({ partName, partNumber });
-  if (ptShared_()) enqueue('savePartInfo', { oldKey, partName, partNumber, supplier });
+  // Fixing a supplier's name fixes it on the saved prices too. A merge keeps each price's own supplier.
+  if (ptShared_()) enqueue('savePartInfo', Object.assign({ oldKey, partName, partNumber, supplier }, merged ? {} : { oldSupplier: c.supplier }));
   // Ticked parts, and new ones not ordered yet, stay picked under the corrected details.
   const was = PT.sel[oldKey];
   if (was){ delete PT.sel[oldKey]; Object.assign(was.part, { partName, partNumber, supplier }); if (!PT.sel[newKey]) PT.sel[newKey] = was; }
