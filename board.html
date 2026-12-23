@@ -539,8 +539,12 @@
   /* While finding parts, the search and what it found sit in one panel. The order list always has its own heading. */
   .pt-listhead{ display:none; }
   #partsView.finding .pt-main{ background:#d5e2f0; border-radius:12px; box-shadow:0 0 0 8px #d5e2f0; } /* drawn around it, so the search box doesn't move as you type */
-  #partsView[data-tab="order"] .pt-listhead{ display:flex; align-items:center; gap:14px; margin:8px 0 6px; font-size:20px; font-weight:800; color:var(--navy); }
-  #partsView.finding .pt-listhead{ margin-top:28px !important; }
+  #partsView[data-tab="order"] .pt-listhead{ display:flex; align-items:center; gap:14px; margin:0 0 12px; font-size:20px; font-weight:800; color:var(--navy); }
+  /* The order list has its own darker floor: edge to edge, and down to the bottom of the page. */
+  .pt-list{ display:contents; }
+  #partsView[data-tab="order"] .pt-list{ display:block; flex:none; min-width:0; margin-top:8px; padding-top:14px; border-image:linear-gradient(#b7c7d8, #b7c7d8) fill 0 / 0 / 0 100vw 200vh 100vw; }
+  #partsView[data-tab="order"] .od .empty-note{ color:var(--ink); }
+  #partsView.finding .pt-list{ margin-top:16px !important; }
   .pt-listhead::after{ content:''; flex:1; height:3px; border-radius:2px; background:var(--brass); }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   /* a slim bar under the tabs */
@@ -1277,7 +1281,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612241000';
+const BUILD_VERSION = '202612241100';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4773,7 +4777,7 @@ function ptRender(){
     const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptSend"></div><div id="ptCat"></div></div>';
     const head = '<h2 class="pt-listhead" id="ptListHead"></h2>';
     // One tab at a time (ptTab): what to order, what is ordered, and every part.
-    v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + head + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + head + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="pt-list">' + head + '<div class="od" id="odBody"></div></div></div>' : '<div class="pt">' + cat + '<div class="pt-list">' + head + '<div class="pt-side"><div id="ptOrders"></div></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
     ptTab(PT.tab);
     document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
     // A refresh mid-typing would wipe the box, so it waits until they leave it.
