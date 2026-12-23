@@ -1231,7 +1231,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230330';
+const BUILD_VERSION = '202612230400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4521,12 +4521,13 @@ function ptRenderCat(){
   const sum = (c, ok) => orders.filter(o => ptKey_(o) === c.key && ok(o)).reduce((n, o) => n + (Number(o.quantity) || 1), 0);
   all.forEach(c => { c.wanted = sum(c, o => o.status === 'toorder'); c.coming = sum(c, o => o.status === 'ordered'); c.held = sum(c, o => o.status === 'held' && !!findTaskById(o.taskId)); });
   // Inventory is only what is here: it gets in when an order is marked Received.
-  const is = { all: c => c.stock > 0, held: c => c.stock > 0 && c.held > 0 };
-  document.getElementById('ptFilters').innerHTML = [['all', 'All inventory'], ['held', 'Held for job']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=\'' + f[0] + '\';ptRenderCat()">' + f[1] + ' · ' + all.filter(is[f[0]]).length + '</button>').join('');
+  const is = { all: c => c.stock > 0, free: c => c.stock > c.held, held: c => c.stock > 0 && c.held > 0 };
+  document.getElementById('ptFilters').innerHTML = [['all', 'All inventory'], ['free', 'Available'], ['held', 'Held for job']].map(f => '<button class="sbp-chip' + (PT.filter === f[0] ? ' on' : '') + '" onclick="PT.filter=\'' + f[0] + '\';ptRenderCat()">' + f[1] + ' · ' + all.filter(is[f[0]]).length + '</button>').join('');
   // To Order finds any part ever used, by search. A part counted down to 0 stays while its card is open.
   const find = PT.tab === 'order', hit = c => !term || [c.name, c.number, c.supplier].join(' ').toLowerCase().indexOf(term) !== -1;
   const list = all.filter(c => find ? PT.sel[c.key] || (term && hit(c)) : (is[PT.filter](c) || PT.open === c.key) && hit(c));
-  const heldFor = c => find || !c.held ? '' : orders.filter(o => o.status === 'held' && ptKey_(o) === c.key && findTaskById(o.taskId)).map(o => { const f = ptForName_(o); return '<small class="pt-heldfor">Held for ' + esc([f.boat, f.job].filter(Boolean).join(' · ')) + '</small>'; }).join('');
+  const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
+  const heldFor = c => find || free || !c.held ? '' : orders.filter(o => o.status === 'held' && ptKey_(o) === c.key && findTaskById(o.taskId)).map(o => { const f = ptForName_(o); return '<small class="pt-heldfor">Held for ' + esc([f.boat, f.job].filter(Boolean).join(' · ')) + '</small>'; }).join('');
   document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (list.map(c => {
     const open = PT.open === c.key, s = PT.sel[c.key], k = jsArg(c.key);
     return '<div class="pt-card' + (open ? ' open' : '') + (s ? ' picked' : '') + '"><div class="pt-row" onclick="PT.open=' + (open ? "''" : k) + ';ptRenderCat()">' +
@@ -4534,7 +4535,7 @@ function ptRenderCat(){
       '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small>' + heldFor(c) + '</div>' +
       (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
       (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '') +
-      (ptShared_() ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
+      (ptShared_() ? '<div class="pt-stock"><b>' + (free ? Math.max(0, Math.round((c.stock - c.held) * 100) / 100) : c.stock) + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>' + (free ? 'available' : 'in stock') + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
         '<select class="pt-unit" aria-label="Unit" onchange="PT.sel[' + k + '].u=this.value">' + Array.from(new Set(UNITS_.concat(s.u))).map(u => '<option' + (u === s.u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select></div>' : '') +
@@ -4542,7 +4543,7 @@ function ptRenderCat(){
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
-  }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
+  }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
 }
 // ---- picking parts to order ----
