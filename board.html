@@ -550,6 +550,16 @@
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
   .od-price b{ display:block; } .od-price .od-upd{ width:100%; height:36px; margin-top:6px; padding:0 4px; font-size:14px; }
+  .od-hist{ display:block; width:100%; padding:0; border:none; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .od-hist svg{ width:18px; height:18px; margin-left:6px; vertical-align:-3px; color:var(--blue); }
+  .pt-more{ display:flex; flex-wrap:wrap; gap:8px; }
+  .ph-big{ font-size:26px; font-weight:800; } .ph-note{ min-height:22px; color:var(--muted); font-size:15px; }
+  .ph-plot{ position:relative; height:220px; margin:12px 0 4px; } .ph-plot svg{ display:block; width:100%; height:220px; touch-action:pan-y; } .ph-plot text{ font-size:13px; fill:var(--muted); }
+  .ph-empty{ display:flex; align-items:center; justify-content:center; height:100%; border-radius:12px; background:var(--bg); color:var(--muted); font-size:15px; text-align:center; padding:0 24px; box-sizing:border-box; }
+  .ph-tip{ position:absolute; top:0; z-index:1; padding:8px 12px; border-radius:10px; background:var(--nav); color:#fff; font-size:14px; line-height:1.5; white-space:nowrap; pointer-events:none; } .ph-tip small{ color:var(--label); }
+  .ph-key{ display:inline-block; width:18px; height:4px; margin-right:8px; border-radius:2px; vertical-align:4px; }
+  .ph-sup{ display:flex; align-items:center; gap:10px; min-height:40px; border-top:1px solid var(--line); font-size:16px; } .ph-sup .grow{ flex:1; min-width:0; overflow-wrap:anywhere; } .ph-sup small{ color:var(--muted); font-size:14px; } .ph-low{ padding:3px 10px; border-radius:999px; background:#e3f2ea; color:#1f6b3a; font-size:13px; font-weight:700; }
+  .ph-list{ width:100%; border-collapse:collapse; font-size:15px; } .ph-list th{ text-align:left; font-size:13px; font-weight:600; color:var(--muted); } .ph-list th, .ph-list td{ padding:8px 8px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; } .ph-list .n{ text-align:right; font-variant-numeric:tabular-nums; } .ph-list small{ display:block; color:var(--muted); font-size:13px; }
+  @media (max-width:700px){ #ptOverlay .ph .sbp-body{ padding:16px 16px 20px; } #ptOverlay .ph .sbp-head{ padding:14px 16px; } }
   .od-move{ min-height:28px; margin-top:12px; font-size:18px; font-weight:700; line-height:28px; color:var(--muted); } .od-move.up{ color:#a3341f; } .od-move.down{ color:#1f6b3a; }
   .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
   .od-row, .pt-order{ position:relative; }
@@ -1245,7 +1255,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612231700';
+const BUILD_VERSION = '202612231900';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4499,12 +4509,14 @@ function ptSaved_(){
   Object.keys(has).forEach(k => map[k].sort((a, b) => time(a.at) - time(b.at)));
   // Changed on this device and not in the Sheet yet.
   ptOrders_().forEach(o => { const w = ptPending_[o.orderId]; if (w && w.patch.listPrice && w.patch.status !== 'toorder') add(ptKey_(o), o, w.patch.listPrice, new Date(w.t).toISOString()); });
-  return p => {
+  const find = p => {
     const s = (map[ptKey_(p)] || []).filter(x => ptSameSup_(x.supplier, p.supplier)).pop() || null;
     // A price typed with a new order counts from when it was put on the list.
     const own = p.orderId ? ptPriceNum_(p.listPrice) : 0, at = p.requestedAt || (own && new Date().toISOString());
     return own && (!s || (s.price !== own && time(at) > time(s.at))) ? { price: own, supplier: String(p.supplier || '').trim(), at } : s;
   };
+  find.all = key => map[key] || [];
+  return find;
 }
 function ptMoney_(n){ return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function ptDay_(t){ const d = new Date(t || NaN); return !(d > 86400000) ? '' : d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
@@ -4513,6 +4525,80 @@ function ptPriceMove_(was, now){
   if (now === was) return 'Still ' + ptMoney_(was);
   const pct = Math.abs(now - was) / was * 100;
   return ptMoney_(was) + ' to ' + ptMoney_(now) + ', ' + (now > was ? 'up ' : 'down ') + (pct < 1 ? 'less than 1' : Math.round(pct)) + '%';
+}
+// ---- price history: one line per supplier ----
+const PH_ICON_ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 14l4-4 3 3 5-6"/></svg>';
+// A supplier keeps its color on every part. Tested for color blindness in this order.
+const PH_COLORS_ = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const PH_RECENT_ = 365 * 86400000; // a price older than this can't be called the cheapest
+const PH = { key: '', rows: [], wait: false, note: '' };
+async function phOpen(key){
+  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
+  Object.assign(PH, { key, wait: true, note: '', rows: ptSaved_().all(key).slice() });
+  ptOv_('<div class="sbp ph" style="max-width:640px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Price history</div><div class="sbp-sub">' + [c.name, c.number].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" id="phX" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body" id="phBody"></div></div>');
+  document.getElementById('phX').focus();
+  phDraw_();
+  let got = null, note = '';
+  try{ got = (await postToSheet('partPrices', { partKey: key })).prices; }
+  catch(e){ note = e.isNetworkError || e.isGarbled ? 'No signal, so this may be missing older prices.' : 'Older prices show once the new Code.gs is in the Sheet.'; }
+  if (PH.key !== key || !document.getElementById('phBody')) return;
+  // What the Sheet has, plus anything changed on this device that it doesn't have yet.
+  if (got && got.length){
+    const last = Math.max.apply(null, got.map(x => Date.parse(x.at) || 0));
+    PH.rows = got.map(x => ({ price: ptPriceNum_(x.price), supplier: String(x.supplier || '').trim(), at: x.at, who: x.employee })).filter(x => x.price)
+      .concat(ptOrders_().filter(o => { const w = ptPending_[o.orderId]; return ptKey_(o) === key && w && w.patch.listPrice && w.patch.status !== 'toorder' && w.t > last + 60000; }).map(o => ({ price: ptPriceNum_(o.listPrice), supplier: String(o.supplier || '').trim(), at: new Date(ptPending_[o.orderId].t).toISOString(), who: currentEmployee })));
+  }
+  PH.wait = false; PH.note = note; phDraw_();
+}
+// The prices as one group per supplier, oldest first, with the cheapest recent one marked.
+function phGroups_(){
+  const by = {}, order = PT.SUPPLIERS.map(x => x.toLowerCase());
+  PH.rows.forEach(x => { const k = x.supplier.toLowerCase(); (by[k] = by[k] || { key: k, name: x.supplier || 'No supplier', rows: [] }).rows.push(Object.assign({ t: Date.parse(x.at) || 0 }, x)); });
+  const rank = g => { const i = order.indexOf(g.key); return i < 0 ? order.length : i; };
+  const list = Object.values(by).sort((a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key));
+  let extra = order.length;
+  list.forEach(g => { g.rows.sort((a, b) => a.t - b.t); g.last = g.rows[g.rows.length - 1]; const i = rank(g) < order.length ? rank(g) : extra++; g.color = PH_COLORS_[i] || '#5b6777'; });
+  const fresh = list.filter(g => Date.now() - g.last.t < PH_RECENT_);
+  if (list.length > 1 && fresh.length) fresh.reduce((a, b) => b.last.price < a.last.price ? b : a).low = true;
+  return list;
+}
+function phDraw_(){
+  const body = document.getElementById('phBody'); if (!body) return;
+  const list = phGroups_(), low = list.find(g => g.low), one = list.length === 1 ? list[0] : null, all = list.reduce((a, g) => a.concat(g.rows.map((x, i) => Object.assign({ g, was: i ? g.rows[i - 1].price : 0 }, x))), []).sort((a, b) => b.t - a.t);
+  const first = one && one.rows[0], move = one && one.rows.length > 1 ? ptPriceMove_(first.price, one.last.price) : '';
+  const big = low ? 'Cheapest: ' + ptMoney_(low.last.price) + ' at ' + esc(low.name) : one ? ptMoney_(one.last.price) + (one.key ? ' at ' + esc(one.name) : '') : '';
+  const days = new Set(all.map(x => x.t).filter(Boolean));
+  body.innerHTML = '<div class="ph-big">' + big + '</div><div class="ph-note">' + (low ? 'As of ' + ptDay_(low.last.at) : one ? (move ? move + ' since ' + ptDay_(first.at) : ptDay_(one.last.at) ? 'As of ' + ptDay_(one.last.at) : '') : '') + '</div>' +
+    '<div class="ph-plot" id="phPlot">' + (PH.wait ? '<div class="ph-empty">Getting older prices…</div>' : days.size < 2 ? '<div class="ph-empty">One price so far. The chart starts when there is a second one.</div>' : '') + '</div>' +
+    (list.length > 1 ? list.map(g => '<div class="ph-sup"><span class="grow"><span class="ph-key" style="background:' + g.color + '"></span>' + esc(g.name) + ' <small>' + ptDay_(g.last.at) + '</small></span>' + (g.low ? '<span class="ph-low">Cheapest</span>' : '') + '<b>' + ptMoney_(g.last.price) + '</b></div>').join('') : '') +
+    (PH.note ? '<div class="pt-note" style="margin-top:12px">' + PH.note + '</div>' : '') +
+    (PH.wait ? '' : '<div class="bp-h">Every price</div><table class="ph-list"><thead><tr><th>Date</th><th>Supplier</th><th class="n">Price each</th></tr></thead><tbody>' + all.map(x => '<tr><td>' + (ptDay_(x.at) || 'No date') + (x.who ? '<small>' + esc(x.who) + '</small>' : '') + '</td><td>' + esc(x.g.name) + '</td><td class="n">' + ptMoney_(x.price) + (x.was && x.was !== x.price ? '<small>' + ptPriceMove_(x.was, x.price).split(', ')[1] + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>');
+  if (!PH.wait && days.size > 1) phPlot_(list);
+}
+// Stepped lines: a price holds until the next one is entered.
+function phPlot_(list){
+  const box = document.getElementById('phPlot'), W = box.clientWidth, H = 220, L = 58, R = 12, T = 10, B = 26;
+  const pts = list.reduce((a, g) => a.concat(g.rows), []).filter(x => x.t), t0 = Math.min.apply(null, pts.map(x => x.t)), t1 = Math.max(Date.now(), t0 + 86400000);
+  const lo = Math.min.apply(null, pts.map(x => x.price)), hi = Math.max.apply(null, pts.map(x => x.price)), raw = Math.max(hi - lo, hi * .1) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= raw), y0 = Math.max(0, Math.floor(lo / step - .15) * step), y1 = Math.ceil(hi / step + .15) * step;
+  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+  let g = '';
+  for (let v = y0; v <= y1 + step / 2; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#dde3ea"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">$' + (step >= 1 && step % 1 === 0 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)) + '</text>';
+  g += '<text x="' + L + '" y="' + (H - 6) + '">' + ptDay_(t0) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">Today</text>';
+  list.forEach(s => { const q = s.rows.filter(x => x.t); if (!q.length) return;
+    g += '<path d="M' + q.map((x, i) => (i ? 'H' + X(x.t) + 'V' : X(x.t) + ' ') + Y(x.price)).join('') + 'H' + X(t1) + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'; });
+  list.forEach(s => s.rows.filter(x => x.t).forEach(x => { g += '<circle cx="' + X(x.t) + '" cy="' + Y(x.price) + '" r="5" fill="' + s.color + '" stroke="#fff" stroke-width="2"/>'; }));
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Price over time. The same prices are listed below.">' + g + '<line id="phHair" y1="' + T + '" y2="' + (H - B) + '" stroke="#5b6777" visibility="hidden"/></svg><div class="ph-tip" id="phTip" hidden></div>';
+  const svg = box.firstChild, hair = document.getElementById('phHair'), tip = document.getElementById('phTip'), times = Array.from(new Set(pts.map(x => x.t)));
+  const show = e => {
+    const x = e.clientX - box.getBoundingClientRect().left, t = times.reduce((a, b) => Math.abs(X(b) - x) < Math.abs(X(a) - x) ? b : a);
+    hair.setAttribute('x1', X(t)); hair.setAttribute('x2', X(t)); hair.setAttribute('visibility', 'visible');
+    tip.innerHTML = '<small>' + ptDay_(t) + '</small>' + list.map(s => { const at = s.rows.filter(r => r.t <= t).pop(); return at ? '<div><span class="ph-key" style="background:' + s.color + '"></span><b>' + ptMoney_(at.price) + '</b> ' + esc(s.name) + '</div>' : ''; }).join('');
+    tip.hidden = false;
+    const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - w, X(t) + (X(t) + 12 + w > W ? -12 - w : 12))) + 'px';
+  };
+  svg.onpointermove = show; svg.onpointerdown = show;
+  svg.onpointerleave = e => { if (e.pointerType === 'mouse'){ tip.hidden = true; hair.setAttribute('visibility', 'hidden'); } };
 }
 function ptHeldFor_(taskId){ return ptOrders_().filter(o => o.status === 'held' && o.taskId === taskId); }
 // Who an order is for, in words.
@@ -4638,7 +4724,7 @@ function ptRenderCat(){
       (open ? '<div class="pt-detail">' + (ptShared_() ? '<div class="pt-info"><span>In stock</span><div class="sbp-step"><button onclick="ptCount(' + k + ',-1)" aria-label="One less in stock">&minus;</button><span>' + c.stock + '</span><button onclick="ptCount(' + k + ',1)" aria-label="One more in stock">+</button></div>' +
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
-        '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div>' : '') + '</div>';
+        '<div class="pt-more">' + (c.price ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit or merge</button></div></div>' : '') + '</div>';
   }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
 }
@@ -4836,7 +4922,7 @@ function odRender(){
 function odPriceCell_(o, s){
   const id = jsArg(o.orderId);
   if (!s) return '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">';
-  return '<div class="od-price"><b>' + ptMoney_(s.price) + '</b><small>' + [s.supplier, ptDay_(s.at)].filter(Boolean).map(esc).join(', ') + '</small><button class="od-b line od-upd" onclick="odUpdate_(' + id + ')">Update price</button></div>';
+  return '<div class="od-price"><button class="od-hist" aria-label="Price history of ' + esc(o.partName) + '" onclick="phOpen(' + jsArg(ptKey_(o)) + ')"><b>' + ptMoney_(s.price) + PH_ICON_ + '</b><small>' + [s.supplier, ptDay_(s.at)].filter(Boolean).map(esc).join(', ') + '</small></button><button class="od-b line od-upd" onclick="odUpdate_(' + id + ')">Update price</button></div>';
 }
 function odUpdate_(id){
   const o = odFind_(id), s = o && ptSaved_()(o); if (!s) return;
