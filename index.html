@@ -920,7 +920,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612244300';
+const BUILD_VERSION = '202612244400';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3806,8 +3806,8 @@ function loadZxing_(){
   return zxing_;
 }
 // Every code found in the photo. Boxes often carry more than one.
-async function readCodes_(file){
-  const bmp = await createImageBitmap(file);
+async function readCodes_(file){ return readImage_(await createImageBitmap(file)); }
+async function readImage_(bmp){
   if ('BarcodeDetector' in window){
     const found = await new BarcodeDetector().detect(bmp).catch(() => []);
     if (found.length) return found.map(c => c.rawValue);
@@ -3960,7 +3960,8 @@ async function scanCamera_(){
     return;
   }
   try{ await loadZxing_(); } catch(e){ say('The scanner didn\'t load. Check the connection and try again.'); return; }
-  say('Point at the QR code or barcode.');
+  const snap = document.getElementById('scanSnap'); if (snap && live()) snap.disabled = false;
+  say(sheet.hint || 'Point at the QR code or barcode.');
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), seen = {};
   let after = 0;
   while (live()){
@@ -3979,6 +3980,25 @@ async function scanCamera_(){
     }
     await new Promise(r => setTimeout(r, 120));
   }
+}
+// Take a photo: freeze what the camera sees right now and read that carefully.
+// Only when the camera can't be opened here does it use the phone's own camera page.
+async function scanSnap_(){
+  const s = currentSheet_, v = document.getElementById('scanVideo'), btn = document.getElementById('scanSnap');
+  if (!scanStream_ || !scanStream_.active || !v || !v.videoWidth){ startScan_(); return; }
+  scanRun_++; // the live reading stops while this one is read
+  const run = scanRun_, w = v.videoWidth, h = v.videoHeight, live = () => run === scanRun_ && currentSheet_ === s;
+  const shot = (x, y, sw, sh, k) => { const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(v, x, y, sw, sh, 0, 0, c.width, c.height); return c; };
+  v.pause(); btn.disabled = true;
+  document.getElementById('scanHint').textContent = 'Reading the photo…';
+  // The whole picture, then the middle blown up for a small code.
+  const tries = [shot(0, 0, w, h, 1), shot(w / 4, h / 4, w / 2, h / 2, 2)];
+  let codes = [], failed = false;
+  try{ for (const c of tries){ codes = await readImage_(c); if (codes.length || !live()) break; } } catch(e){ failed = true; }
+  if (!live()) return;
+  if (codes.length){ scanFound_(codes.map(plainCode_)); return; }
+  s.hint = failed ? 'Couldn\'t read that photo. Check the connection and try again.' : 'No code in that photo. Get a little closer, hold still, and try again.';
+  scanCamera_();
 }
 document.addEventListener('visibilitychange', () => { if (currentSheet_ && currentSheet_.kind === 'scan' && currentSheet_.view === 'cam') scanCamera_(); });
 
@@ -4050,8 +4070,8 @@ function scanSheetHtml_(){
   const s = currentSheet_, p = s.part, back = { back: 'scanAgain_()' };
   const about = () => '<div class="scan-part"><b>'+esc(p.partName)+'</b>'+(partSub_(p) ? '<span>'+partSub_(p)+'</span>' : '')+'<span>'+(st => st.n > 0 ? esc(qtyStr_(st.n, st.unit)) + ' in stock' : 'None in stock')(scanStock_(p))+'</span></div>';
   if (s.view === 'cam') return sheetHead_('Scan a part') +
-    '<div class="scan-cam" id="scanBox"><video id="scanVideo" playsinline muted autoplay></video><i></i></div><p class="scan-hint" id="scanHint" role="status">Starting the camera…</p>' +
-    '<div class="btn-grid"><button class="btn secondary" onclick="startScan_()">Take a photo</button><button class="btn secondary" onclick="scanNew_()">Type it in</button></div>';
+    '<div class="scan-cam" id="scanBox"><video id="scanVideo" playsinline muted></video><i></i></div><p class="scan-hint" id="scanHint" role="status">Starting the camera…</p>' +
+    '<div class="btn-grid"><button class="btn secondary" id="scanSnap" onclick="scanSnap_()">Take a photo</button><button class="btn secondary" onclick="scanNew_()">Type it in</button></div>';
   if (s.view === 'busy') return sheetHead_('Scan a part', back) + '<p class="scan-hint" role="status">Looking it up…</p>';
   if (s.view === 'order') return sheetHead_('You ordered this', back) + about() +
     scanOrders_(p).map(o => '<div class="scan-order"><div><b>'+esc(qtyStr_(Number(o.quantity) || 1, o.unit || ''))+'</b><span>'+scanFor_(o)+'</span>'+(o.status === 'toorder' ? '<span>On the order list, not marked Ordered yet</span>' : '')+'</div><button class="btn primary" onclick="scanReceiveOrder_('+jsArg(o.orderId)+')">Received</button></div>').join('') +
