@@ -869,7 +869,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612231130';
+const BUILD_VERSION = '202612231230';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3308,11 +3308,12 @@ function partCatalog_(){
     if (!e.listPrice) e.listPrice = p.listPrice || '';
     if ((p.loggedAt || '') >= e.last){ e.last = p.loggedAt || ''; e.quantity = p.quantity; if (p.listPrice) e.listPrice = p.listPrice; }
   });
-  // Parts on the shelf that were never used on a boat can be picked too.
+  // Parts in the catalog that were never used on a boat can be picked too, in
+  // stock or not: the real shelf counts aren't all in the system yet.
   const list = Object.values(map), have = {};
   list.forEach(e => { have[stockKey_(e)] = true; });
   ((DATA && DATA.partsInventory) || []).forEach(i => {
-    if (Number(i.inStock) > 0 && i.partName && !have[i.partKey]) list.push({ key: partKey_(i), partName: i.partName, partNumber: String(i.partNumber || ''), supplier: i.supplier || '', count: 0, last: '', quantity: qtyStr_(1, i.unit || ''), listPrice: i.listPrice || '' });
+    if (i.partName && !have[i.partKey]) list.push({ key: partKey_(i), partName: i.partName, partNumber: String(i.partNumber || ''), supplier: i.supplier || '', count: 0, last: '', quantity: qtyStr_(1, i.unit || ''), listPrice: i.listPrice || '' });
   });
   return list.sort((a,b)=> b.last.localeCompare(a.last));
 }
