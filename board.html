@@ -3685,7 +3685,7 @@ function drPartsHtml_(t){
   const held = ptHeldFor_(t.taskId), coming = ptOrders_().filter(o => o.taskId === t.taskId && (o.status === 'toorder' || o.status === 'ordered'));
   const heldHtml = held.length ? '<div class="dr-sub">Held for this job. Untick anything you didn\'t use; it stays in stock.</div>' + held.map(o => { const off = !!(doneRev_ && doneRev_.unused && doneRev_.unused[o.orderId]);
     return '<div class="sbp-row" style="min-height:56px"><button class="pt-tick' + (off ? '' : ' on') + '" role="checkbox" aria-checked="' + !off + '" aria-label="Used ' + esc(o.partName) + '" onclick="drToggleHeld_(' + jsArg(o.orderId) + ')">' + (off ? '' : '&#10003;') + '</button><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>'; }).join('') : '';
-  const comingHtml = coming.length ? '<div class="dr-sub">Not here yet · ' + coming.length + '</div>' + coming.map(o => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), o.status === 'ordered' ? 'Shipping' : 'Not ordered yet'].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>').join('') : '';
+  const comingHtml = coming.length ? '<div class="dr-sub">Not here yet · ' + coming.length + '</div>' + coming.map(o => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), o.status === 'ordered' ? 'Ordered' : 'Not ordered yet'].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>').join('') : '';
   return heldHtml + comingHtml + ((mine.length || !held.length) ? '<div class="dr-sub">On this job · ' + mine.length + '</div>' : '') + (mine.length ? mine.map(p => row(p)).join('') : held.length ? '' : '<div class="sb-sub" style="padding:8px 0">No parts on this job yet.</div>') +
     (other.length ? '<div class="dr-sub">Also on this work order · ' + other.length + '</div>' + other.map(p => row(p, p.taskId ? taskName_(p.taskId) : 'No job')).join('') : '');
 }
@@ -4477,8 +4477,8 @@ function ptRender(){
   if (!v.dataset.pt){
     v.dataset.pt = '1';
     const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
-    // One tab at a time (ptTab): what to order, what is shipping, and every part.
-    v.innerHTML = '<div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Shipping'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    // One tab at a time (ptTab): what to order, what is ordered, and every part.
+    v.innerHTML = '<div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
     ptTab(PT.tab);
     document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
     // A refresh mid-typing would wipe the box, so it waits until they leave it.
@@ -4506,7 +4506,7 @@ function ptRenderCat(){
       (ptShared_() ? '<button class="pt-tick' + (s ? ' on' : '') + '" role="checkbox" aria-checked="' + !!s + '" aria-label="Order ' + esc(c.name) + '" onclick="event.stopPropagation();ptToggle(' + k + ')">' + (s ? '&#10003;' : '') + '</button>' : '') +
       '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small></div>' +
       (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
-      (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' shipping</span>' : '') +
+      (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '') +
       (ptShared_() ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
@@ -4627,7 +4627,7 @@ function ptRenderOrders(){
   document.getElementById('ptOrders').innerHTML = '<div class="tab-order">' +
     (want.length ? want.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancel_(' + jsArg(o.orderId) + ')">Remove</button>')).join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
     (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '') + '</div><div class="tab-ship">' +
-    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing shipping.</div>') + '</div>';
+    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on order.</div>') + '</div>';
 }
 
 // ======================= Orders and arrivals on the shop PC's page =======================
@@ -4685,7 +4685,7 @@ function odRender(){
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts under Inventory, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
-    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>Shipping · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing shipping. A part moves here when you hit Ordered.</div>') +
+    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
     (today.length ? '<section class="od-sec"><div class="od-head"><h2>Just arrived · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
@@ -4772,7 +4772,7 @@ function odOrdered(id, btn){
   if (price) body.listPrice = price;
   playOrderedSound();
   // The order is saved right away. Only the redraw waits for the row to show its
-  // check and fold away; then the Shipping tab lights up.
+  // check and fold away; then the Ordered tab lights up.
   const row = btn && btn.closest('.od-row');
   if (row && row.animate){
     OD.playing = (OD.playing || 0) + 1;
