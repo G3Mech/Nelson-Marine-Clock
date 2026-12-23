@@ -766,7 +766,8 @@
   .sbp-h2{ font-size:17px; font-weight:700; color:var(--navy); margin:0 0 8px; }
   .sbp-title{ font-size:28px; font-weight:700; }
   .sbp-sub{ font-size:15px; color:var(--label); margin-top:2px; }
-  .sbp-head .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
+  .pt-aboutpart{ font-size:21px; font-weight:700; line-height:1.25; color:#F0C267; margin-top:4px; overflow-wrap:anywhere; }
+  .sbp-head .bp-x{ flex:none; margin-left:12px; width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
   .sbp-body{ padding:20px 32px 28px; overflow-y:auto; }
   .sbp-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .sbp-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:10px 18px; font-size:16px; font-weight:600; cursor:pointer; min-height:48px; }
@@ -946,12 +947,12 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612245200">
-<script src="nm-photos.js?v=202612245200"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612245200">
-<script src="nm-squall.js?v=202612245200" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612245200">
-<script src="tide-wind.js?v=202612245200" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612245300">
+<script src="nm-photos.js?v=202612245300"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612245300">
+<script src="nm-squall.js?v=202612245300" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612245300">
+<script src="tide-wind.js?v=202612245300" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1340,7 +1341,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612245200';
+const BUILD_VERSION = '202612245300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4781,7 +4782,7 @@ const PH = { key: '', rows: [], wait: false, note: '' };
 async function phOpen(key){
   const c = ptCatalog_().find(x => x.key === key); if (!c) return;
   Object.assign(PH, { key, number: c.number, wait: true, note: '', rows: ptSaved_().all(key).slice() });
-  ptOv_('<div class="sbp ph" style="max-width:640px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Price history</div><div class="sbp-sub">' + [c.name, c.number].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" id="phX" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body" id="phBody"></div></div>');
+  ptOv_('<div class="sbp ph" style="max-width:640px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Price history</div>' + ptFor_(c.name, [c.number]) + '</div><button class="bp-x" id="phX" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body" id="phBody"></div></div>');
   document.getElementById('phX').focus();
   phDraw_();
   let got = null, note = '';
@@ -4830,7 +4831,7 @@ function ptSuppliers_(){
 function phAdd_(supplier){
   const c = ptCatalog_().find(x => x.key === PH.key); if (!c) return;
   PH.op = 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')phOpen(PH.key);else if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\')phAddSave_()"><div class="sbp-head"><div><div class="sbp-title">Add a price</div><div class="sbp-sub">' + [c.name, c.number].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')phOpen(PH.key);else if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\')phAddSave_()"><div class="sbp-head"><div><div class="sbp-title">Add a price</div>' + ptFor_(c.name, [c.number]) + '</div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
     '<label for="phSup" style="margin-top:0">Supplier</label><input id="phSup" autocomplete="off" list="phSups"><datalist id="phSups">' + ptSuppliers_().map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
     '<label for="phPrice">Price each</label><input id="phPrice" inputmode="decimal" autocomplete="off" placeholder="0.00">' +
     '<label for="phNum">Their part number, if it\'s different</label><input id="phNum" autocomplete="off">' +
@@ -4907,7 +4908,7 @@ function ptUnorder_(id){ ptPutOrder_(id, { status: 'toorder' }, { status: 'toord
 function ptCancelOrder(id){
   const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
   const f = ptForName_(o), k = jsArg(id);
-  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Cancel this order?</div><div class="sbp-sub">' + esc(o.partName) + ' · ' + esc(ptQty_(o)) + ' · ' + esc(f.boat) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+  ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Cancel this order?</div>' + ptFor_(o.partName, [ptQty_(o), f.boat]) + '</div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
     '<p style="margin:0;font-size:16px">This only changes the list here. If the supplier already has the order, cancel it with them too.</p>' +
     '<div class="sbp-actions" style="flex-wrap:wrap"><button class="sbp-cancel" onclick="ptCloseOv();ptUnorder_(' + k + ')">Put back on To order</button><button class="sbp-save" onclick="ptCloseOv();ptDropOrder_(' + k + ')">Cancel order</button></div></div></div>');
 }
@@ -4919,7 +4920,7 @@ function ptDropOrder_(id){
 function ptCancel_(id){
   const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
   const f = ptForName_(o);
-  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Take it off the list?</div><div class="sbp-sub">' + [o.partName, ptQty_(o), f.boat].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Take it off the list?</div>' + ptFor_(o.partName, [ptQty_(o), f.boat]) + '</div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
     '<div class="sbp-actions" style="margin-top:0"><button class="sbp-cancel" onclick="ptCloseOv()">Keep it</button><button class="sbp-save" id="ptTakeOff" onclick="ptCloseOv();ptTakeOff_(' + jsArg(id) + ')">Take it off</button></div></div></div>');
   document.getElementById('ptTakeOff').focus();
 }
@@ -5308,7 +5309,7 @@ function ptLift_(items){
 function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = MOBILE_.boatId; PT.forQ = ''; ptRenderFor(); }
 function ptRenderFor(){
   const c = ptCatalog_().find(x => x.key === PT.forKey); if (!c) return;
-  ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+  ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div>' + ptFor_(c.name) + '</div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
     '<button class="sbp-new" style="margin:0 0 12px" onclick="ptSetFor()">Stock, not for a job</button><div class="sbp-search"><input id="ptForQ" type="search" placeholder="Search boats" autocomplete="off" value="' + esc(PT.forQ) + '" oninput="PT.forQ=this.value;ptForList_();document.getElementById(\'ptForList\').parentNode.scrollTop=0"></div><div class="pt-forscroll"><div class="pt-wogrid" id="ptForList"></div></div></div></div>');
   ptForList_();
 }
@@ -5483,7 +5484,8 @@ function odRender(){
       : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy od-got" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptBlocked').innerHTML = OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '';
-  document.getElementById('odOpts').innerHTML = '<div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>';
+  // Set in the Parts Catalog, and followed in Shop Mode too, where the row isn't shown.
+  if (PARTS_ONLY_) document.getElementById('odOpts').innerHTML = '<div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>';
   v.innerHTML = '<div class="tab-order">' +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
@@ -5501,7 +5503,7 @@ function odPriceCell_(o, s){
 function odUpdate_(id){
   const o = odFind_(id), s = o && ptSaved_()(o); if (!s) return;
   const k = jsArg(id);
-  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Update price</div><div class="sbp-sub">' + [o.partName, s.supplier].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Update price</div>' + ptFor_(o.partName, [s.supplier]) + '</div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
     '<label for="odNew" style="margin-top:0">New price each</label><input id="odNew" inputmode="decimal" autocomplete="off" placeholder="0.00" oninput="odUpdShow_(' + s.price + ')" onkeydown="if(event.key===\'Enter\')odUpdSave_(' + k + ')">' +
     '<div class="od-move" id="odMove" data-was="' + esc(ptMoney_(s.price) + ' now' + (ptDay_(s.at) ? ', saved ' + ptDay_(s.at) : '')) + '" aria-live="polite"></div>' +
     '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="odUpdSave_(' + k + ')">Save price</button></div></div></div>');
@@ -5617,7 +5619,7 @@ function odPlay_(id, icon, label, tab){
 // Ordered with no price: ask while the supplier's page is still open. It can be skipped.
 function odAskPrice_(id, o){
   const k = jsArg(id);
-  ptOv_('<div class="sbp" style="max-width:440px"><div class="sbp-head"><div><div class="sbp-title">What did it cost?</div><div class="sbp-sub">' + [esc(o.partName), esc(o.supplier)].filter(Boolean).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+  ptOv_('<div class="sbp" style="max-width:440px"><div class="sbp-head"><div><div class="sbp-title">What did it cost?</div>' + ptFor_(o.partName, [o.supplier]) + '</div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
     '<label for="odAsk" style="margin-top:0">Price each</label><input id="odAsk" inputmode="decimal" autocomplete="off" placeholder="0.00" onkeydown="if(event.key===\'Enter\')odAskSave_(' + k + ')">' +
     '<div class="sbp-actions"><button class="sbp-cancel od-ordered" onclick="ptCloseOv();odOrdered(' + k + ',true)">No price yet</button><button class="sbp-save od-ordered" onclick="odAskSave_(' + k + ')">Ordered</button></div></div></div>');
   document.getElementById('odAsk').focus();
@@ -5643,6 +5645,8 @@ function odOrdered(id, skipPrice){
   odPlay_(id, OD_CHECK_, 'Ordered', 'ship');
   ptPutOrder_(id, body, body);
 }
+// Which part a pop-up is about, under its title: the name stands out, the rest stays small.
+function ptFor_(name, rest){ const more = (rest || []).filter(Boolean).map(esc).join(' · '); return '<div class="pt-aboutpart">' + esc(name || '') + '</div>' + (more ? '<div class="sbp-sub">' + more + '</div>' : ''); }
 function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
 function ptCloseOv(){ document.getElementById('ptOverlay').style.display = 'none'; }
 // ---- edit a part: rewrites every logged use of it, plus its orders and stock ----
