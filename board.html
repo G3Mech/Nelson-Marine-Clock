@@ -1286,7 +1286,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612242700';
+const BUILD_VERSION = '202612242900';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3328,7 +3328,7 @@ function refreshData(){
   return refreshing_;
 }
 async function refreshData_(){
-  const wasOk = lastFetchOk;
+  const wasOk = lastFetchOk, held = heldClocks_(), askedAt = Date.now();
   try{
     const res = await fetch(crewUrl_('getAll') + (DATA_VER_ && DATA ? '&since=' + encodeURIComponent(DATA_VER_) : ''));
     const json = await res.json();
@@ -3338,7 +3338,7 @@ async function refreshData_(){
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
     applyPendingLocs_(json);
-    dropTestSegs_(json);
+    keepClocks_(json, held, askedAt);
     DATA = json;
     cacheData();
     lastFetchOk = true;
@@ -3350,6 +3350,32 @@ async function refreshData_(){
   }
   render();
   updateStatusBar();
+}
+
+// ---- clocks started or stopped on this page: kept until a refresh can know about them ----
+// A refresh that left before a tap was saved doesn't have it yet, so its clocks
+// would vanish and come back. For the jobs a tap touched, this page's own clocks
+// stay until a refresh that left after the tap was saved.
+const CLOCK_HOLD_ = {}; // taskId -> when it was last tapped
+function holdClocks_(ids){ ids.forEach(id => { CLOCK_HOLD_[id] = Date.now(); }); }
+// Jobs whose tap is still waiting to be saved right now.
+function heldClocks_(){
+  const last = loadQueue().reduce((m, q) => ['clockIn', 'clockOut', 'resetTestTimers'].indexOf(q.action) === -1 ? m : Math.max(m, Date.parse(q.tapAt) || 0), 0);
+  return Object.keys(CLOCK_HOLD_).filter(id => CLOCK_HOLD_[id] <= last);
+}
+function keepClocks_(json, held, askedAt){
+  const keep = {};
+  Object.keys(CLOCK_HOLD_).forEach(id => {
+    if (held.indexOf(id) !== -1 || CLOCK_HOLD_[id] >= askedAt) keep[id] = 1;
+    else delete CLOCK_HOLD_[id];
+  });
+  if (!DATA || !Object.keys(keep).length || !Array.isArray(json.timeSegments) || !clocksOn_()) return;
+  json.timeSegments = json.timeSegments.filter(s => !keep[s.taskId]).concat(DATA.timeSegments.filter(s => keep[s.taskId]));
+  json.tasks.forEach(t => {
+    const mine = keep[t.taskId] && DATA.tasks.find(x => x.taskId === t.taskId);
+    if (mine) ['status', 'activeSince', 'accumulatedMs', 'activeEmployee'].forEach(f => { t[f] = mine[f]; });
+  });
+  DATA_VER_ = ''; // ask for everything again next time, not just "anything new?"
 }
 
 function mergeCachedWithOverrides(cached){
@@ -3433,14 +3459,15 @@ function closeSegFor_(t, who, atIso){
   if (!openSegs_(t.taskId).length && personOn_(t, who)){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
 }
 function clockIn_(t, who){
-  const at = new Date().toISOString();
-  (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && personOn_(o, who)){ closeSegFor_(o, who, at); syncTaskFromSegs_(o); } });
+  const at = new Date().toISOString(), touched = [t.taskId];
+  (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && personOn_(o, who)){ closeSegFor_(o, who, at); syncTaskFromSegs_(o); touched.push(o.taskId); } });
   if (t.status === 'active' && t.activeSince && !openSegs_(t.taskId).length){
     namesOn_(t).forEach(n => DATA.timeSegments.push({ taskId: t.taskId, employee: n, startedAt: t.activeSince, endedAt: '' }));
   }
   if (!openSegs_(t.taskId).some(s => s.employee === who)) DATA.timeSegments.push({ taskId: t.taskId, boatId: t.boatId, employee: who, startedAt: at, endedAt: '' });
   syncTaskFromSegs_(t);
   touchActivity();
+  holdClocks_(touched);
   enqueue('clockIn', { taskId: t.taskId, employee: who, at });
   playStartSound();
 }
@@ -3455,6 +3482,7 @@ function clockOut_(t, who, done){
     t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
   } else syncTaskFromSegs_(t);
+  holdClocks_([t.taskId]);
   enqueue('clockOut', { taskId: t.taskId, employee: who, at, done: !!done });
   if (done) playDoneSound(); else playPauseSound();
 }
@@ -3954,25 +3982,19 @@ function toggleTestView_(){
   render();
 }
 // Every press of Test, on or off, puts the test boat's open jobs back to not started.
-let testResetAt_ = '';
 function resetTestTimers_(){
   if (!DATA || !DATA.canResetTest) return; // needs the Code.gs that knows how
-  testResetAt_ = new Date().toISOString();
-  dropTestSegs_(DATA);
+  const ids = [];
   (DATA.tasks || []).filter(t => t.boatId === TEST_BOAT_).forEach(t => {
+    ids.push(t.taskId);
     t.accumulatedMs = 0; t.activeSince = ''; t.activeEmployee = '';
     if (t.status !== 'active' && t.status !== 'paused') return;
     t.status = 'pending';
     setPendingOverride_(t.taskId, { status: 'pending', activeSince: '', accumulatedMs: 0, activeEmployee: '' });
   });
+  if (clocksOn_()) DATA.timeSegments = DATA.timeSegments.filter(s => ids.indexOf(s.taskId) === -1);
+  holdClocks_(ids);
   enqueue('resetTestTimers', {});
-}
-// Also run on each refresh, since one that left before the reset was saved brings the old clocks back.
-function dropTestSegs_(d){
-  if (!testResetAt_ || !Array.isArray(d.timeSegments)) return;
-  const test = {};
-  (d.tasks || []).forEach(t => { if (t.boatId === TEST_BOAT_) test[t.taskId] = 1; });
-  d.timeSegments = d.timeSegments.filter(s => !(test[s.taskId] && String(s.startedAt) < testResetAt_));
 }
 function timerCards_(){
   const cards = [];
