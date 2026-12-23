@@ -856,7 +856,8 @@
   #bpDone{ height:auto; max-height:340px; } #bpPhotos{ height:auto; }
   /* On a computer or tablet it all fits the screen: only the lists scroll. */
   @media (min-width:901px) and (min-height:600px){
-    #profileContent{ height:calc(100vh - 32px); height:calc(100dvh - 32px); overflow:hidden !important; grid-template-rows:auto minmax(0, 1fr); grid-template-columns:minmax(0, 1fr) minmax(0, 2.05fr) !important; padding:20px 24px !important; gap:16px !important; }
+    /* Never wider than the shop tablet's shape (16:10), so it does not stretch across a wide monitor. */
+    #profileContent{ max-width:max(960px, calc((100vh - 32px) * 1.6)) !important; background:linear-gradient(var(--nav) 40px, #fff 40px); margin:0 auto; height:calc(100vh - 32px); height:calc(100dvh - 32px); overflow:hidden !important; grid-template-rows:auto minmax(0, 1fr); grid-template-columns:minmax(0, 1fr) minmax(0, 2.05fr) !important; padding:20px 24px !important; gap:16px !important; }
     #profileContent .bp-header{ margin:-20px -24px 0; padding:8px 16px 8px 24px; }
     #profileContent .bp-header .bp-x{ width:44px; height:44px; font-size:28px; }
     .bp-left{ display:flex; flex-direction:column; min-height:0; } #bpLeft{ flex:none; } #bpTasksBox{ flex:1; min-height:0; }
@@ -1319,7 +1320,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243900';
+const BUILD_VERSION = '202612244000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
