@@ -598,6 +598,30 @@
   .dr-av{ width:48px; height:48px; border-radius:50%; background:var(--brass); color:var(--brass-ink); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; flex:none; }
   .dr-sub{ font-size:15px; font-weight:700; color:var(--brass-ink); margin:8px 0 2px; }
   #drParts .sbp-row{ border-bottom-color:#ecc979; }
+  /* The shop PC with the catalog squeezed to a strip beside a supplier's page. Mouse only, so targets can be smaller. */
+  @media (max-width:700px){
+    body.parts-pc .pc{ gap:14px; padding:12px; } body.parts-pc .od{ gap:10px; }
+    body.parts-pc .od-bar{ flex-wrap:nowrap; }
+    body.parts-pc .od-opts{ flex-direction:column; flex-wrap:nowrap; gap:0; flex:none; } body.parts-pc .od-opts label, body.parts-pc .od-setup{ min-height:28px; } body.parts-pc .od-setup{ text-align:left; }
+    body.parts-pc .od .empty-note{ padding:4px 0; margin:0; font-size:14px; }
+    body.parts-pc .pt-tools{ flex-direction:row; gap:8px; } body.parts-pc .pt-search{ margin:0; }
+    body.parts-pc .pt-search input{ min-height:44px; padding:8px 14px; font-size:16px !important; margin-bottom:8px; } body.parts-pc .pt-newbtn{ min-height:44px; padding:0 14px; margin:0 0 8px; font-size:15px; }
+    body.parts-pc #ptFilters{ flex-wrap:nowrap; gap:6px; margin:0 0 8px; } body.parts-pc #ptFilters .sbp-chip{ flex:1 1 auto; min-width:0; min-height:36px; padding:0 6px; font-size:13px; white-space:nowrap; }
+    body.parts-pc .pt-card{ margin-bottom:6px; border-radius:12px; }
+    body.parts-pc .pt-row{ flex-wrap:nowrap; gap:10px; min-height:52px; padding:6px 12px; } body.parts-pc .pt-row .grow{ flex:1 1 0; font-size:16px; overflow-wrap:anywhere; }
+    body.parts-pc .pt-tick{ width:34px; height:34px; border-radius:10px; font-size:18px; }
+    body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row small{ font-size:13px; }
+    body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
+    body.parts-pc .pt-for{ flex-wrap:nowrap; gap:8px; padding:8px 12px; } body.parts-pc .pt-for .sbp-step button{ width:38px; } body.parts-pc .pt-for .sbp-step span{ min-width:28px; } body.parts-pc .pt-jobbtn{ flex:1 1 0; min-height:44px; font-size:15px; }
+    body.parts-pc .pt-send{ padding:8px 12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
+    body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
+    body.parts-pc .od-b{ height:36px; } body.parts-pc .od-b.x{ width:36px; } body.parts-pc .od-row .od-in, body.parts-pc .od-link input{ height:36px; }
+    body.parts-pc .od-row{ gap:6px 8px; padding:8px 12px; }
+    body.parts-pc .od-row:not(.wait){ grid-template-columns:minmax(0,1fr) 56px 104px; } body.parts-pc .od-row:not(.wait) > label{ order:1; } body.parts-pc .od-row:not(.wait) > .od-in{ order:2; }
+    body.parts-pc .od-row:not(.wait) > .od-for{ order:3; grid-column:1 / -1; } body.parts-pc .od-btns{ order:4; } body.parts-pc .od-link{ order:5; }
+    body.parts-pc .od-row:not(.wait) .od-for .od-who, body.parts-pc .od-row:not(.wait) .od-for small{ display:inline; font-size:14px; } body.parts-pc .od-row:not(.wait) .od-who:not(:empty) + small::before{ content:' · '; }
+    body.parts-pc .od-row.wait{ grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); } body.parts-pc .od-row.wait .od-btns{ grid-column:2; flex-wrap:wrap; }
+  }
   #drParts .sbp-row:last-child{ border-bottom:none; }
   #drParts .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
   #drParts .sbp-row small, #drParts .sb-sub{ color:#6b5420; }
@@ -1199,7 +1223,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612222345';
+const BUILD_VERSION = '202612230010';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4634,7 +4658,7 @@ function odRender(){
   const groups = {};
   want.forEach(o => { const h = odHost_(odLinkOf_(o)); (groups[h] = groups[h] || []).push(o); });
   const title = h => { if (!h) return 'No link yet'; const n = Array.from(new Set(groups[h].map(o => String(o.supplier || '').trim()).filter(Boolean))); return n.length === 1 ? n[0] + ' · ' + h : h; };
-  const who = o => { const w = ptForName_(o); return '<div><span class="od-who">' + esc(w.boat) + '</span>' + (w.job ? '<small>' + esc(w.job) + '</small>' : '') + '</div>'; };
+  const who = o => { const w = ptForName_(o); return '<div class="od-for"><span class="od-who">' + esc(w.boat) + '</span>' + (w.job ? '<small>' + esc(w.job) + '</small>' : '') + '</div>'; };
   const name = o => '<div><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div>';
   const row = o => {
     const id = jsArg(o.orderId), link = odLinkOf_(o), d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
