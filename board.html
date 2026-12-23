@@ -557,7 +557,7 @@
   .pt-merged{ display:flex; align-items:center; gap:12px; margin-top:12px; padding:10px 14px; border-radius:12px; background:var(--tint); font-size:15px; } .pt-merged span{ flex:1; min-width:0; overflow-wrap:anywhere; } .pt-merged .od-b{ height:44px; }
   .cb-lead{ margin:0 0 12px; font-size:15px; color:var(--muted); } .cb-row{ display:block; width:100%; min-height:60px; margin-bottom:8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .cb-row small{ display:block; color:var(--muted); font-size:14px; }
   .cb-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .cb-card{ display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:12px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; } .cb-card.on{ border-color:var(--navy); background:#f4f8fc; } .cb-card b{ margin:6px 0 2px; } .cb-card small{ font-size:14px; line-height:1.5; color:var(--muted); } .cb-tag{ font-size:13px; font-weight:700; color:var(--blue); }
-  .cb-warn, .cb-after{ margin-top:12px; } .cb-after{ font-size:15px; line-height:1.5; } #cbGo:disabled{ opacity:.45; cursor:default; }
+  .cb-both{ margin-top:10px; padding:10px 14px; border-radius:12px; background:#e3f2ea; color:#1c5233; } .cb-warn, .cb-after{ margin-top:12px; } .cb-after{ font-size:15px; line-height:1.5; } #cbGo:disabled{ opacity:.45; cursor:default; }
   .od-hist{ display:block; width:100%; padding:0; border:none; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .od-hist svg{ width:18px; height:18px; margin-left:6px; vertical-align:-3px; color:var(--blue); }
   .pt-more{ display:flex; flex-wrap:wrap; gap:8px; }
   .ph-big{ font-size:26px; font-weight:800; } .ph-note{ min-height:22px; color:var(--muted); font-size:15px; }
@@ -1264,7 +1264,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612232100';
+const BUILD_VERSION = '202612232200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4546,7 +4546,7 @@ const PH_RECENT_ = 365 * 86400000; // a price older than this can't be called th
 const PH = { key: '', rows: [], wait: false, note: '' };
 async function phOpen(key){
   const c = ptCatalog_().find(x => x.key === key); if (!c) return;
-  Object.assign(PH, { key, wait: true, note: '', rows: ptSaved_().all(key).slice() });
+  Object.assign(PH, { key, number: c.number, wait: true, note: '', rows: ptSaved_().all(key).slice() });
   ptOv_('<div class="sbp ph" style="max-width:640px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Price history</div><div class="sbp-sub">' + [c.name, c.number].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" id="phX" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body" id="phBody"></div></div>');
   document.getElementById('phX').focus();
   phDraw_();
@@ -4557,7 +4557,7 @@ async function phOpen(key){
   // What the Sheet has, plus anything changed on this device that it doesn't have yet.
   if (got && got.length){
     const last = Math.max.apply(null, got.map(x => Date.parse(x.at) || 0));
-    PH.rows = got.map(x => ({ price: ptPriceNum_(x.price), supplier: String(x.supplier || '').trim(), at: x.at, who: x.employee })).filter(x => x.price)
+    PH.rows = got.map(x => ({ price: ptPriceNum_(x.price), supplier: String(x.supplier || '').trim(), at: x.at, who: x.employee, number: x.partNumber || '' })).filter(x => x.price)
       .concat(ptOrders_().filter(o => { const w = ptPending_[o.orderId]; return ptKey_(o) === key && w && w.patch.listPrice && w.patch.status !== 'toorder' && w.t > last + 60000; }).map(o => ({ price: ptPriceNum_(o.listPrice), supplier: String(o.supplier || '').trim(), at: new Date(ptPending_[o.orderId].t).toISOString(), who: currentEmployee })));
   }
   PH.wait = false; PH.note = note; phDraw_();
@@ -4582,7 +4582,7 @@ function phDraw_(){
   const days = new Set(all.map(x => x.t).filter(Boolean));
   body.innerHTML = '<div class="ph-big">' + big + '</div><div class="ph-note">' + (low ? 'As of ' + ptDay_(low.last.at) : one ? (move ? move + ' since ' + ptDay_(first.at) : ptDay_(one.last.at) ? 'As of ' + ptDay_(one.last.at) : '') : '') + '</div>' +
     '<div class="ph-plot" id="phPlot">' + (PH.wait ? '<div class="ph-empty">Getting older prices…</div>' : days.size < 2 ? '<div class="ph-empty">One price so far. The chart starts when there is a second one.</div>' : '') + '</div>' +
-    (list.length > 1 ? list.map(g => '<div class="ph-sup"><span class="grow"><span class="ph-key" style="background:' + g.color + '"></span>' + esc(g.name) + ' <small>' + ptDay_(g.last.at) + '</small></span>' + (g.low ? '<span class="ph-low">Cheapest</span>' : '') + '<b>' + ptMoney_(g.last.price) + '</b></div>').join('') : '') +
+    (list.length > 1 ? list.map(g => '<div class="ph-sup"><span class="grow"><span class="ph-key" style="background:' + g.color + '"></span>' + esc(g.name) + ' <small>' + [g.last.number && ptKey_({ partNumber: g.last.number }) !== ptKey_({ partNumber: PH.number }) ? esc(g.last.number) : '', ptDay_(g.last.at)].filter(Boolean).join(' · ') + '</small></span>' + (g.low ? '<span class="ph-low">Cheapest</span>' : '') + '<b>' + ptMoney_(g.last.price) + '</b></div>').join('') : '') +
     (PH.note ? '<div class="pt-note" style="margin-top:12px">' + PH.note + '</div>' : '') +
     (PH.wait ? '' : '<div class="bp-h">Every price</div><table class="ph-list"><thead><tr><th>Date</th><th>Supplier</th><th class="n">Price each</th></tr></thead><tbody>' + all.map(x => '<tr><td>' + (ptDay_(x.at) || 'No date') + (x.who ? '<small>' + esc(x.who) + '</small>' : '') + '</td><td>' + esc(x.g.name) + '</td><td class="n">' + ptMoney_(x.price) + (x.was && x.was !== x.price ? '<small>' + ptPriceMove_(x.was, x.price).split(', ')[1] + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>');
   if (!PH.wait && days.size > 1) phPlot_(list);
@@ -4672,7 +4672,7 @@ function ptCatalog_(){
   ptOrders_().concat(PT.extra).forEach(o => { const k = ptKey_(o); if (k) at(k, o); });
   // A ticked part carries its own details, so it stays listed even if the order or edit it came from is gone.
   Object.keys(PT.sel).forEach(k => { const p = PT.sel[k].part, e = at(k, p); if (!e.price) e.price = p.listPrice; if (!e.link) e.link = p.link; });
-  Object.keys(inv).forEach(k => { const i = inv[k]; if (!i.partName) return; const e = at(k, i); if (i.supplier && !e.supplier) e.supplier = i.supplier; if (i.listPrice && !(PT.extra.some(x => ptKey_(x) === k && x.listPrice))) e.price = i.listPrice; });
+  Object.keys(inv).forEach(k => { const i = inv[k]; if (!i.partName) return; const e = at(k, i); if (i.supplier) e.supplier = i.supplier; if (i.listPrice && !(PT.extra.some(x => ptKey_(x) === k && x.listPrice))) e.price = i.listPrice; });
   PT.extra.forEach(x => { const e = map[ptKey_(x)]; if (x.listPrice) e.price = x.listPrice; if (x.link) e.link = x.link; });
   // The newest saved price from the supplier shown, unless one was just typed under New part.
   const saved = ptSaved_();
@@ -5203,9 +5203,9 @@ function cbLook_(){
   const card = x => '<button class="cb-card' + (x === kept ? ' on' : '') + '" role="radio" aria-checked="' + (x === kept) + '" onclick="CB.keep=' + jsArg(x.key) + ';cbLook_()"><span class="cb-tag">' + (x === kept ? '&#10003; Keep these details' : 'Tap to keep these') + '</span><b>' + esc(x.name) + '</b>' +
     [x.number || 'No part number', x.supplier || 'No supplier', x.price ? ptMoney_(x.price) : 'No price', x.stock + (x.unit ? ' ' + x.unit : '') + ' in stock', 'Used ' + x.uses.length + (x.uses.length === 1 ? ' time' : ' times')].concat(held(x)).map(l => '<small>' + esc(l) + '</small>').join('') + '</button>';
   ptOv_('<div class="sbp pt-edit" style="max-width:640px">' + cbHead_('Are these the same part?', 'Check both before you combine them') + '<div class="sbp-body"><div class="cb-two" role="radiogroup" aria-label="Which details to keep">' + card(a) + card(b) + '</div>' +
-    (a.number && b.number ? '<div class="pt-note cb-warn">These have different part numbers, so they may not be the same part.</div>' : '') +
+    (a.number && b.number ? '<div class="pt-note cb-warn">The part numbers are different. Only combine them if it\'s the same product.</div>' : '') +
     '<div class="cb-after">' + (units ? '<b>These can\'t be combined.</b> One is counted in ' + esc(a.unit || 'each') + ' and the other in ' + esc(b.unit || 'each') + '.' :
-      '<b>After: ' + esc(kept.name) + ', ' + (Math.round((a.stock + b.stock) * 100) / 100) + (u(kept) || u(other)) + ' in stock</b> (' + kept.stock + ' + ' + other.stock + ')<br>' + esc(other.name) + ' goes off the list. Its jobs, held parts and prices move over. You can undo this for 60 days.') + '</div>' +
+      '<b>After: ' + esc(kept.name) + ', ' + (Math.round((a.stock + b.stock) * 100) / 100) + (u(kept) || u(other)) + ' in stock</b> (' + kept.stock + ' + ' + other.stock + ')<br>' + esc(other.name) + ' goes off the list. Its jobs, held parts and prices move over. You can undo this for 60 days.' + (ptSameSup_(a.supplier, b.supplier) ? '' : '<div class="cb-both"><b>Both suppliers\' prices are kept.</b> Price history shows ' + esc(a.supplier) + ' and ' + esc(b.supplier) + ' side by side.</div>')) + '</div>' +
     '<div class="sbp-actions"><button class="sbp-cancel" onclick="cbPick_()">Back</button><button class="sbp-save" id="cbGo" onclick="cbSave_()"' + (units ? ' disabled' : '') + '>Combine them</button></div></div></div>');
 }
 async function cbSave_(){
