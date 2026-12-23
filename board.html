@@ -516,7 +516,7 @@
   .pt-group.many{ position:relative; margin-bottom:12px; padding:15px 0 15px 15px; }
   .pt-group.many .pt-card{ border-width:2px; border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; box-shadow:none; } .pt-group.many .pt-card:last-of-type{ margin-bottom:0 !important; }
   .pt-rope{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-  .pt-rope .strands{ fill:#e3b257; stroke:#3d2a08; stroke-width:1.1; stroke-linejoin:round; } .pt-rope .ends{ fill:none; stroke:var(--navy); stroke-width:10; }
+  .pt-rope path{ fill:none; } .pt-rope .body{ stroke:#e3b257; stroke-width:8.6; } .pt-rope .lines{ stroke:#2e1f06; stroke-width:1.15; stroke-linecap:round; } .pt-rope .flecks{ stroke-width:.7; } .pt-rope .ends{ stroke:var(--navy); stroke-width:10; }
   .pt-rope mask path{ fill:none; stroke:#fff; stroke-width:20; stroke-dasharray:1 1; } .pt-rope .draw{ animation:ptLine .5s ease-in-out both; }
   @keyframes ptLine{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
@@ -1280,7 +1280,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612241500';
+const BUILD_VERSION = '202612241600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4859,10 +4859,11 @@ function ptDrawLine_(){
   put();
   if (window.ResizeObserver){ ptDrawLine_.ro = new ResizeObserver(() => { if (put.size !== g.offsetWidth + 'x' + g.offsetHeight) put(); }); ptDrawLine_.ro.observe(g); }
 }
-// A twisted rope around three sides of a w by h box. Each strand is an S that crosses the rope;
-// at(s, n) turns "s along the rope, n off its middle" into a point, so strands bend with the corners.
+// A hand-drawn rope around three sides of a w by h box: a brass band, with an open S for each
+// strand and a few flecks. at(s, n) turns "s along the rope, n off its middle" into a point,
+// so the strands bend with the corners.
 function ptRope_(w, h, gone){
-  const half = 3.5, m = half + 1, rad = 16, x1 = m + rad, top = w - x1, arc = Math.PI / 2 * rad, side = h - 2 * x1, len = 2 * (top + arc) + side;
+  const half = 4, m = 5.5, rad = 16, x1 = m + rad, top = w - x1, arc = Math.PI / 2 * rad, side = h - 2 * x1, len = 2 * (top + arc) + side;
   const at = (s, n) => {
     let x, y, a; // a: which way the rope is heading
     if (s < top){ x = w - s; y = m; a = Math.PI; }
@@ -4872,16 +4873,18 @@ function ptRope_(w, h, gone){
     else { x = x1 + s - arc; y = h - m; a = 0; }
     return (x - n * Math.sin(a)).toFixed(1) + ' ' + (y + n * Math.cos(a)).toFixed(1);
   };
-  const count = Math.max(1, Math.round(len / 6.5)), p = len / count, L = 12; // p: strand spacing, L: how far one strand leans
-  let d = '';
-  for (let i = -3; i <= count; i++){ // a few past each end, trimmed by the mask
-    const s = i * p;
-    d += 'M' + at(s, half) + 'C' + at(s + L * .6, half) + ' ' + at(s + L * .4, -half) + ' ' + at(s + L, -half) + 'Q' + at(s + L + p / 2, -half - 1.2) + ' ' + at(s + L + p, -half) +
-      'C' + at(s + L * .4 + p, -half) + ' ' + at(s + L * .6 + p, half) + ' ' + at(s + p, half) + 'Q' + at(s + p / 2, half + 1.2) + ' ' + at(s, half) + 'Z';
+  const count = Math.max(1, Math.round(len / 11)), p = len / count, L = 10; // p: strand spacing, L: how far one strand leans
+  let lines = '', flecks = '';
+  for (let i = -2; i < count; i++){ // a few past each end, trimmed by the mask
+    const s = i * p, f = s + p * .75;
+    lines += 'M' + at(s + 1.6, half + .2) + 'Q' + at(s + p * .6, half + 1.3) + ' ' + at(s + p, half - .2) +
+      'C' + at(s + p + L * .55, half - .6) + ' ' + at(s + p + L * .4, -half + 1.2) + ' ' + at(s + p + L - .6, -half + 1) +
+      'M' + at(s + L + 1.6, -half - .2) + 'Q' + at(s + L + p * .6, -half - 1.3) + ' ' + at(s + L + p, -half + .2);
+    flecks += 'M' + at(f + 1.5, half - 2) + 'L' + at(f + 3.4, half - 3.2) + 'M' + at(f + L * .5 + .6, -.6) + 'L' + at(f + L * .5 + 2.2, -2);
   }
   const mid = 'M' + w + ' ' + m + 'H' + x1 + 'A' + rad + ' ' + rad + ' 0 0 0 ' + m + ' ' + x1 + 'V' + (h - x1) + 'A' + rad + ' ' + rad + ' 0 0 0 ' + x1 + ' ' + (h - m) + 'H' + w;
   return '<svg class="pt-rope" aria-hidden="true"><mask id="ptRopeM" maskUnits="userSpaceOnUse" x="-10" y="-10" width="' + (w + 20) + '" height="' + (h + 20) + '"><path pathLength="1"' + (gone < 0 ? '' : ' class="draw" style="animation-delay:-' + gone + 'ms"') + ' d="' + mid + '"/></mask>' +
-    '<g mask="url(#ptRopeM)"><path class="strands" d="' + d + '"/><path class="ends" d="M' + w + ' ' + m + 'h-5M' + w + ' ' + (h - m) + 'h-5"/></g></svg>'; // the ends are whipped, so they don't fray
+    '<g mask="url(#ptRopeM)"><path class="body" d="' + mid + '"/><path class="lines" d="' + lines + '"/><path class="lines flecks" d="' + flecks + '"/><path class="ends" d="M' + w + ' ' + m + 'h-5M' + w + ' ' + (h - m) + 'h-5"/></g></svg>'; // the ends are whipped, so they don't fray
 }
 // Who a picked part is coming from: the one switched to, the one typed under New part, or its usual supplier.
 function ptFrom_(c, s, saved){
