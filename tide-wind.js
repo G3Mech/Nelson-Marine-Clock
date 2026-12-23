@@ -8,6 +8,9 @@
 (function(){
   'use strict';
   var SPOT = { lat: 39.939, lon: -74.1444 };                 // 12 Lake Drive, Island Heights
+  var LAND = { lat: 39.9425, lon: -74.147 };                 // Island Heights, on land (see loadAlerts)
+  // Sudden-wind warnings: shown across the top of every Office screen.
+  var SQUALL = /^(Special Marine|Severe Thunderstorm|Tornado|Extreme Wind|Snow Squall) Warning$/;
   var NOAA_ST = { id: '8533051', name: 'Toms River', lat: 39.95, lon: -74.1983 };
   var TW_GAUGES = [                                          // first one reporting wins
     { id: 'USGS-01408748', name: 'Barnegat Bay at Seaside Heights' },
@@ -18,6 +21,7 @@
   // Ocean County Airport is the next choice for wind, but not in the forecast point's station list.
   var WIND_STATION = { properties: { stationIdentifier: 'KMJX', name: 'Ocean County Airport' }, geometry: { coordinates: [-74.292, 39.927] } };
   var WINDY_SUSTAINED = 15, WINDY_GUST = 25;                 // mph
+  var THUNDER = 15;                                          // % chance worth flagging
   var DAY_START = 7, DAY_END = 17;                           // working hours for the week table
   var TZ = 'America/New_York';
   var NOAA = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter';
@@ -149,13 +153,28 @@
     var p = await nwsPoint();
     var g = (await getJson(p.forecastGridData)).properties;
     var sp = spread(g.windSpeed, KMH), gu = spread(g.windGust, KMH), dr = spread(g.windDirection, 1);
+    var th = spread(g.probabilityOfThunder, 1);
     var from = Math.floor(Date.now() / HOUR) * HOUR - 24 * HOUR;
     return Object.keys(sp).map(Number).filter(function(t){ return t >= from; }).sort(function(a, b){ return a - b; })
-      .map(function(t){ return { t: t, speed: sp[t], gust: gu[t] != null ? gu[t] : null, dir: dr[t] != null ? dr[t] : null }; });
+      .map(function(t){ return { t: t, speed: sp[t], gust: gu[t] != null ? gu[t] : null, dir: dr[t] != null ? dr[t] : null, thunder: th[t] || 0 }; });
   }
+  // The basin's own point counts as ocean waters to the Weather Service, so a
+  // point on land in Island Heights is asked too, or wind, flood and storm
+  // alerts for the town would be missed.
   async function loadAlerts(){
-    var out = await getJson(NWS + '/alerts/active?point=' + SPOT.lat + ',' + SPOT.lon);
-    return (out.features || []).map(function(f){ return f.properties; });
+    var asks = await Promise.all([LAND, SPOT].map(function(p){
+      return getJson(NWS + '/alerts/active?point=' + p.lat + ',' + p.lon);
+    }));
+    var seen = {}, out = [];
+    asks.forEach(function(res, i){
+      (res.features || []).forEach(function(f){
+        if (seen[f.id]) return;
+        seen[f.id] = 1;
+        out.push(Object.assign({}, f.properties, { id: f.id, ocean: i === 1 && !f.geometry }));
+      });
+    });
+    var rank = function(a){ return SQUALL.test(a.event) ? 0 : a.ocean ? 2 : 1; };
+    return out.sort(function(a, b){ return rank(a) - rank(b) || Date.parse(a.onset) - Date.parse(b.onset); });
   }
 
   // ---------- predicted curve between the highs and lows ----------
@@ -292,10 +311,10 @@
     return to ? 'Now, until ' + at(to) : '';
   }
   function renderAlerts(){
-    var list = ok(S.alerts) ? S.alerts.slice().sort(function(a, b){ return Date.parse(a.onset) - Date.parse(b.onset); }) : [];
-    el('twAlerts').innerHTML = list.map(function(a){
-      return '<div class="tw-alert"><span aria-hidden="true">⚠</span><div><b>' + h(a.event) + '</b>' + (when(a) ? '<div>' + h(when(a)) + '</div>' : '') +
-        (a.areaDesc ? '<div class="tw-src">For: ' + h(a.areaDesc) + '</div>' : '') + '</div></div>';
+    var list = ok(S.alerts) ? S.alerts : [];
+    el('twAlerts').innerHTML = (S.alerts && S.alerts.error ? '<div class="tw-alert"><span aria-hidden="true">⚠</span><div>Could not check for weather alerts. Try Refresh.</div></div>' : '') + list.map(function(a){
+      return '<div class="tw-alert' + (SQUALL.test(a.event) ? ' urgent' : '') + '"><span aria-hidden="true">⚠</span><div><b>' + h(a.event) + '</b> <span class="tw-src">' +
+        (a.ocean ? 'Ocean, not the river or bay' : 'Island Heights area') + '</span></div><div class="tw-when">' + h(when(a)) + '</div></div>';
     }).join('');
   }
   function renderCharts(){
@@ -348,6 +367,8 @@
         var strongest = hours.reduce(function(a, b){ return b.speed > a.speed ? b : a; });
         wind = h(compass(strongest.dir)) + ' ' + (lo === hi ? hi : lo + '–' + hi) + ' mph' + (gust > hi ? ' <small>gusts ' + gust + '</small>' : '');
         if (hi >= WINDY_SUSTAINED || gust >= WINDY_GUST) flag = '<span class="tw-windy">Windy</span>';
+        var storm = Math.round(Math.max.apply(null, hours.map(function(p){ return p.thunder; })));
+        if (storm >= THUNDER) flag += ' <span class="tw-windy">Thunder ' + storm + '%</span>';
       }
       rows += '<tr><th scope="row">' + h(dayName(noon)) + '</th><td data-l="High tide">' + cell(true) + '</td><td data-l="Low tide">' + cell(false) + '</td><td data-l="Wind, 7 AM to 5 PM">' + wind + ' ' + flag + '</td></tr>';
     }
@@ -366,7 +387,7 @@
     render();
     var jobs = { tides: loadTides, water: loadWater, obs: loadObs, fc: loadForecast, alerts: loadAlerts };
     await Promise.all(Object.keys(jobs).map(async function(k){
-      try { S[k] = await jobs[k](); }
+      try { S[k] = await jobs[k](); if (k === 'alerts'){ alertsAt = Date.now(); renderSquall(); } }
       catch (e) { console.warn('tide-wind ' + k + ':', e); S[k] = { error: true }; }
       render();
     }));
@@ -374,6 +395,31 @@
     el('twRefresh').disabled = false;
     render();
   }
+
+  // ---------- squall watch: runs on every Office screen while the page is open ----------
+  var hushed = {};
+  function renderSquall(){
+    var bar = el('squallBar');
+    if (!bar) return;
+    var hot = ok(S.alerts) ? S.alerts.filter(function(a){
+      return SQUALL.test(a.event) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
+    }) : [];
+    bar.classList.toggle('show', hot.length > 0);
+    bar.innerHTML = hot.length ? '<span><b>⚠ ' + h(hot[0].event) + '</b> ' + h(when(hot[0])) + (hot.length > 1 ? ' (+' + (hot.length - 1) + ' more)' : '') + '</span><button class="btn small" data-go>Tide &amp; wind</button><button class="btn small" data-hush>Hide</button>' : '';
+    if (!hot.length) return;
+    bar.querySelector('[data-go]').onclick = function(){ window.showTab('tides'); };
+    bar.querySelector('[data-hush]').onclick = function(){ hot.forEach(function(a){ hushed[a.id] = 1; }); renderSquall(); };
+  }
+  async function watchSqualls(){
+    try { S.alerts = await loadAlerts(); }
+    catch (e) { console.warn('tide-wind watch:', e); if (S.alerts && !(Date.now() - alertsAt < 10 * 60000)) S.alerts = { error: true }; renderSquall(); return; }
+    alertsAt = Date.now();
+    renderSquall();
+    if (!loading) render();
+  }
+  var alertsAt = 0;
+  watchSqualls();
+  setInterval(watchSqualls, 2 * 60000);
 
   var wired = false;
   window.tideWindShow_ = function(){

@@ -1,6 +1,12 @@
 /* Office > Tide & wind (tide-wind.js) */
 .tw-stamp{ font-size:12px; color:var(--slate); }
-.tw-alert{ display:flex; gap:12px; align-items:flex-start; background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:10px 14px; margin:10px 0 0; font-size:13px; }
+.tw-alert{ display:flex; gap:12px; align-items:flex-start; background:var(--brass-tint); border:1px solid var(--brass); border-radius:12px; padding:8px 14px; margin:8px 0 0; font-size:13px; }
+.tw-alert .tw-when{ margin-left:auto; text-align:right; }
+.tw-alert.urgent{ background:var(--danger-bg); border-color:var(--danger); }
+.squall-bar{ display:none; align-items:center; gap:10px; padding:10px 16px; background:var(--danger); color:#fff; font-size:14px; }
+.squall-bar.show{ display:flex; }
+.squall-bar span{ flex:1; }
+.squall-bar .btn{ margin:0; }
 .tw-tiles{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0; }
 .tw-tile{ padding:14px 16px; min-width:0; }
 .tw-lab{ font-size:12px; font-weight:600; color:var(--slate); }
