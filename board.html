@@ -1304,7 +1304,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243300';
+const BUILD_VERSION = '202612243400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4129,7 +4129,7 @@ function pinBtn_(boatPinned, jobId, onclick){
   const on = boatPinned || (jobId && taskName_(jobId));
   return '<button class="bp-pinbtn' + (on ? ' on' : '') + '" title="Pin" aria-label="' + (on ? 'Pinned, change' : 'Pin') + '" onclick="' + onclick + '">' + PIN_SVG_ + '</button>';
 }
-// What a note is pinned to, in words. Nothing when it isn't pinned.
+// What a new note will be pinned to, beside its pin button.
 function pinTags_(boatPinned, jobId){
   const job = jobId ? taskName_(jobId) : '';
   return boatPinned || job ? '<div class="bp-tags">' + (boatPinned ? '<span class="bp-tag boat">' + PIN_SVG_ + '<span>Boat</span></span>' : '') + (job ? '<span class="bp-tag">' + JOB_SVG_ + '<span>' + esc(job) + '</span></span>' : '') + '</div>' : '';
@@ -4221,7 +4221,7 @@ renderBoatProfile = function(){
       '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen task</button></div>';
   }).join('');
   const noteCard = n => '<div class="bp-note"><div class="bp-nbody"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
-    '<div class="bp-ntext">' + esc(n.text) + '</div>' + pinTags_(clocksOn_() && isPinned_(n), n.taskId) + '</div>' +
+    '<div class="bp-ntext">' + esc(n.text) + '</div>' + '</div>' +
     (clocksOn_() ? pinBtn_(isPinned_(n), n.taskId, 'sbPinNote(' + jsArg(n.noteId) + ')') : '') + '</div>';
   const composer = sbNoteDraft_ !== null
     ? '<div class="bp-composer"><textarea id="sbNoteText" placeholder="Note">' + esc(sbNoteDraft_) + '</textarea>' +
