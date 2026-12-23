@@ -33,13 +33,27 @@
   .dot.off{ background:#ff6b5e; }
   .unit b{ display:block; font-size:19px; }
   .unit small{ display:block; font-size:14px; color:var(--label); margin-top:3px; }
-  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:12px; }
-  .tile{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; }
-  .tile span{ display:block; font-size:14px; font-weight:600; color:var(--muted); }
-  .tile b{ font-size:34px; line-height:1.3; font-variant-numeric:tabular-nums; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:12px; margin-top:12px; }
+  .tile{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px 12px; min-width:0; }
+  .tile-top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .tile-top span{ font-size:16px; font-weight:600; color:var(--muted); }
+  .tile b{ font-size:34px; line-height:1.2; font-variant-numeric:tabular-nums; }
   .tile i{ font-style:normal; font-size:15px; font-weight:600; color:var(--muted); margin-left:4px; }
+  .tile svg{ display:block; width:100%; height:130px; margin-top:6px; touch-action:pan-y; }
+  .tile svg text{ font-size:12px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+  .tile .tip text{ font-size:13px; font-weight:700; fill:#fff; }
   .grid.old .tile b{ color:#8794a5; }
-  .empty{ grid-column:1/-1; color:var(--muted); font-size:16px; text-align:center; padding:36px 16px; }
+  .grid.old .line{ stroke:#8794a5; }
+  .line{ fill:none; stroke:#1d5fa8; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .found{ margin-top:12px; border-radius:16px; padding:14px 16px; border:2px solid; }
+  .found b{ display:block; font-size:19px; }
+  .found span{ display:block; font-size:16px; line-height:1.4; margin-top:3px; }
+  .found.bad{ background:#fbeae6; border-color:#a33a22; color:#7d2a17; }
+  .found.ok{ background:#e8f5ec; border-color:#2f8a50; color:#1d5c34; }
+  .ex{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .ex button{ min-height:44px; padding:0 16px; border-radius:999px; border:2px solid var(--line); background:#fff; color:var(--navy); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .ex button.on{ background:#f8ecd2; border-color:var(--brass); color:#2b1d00; }
+  .ex button.main{ background:var(--navy); border-color:var(--navy); color:#fff; }
   .build-stale-strip{ display:none; align-items:center; justify-content:space-between; gap:10px; background:var(--amber); color:#fff8ea; font-size:13px; padding:9px 14px; }
   .build-stale-strip.show{ display:flex; }
   .build-stale-strip button{ background:#fff8ea; color:var(--amber); border:0; border-radius:14px; padding:6px 14px; font-weight:800; cursor:pointer; }
@@ -60,6 +74,8 @@
 
 <main class="wrap">
   <div class="unit"><span class="dot" id="dot"></span><div><b id="unitName">Eloi</b><small id="unitSub">Connecting…</small></div></div>
+  <div class="ex" id="ex"></div>
+  <div id="found"></div>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -67,9 +83,9 @@
 <script src="nm-menu.js?v=202612252000" data-current="eloi.html"></script>
 
 <script>
-/* ELOI (eloi.html): the newest live readings from the Eloi box.
- * The box posts them to Code.gs (eloiReading), which keeps only the newest set.
- * This page asks for them (getEloi) every few seconds while it is on screen.
+/* ELOI (eloi.html): live readings from the Eloi box, each with a graph of the
+ * last two minutes. The box posts them to Code.gs (eloiReading), and this page
+ * asks for them (getEloi) every few seconds while it is on screen.
  * Tiles come from whatever readings the box sends, so a new reading needs no
  * change here. */
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyPOyqiEvgv_qH8ivtO-MU44PO-txgXUDK_gip24RwoJiFt-IIPXc5jrOHyT0bttHRFEw/exec';
@@ -174,6 +190,7 @@ document.getElementById('menuCloseBtn').addEventListener('click', () => menuOver
 // it isn't, so 45 s of silence means it is off or has lost Wi-Fi.
 const OFFLINE_MS = 45000, POLL_MS = 2500, NO_ANSWER_MS = 20000;
 let last = null, gotAt = 0, problem = '', busy = false;
+let example = '', exOpen = false, exSentAt = 0, demoFrom = 0;   // demoFrom: when an example with no box started, else 0
 
 function ago_(ms){
   const s = Math.round(ms / 1000);
@@ -184,28 +201,172 @@ function ago_(ms){
 function render_(){
   const age = last ? last.ageMs + (Date.now() - gotAt) : 0;
   const online = !!last && age < OFFLINE_MS;
-  document.getElementById('dot').className = 'dot' + (problem ? '' : online ? ' on' : gotAt ? ' off' : '');
+  document.getElementById('dot').className = 'dot' + (problem || demoFrom ? '' : online ? ' on' : gotAt ? ' off' : '');
   document.getElementById('unitName').textContent = (last && last.unit) || 'Eloi';
-  document.getElementById('unitSub').textContent = problem || (!gotAt ? 'Connecting…' : !last ? 'Offline'
+  document.getElementById('unitSub').textContent = problem || (demoFrom ? 'Not a real engine' : !gotAt ? 'Connecting…' : !last ? 'Offline'
     : (online ? 'Online' : 'Offline') + (last.source ? ' · ' + last.source : '') + ' · ' + ago_(age));
+  examples_();
+  found_(online && !problem);
   const grid = document.getElementById('grid'), list = (last && last.readings) || [];
   grid.classList.toggle('old', !online || !!problem);
-  const html = list.map(r => '<div class="tile"><span>' + esc(r.label) + '</span><b>' +
-    esc(typeof r.value === 'number' ? r.value.toLocaleString('en-US') : r.value) + '</b>' + (r.unit ? '<i>' + esc(r.unit) + '</i>' : '') + '</div>').join('')
-    || (gotAt ? '<div class="empty">No readings</div>' : '');
-  if (grid.dataset.html !== html){ grid.dataset.html = html; grid.innerHTML = html; }
+  const key = JSON.stringify(list.map(r => [r.label, r.unit]));
+  if (grid.dataset.key !== key){
+    grid.dataset.key = key;
+    grid.innerHTML = list.map(r => '<div class="tile"><div class="tile-top"><span>' + esc(r.label) + '</span><div><b></b><i>' + esc(r.unit) +
+      '</i></div></div><svg role="img" aria-label="' + esc(r.label) + ', last 2 minutes"></svg></div>').join('');
+    grid.querySelectorAll('svg').forEach((svg, i) => {
+      const at = e => { hover = { i: i, x: e.clientX - svg.getBoundingClientRect().left }; graph_(svg, i); };
+      svg.addEventListener('pointerdown', at);
+      svg.addEventListener('pointermove', at);
+      ['pointerleave', 'pointercancel'].forEach(n => svg.addEventListener(n, () => { hover = null; graph_(svg, i); }));
+    });
+  }
+  grid.querySelectorAll('.tile').forEach((tile, i) => {
+    tile.querySelector('b').textContent = num_(list[i].value, list[i].decimals);
+    graph_(tile.querySelector('svg'), i);
+  });
 }
+function num_(v, decimals){
+  return v == null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+// ======================= examples =======================
+// With the two test boards running, the fake engine acts the problem out and the
+// readings come back the normal way. With no box online, this page plays it.
+const EXAMPLES = { hot: 'Overheating', charge: 'Not charging', idle: 'Rough idle' };
+function examples_(){
+  const el = document.getElementById('ex');
+  const html = !exOpen && !example ? '<button class="main" data-ex="open">Example</button>'
+    : Object.keys(EXAMPLES).map(k => '<button data-ex="' + k + '"' + (k === example ? ' class="on"' : '') + '>' + EXAMPLES[k] + '</button>').join('') +
+      '<button class="main" data-ex="">' + (example ? 'Stop' : 'Close') + '</button>';
+  if (el.dataset.html !== html){ el.dataset.html = html; el.innerHTML = html; }
+}
+document.getElementById('ex').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const pick = b.dataset.ex;
+  if (pick === 'open') exOpen = true;
+  else if (pick === '' && !example) exOpen = false;
+  else {
+    exOpen = pick !== '';
+    const boards = !demoFrom && !problem && last && last.source === 'Test engine' && last.ageMs + (Date.now() - gotAt) < OFFLINE_MS;
+    example = pick;
+    if (boards){
+      exSentAt = Date.now();
+      fetch(WEBAPP_URL, { method: 'POST', body: JSON.stringify({ action: 'eloiExample', key: getCrewKey(), example: pick }) })
+        .then(r => r.json()).then(j => { if (j.authRequired) crewKeyRejected_(); else if (j.error) throw new Error(j.error); })
+        .catch(() => { example = ''; problem = 'No connection'; render_(); });
+    }
+    else if (pick) demoFrom = Date.now();
+    else { demoFrom = 0; last = null; gotAt = 0; poll_(); }
+  }
+  if (demoFrom) demo_(); else render_();
+});
+// The same problems the test engine sketch acts out, with 30 s of normal running first.
+function demoRow_(sec){
+  const s = Math.max(0, sec), rpm = Math.round(20 * Math.sin(sec));
+  if (example === 'hot') return [2500 + rpm, Math.round(165 + Math.min(60, s * 1.5)), 14.2];
+  if (example === 'charge') return [2000 + rpm, 168, sec < 0 ? 14.1 : 12.7 - Math.min(0.8, s * 0.0133)];
+  return [sec < 0 ? 750 : Math.round(750 + 220 * Math.sin(sec)), 162, 13.9];
+}
+function demo_(){
+  const n = Math.floor((Date.now() - demoFrom) / 1000), samples = [];
+  for (let k = Math.max(-30, n - 120); k <= n; k++) samples.push([(k + 30) * 1000].concat(demoRow_(k)));
+  const v = demoRow_(n);
+  last = { ageMs: 0, t: (n + 30) * 1000, unit: 'Example', source: 'Not a real engine', samples: samples, readings: [
+    { label: 'Engine speed', value: v[0], unit: 'RPM', decimals: 0 }, { label: 'Coolant', value: v[1], unit: '°F', decimals: 0 }, { label: 'Battery', value: v[2], unit: 'V', decimals: 1 }] };
+  gotAt = Date.now(); problem = '';
+  render_();
+}
+setInterval(() => { if (demoFrom && !document.hidden) demo_(); }, 1000);
+
+// ======================= diagnosis =======================
+// General limits for a warm engine with a 12 V system, not any one maker's numbers.
+function diagnose_(){
+  const at = label => last.readings.findIndex(r => r.label === label);
+  const iR = at('Engine speed'), iT = at('Coolant'), iV = at('Battery');
+  if (iR < 0 || last.readings[iR].value == null) return null;
+  const recent = (i, sec) => i < 0 ? [] : last.samples.filter(s => s[0] >= last.t - sec * 1000 && s[i + 1] != null).map(s => s[i + 1]);
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const rpm = recent(iR, 5), rpms = recent(iR, 15), temp = recent(iT, 5), volts = recent(iV, 5);
+  if (rpms.length < 5 || !rpm.length) return null;
+  const out = [], speed = num_(Math.round(avg(rpm) / 10) * 10, 0) + ' RPM';
+  if (temp.length && temp[temp.length - 1] >= 205){
+    const T = temp[temp.length - 1], before = recent(iT, 30)[0];
+    out.push(['Overheating', num_(T, 0) + ' °F' + (T - before >= 5 ? ' and climbing' : '') + ' at ' + speed + '. Check the raw water strainer, impeller and thermostat.']);
+  }
+  if (volts.length && avg(rpm) > 1000 && avg(volts) < 13)
+    out.push(['Not charging', num_(avg(volts), 1) + ' V at ' + speed + ', should be about 13.5 to 14.5. Check the belt, alternator and wiring.']);
+  if (volts.length && avg(volts) > 15)
+    out.push(['Overcharging', num_(avg(volts), 1) + ' V, should be about 13.5 to 14.5. Check the voltage regulator.']);
+  const low = Math.min(...rpms), high = Math.max(...rpms);
+  let turns = 0, dir = 0;
+  rpms.forEach((v, n) => { const d = n ? Math.sign(v - rpms[n - 1]) : 0; if (d && dir && d !== dir) turns++; if (d) dir = d; });
+  if (high < 1500 && high - low > 250 && turns >= 3)
+    out.push(['Rough idle', 'Swinging between ' + num_(low, 0) + ' and ' + num_(high, 0) + ' RPM. Check the fuel filter, then look for an air leak.']);
+  return out;
+}
+function found_(live){
+  const list = live && last ? diagnose_() : null;
+  const html = !list ? '' : list.map(f => '<div class="found bad"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></div>').join('')
+    || '<div class="found ok"><b>No problems found</b></div>';
+  const el = document.getElementById('found');
+  if (el.dataset.html !== html){ el.dataset.html = html; el.innerHTML = html; }
+}
+
+// ======================= graphs =======================
+const WINDOW_MS = 120000, GAP_MS = 5000, PLOT_H = 130;
+// The least each graph covers, so a steady engine draws as a steady line.
+const LEAST = { RPM: 1000, '°F': 40, V: 2 };
+let hover = null;   // { i, x }: the graph under the finger or mouse
+
+// Three or four round numbers covering lo to hi, never closer than the reading shows.
+function ticks_(lo, hi, decimals, least){
+  const smallest = Math.pow(10, -decimals), mid = (lo + hi) / 2, span = Math.max(hi - lo, smallest * 4, least || 0);
+  lo = mid - span / 2; hi = mid + span / 2;
+  if (lo < 0 && mid >= 0){ hi -= lo; lo = 0; }
+  const raw = span / 2, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = Math.max(smallest, [1, 2, 5, 10].map(m => m * p).find(m => m >= raw * 0.999));
+  const out = [];
+  for (let k = Math.floor(lo / step + 1e-6); k <= Math.ceil(hi / step - 1e-6); k++) out.push(k * step);
+  return out;
+}
+function graph_(svg, i){
+  const r = last.readings[i], end = last.t, w = svg.clientWidth;
+  const pts = last.samples.filter(s => s[i + 1] != null && s[0] >= end - WINDOW_MS).map(s => [s[0], s[i + 1]]);
+  if (!w || !pts.length){ svg.innerHTML = ''; return; }
+  const vals = pts.map(p => p[1]), ticks = ticks_(Math.min(...vals), Math.max(...vals), r.decimals, LEAST[r.unit]);
+  const names = ticks.map(v => num_(v, r.decimals));
+  const L = 10 + Math.max(...names.map(n => n.length)) * 7, R = w - 8, T = 10, B = PLOT_H - 22;
+  const lo = ticks[0], hi = ticks[ticks.length - 1];
+  const X = t => R - (end - t) / WINDOW_MS * (R - L), Y = v => B - (v - lo) / (hi - lo) * (B - T);
+  let h = ticks.map((v, n) => '<line x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#dde3ea"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + names[n] + '</text>').join('');
+  h += [[L, '2 min ago', 'start'], [(L + R) / 2, '1 min ago', 'middle'], [R, 'Now', 'end']].map(a => '<text x="' + a[0] + '" y="' + (PLOT_H - 4) + '" text-anchor="' + a[2] + '">' + a[1] + '</text>').join('');
+  h += '<path class="line" d="' + pts.map((p, n) => (n && p[0] - pts[n - 1][0] <= GAP_MS ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('') + '"/>';
+  if (hover && hover.i === i){
+    const p = pts.reduce((a, b) => Math.abs(X(b[0]) - hover.x) < Math.abs(X(a[0]) - hover.x) ? b : a);
+    const x = X(p[0]), text = num_(p[1], r.decimals) + ' ' + r.unit + ' · ' + ago_(end - p[0]), tw = text.length * 7.4 + 16;
+    const tx = Math.max(L, Math.min(R - tw, x - tw / 2));
+    h += '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + B + '" stroke="#5b6777"/><circle cx="' + x + '" cy="' + Y(p[1]) + '" r="5" fill="#1d5fa8" stroke="#fff" stroke-width="2"/>' +
+      '<g class="tip"><rect x="' + tx + '" y="0" width="' + tw + '" height="24" rx="8" fill="#0b1a2b"/><text x="' + (tx + tw / 2) + '" y="17" text-anchor="middle">' + esc(text) + '</text></g>';
+  }
+  svg.innerHTML = h;
+}
+window.addEventListener('resize', render_);
 async function poll_(){
-  if (busy || document.hidden || !getCrewKey()) return;
+  if (busy || demoFrom || document.hidden || !getCrewKey()) return;
   busy = true;
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), NO_ANSWER_MS);
   try{
     const res = await fetch(crewUrl_('getEloi'), { signal: stop.signal });
     const json = await res.json();
+    if (demoFrom){ busy = false; clearTimeout(timer); return; }   // an example started while this was on its way
     if (json.authRequired) crewKeyRejected_();
     else if (json.error) problem = json.error === 'unknown action' ? 'Waiting for the new Code.gs' : 'Server problem';
-    else { last = json.last; gotAt = Date.now(); problem = ''; }
-  } catch(e){ problem = 'No connection'; }
+    else { last = json.last; gotAt = Date.now(); problem = '';
+      // Another phone may have started or stopped it, or its five minutes ran out.
+      if (Date.now() - exSentAt > 8000 && example !== (json.example || '')){ example = json.example || ''; exOpen = false; }
+    }
+  } catch(e){ if (!demoFrom) problem = 'No connection'; }
   clearTimeout(timer);
   busy = false;
   render_();
