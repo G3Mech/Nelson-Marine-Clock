@@ -508,20 +508,21 @@
   .pt-link{ color:var(--blue); font-weight:700; }
   .pc{ display:flex; flex-direction:column; gap:28px; padding:20px; }
   body.parts-pc #partsView{ padding:0; }
-  .pt-tabs{ position:sticky; top:0; z-index:6; display:flex; gap:8px; padding:6px 20px; background:#fff; border-bottom:1px solid var(--line); }
+  .pt-top{ position:sticky; top:0; z-index:6; } .pt-tabs{ display:flex; gap:8px; padding:6px 20px; background:#fff; border-bottom:1px solid var(--line); }
   .pt-tabs button{ display:flex; align-items:center; justify-content:center; gap:8px; min-width:120px; min-height:44px; padding:4px 16px; border:0; border-radius:999px; background:transparent; color:var(--navy); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
   .pt-tabs button.on{ background:var(--navy); color:#fff; } .pt-tabs button.fresh{ animation:odFresh 1.6s ease-out; }
   .pt-tabs .count{ background:var(--tint); color:var(--navy); font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; } .pt-tabs .on .count{ background:var(--brass); color:var(--brass-ink); }
   #ptBlocked .pt-note{ margin:12px 20px 0; }
-  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView[data-tab="ship"] .pt-main, #partsView[data-tab="order"] #ptFilters, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
+  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView[data-tab="ship"] .pt-main, #partsView[data-tab="order"] #ptFilters, #partsView:not([data-tab="order"]) #odOpts, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
   #partsView[data-tab="order"] .pt{ flex-direction:column; align-items:stretch; gap:8px; } #partsView[data-tab="order"] .pc{ gap:8px; } #partsView[data-tab="order"] .pt-main, #partsView[data-tab="order"] .pt-side{ flex:none; } #partsView .empty-note[hidden]{ display:none; }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
-  .od-opts{ align-self:flex-start; display:flex; flex-wrap:wrap; gap:0 24px; padding:0 14px; background:#fff; border:1px solid var(--line); border-radius:12px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
-  .od-setup{ min-height:44px; padding:0; border:0; background:none; color:var(--navy); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer; }
+  /* a slim bar under the tabs */
+  .od-opts{ display:flex; flex-wrap:wrap; gap:0 24px; padding:0 36px; background:var(--tint); border-bottom:1px solid var(--line); } .od-opts label{ display:flex; align-items:center; gap:7px; min-height:34px; font-size:13px; font-weight:500; color:var(--ink); cursor:pointer; }
+  .od-setup{ min-height:34px; padding:0; border:0; background:none; color:var(--navy); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; cursor:pointer; }
   .od-steps{ margin:0; padding-left:22px; font-size:16px; line-height:1.45; color:var(--ink); } .od-steps li{ margin-bottom:12px; } .od-steps a{ color:var(--navy); font-weight:700; }
-  .od-opts input{ width:18px; height:18px; margin:0; accent-color:var(--navy); }
+  .od-opts input{ width:15px; height:15px; margin:0; accent-color:var(--navy); }
   .od-sec{ background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
@@ -600,7 +601,7 @@
   /* The shop PC with the catalog squeezed to a strip beside a supplier's page. Mouse only, so targets can be smaller. */
   @media (max-width:700px){
     body.parts-pc .pc{ gap:14px; padding:12px; } body.parts-pc .od > div{ gap:10px; } body.parts-pc .pt-tabs{ padding:6px 12px; } body.parts-pc .pt-tabs button{ min-width:0; }
-    body.parts-pc .od-opts{ align-self:stretch; justify-content:space-evenly; gap:0 12px; padding:0 10px; } body.parts-pc .od-opts label, body.parts-pc .od-setup{ min-height:36px; }
+    body.parts-pc .od-opts{ justify-content:space-evenly; gap:0 10px; padding:0 8px; }
     body.parts-pc .od .empty-note{ padding:4px 0; margin:0; font-size:14px; }
     body.parts-pc .pt-tools{ flex-direction:row; gap:8px; } body.parts-pc .pt-search{ margin:0; }
     body.parts-pc .pt-search input{ min-height:44px; padding:8px 14px; font-size:16px !important; margin-bottom:8px; } body.parts-pc .pt-newbtn{ min-height:44px; padding:0 14px; margin:0 0 8px; font-size:15px; }
@@ -1222,7 +1223,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230200';
+const BUILD_VERSION = '202612230230';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4478,7 +4479,7 @@ function ptRender(){
     v.dataset.pt = '1';
     const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
     // One tab at a time (ptTab): what to order, what is ordered, and every part.
-    v.innerHTML = '<div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
     ptTab(PT.tab);
     document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
     // A refresh mid-typing would wipe the box, so it waits until they leave it.
@@ -4684,7 +4685,8 @@ function odRender(){
       : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptBlocked').innerHTML = OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '';
-  v.innerHTML = '<div class="tab-order"><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>' +
+  document.getElementById('odOpts').innerHTML = '<div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>';
+  v.innerHTML = '<div class="tab-order">' +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Find a part above, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
