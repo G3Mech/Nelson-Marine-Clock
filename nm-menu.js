@@ -42,6 +42,7 @@
       CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       HOUSE = '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
       YARD = '<circle cx="13" cy="4" r="2"/><path d="M12.5 8.5L11 14l3 3 1 4.5M11 14l-1.5 4-3 3M12.5 8.5L9 10.5 8 14M12.5 8.5l2.5 3 3.5 1"/>',
+      SCAN = '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8h3v3H8zM13.5 8H16v3M8 13.5V16h3M13.5 13.5H16V16h-2.5z"/>',
       OFFICE = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v7.5M12 14.5V22M2 12h7.5M14.5 12H22M5 5l5.23 5.23M13.77 13.77L19 19M19 5l-5.23 5.23M10.23 13.77L5 19"/>',
       SHOP = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
   function item(href, icon, label, extra){
@@ -52,7 +53,7 @@
     (who ? '<div class="nm-who"><span class="nm-av" id="menuAvatar">?</span><div class="nm-wt"><span class="nm-lab">Signed in as</span><span class="nm-name" id="menuWhoName">\u2014</span></div><button class="nm-sw" id="menuSwitchUser">Switch user</button></div>' : '') +
     '<nav class="nm-list">' + item('index.html', HOUSE, 'Home') +
     '</nav><nav class="nm-list">' +
-      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('task-history.html', CLOCK, 'Task History') +
+      item('index.html#slipchart', MAP, 'Slip Chart') + item('index.html#yardwalk', YARD, 'Yard Walk') + item('index.html#scan', SCAN, 'QR Scanner') + item('task-history.html', CLOCK, 'Task History') +
     '</nav><div class="nm-sec">Switch Mode</div><nav class="nm-list">' +
       item('board.html', SHOP, 'Shop Mode (Tablet or PC Only)', ' onclick="return window.confirmShopMode ? confirmShopMode() : true"') +
       item('board.html?parts', LIST, 'Parts Catalog') +

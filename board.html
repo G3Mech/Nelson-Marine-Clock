@@ -737,9 +737,6 @@
   #profileContent .sb-add{ min-height:52px; font-size:16px; }
   #profileContent .bp-cols{ gap:32px; grid-template-columns:1fr 1fr; align-content:start; }
   #profileContent .bp-composer textarea{ font-size:17px; min-height:120px; }
-  #profileContent .bp-done{ padding:18px; font-size:17px; }
-  #profileContent .bp-reopen{ height:56px; font-size:17px; }
-  #profileContent .bp-photos img, #profileContent .bp-photos .add{ width:128px; height:128px; border-radius:16px; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr !important; } #profileContent .bp-cols{ grid-template-columns:1fr; } }
   .bp-header{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; margin:-32px -32px 0; padding:16px 24px 16px 32px; background:var(--nav); border-bottom:4px solid var(--brass); border-radius:24px 24px 0 0; }
   .bp-header-title{ font-size:28px; font-weight:700; color:#fff; }
@@ -778,12 +775,6 @@
   .sbp-save{ flex:2; min-height:56px; border-radius:14px; border:none; background:var(--brass); color:var(--brass-ink); font-size:17px; font-weight:700; cursor:pointer; }
   .sbp-del{ width:48px; height:48px; border:none; border-radius:12px; background:transparent; color:#a33; font-size:28px; cursor:pointer; }
   #sbPartsOverlay .bp-h{ font-size:15px; font-weight:600; color:var(--muted); margin:20px 0 6px; }
-  .bp-donewrap{ grid-column:1 / -1; border-top:2px solid var(--line); padding-top:4px; min-width:0; }
-  .bp-donestrip{ touch-action:pan-x pan-y; cursor:grab; user-select:none; -webkit-user-select:none; display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 2px 16px; -webkit-overflow-scrolling:touch; }
-  .bp-donestrip .bp-done{ flex:0 0 340px; margin-top:0; scroll-snap-align:start; display:flex; flex-direction:column; gap:6px; }
-  .bp-donestrip .bp-done{ touch-action:pan-x pan-y; }
-  .bp-donestrip .bp-reopen{ margin-top:auto; cursor:pointer; }
-  .bp-donestrip .bp-done small{ white-space:nowrap; }
   #whoamiBtn{ display:none !important; } /* the picker opens whenever a timer starts */
   .overlay{ z-index:600 !important; }
   .btn-primary, .btn-secondary#partAddBtn{ background:var(--brass) !important; color:var(--brass-ink) !important; border:none !important; }
@@ -800,13 +791,12 @@
   .bp-close{ border:none; background:var(--tint); color:var(--blue); border-radius:12px; padding:10px 18px; font-weight:600; font-size:15px; cursor:pointer; }
   /* Notes sit on a lined pad like Mobile's. Every line is 32px so text stays on the rules. */
   .bp-pad{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; border:1px solid var(--brass); border-radius:12px; overflow:hidden; background:#fff8d6; }
-  .bp-pad-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:60px; padding:0 8px 0 16px; white-space:nowrap; background:var(--navy); color:#fff; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; }
-  .bp-addnote{ min-height:44px; padding:0 16px; border:none; border-radius:10px; background:var(--brass); color:var(--brass-ink); font-family:Inter, sans-serif; font-size:16px; font-weight:700; cursor:pointer; }
+  .bp-pad-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; height:52px; box-sizing:border-box; padding:0 6px 0 16px; white-space:nowrap; background:var(--navy); color:#fff; font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; font-weight:600; }
+  .bp-addnote{ min-height:40px; padding:0 16px; border:none; border-radius:10px; background:var(--brass); color:var(--brass-ink); font-family:Inter, sans-serif; font-size:16px; font-weight:700; cursor:pointer; }
   .bp-addnote:active{ filter:brightness(.92); }
   /* Notes and parts are the same height and each scrolls inside itself. The rules move with the text. */
   .bp-panel{ height:clamp(480px, calc(100vh - 230px), 680px); }
   #bpParts{ display:block; box-sizing:border-box; width:100%; height:100%; border:1px solid var(--brass); border-radius:12px; background:#fff; }
-  #bpPhotos{ grid-column:1 / -1; }
   .bp-paper{ flex:1; min-height:0; overflow-y:auto; box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#c9a95a transparent; background-attachment:local; background-image:linear-gradient(90deg, transparent 31px, #e58a8a 31px, #e58a8a 33px, transparent 33px), repeating-linear-gradient(transparent 0, transparent 31px, #c9dbe6 31px, #c9dbe6 32px); padding:0 12px 32px 44px; }
   .bp-note{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
   .bp-note small{ color:var(--muted); }
@@ -847,37 +837,33 @@
   .jp-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; margin-bottom:8px; padding:8px 16px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--navy); font:inherit; font-size:17px; font-weight:600; text-align:left; cursor:pointer; }
   .jp-row small{ flex:none; color:var(--muted); font-size:14px; font-weight:600; }
   .jp-row.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
-  .bp-done{ background:var(--brass-tint); border:1px solid #ecc979; border-radius:16px; padding:14px; margin-top:8px; }
-  .bp-bar{ height:6px; background:#fff; border-radius:3px; margin:8px 0; overflow:hidden; }
-  .bp-bar i{ display:block; height:100%; background:var(--brass); }
   .bp-reopen{ width:100%; border:none; background:var(--brass); color:var(--brass-ink); border-radius:12px; height:44px; font-weight:600; font-size:15px; cursor:pointer; margin-top:8px; }
   .bp-photos{ display:flex; gap:12px; flex-wrap:wrap; }
-  .bp-photos img, .bp-photos .add{ width:84px; height:84px; border-radius:12px; object-fit:cover; cursor:pointer; background:#dde3ea; }
-  .bp-photos .add{ border:2px dashed var(--blue); background:var(--tint); color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:600; }
-  #bpDone{ grid-column:1 / -1; }
-  /* On a computer or tablet the whole boat page fits the screen: only the lists scroll. */
+  .bp-photos img{ width:84px; height:84px; border-radius:12px; object-fit:cover; cursor:pointer; background:#dde3ea; }
+  /* Every part of the boat page is the same box: navy header with its button, list under it. */
+  .bp-card{ position:relative; margin:-24px 12px 0; padding:14px 18px 16px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(22,54,92,.18); }
+  #profileContent .bp-card .bp-name{ margin:0; font-size:28px; line-height:1.2; }
+  .bp-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:0 16px; background:#fff; }
+  #profileContent .bp-list .sb-row{ min-height:64px; padding:6px 0; box-sizing:border-box; } .bp-list .sb-row:last-child{ border-bottom:0; }
+  #profileContent .bp-list .sb-act{ width:104px; min-width:0; min-height:44px; padding:0; font-size:16px; }
+  .bp-list .sb-task{ min-width:0; overflow-wrap:anywhere; }
+  .bp-none{ padding:16px 0; color:var(--muted); font-size:16px; }
+  .bp-photos .bp-none{ align-self:flex-start; padding:6px 4px; }
+  #bpTasksBox, #bpPhotos, #bpDone{ background:#fff; } #bpTasksBox{ margin-top:16px; height:auto; }
+  #profileContent .bp-reopen{ flex:none; width:104px; height:44px; margin:0; border:2px solid var(--brass); background:var(--brass-tint); font-size:15px; }
+  .bp-photos{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding:10px 12px; align-items:center; }
+  #profileContent .bp-photos img{ flex:none; width:96px; height:96px; border-radius:10px; }
+  #bpDone{ height:auto; max-height:340px; } #bpPhotos{ height:auto; }
+  /* On a computer or tablet it all fits the screen: only the lists scroll. */
   @media (min-width:901px) and (min-height:600px){
-    #profileContent{ height:calc(100vh - 32px); height:calc(100dvh - 32px); overflow:hidden !important; grid-template-rows:auto minmax(0, 1fr); grid-template-columns:minmax(0, 1fr) minmax(0, 2.1fr) !important; padding:24px 32px !important; gap:20px 28px !important; }
-    #profileContent .bp-header{ margin:-24px -32px 0; padding-top:8px; padding-bottom:8px; }
+    #profileContent{ height:calc(100vh - 32px); height:calc(100dvh - 32px); overflow:hidden !important; grid-template-rows:auto minmax(0, 1fr); grid-template-columns:minmax(0, 1fr) minmax(0, 2.05fr) !important; padding:20px 24px !important; gap:16px !important; }
+    #profileContent .bp-header{ margin:-20px -24px 0; padding:8px 16px 8px 24px; }
     #profileContent .bp-header .bp-x{ width:44px; height:44px; font-size:28px; }
-    .bp-left{ display:flex; flex-direction:column; min-height:0; }
-    .bp-left > *{ flex-shrink:0; }
-    #profileContent .bp-photo{ height:clamp(120px, 24vh, 260px); }
-    #profileContent .bp-name{ margin-top:12px; font-size:30px; line-height:1.2; }
-    #profileContent .bp-h{ margin:14px 0 6px; }
-    .bp-tasks{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-    #profileContent .bp-tasks .sb-row{ min-height:60px; }
-    #profileContent .bp-cols{ gap:12px 28px; min-height:0; align-content:stretch; grid-template-rows:minmax(0, 1fr) auto; }
+    .bp-left{ display:flex; flex-direction:column; min-height:0; } #bpLeft{ flex:none; } #bpTasksBox{ flex:1; min-height:0; }
+    #profileContent .bp-photo{ height:clamp(110px, 22vh, 240px); border-radius:16px; }
+    #profileContent .bp-cols{ gap:16px; min-height:0; align-content:stretch; grid-template-rows:minmax(0, 1fr) 172px; }
     .bp-panel{ height:auto; min-height:0; }
-    #bpPhotos, #bpDone{ grid-column:auto; border:0; padding:0; min-width:0; } #bpPhotos.wide{ grid-column:1 / -1; }
-    #bpPhotos .bp-h, #bpDone .bp-h{ margin-top:0; }
-    .bp-photos{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
-    #profileContent .bp-photos img, #profileContent .bp-photos .add{ flex:none; width:104px; height:104px; box-sizing:border-box; }
-    .bp-donestrip{ gap:12px; padding:0; scrollbar-width:thin; }
-    #profileContent .bp-donestrip .bp-done{ position:relative; flex:0 0 min(320px, 100%); box-sizing:border-box; height:104px; padding:10px 14px; gap:2px; font-size:16px; border-radius:14px; }
-    .bp-donestrip .bp-done b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .bp-donestrip .bp-done small{ font-size:13px; } .bp-donestrip .bp-bar{ display:none; }
-    .bp-donestrip .bp-done > small{ max-width:calc(100% - 92px); overflow:hidden; text-overflow:ellipsis; }
-    #profileContent .bp-donestrip .bp-reopen{ position:absolute; right:12px; bottom:12px; width:auto; height:44px; margin:0; padding:0 14px; font-size:14px; } .bp-reopen .rt{ display:none; }
+    #bpPhotos, #bpDone{ height:100%; min-height:0; max-height:none; }
   }
   .bp-composer textarea{ width:100%; min-height:72px; border:2px solid var(--brass); background:#fdf8ec; border-radius:12px; padding:10px; font:inherit; font-size:16px; box-sizing:border-box; }
   @media (max-width:900px){ #profileContent{ grid-template-columns:1fr; } .bp-cols{ grid-template-columns:1fr; } }
@@ -1333,7 +1319,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612243800';
+const BUILD_VERSION = '202612243900';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4241,12 +4227,10 @@ renderBoatProfile = function(){
     return '<div class="sb-row"><span class="sb-dot' + (people.length ? ' run' : '') + '"></span><div class="sb-task" style="cursor:default">' + esc(t.name) + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + right + '</div>';
   }).join('');
   const doneRows = done.map(t => {
-    const ms = completedMs_(t), est = Number(t.estimateMin) * 60000;
-    const counts = 'Parts ' + parts.filter(p => p.taskId === t.taskId).length + ' · Photos ' + photos.filter(p => p.taskId === t.taskId).length + ' · Notes ' + notes.filter(n => n.taskId === t.taskId).length;
-    return '<div class="bp-done"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(t.name) + '</b><small>' + (t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + '</small></div>' +
-      '<small>' + (isTimed_(t) ? 'Crew time ' + shortTime_(ms) + (est ? ' of ' + shortTime_(est) + ' estimate' : '') : 'Checked off') + '</small>' +
-      (est ? '<div class="bp-bar"><i style="width:' + Math.min(100, Math.round(ms / est * 100)) + '%"></i></div>' : '') +
-      '<small>' + counts + '</small><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen<span class="rt"> task</span></button></div>';
+    const est = Number(t.estimateMin) * 60000, n = list => list.filter(x => x.taskId === t.taskId).length;
+    const sub = [t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '', isTimed_(t) ? shortTime_(completedMs_(t)) + (est ? ' of ' + shortTime_(est) + ' est' : '') : 'Checked off',
+      ...[['part', n(parts)], ['photo', n(photos)], ['note', n(notes)]].filter(x => x[1]).map(x => x[1] + ' ' + x[0] + (x[1] === 1 ? '' : 's'))].filter(Boolean).join(' · ');
+    return '<div class="sb-row"><div class="sb-task" style="cursor:default">' + esc(t.name) + '<small>' + sub + '</small></div><button class="bp-reopen" onclick="sbReopen(' + jsArg(t.taskId) + ')">Reopen</button></div>';
   }).join('');
   const noteCard = n => '<div class="bp-note" data-note="' + esc(n.noteId) + '"><div class="bp-nbody"><div class="bp-nhead"><span class="sb-av">' + initial_(n.employee) + '</span><b>' + esc(n.employee || '') + '</b><small>' + fmtWhen_(n.loggedAt) + '</small></div>' +
     '<div class="bp-ntext">' + esc(n.text) + '</div>' + '</div>' +
@@ -4261,28 +4245,27 @@ renderBoatProfile = function(){
   const oldPad = document.getElementById('bpPaper'), padTop = oldPad && oldPad.dataset.boat === String(boat.boatId) ? oldPad.scrollTop : 0;
   const oldTa = document.getElementById('sbNoteText'), typing = oldTa && document.activeElement === oldTa ? [oldTa.selectionStart, oldTa.selectionEnd] : null;
   // These scroll on their own too: keep their place through a refresh.
-  const spots = { bpTasks: 'scrollTop', bpPhotoStrip: 'scrollLeft', bpDoneStrip: 'scrollLeft' }, at = {}, same = oldPad && oldPad.dataset.boat === String(boat.boatId);
+  const spots = { bpTasks: 'scrollTop', bpPhotoStrip: 'scrollLeft', bpDoneList: 'scrollTop' }, at = {}, same = oldPad && oldPad.dataset.boat === String(boat.boatId);
   if (same) Object.keys(spots).forEach(id => { const e = document.getElementById(id); if (e) at[id] = e[spots[id]]; });
   const put = (id, html) => { document.getElementById(id).innerHTML = html; };
   bpFrame_();
   put('bpLeft',
       (hero ? '<img class="bp-photo" src="' + esc(hero.url) + '" alt="" onclick="openPhotoView(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
-      '<div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
+      '<div class="bp-card"><div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub" style="font-size:15px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
       '<div style="font-size:15px">' + (cust ? esc(cust.name) : '') + '</div>' +
       '<div class="sb-pills"><span class="sb-pill loc">' + locLabel_(boat) + '</span>' + (boat.currentWorkOrder ? '<span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span>' : '') + '</div>' +
-      '<div class="bp-h">Open tasks · ' + open.length + '</div><div class="bp-tasks" id="bpTasks">' + (taskRows || '<div class="sb-sub">Nothing open.</div>') + '</div>' +
-      '<button class="sb-add" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Task</button>');
+      '</div>');
+  const head = (title, btn) => '<div class="bp-pad-top"><span>' + title + '</span>' + (btn || '') + '</div>';
+  put('bpTasksBox', head('Tasks · ' + open.length, '<button class="bp-addnote" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Add task</button>') +
+    '<div class="bp-list" id="bpTasks">' + (taskRows || '<div class="bp-none">Nothing open.</div>') + '</div>');
   put('bpNotes',
         '<div class="bp-pad"><div class="bp-pad-top"><span>Notes · ' + notes.length + '</span>' + (sbNoteDraft_ === null ? '<button class="bp-addnote" onclick="sbNewNote_()">+ Add note</button>' : '') + '</div>' + composer + '<div class="bp-paper" id="bpPaper" data-boat="' + esc(boat.boatId) + '">' +
           (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
         '</div></div>');
-  put('bpPhotos', '<div class="bp-h">Photos · ' + photos.length + '</div><div class="bp-photos" id="bpPhotoStrip">' +
-        '<div class="add" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add</div>' +
-        photos.slice(-12).reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') + '</div>');
-  put('bpDone', done.length ? '<div class="bp-h">Completed · ' + done.length + '</div><div class="bp-donestrip" id="bpDoneStrip">' + doneRows + '</div>' : '');
-  document.getElementById('bpDone').style.display = done.length ? '' : 'none';
-  document.getElementById('bpPhotos').classList.toggle('wide', !done.length);
+  put('bpPhotos', head('Photos · ' + photos.length, '<button class="bp-addnote" onclick="sbAddPhotos(' + bid + ',' + jsArg(linkId) + ')">+ Add photo</button>') +
+    '<div class="bp-photos" id="bpPhotoStrip">' + (photos.slice().reverse().map(p => '<img src="' + esc(p.url) + '" alt="" loading="lazy" onclick="openPhotoView(' + jsArg(p.photoId) + ')">').join('') || '<div class="bp-none">No photos yet.</div>') + '</div>');
+  put('bpDone', head('Completed · ' + done.length) + '<div class="bp-list" id="bpDoneList">' + (doneRows || '<div class="bp-none">Nothing completed yet.</div>') + '</div>');
   Object.keys(at).forEach(id => { const e = document.getElementById(id); if (e) e[spots[id]] = at[id]; });
   const ta = document.getElementById('sbNoteText');
   if (ta){
@@ -4300,8 +4283,8 @@ function bpFrame_(){
   if (document.getElementById('bpParts')) return;
   document.getElementById('profileContent').innerHTML =
     '<div class="bp-header"><span class="bp-header-title">Boat Profile</span><button class="bp-x" onclick="closeBoatProfile()" aria-label="Close">&times;</button></div>' +
-    '<div class="bp-left" id="bpLeft"></div>' +
-    '<div class="bp-cols"><div class="bp-panel" id="bpNotes"></div><div class="bp-panel"><iframe id="bpParts" title="Parts"></iframe></div><div id="bpPhotos"></div><div class="bp-donewrap" id="bpDone"></div></div>';
+    '<div class="bp-left"><div id="bpLeft"></div><div class="bp-pad" id="bpTasksBox"></div></div>' +
+    '<div class="bp-cols"><div class="bp-panel" id="bpNotes"></div><div class="bp-panel"><iframe id="bpParts" title="Parts"></iframe></div><div class="bp-pad" id="bpPhotos"></div><div class="bp-pad" id="bpDone"></div></div>';
   const f = document.getElementById('bpParts');
   f.addEventListener('load', partsFrameTell_);
   f.src = 'index.html?inshop&v=' + BUILD_VERSION;
@@ -5711,12 +5694,6 @@ if (PARTS_ONLY_){
 boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
-
-(function(){ var d=null;
-  document.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse')return; var s=e.target.closest&&e.target.closest('.bp-donestrip'); if(!s||e.target.closest('.bp-reopen'))return; d={s:s,x:e.clientX,l:s.scrollLeft}; });
-  document.addEventListener('pointermove',function(e){ if(d){ d.s.scrollLeft=d.l-(e.clientX-d.x); } });
-  document.addEventListener('pointerup',function(){ d=null; });
-})();
 </script>
 </body>
 </html>

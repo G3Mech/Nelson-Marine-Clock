@@ -246,6 +246,20 @@
   .scan-btn{ width:56px; height:56px; border-radius:16px; border:2px solid var(--panel); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .result{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--white); text-align:left; width:100%; color:inherit; }
   .result.picked{ border:2px solid var(--brass); padding:16px; flex-direction:column; align-items:stretch; gap:16px; }
+  .scan-cam{ position:relative; aspect-ratio:1; max-height:52vh; width:100%; border-radius:16px; overflow:hidden; background:var(--nav); }
+  .scan-cam video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .scan-cam i{ position:absolute; inset:22% 12%; border:3px solid var(--brass); border-radius:16px; pointer-events:none; }
+  .scan-cam.off{ display:none; }
+  .scan-hint{ margin:0; font-size:16px; line-height:1.4; color:var(--ink); }
+  .scan-part{ display:flex; flex-direction:column; gap:4px; padding:16px; border-radius:16px; background:var(--white); border:1px solid var(--line, #dfe3e8); overflow-wrap:anywhere; }
+  .scan-part b{ font-size:18px; color:var(--ink); }
+  .scan-part span{ font-size:15px; color:var(--muted); }
+  .scan-order{ display:flex; align-items:center; gap:12px; padding:12px 12px 12px 16px; border-radius:16px; border:2px solid var(--panel); background:var(--white); }
+  .scan-order > div{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:15px; color:var(--muted); overflow-wrap:anywhere; }
+  .scan-order b{ font-size:18px; color:var(--ink); }
+  .scan-order .btn{ flex:none; width:auto; padding:0 20px; height:56px; }
+  .sheet .scan-add{ font-size:17px; }
+  .scan-link{ min-height:44px; padding:0; border:0; background:none; color:var(--panel); font:inherit; font-size:15px; font-weight:700; text-decoration:underline; text-align:left; display:flex; align-items:center; }
   .scan-note span:empty{ display:none; }
   .scan-note{ display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; border:2px solid var(--panel); background:var(--white); font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
   .scan-note button{ align-self:flex-start; min-height:36px; padding:0; border:0; background:none; color:var(--panel); font:inherit; font-size:15px; font-weight:700; text-decoration:underline; }
@@ -267,7 +281,7 @@
   .in-shop #sheetOverlay .sheet{ max-width:none; height:100%; max-height:none; border-radius:0; box-shadow:none; padding-left:16px; padding-right:16px; scrollbar-width:thin; }
   .in-shop .sheet-head{ cursor:default; touch-action:auto; }
   .in-shop #sheet .sheet-head.sw{ margin:-12px -16px 0; padding:8px 8px 0; }
-  .in-shop .parts-sw button{ min-height:52px; border-radius:12px 12px 0 0; }
+  .in-shop .parts-sw button{ min-height:44px; border-radius:12px 12px 0 0; }
   .in-shop .pt-top{ margin:-12px -16px 0; padding:12px 16px 8px; }
   .in-shop #sheet{ gap:12px; } .in-shop .pt-wrap{ gap:12px; } .in-shop .pt-main{ gap:16px; }
   .in-shop .pt-top .search-field .box{ height:48px; } .in-shop .pt-top .scan-btn{ width:48px; height:48px; } .in-shop .pt-new, .in-shop .pt-cancel{ height:44px; }
@@ -696,6 +710,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
     <nav class="mn-list">
       <a class="mn-item" href="#" id="menuSlipChart"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="mn-lbl">Slip Chart</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <a class="mn-item" href="#" id="menuYardWalk"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M12.5 8.5L11 14l3 3 1 4.5M11 14l-1.5 4-3 3M12.5 8.5L9 10.5 8 14M12.5 8.5l2.5 3 3.5 1"/></svg></span><span class="mn-lbl">Yard Walk</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="mn-item" href="#" id="menuScan"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8h3v3H8zM13.5 8H16v3M8 13.5V16h3M13.5 13.5H16V16h-2.5z"/></svg></span><span class="mn-lbl">QR Scanner</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <a class="mn-item" href="task-history.html"><span class="mn-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="mn-lbl">Task History</span><svg class="mn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     </nav>
     <div class="mn-sec">Switch Mode</div>
@@ -908,7 +923,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612243800';
+const BUILD_VERSION = '202612243900';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2434,6 +2449,7 @@ function closeSheet_(){
   if (IN_SHOP_){ openParts(); return; } // always open there
   const was = sheetOverlay_.classList.contains('show');
   currentSheet_ = null;
+  scanCamera_();
   sheetOverlay_.classList.remove('show');
   orderShow_(false);
   sheetEl_.innerHTML = '';
@@ -2486,9 +2502,11 @@ function renderSheet_(){
   else if (k === 'parts') html = partsSheetHtml_();
   else if (k === 'location') html = locationSheetHtml_();
   else if (k === 'conn') html = connSheetHtml_();
+  else if (k === 'scan') html = scanSheetHtml_();
   // The job list only takes the height it needs, so it sits by the thumb.
   sheetEl_.classList.toggle('tall', k === 'parts' && !currentSheet_.pickFor && !currentSheet_.jobFor);
   sheetEl_.innerHTML = html;
+  scanCamera_(); // on while the scanner is looking, off for everything else
   const focusEl = sheetEl_.querySelector('[data-autofocus]');
   if (focusEl) setTimeout(() => focusEl.focus(), 60);
 }
@@ -3397,6 +3415,7 @@ function partCatalog_(){
   list.forEach(e => {
     const fits = x => !low(x.supplier) || !low(e.supplier) || low(x.supplier) === low(e.supplier), i = inv[stockKey_(e)];
     const s = (saved[stockKey_(e)] || []).filter(fits).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+    if (i && i.barcode) e.barcode = [e.barcode, i.barcode].filter(Boolean).join(',');
     if (s) e.listPrice = String(s.price); else if (i && i.listPrice && fits(i)) e.listPrice = i.listPrice;
   });
   return list.sort((a,b)=> b.last.localeCompare(a.last));
@@ -3562,6 +3581,7 @@ function setPartJob_(taskId){
 // A refresh that lands before a part change is sent must not undo it on screen.
 function applyQueuedParts_(json){
   loadQueue().forEach(item => {
+    if (item.action === 'setPartOrder' || item.action === 'savePartInfo') return applyStockIn_(json, item);
     if (item.action !== 'updatePart') return;
     const p = (json.parts || []).find(x => x.partId === item.body.partId);
     if (p) ['taskId', 'workOrder', 'quantity'].forEach(k => { if (item.body[k] !== undefined) p[k] = item.body[k]; });
@@ -3653,7 +3673,7 @@ function logPart_(fields){
     const taskId = linkTask ? linkTask.taskId : '';
     const tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
     const body = { boatId, taskId, partName: fields.partName, partNumber: fields.partNumber || '', supplier: fields.supplier || '', quantity: fields.quantity || '1', listPrice: fields.listPrice || '', employee: IN_SHOP_ ? shopWho_(linkTask) : currentUser || '' };
-    const code = fields.barcode || (currentSheet_ && currentSheet_.barcode) || '';
+    const code = String(fields.barcode || (currentSheet_ && currentSheet_.barcode) || '').split(',')[0];
     if (code) body.barcode = code;
     DATA.parts = DATA.parts || [];
     DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
@@ -3815,9 +3835,11 @@ async function readCodes_(file){
 function codeKey_(v){ const t = String(v || '').replace(/\s/g, '').toLowerCase(); return /^\d+$/.test(t) ? t.replace(/^0+/, '') : t; }
 // A UPC/EAN is only a number for the store's shelf, not a part number.
 function isStoreCode_(v){ return /^(\d{8}|\d{12,14})$/.test(v); }
+// A part can have several codes: two suppliers' boxes, say.
+function hasCode_(e, keys){ return String(e.barcode || '').split(',').some(c => c && keys.indexOf(codeKey_(c)) !== -1); }
 function findScanned_(codes){
   const keys = codes.map(codeKey_), cat = partCatalog_();
-  return cat.find(e => e.barcode && keys.indexOf(codeKey_(e.barcode)) !== -1) ||
+  return cat.find(e => hasCode_(e, keys)) ||
     cat.find(e => e.partNumber && keys.indexOf(codeKey_(e.partNumber)) !== -1);
 }
 // An unknown store barcode: ask the online list what it is, and fill in only
@@ -3885,25 +3907,238 @@ function applyScan_(codes){
   }
   if (store) lookupScan_(store);
 }
+// As printed: a US UPC often reads as 13 digits with a 0 in front, and shipping
+// labels and some QR codes wrap the store number (GTIN) in a longer code.
+function plainCode_(v){
+  v = String(v).trim();
+  const g = v.match(/^\(01\)(\d{14})/) || v.match(/^01(\d{14})(?=$|\D|1[0-7]|21)/) || v.match(/^https?:\/\/[^?#]*\/01\/(\d{8,14})(?:[\/?#]|$)/i);
+  if (g) v = g[1];
+  while (/^0\d{12,13}$/.test(v)) v = v.slice(1);
+  return v;
+}
 function startScan_(){ document.getElementById('scanInput').click(); }
 document.getElementById('scanInput').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
-  if (!file || !currentSheet_ || currentSheet_.kind !== 'parts') return;
+  if (!file || !currentSheet_ || ['parts', 'scan'].indexOf(currentSheet_.kind) === -1) return;
   const sheet = currentSheet_;
   try{
     toast_('<span>Reading the barcode…</span>');
-    // A US UPC often reads as 13 digits with a 0 in front; show it as printed.
-    const codes = (await readCodes_(file)).map(v => /^0\d{12}$/.test(v) ? v.slice(1) : v);
+    const codes = (await readCodes_(file)).map(plainCode_);
     document.getElementById('toast').classList.remove('show');
     if (currentSheet_ !== sheet) return;
     if (!codes.length){ say_('No barcode found. Try again a little closer, with the label flat and in good light.'); return; }
-    applyScan_(codes);
+    if (sheet.kind === 'scan') scanFound_(codes); else applyScan_(codes);
   } catch(err){
     say_('Could not read that barcode: ' + (err && err.message ? err.message : err));
   }
 });
 
+
+// ======================= QR scanner (menu) =======================
+// Point the camera at a box: is it a part we're waiting for, one we know, a new
+// one, or nothing useful? A part can go into the catalog or straight to inventory.
+let scanStream_ = null, scanRun_ = 0;
+function openScanner_(){ showSheet_('scan', { view: 'cam', codes: [], note: '' }); }
+function scanAgain_(){ showSheet_('scan', { view: 'cam', codes: [], note: '' }); }
+const SCAN_FORMATS_ = ['QRCode', 'MicroQRCode', 'DataMatrix', 'EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39', 'Code93'];
+// Follows the sheet: starts when the scanner is looking, stops for anything else.
+async function scanCamera_(){
+  const sheet = currentSheet_, on = sheet && sheet.kind === 'scan' && sheet.view === 'cam' && !document.hidden;
+  const run = ++scanRun_;
+  if (!on){ if (scanStream_){ scanStream_.getTracks().forEach(t => t.stop()); scanStream_ = null; } return; }
+  const live = () => run === scanRun_, say = t => { const el = document.getElementById('scanHint'); if (el && live()) el.textContent = t; };
+  try{
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
+    if (!scanStream_ || !scanStream_.active){
+      const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (!live()){ st.getTracks().forEach(t => t.stop()); return; }
+      scanStream_ = st;
+    }
+    const v = document.getElementById('scanVideo');
+    v.srcObject = scanStream_; await v.play();
+  } catch(e){
+    if (!live()) return;
+    say('The camera isn\'t available here. Take a photo of the code instead.');
+    const box = document.getElementById('scanBox'); if (box) box.classList.add('off');
+    return;
+  }
+  try{ await loadZxing_(); } catch(e){ say('The scanner didn\'t load. Check the connection and try again.'); return; }
+  say('Point at the QR code or barcode.');
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), seen = {};
+  let after = 0;
+  while (live()){
+    const v = document.getElementById('scanVideo');
+    if (!v) return;
+    if (v.videoWidth){
+      const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      g.drawImage(v, 0, 0, c.width, c.height);
+      const found = await ZXingWASM.readBarcodes(g.getImageData(0, 0, c.width, c.height), { tryHarder: true, formats: SCAN_FORMATS_ }).catch(() => []);
+      if (!live()) return;
+      new Set(found.map(r => r.text).filter(Boolean)).forEach(t => { seen[t] = (seen[t] || 0) + 1; });
+      // Read the same twice before trusting it, and look a moment longer for a second code on the box.
+      const sure = Object.keys(seen).filter(t => seen[t] > 1);
+      if (sure.length && ++after >= 3){ try{ if (navigator.vibrate) navigator.vibrate(40); } catch(e){} scanFound_(sure.map(plainCode_)); return; }
+    }
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+document.addEventListener('visibilitychange', () => { if (currentSheet_ && currentSheet_.kind === 'scan' && currentSheet_.view === 'cam') scanCamera_(); });
+
+// Every part Inlet has heard of: used, on the shelf, on order, or only in the catalog.
+function scanCatalog_(){
+  const list = partCatalog_(), have = {};
+  list.forEach(e => { have[stockKey_(e)] = true; });
+  ((DATA && DATA.partsInventory) || []).concat((DATA && DATA.partOrders) || []).forEach(i => {
+    const k = stockKey_(i); if (!i.partName || have[k]) return;
+    have[k] = true;
+    list.push({ partName: i.partName, partNumber: String(i.partNumber || ''), supplier: i.supplier || '', barcode: String(i.barcode || '') });
+  });
+  return list;
+}
+function scanMatch_(codes){
+  const cat = scanCatalog_(), whole = codes.map(codeKey_);
+  // A QR code can carry the part number inside a web address or a longer text.
+  const inside = [];
+  codes.forEach(c => { let t = c; try{ t = decodeURIComponent(c); } catch(e){} t.split(/[\s,;|\/?&=#]+/).forEach(w => { if (w.length > 4) inside.push(codeKey_(w)); }); });
+  const by = keys => cat.find(e => e.partNumber && keys.indexOf(codeKey_(e.partNumber)) !== -1);
+  return cat.find(e => hasCode_(e, whole)) || by(whole) || by(inside);
+}
+// A printed code that could be a part number, and not a tracking or warehouse sticker.
+function looksLikePartNumber_(c){
+  return !isStoreCode_(c) && /^[A-Za-z0-9][A-Za-z0-9 .\-\/]{2,29}$/.test(c) && /\d/.test(c) && !/^\d{15,}$/.test(c) && !/^1Z[0-9A-Z]{16}$/i.test(c) && !/^X00[0-9A-Z]{7}$/.test(c) && !/^TB[ACM]\d{9,}$/.test(c);
+}
+async function scanFound_(codes){
+  const s = currentSheet_; if (!s || s.kind !== 'scan') return;
+  const store = codes.find(isStoreCode_) || '', number = codes.find(looksLikePartNumber_) || '', link = codes.find(c => /^https?:\/\/[^\s"'<>]+$/i.test(c)) || '';
+  s.codes = codes; s.barcode = store || number; s.link = link; s.note = '';
+  let hit = scanMatch_(codes), r = null;
+  if (!hit && store){
+    s.view = 'busy'; renderSheet_();
+    r = await postToSheet('lookupBarcode', { code: store }).catch(() => ({ failed: true }));
+    if (currentSheet_ !== s || s.view !== 'busy') return;
+    if (r && r.found && r.partNumber) hit = scanMatch_([String(r.partNumber)]);
+  }
+  if (hit){ scanShowPart_(hit); return; }
+  if (!store && !number){ s.view = 'none'; renderSheet_(); return; }
+  const got = r && r.found ? r : null;
+  s.note = got ? 'Filled in from an online barcode list. Check it against the box.'
+    : store ? (r && r.limited ? 'The online barcode list is at its daily limit, so this one needs typing in.' : r && r.failed ? 'Couldn\'t reach the online barcode list, so this one needs typing in.' : 'The online barcode list doesn\'t have this one, so it needs typing in.')
+    : 'This is the number on the label. Check that it\'s the part number.';
+  scanNew_(got ? got.name : '', (got && got.partNumber) || number);
+}
+function scanNew_(name, number){
+  const s = currentSheet_;
+  s.view = 'new'; s.part = null; s.n = 1;
+  s.draft = { partName: name || '', partNumber: String(number || ''), supplier: '', otherSupplier: '', listPrice: '' };
+  renderSheet_(); sheetEl_.scrollTop = 0;
+}
+// Waiting for this part? Then it's most likely the delivery. Otherwise it's stock.
+function scanOrders_(part){ const k = stockKey_(part); return ((DATA && DATA.partOrders) || []).filter(o => (o.status === 'ordered' || o.status === 'toorder') && stockKey_(o) === k).sort((a, b) => (b.status === 'ordered') - (a.status === 'ordered')); }
+function scanShowPart_(part){
+  const s = currentSheet_;
+  s.part = part; s.n = 1; s.view = scanOrders_(part).length ? 'order' : 'known';
+  renderSheet_(); sheetEl_.scrollTop = 0;
+}
+function scanStock_(part){ const k = stockKey_(part), i = ((DATA && DATA.partsInventory) || []).find(x => x.partKey === k); return { n: Number(i && i.inStock) || 0, unit: (i && i.unit) || '' }; }
+function scanFor_(o){
+  const b = o.boatId ? boatById(o.boatId) : null, t = o.taskId ? findTaskById(o.taskId) : null;
+  return b ? 'For ' + esc(b.boatName || b.model || 'a boat') + (t ? ' · ' + esc(t.name) : '') : 'For stock';
+}
+function scanStepHtml_(unit){
+  return '<div class="field"><span class="label">How many came in?</span><div class="stepper"><button class="step" aria-label="Less" onclick="scanBump_(-1)">'+ic_(I_.minus, 18, 2.5)+'</button><span class="step-val"><span id="scanN">'+currentSheet_.n+'</span>'+(unit ? ' <small>'+esc(unit)+'</small>' : '')+'</span><button class="step" aria-label="More" onclick="scanBump_(1)">'+ic_(I_.plus, 18, 2.5)+'</button></div></div>';
+}
+function scanBump_(d){ const s = currentSheet_; s.n = Math.max(1, s.n + d); document.getElementById('scanN').textContent = s.n; }
+function scanSheetHtml_(){
+  const s = currentSheet_, p = s.part, back = { back: 'scanAgain_()' };
+  const about = () => '<div class="scan-part"><b>'+esc(p.partName)+'</b>'+(partSub_(p) ? '<span>'+partSub_(p)+'</span>' : '')+'<span>'+(st => st.n > 0 ? esc(qtyStr_(st.n, st.unit)) + ' in stock' : 'None in stock')(scanStock_(p))+'</span></div>';
+  if (s.view === 'cam') return sheetHead_('Scan a part') +
+    '<div class="scan-cam" id="scanBox"><video id="scanVideo" playsinline muted autoplay></video><i></i></div><p class="scan-hint" id="scanHint" role="status">Starting the camera…</p>' +
+    '<div class="btn-grid"><button class="btn secondary" onclick="startScan_()">Take a photo</button><button class="btn secondary" onclick="scanNew_()">Type it in</button></div>';
+  if (s.view === 'busy') return sheetHead_('Scan a part', back) + '<p class="scan-hint" role="status">Looking it up…</p>';
+  if (s.view === 'order') return sheetHead_('You ordered this', back) + about() +
+    scanOrders_(p).map(o => '<div class="scan-order"><div><b>'+esc(qtyStr_(Number(o.quantity) || 1, o.unit || ''))+'</b><span>'+scanFor_(o)+'</span>'+(o.status === 'toorder' ? '<span>On the order list, not marked Ordered yet</span>' : '')+'</div><button class="btn primary" onclick="scanReceiveOrder_('+jsArg(o.orderId)+')">Received</button></div>').join('') +
+    '<button class="scan-link" onclick="currentSheet_.view=\'known\';renderSheet_()">Not from this order? Add it to stock</button>';
+  if (s.view === 'known') return sheetHead_('In the catalog', back) + about() + scanStepHtml_(scanStock_(p).unit) +
+    '<button class="btn primary" onclick="scanReceive_(true)">Received</button>';
+  if (s.view === 'new') return scanNewHtml_(back);
+  if (s.view === 'done') return sheetHead_('Received') + '<div class="scan-part"><b>'+esc(s.part.partName)+'</b><span>'+s.result+'</span></div>' +
+    '<div class="btn-grid"><button class="btn secondary" onclick="closeSheet_()">Finish</button><button class="btn primary" onclick="scanAgain_()">Scan another</button></div>';
+  // Nothing in the code says what part it is.
+  const code = s.codes[0] || '';
+  return sheetHead_('Not a part code', back) + '<p class="scan-hint">'+(s.link ? 'This one is only a web link. It doesn\'t say which part it is.' : 'It reads fine, but it isn\'t a part number. It may be a shipping or warehouse label.')+'</p><div class="scan-part"><span>'+esc(code.length > 160 ? code.slice(0, 160) + '…' : code)+'</span></div>' +
+    (s.link ? '<a class="scan-link" href="'+esc(s.link)+'" target="_blank" rel="noopener noreferrer">Open the link</a>' : '') +
+    '<div class="btn-grid"><button class="btn secondary" onclick="scanNew_()">Type it in</button><button class="btn primary" onclick="scanAgain_()">Scan another</button></div>';
+}
+function scanNewHtml_(back){
+  const s = currentSheet_, d = s.draft, other = d.supplier === '__other', field = (label, key, more) => '<label class="field"><span class="label">'+label+'</span><input class="input" autocomplete="off" value="'+esc(d[key])+'" '+(more || '')+' oninput="currentSheet_.draft.'+key+'=this.value"></label>';
+  return sheetHead_('New part', back) + (s.note || s.link ? '<div class="scan-note"><span>'+esc(s.note)+'</span><span>'+(s.link ? 'The web link on the label is saved with it.' : '')+'</span></div>' : '') +
+    field('Part', 'partName', 'id="scanName" placeholder="e.g. Oil filter"') + field('Part number', 'partNumber', 'placeholder="Optional"') +
+    '<div class="field"><span class="label">Supplier</span><div class="chip-row">' + knownSuppliers_().concat('__other').map(x => '<button class="chip'+(d.supplier === x ? ' on' : '')+'" onclick="currentSheet_.draft.supplier='+jsArg(x)+';renderSheet_()">'+(x === '__other' ? 'Other' : esc(x))+'</button>').join('') + '</div>' +
+      (other ? '<input class="input" aria-label="Supplier name" placeholder="Supplier name" value="'+esc(d.otherSupplier)+'" oninput="currentSheet_.draft.otherSupplier=this.value">' : '') + '</div>' +
+    (DATA && DATA.canScanIn ? field('Price each (optional)', 'listPrice', 'inputmode="decimal" placeholder="$"') : '') +
+    scanStepHtml_('') +
+    '<div class="btn-grid"><button class="btn secondary scan-add" onclick="scanReceive_(false)">Add to catalog</button><button class="btn primary" onclick="scanReceive_(true)">Received</button></div>';
+}
+function scanDone_(part, result){ const s = currentSheet_; if (!s || s.kind !== 'scan') return; s.part = part; s.result = result; s.view = 'done'; renderSheet_(); }
+// Puts a change on this phone's copy, and on a refresh that lands before it's sent.
+function applyStockIn_(json, item){
+  const b = item.body, inv = json.partsInventory = json.partsInventory || [], did = json.stockIn_ = json.stockIn_ || {};
+  if (did[b.scanId]) return; // the saved copy of the data already has it
+  if (b.scanId) did[b.scanId] = 1;
+  const add = (p, n, unit) => {
+    const k = stockKey_(p); let i = inv.find(x => x.partKey === k);
+    if (!i) inv.push(i = { partKey: k, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', unit: unit || '', inStock: 0, link: '', listPrice: '' });
+    i.inStock = (Number(i.inStock) || 0) + n;
+    return i;
+  };
+  if (item.action === 'setPartOrder'){
+    const o = (json.partOrders || []).find(x => x.orderId === b.orderId);
+    if (!o || b.status !== 'received' || o.status === 'held' || o.status === 'stock') return;
+    o.status = o.taskId && (json.tasks || []).some(t => t.taskId === o.taskId) ? 'held' : 'stock'; o.receivedAt = item.tapAt || new Date().toISOString();
+    add(o, Number(o.quantity) || 1, o.unit);
+  } else if (b.addStock !== undefined){
+    const i = add(b, Number(b.addStock) || 0);
+    if (b.barcode) i.barcode = [i.barcode, b.barcode].filter(Boolean).join(',');
+  }
+}
+function scanSend_(action, body){ body.employee = currentUser || ''; body.scanId = 'sc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); applyStockIn_(DATA, { action, body }); enqueue(action, body); }
+function scanReceiveOrder_(orderId){
+  requireUser(() => {
+    const s = currentSheet_, o = ((DATA && DATA.partOrders) || []).find(x => x.orderId === orderId);
+    if (!o || (o.status !== 'ordered' && o.status !== 'toorder')){ say_('That order was already marked received.'); renderSheet_(); return; }
+    scanSend_('setPartOrder', { orderId, status: 'received' });
+    // Next time the box alone is enough.
+    if (s.barcode && DATA.canScanIn) scanSend_('savePartInfo', { partName: o.partName, partNumber: o.partNumber || '', supplier: o.supplier || '', addStock: 0, barcode: s.barcode });
+    scanDone_(o, esc(qtyStr_(Number(o.quantity) || 1, o.unit || '')) + ' in inventory. ' + (o.status === 'held' ? 'Held for ' + scanFor_(o).replace(/^For /, '') : 'In stock') + '.');
+  });
+}
+function scanReceive_(here){
+  const s = currentSheet_, d = s.draft, fresh = s.view === 'new';
+  const p = fresh ? { partName: d.partName.trim(), partNumber: d.partNumber.trim(), supplier: d.supplier === '__other' ? d.otherSupplier.trim() : d.supplier } : s.part;
+  if (!p.partName){ const el = document.getElementById('scanName'); if (el) el.focus(); toast_('<span>Enter a part name.</span>'); return; }
+  const price = fresh ? String(d.listPrice).replace(/[$,\s]/g, '') : '';
+  if (price && !(Number(price) > 0)){ toast_('<span>Enter the price as a number, like 12.50.</span>'); return; }
+  // Typed in a number we already have: show that part instead of making a second one.
+  const had = fresh && scanCatalog_().find(e => stockKey_(e) === stockKey_(p));
+  if (had){ scanShowPart_(had); toast_('<span>That one is already in the catalog.</span>'); return; }
+  requireUser(() => {
+    const st = scanStock_(p), n = here ? s.n : 0;
+    // inStock is for a Code.gs from before addStock, which only knows how to set the count.
+    const body = { partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', inStock: Math.round((st.n + n) * 100) / 100, addStock: n };
+    if (s.barcode) body.barcode = s.barcode;
+    if (price) body.listPrice = price;
+    if (fresh && s.link) body.link = s.link;
+    scanSend_('savePartInfo', body);
+    if (here) scanDone_(p, esc(qtyStr_(scanStock_(p).n, st.unit)) + ' in stock now.');
+    else { toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(p.partName) + ' is in the catalog</span>'); scanAgain_(); }
+  });
+}
+(function(){
+  const go = () => { if (location.hash !== '#scan') return; let n = 0; (function w(){ if (typeof DATA !== 'undefined' && DATA && DATA.boats){ try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} openScanner_(); } else if (n++ < 80) setTimeout(w, 300); })(); };
+  go(); window.addEventListener('hashchange', go);
+})();
 
 // The classic page tags a queued add with its temp id only AFTER
 // enqueue() has already started sending it, so when online the response
@@ -4508,6 +4743,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ty
 function scToggleList_(k){ scList_ = scList_ === k ? '' : k; renderSlipChart_(false); }
 document.getElementById('menuSlipChart').addEventListener('click', e => { e.preventDefault(); goHome_(); openSlipChart_(); });
 document.getElementById('menuYardWalk').addEventListener('click', e => { e.preventDefault(); goHome_(); openYardWalk_(); });
+document.getElementById('menuScan').addEventListener('click', e => { e.preventDefault(); goHome_(); openScanner_(); });
 
 // Demo only: a busy yard so the chart has something to show.
 setTimeout(function demoYard_(){
