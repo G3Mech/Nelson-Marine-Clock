@@ -1237,7 +1237,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230730';
+const BUILD_VERSION = '202612230800';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4715,11 +4715,11 @@ function odRender(){
   const name = o => '<div><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div>';
   const row = o => {
     const id = jsArg(o.orderId), link = odLinkOf_(o), d = OD.draft[o.orderId] || {}, editing = OD.link[o.orderId] !== undefined;
-    return '<div class="od-row' + (OD.opened[o.orderId] ? ' opened' : '') + '">' + name(o) + who(o) +
+    return '<div class="od-row' + (OD.opened[o.orderId] ? ' opened' : '') + '" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) +
       '<label><input class="od-in" type="number" min="1" step="any" aria-label="Quantity" value="' + esc(d.qty !== undefined ? d.qty : o.quantity || 1) + '" oninput="odSetDraft(' + id + ',\'qty\',this.value)">' + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '') + '</label>' +
       '<input class="od-in" inputmode="decimal" aria-label="Price each" placeholder="Price each" value="' + esc(odPriceOf_(o)) + '" oninput="odSetDraft(' + id + ',\'price\',this.value)">' +
       '<div class="od-btns">' + (link ? '<button class="od-b go" onclick="odOpen(' + id + ')">' + (OD.opened[o.orderId] ? 'Opened &#10003;' : 'Open page') + '</button>' : '<button class="od-b line" onclick="odSearch(' + id + ')">Search for it</button>') +
-      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ',this)">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
+      '<button class="od-b' + (link ? '' : ' line') + '" onclick="odLink(' + id + ')">' + (link ? 'Change link' : 'Add link') + '</button><button class="od-b od-ordered" onclick="odOrdered(' + id + ')">Ordered</button><button class="od-b x" aria-label="Remove ' + esc(o.partName) + '" onclick="ptCancel_(' + id + ')">&times;</button></div>' +
       (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
@@ -4813,11 +4813,26 @@ function odSaveLink(id){
   ptPend_('part:' + ptKey_(o), { partName: o.partName, link: url });
   ptPutOrder_(id, { link: url }, { link: url });
 }
-function odOrdered(id, btn){
+// Ordered with no price: ask while the supplier's page is still open. It can be skipped.
+function odAskPrice_(id, o){
+  const k = jsArg(id);
+  ptOv_('<div class="sbp" style="max-width:440px"><div class="sbp-head"><div><div class="sbp-title">What did it cost?</div><div class="sbp-sub">' + [esc(o.partName), esc(o.supplier)].filter(Boolean).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+    '<label for="odAsk" style="margin-top:0">Price each</label><input id="odAsk" inputmode="decimal" autocomplete="off" placeholder="0.00" onkeydown="if(event.key===\'Enter\')odAskSave_(' + k + ')">' +
+    '<div class="sbp-actions"><button class="sbp-cancel od-ordered" onclick="ptCloseOv();odOrdered(' + k + ',true)">No price yet</button><button class="sbp-save od-ordered" onclick="odAskSave_(' + k + ')">Ordered</button></div></div></div>');
+  document.getElementById('odAsk').focus();
+}
+function odAskSave_(id){
+  const i = document.getElementById('odAsk'), v = i.value.replace(/[$,\s]/g, '');
+  if (!v){ i.focus(); return; }
+  if (!(Number(v) > 0)){ alert('Enter the price as a number, like 12.50.'); i.focus(); return; }
+  odSetDraft(id, 'price', v); ptCloseOv(); odOrdered(id);
+}
+function odOrdered(id, skipPrice){
   const o = odFind_(id); if (!o) return;
   const price = odPriceOf_(o).replace(/[$,\s]/g, ''), d = OD.draft[id] || {}, qty = d.qty !== undefined ? Number(d.qty) : Number(o.quantity) || 1;
   if (price && !(Number(price) > 0)){ alert('Enter the price as a number, like 12.50.'); return; }
   if (!(qty > 0)){ alert('Enter how many you ordered.'); return; }
+  if (!price && !skipPrice){ odAskPrice_(id, o); return; }
   if (document.activeElement) document.activeElement.blur();
   delete OD.draft[id]; delete OD.link[id]; delete OD.opened[id];
   odCloseTab_(id);
@@ -4826,7 +4841,7 @@ function odOrdered(id, btn){
   playOrderedSound();
   // The order is saved right away. Only the redraw waits for the row to show its
   // check and fold away; then the Ordered tab lights up.
-  const row = btn && btn.closest('.od-row');
+  const row = Array.from(document.querySelectorAll('#odBody .od-row')).find(x => x.dataset.id === id);
   if (row && row.animate){
     OD.playing = (OD.playing || 0) + 1;
     const ok = document.createElement('div'); ok.className = 'od-placed';
