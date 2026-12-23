@@ -602,7 +602,9 @@
   .cb-both{ margin-top:10px; padding:10px 14px; border-radius:12px; background:#e3f2ea; color:#1c5233; } .cb-warn, .cb-after{ margin-top:12px; } .cb-after{ font-size:15px; line-height:1.5; } #cbGo:disabled{ opacity:.45; cursor:default; }
   .od-hist{ display:block; width:100%; padding:0; border:none; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .od-hist svg{ width:18px; height:18px; margin-left:6px; vertical-align:-3px; color:var(--blue); }
   .pt-more{ display:flex; flex-wrap:wrap; gap:8px; }
+  @media (max-width:700px){ .pt-more:has(> :nth-child(4)){ display:grid; grid-template-columns:1fr 1fr; margin-top:12px; } .pt-more:has(> :nth-child(4)) .pt-editbtn{ margin-top:0; } }
   .ph-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; } .ph-top .od-b{ flex:none; height:44px !important; } .ph-big{ font-size:26px; font-weight:800; } .ph-note{ min-height:22px; color:var(--muted); font-size:15px; }
+  .sh-list{ height:min(420px,50vh); overflow-y:auto; margin-top:12px; background:#fff; } .sh-row{ display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:1px solid var(--line); font-size:16px; } .sh-row .grow{ flex:1; min-width:0; overflow-wrap:anywhere; } .sh-row small{ display:block; margin-top:2px; color:var(--muted); font-size:14px; } .sh-n{ flex:none; text-align:right; font-variant-numeric:tabular-nums; } .sh-n b{ font-size:18px; } .sh-n b.up{ color:#1e7a46; }
   .ph-plot{ position:relative; height:220px; margin:12px 0 4px; } .ph-plot svg{ display:block; width:100%; height:220px; touch-action:pan-y; } .ph-plot text{ font-size:13px; fill:var(--muted); }
   .ph-empty{ display:flex; align-items:center; justify-content:center; height:100%; border-radius:12px; background:var(--bg); color:var(--muted); font-size:15px; text-align:center; padding:0 24px; box-sizing:border-box; }
   .ph-tip{ position:absolute; top:0; z-index:1; padding:8px 12px; border-radius:10px; background:var(--nav); color:#fff; font-size:14px; line-height:1.5; white-space:nowrap; pointer-events:none; } .ph-tip small{ color:var(--label); }
@@ -955,13 +957,13 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612251800"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612251800">
-<script src="nm-photos.js?v=202612251800"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612251800">
-<script src="nm-squall.js?v=202612251800" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612251800">
-<script src="tide-wind.js?v=202612251800" defer></script>
+<script src="nm-clockcheck.js?v=202612251900"></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612251900">
+<script src="nm-photos.js?v=202612251900"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612251900">
+<script src="nm-squall.js?v=202612251900" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612251900">
+<script src="tide-wind.js?v=202612251900" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1351,7 +1353,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612251800';
+const BUILD_VERSION = '202612251900';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2142,7 +2144,7 @@ async function deletePart(partId){
   DATA.parts = (DATA.parts || []).filter(p => p.partId !== partId);
   renderPartsOverlayList();
   if (String(partId).indexOf('temp_') === 0) return;
-  await postToSheet('deletePart', { partId });
+  await postToSheet('deletePart', { partId, employee: currentEmployee || '' });
 }
 // Only ever shown for a task added from a phone in the first place (see
 // taskRowHtml) -- the server enforces the same rule independently
@@ -2968,7 +2970,7 @@ document.getElementById('partsTabSaveBtn').addEventListener('click', async () =>
   const taskId = document.getElementById('partsTabTaskSelect').value;
   try{
     const res = editingPartId
-      ? await postToSheet('updatePart', { partId: editingPartId, partName, partNumber, supplier, quantity, listPrice, taskId })
+      ? await postToSheet('updatePart', { partId: editingPartId, partName, partNumber, supplier, quantity, listPrice, taskId, employee: currentEmployee || '' })
       : await postToSheet('addPart', { boatId: partsTabBoatId, taskId, partName, partNumber, supplier, quantity, listPrice, employee: currentEmployee || '' });
     if (res && res.error){ alert(res.error); return; }
     document.getElementById('partsTabEditOverlay').style.display = 'none';
@@ -2984,7 +2986,7 @@ document.getElementById('partsTabDeleteBtn').addEventListener('click', async () 
   if (!editingPartId) return;
   if (!confirm('Delete this part entry? This cannot be undone.')) return;
   try{
-    const res = await postToSheet('deletePart', { partId: editingPartId });
+    const res = await postToSheet('deletePart', { partId: editingPartId, employee: currentEmployee || '' });
     if (res && res.error){ alert(res.error); return; }
     document.getElementById('partsTabEditOverlay').style.display = 'none';
     document.getElementById('partsTabBoatSearch').disabled = false;
@@ -4673,7 +4675,7 @@ async function sbpRemove(partId){
   if (!confirm('Remove this part?')) return;
   DATA.parts = (DATA.parts || []).filter(p => p.partId !== partId);
   sbpRenderAdded();
-  try{ await postToSheet('deletePart', { partId }); } catch(e){ enqueue('deletePart', { partId }); }
+  try{ await postToSheet('deletePart', { partId, employee: currentEmployee || '' }); } catch(e){ enqueue('deletePart', { partId, employee: currentEmployee || '' }); }
 }
 
 // ---- button sounds: every button has a voice (timer actions keep their own) ----
@@ -4906,6 +4908,33 @@ function phDraw_(){
     (PH.note ? '<div class="pt-note" style="margin-top:12px">' + PH.note + '</div>' : '') +
     (PH.wait || !all.length ? '' : '<div class="bp-h">Every price</div><table class="ph-list"><thead><tr><th>Date</th><th>Supplier</th><th class="n">Price each</th></tr></thead><tbody>' + all.map(x => '<tr><td>' + (ptDay_(x.at) || 'No date') + (x.who ? '<small>' + esc(x.who) + '</small>' : '') + '</td><td>' + esc(x.g.name) + '</td><td class="n">' + ptMoney_(x.price) + (x.was && x.was !== x.price ? '<small>' + ptPriceMove_(x.was, x.price).split(', ')[1] + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>');
   if (!PH.wait && days.size > 1) phPlot_(list);
+}
+// ---- stock history: every change to a part's shelf count, newest first ----
+const SH_ = { key: '' };
+async function shOpen(key){
+  const c = ptCatalog_().find(x => x.key === key); if (!c) return;
+  const id = SH_.key = key + '|' + Date.now();
+  ptOv_('<div class="sbp" style="max-width:560px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Stock history</div>' + ptFor_(c.name, [c.number]) + '</div><button class="bp-x" id="shX" onclick="ptCloseOv()" aria-label="Close">&times;</button></div>' +
+    '<div class="sbp-body"><div class="ph-big">' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + ' in stock</div><div class="sh-list" id="shBody"><div class="ph-empty">Getting the history…</div></div></div></div>');
+  document.getElementById('shX').focus();
+  let got = null;
+  try{ got = await postToSheet('stockHistory', { partKey: key }); } catch(e){}
+  const body = document.getElementById('shBody');
+  if (SH_.key !== id || !body) return;
+  if (!got || !got.changes){ body.innerHTML = '<div class="ph-empty">No signal. Close this and try again.</div>'; return; }
+  const list = got.changes;
+  body.innerHTML = !list.length ? '<div class="ph-empty">No changes saved yet. From now on, every change to this count shows here.</div>' :
+    (Number(list[0].after) !== c.stock && ptPending_['part:' + key] ? '<div class="pt-note" style="margin-bottom:8px">The newest change is still saving.</div>' : '') + list.map(shRow_).join('') +
+    (got.total > list.length ? '<div class="ph-note" style="margin-top:12px">Showing the newest ' + list.length + ' of ' + got.total + '. The rest are in the Sheet.</div>' : '');
+}
+function shRow_(x){
+  const by = Math.round((Number(x.after) - Number(x.before)) * 100) / 100, d = new Date(x.at), b = boatById(x.boatId), boat = b ? b.boatName || b.model : '';
+  const job = findTaskById(x.taskId) || (DATA.completedTasks || []).find(t => t.taskId === x.taskId), on = boat ? ' ' + boat : ' a boat';
+  const what = { received: 'Received' + (x.supplier ? ' from ' + x.supplier : ''), unreceived: 'Received was undone', scanned: 'Scanned in', counted: 'Counted by hand', used: 'Used on' + on, putback: 'Taken back off' + on, edited: 'Quantity corrected on' + on,
+    combined: 'Combined with ' + (x.note || 'a duplicate'), uncombined: 'Combine was undone' }[x.why] || 'Changed';
+  const time = isNaN(d) ? '' : ptDay_(x.at) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return '<div class="sh-row"><div class="grow"><b>' + esc(what) + '</b>' + (x.why === 'received' && boat ? '<small>For ' + esc(boat) + (job ? ' · ' + esc(job.name) : '') + '</small>' : job ? '<small>' + esc(job.name) + '</small>' : '') + '<small>' + [time, x.employee].filter(Boolean).map(esc).join(' · ') + '</small></div>' +
+    '<div class="sh-n"><b class="' + (by > 0 ? 'up' : '') + '">' + (by > 0 ? '+' : '&minus;') + Math.abs(by) + '</b><small>' + esc(x.after) + (x.unit ? ' ' + esc(x.unit) : '') + ' in stock</small></div></div>';
 }
 // A price from any supplier, without ordering anything.
 function ptSuppliers_(){
@@ -5167,7 +5196,7 @@ function ptRenderCat(){
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         ptMergesOf_(c.key).map(m => '<div class="pt-merged"><span>' + esc([m.fromName, m.fromNumber].filter(Boolean).join(' · ')) + ' was combined into this on ' + ptDay_(m.at) + '</span><button class="od-b line" onclick="ptUndoCombine_(' + jsArg(m.mergeId) + ',this)">Undo</button></div>').join('') +
-        '<div class="pt-more">' + (!find && ptShared_() ? '<button class="pt-editbtn" onclick="ptOrderMore_(' + k + ')">Order more</button>' : '') + (c.price || DATA.canAddPrice ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit part</button></div>' +
+        '<div class="pt-more">' + (!find && ptShared_() ? '<button class="pt-editbtn" onclick="ptOrderMore_(' + k + ')">Order more</button>' : '') + (c.price || DATA.canAddPrice ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + (!find && DATA.canStockHistory ? '<button class="pt-editbtn" onclick="shOpen(' + k + ')">Stock history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit part</button></div>' +
         (DATA.partMerges ? '<button class="pt-dup" onclick="ptCombine(' + k + ')">Entered twice? Combine duplicates</button>' : '') + '</div>' : '') + '</div>';
   }, list.filter(c => picked.indexOf(c) === -1)) || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
@@ -5490,7 +5519,7 @@ function ptSetCount_(c, to, later){
   PT.keep[c.key] = true;
   ptPend_('part:' + c.key, { partName: c.name, inStock: n }); if (!later) ptRenderCat();
   clearTimeout(ptCountT_[c.key]);
-  ptCountT_[c.key] = setTimeout(() => enqueue('savePartInfo', { partName: c.name, partNumber: c.number, supplier: c.supplier, inStock: n }), 900);
+  ptCountT_[c.key] = setTimeout(() => enqueue('savePartInfo', { partName: c.name, partNumber: c.number, supplier: c.supplier, inStock: n, employee: currentEmployee || '' }), 900);
   clearTimeout(ptSetCount_.h); ptSetCount_.h = setTimeout(refreshData, 6500);
 }
 function ptOrderMore_(key){ ptTab('order'); if (!PT.sel[key]) ptToggle(key); }
@@ -5786,7 +5815,7 @@ async function ptEditSave(){
   }
   // Fixing a supplier's name fixes it on the saved prices too.
   clearTimeout(ptCountT_[oldKey]);
-  if (ptShared_()) enqueue('savePartInfo', Object.assign({ oldKey, partName, partNumber, supplier, oldSupplier: c.supplier }, count === null ? {} : { inStock: count }));
+  if (ptShared_()) enqueue('savePartInfo', Object.assign({ oldKey, partName, partNumber, supplier, oldSupplier: c.supplier, employee: currentEmployee || '' }, count === null ? {} : { inStock: count }));
   // Ticked parts, and new ones not ordered yet, stay picked under the corrected details.
   const was = PT.sel[oldKey];
   if (was){ delete PT.sel[oldKey]; Object.assign(was.part, { partName, partNumber, supplier }); if (!PT.sel[newKey]) PT.sel[newKey] = was; }
@@ -5878,6 +5907,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612251800" defer></script>
+<script src="nm-lights.js?v=202612251900" defer></script>
 </body>
 </html>
