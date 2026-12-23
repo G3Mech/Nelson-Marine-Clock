@@ -554,7 +554,7 @@
   .us-boat .grow{ min-width:0; } .us-boat b{ display:block; font-size:18px; } .us-boat small{ font-size:14px; color:var(--muted); }
   .us-boat.on{ background:var(--navy); border-color:var(--navy); color:#fff; } .us-boat.on small{ color:#b8cde6; } .us-boat.on .sb-dot.run{ background:var(--brass); border-color:var(--brass); } .us-none{ padding:12px 4px; color:var(--muted); }
   .us-box{ display:flex; flex-direction:column; min-height:0; overflow:hidden; border:1px solid var(--brass); border-radius:12px; background:#fff; }
-  .us-head{ flex:none; display:flex; align-items:baseline; gap:12px; min-height:56px; box-sizing:border-box; padding:14px 18px; background:var(--navy); color:#fff; } .us-head b{ font-size:20px; } .us-head small{ font-size:15px; color:#b8cde6; }
+  .us-head{ flex:none; display:flex; align-items:baseline; gap:12px; min-height:56px; box-sizing:border-box; padding:14px 18px; background:var(--navy); color:#fff; white-space:nowrap; } .us-head b, .us-head small{ overflow:hidden; text-overflow:ellipsis; } .us-head b{ flex:0 1 auto; min-width:0; font-size:20px; } .us-head small{ flex:1 1000 0; min-width:0; font-size:15px; color:#b8cde6; }
   #usParts{ flex:1; min-height:0; width:100%; border:0; background:#fff; }
   .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
   #partsView .pt-side{ flex:1; }
@@ -1338,7 +1338,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612244400';
+const BUILD_VERSION = '202612244500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
