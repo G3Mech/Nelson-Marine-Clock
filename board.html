@@ -481,6 +481,13 @@
   .sbp-addedbox .sbp-row:last-child{ border-bottom:none; }
   .sbp-addedbox .sbp-row > b{ background:#fff; border-radius:999px; padding:4px 14px; }
   .pt-wide{ width:min(920px, 96vw) !important; }
+  /* "What is it for?" keeps one size while you search; only the boat list scrolls */
+  .pt-pick{ height:min(760px, 92vh); height:min(760px, 92dvh); }
+  .pt-pick .sbp-head{ flex:none; }
+  .pt-pick .sbp-body{ flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:0 !important; }
+  .pt-pick .sbp-body > *{ flex:none; }
+  .pt-pick .pt-forscroll{ flex:1; min-height:0; overflow-y:auto; scrollbar-gutter:stable; padding-bottom:20px; }
+  @media (max-height:480px){ .pt-pick .sbp-body{ display:block; overflow-y:auto; } .pt-pick .pt-forscroll{ overflow:visible; } }
   .pt-wogrid{ columns:2 300px; column-gap:16px; }
   .pt-wo{ cursor:default; padding:14px; margin-bottom:16px; }
   .pt-wo.open{ border-color:var(--brass); }
@@ -1223,7 +1230,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230230';
+const BUILD_VERSION = '202612230300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4550,8 +4557,8 @@ function ptSendPicked(){
 function ptPickFor(key){ PT.forKey = key; PT.forBoat = ''; PT.forQ = ''; ptRenderFor(); }
 function ptRenderFor(){
   const c = ptCatalog_().find(x => x.key === PT.forKey); if (!c) return;
-  ptOv_('<div class="sbp pt-wide"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
-    '<button class="sbp-new" style="margin:0 0 12px" onclick="ptSetFor()">Stock, not for one job</button><div class="sbp-search"><input id="ptForQ" type="search" placeholder="Search boats" autocomplete="off" value="' + esc(PT.forQ) + '" oninput="PT.forQ=this.value;ptForList_()"></div><div class="pt-wogrid" id="ptForList"></div></div></div>');
+  ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+    '<button class="sbp-new" style="margin:0 0 12px" onclick="ptSetFor()">Stock, not for one job</button><div class="sbp-search"><input id="ptForQ" type="search" placeholder="Search boats" autocomplete="off" value="' + esc(PT.forQ) + '" oninput="PT.forQ=this.value;ptForList_();document.getElementById(\'ptForList\').parentNode.scrollTop=0"></div><div class="pt-forscroll"><div class="pt-wogrid" id="ptForList"></div></div></div></div>');
   ptForList_();
 }
 function ptForList_(){
