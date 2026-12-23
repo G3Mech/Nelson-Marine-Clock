@@ -518,7 +518,7 @@
   .pt-rope{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
   .pt-rope path{ fill:none; } .pt-rope .body{ stroke:#e3b257; stroke-width:8.6; } .pt-rope .lines{ stroke:#2e1f06; stroke-width:1.15; stroke-linecap:round; } .pt-rope .flecks{ stroke-width:.7; } .pt-rope .ends{ stroke:var(--navy); stroke-width:10; } .pt-rope .knot path:first-child{ fill:#e3b257; stroke:#2e1f06; stroke-width:1.3; }
   .pt-rope mask path{ fill:none; stroke:#fff; stroke-width:20; stroke-dasharray:1 1; } .pt-rope .draw{ animation:ptLine .5s ease-in-out both; }
-  .pt-fly{ z-index:60; box-sizing:border-box; overflow:hidden; border:2px solid var(--navy); border-radius:14px; background:#fff; transform-origin:0 0; box-shadow:0 10px 26px rgba(12,30,52,.28); pointer-events:none; } .pt-loose{ inset:auto; z-index:59; } .pt-loose .draw{ animation:none; }
+  .pt-fly{ z-index:60; box-sizing:border-box; overflow:hidden; border:2px solid var(--navy); border-radius:14px; background:#fff; transform-origin:0 0; box-shadow:0 10px 26px rgba(12,30,52,.28); pointer-events:none; }
   @keyframes ptLine{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
@@ -1281,7 +1281,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612241900';
+const BUILD_VERSION = '202612242000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4937,8 +4937,7 @@ function ptSendPicked(){
   fly();
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
-// Adding to the order: the rope lets go, and each picked part drops into its new row on the
-// order list. The parts are already saved by then. Call it before the redraw, and what it
+// Adding to the order: each picked part drops into its new row on the order list. The parts are already saved by then. Call it before the redraw, and what it
 // returns right after. If its row is off screen, it goes into the list's count instead.
 function ptLift_(items){
   const v = document.getElementById('partsView'), group = v.querySelector('.pt-group');
@@ -4946,17 +4945,12 @@ function ptLift_(items){
   const pin = (el, b) => { Object.assign(el.style, { position: 'fixed', left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }); return el; };
   const under = v.querySelector('.pt-top').getBoundingClientRect().bottom;
   const cards = Array.from(group.querySelectorAll('.pt-card')).map(c => { const row = c.querySelector('.pt-row'), b = row.getBoundingClientRect(), el = document.createElement('div'); el.className = 'pt-fly'; el.appendChild(row.cloneNode(true)); return { el: pin(el, b), b }; });
-  const line = group.querySelector('.pt-rope'), rope = line && pin(line.cloneNode(true), line.getBoundingClientRect());
   return () => {
     const seen = b => b.height && b.top >= under && b.top + 60 <= innerHeight, title = document.getElementById('ptListHead'), t = title.getBoundingClientRect(), badge = title.querySelector('.count');
     const rows = Array.from(v.querySelectorAll('.od-row, .pt-order')), ms = 420, gap = Math.min(80, 240 / cards.length);
     if (!t.height) return;
     const aim = (badge || title).getBoundingClientRect();
     OD.playing = (OD.playing || 0) + 1; // holds redraws until the parts have landed
-    if (rope){
-      v.appendChild(rope); rope.classList.add('pt-loose');
-      rope.querySelector('mask path').animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 1 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => rope.remove();
-    }
     cards.forEach((c, i) => {
       const row = rows.find(x => items[i] && x.dataset.id === items[i].orderId), rb = row && row.getBoundingClientRect(), hit = rb && seen(rb), to = hit ? rb : aim, delay = i * gap;
       c.el.style.zIndex = 60 - i; v.appendChild(c.el);
