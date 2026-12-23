@@ -423,12 +423,42 @@
 
   // ---------- squall watch: runs on every Office screen while the page is open ----------
   var hushed = {}, tapeSig = '';
+  // A soft two-wail siren, once for each new warning. Browsers keep a page silent
+  // until someone has clicked or typed on it, so a siren due before then waits.
+  var SIREN_SECONDS = 2.6, sounded = {}, audio = null, sirenDue = false;
+  function wail(ctx, at){
+    var osc = ctx.createOscillator(), vol = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(600, at);
+    [950, 600, 950, 600].forEach(function(f, i){ osc.frequency.linearRampToValueAtTime(f, at + (i + 1) * SIREN_SECONDS / 4); });
+    vol.gain.setValueAtTime(0, at);
+    vol.gain.linearRampToValueAtTime(0.12, at + 0.15);
+    vol.gain.setValueAtTime(0.12, at + SIREN_SECONDS - 0.3);
+    vol.gain.linearRampToValueAtTime(0, at + SIREN_SECONDS);
+    osc.connect(vol); vol.connect(ctx.destination);
+    osc.start(at); osc.stop(at + SIREN_SECONDS);
+  }
+  function siren(){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audio = audio || new Ctx();
+    sirenDue = true;
+    var play = function(){ if (sirenDue && audio.state === 'running'){ sirenDue = false; wail(audio, audio.currentTime + 0.05); } };
+    if (audio.state === 'running') play(); else audio.resume().then(play, function(){});
+  }
+  ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(e){
+    if (sirenDue && !(e.target.closest && e.target.closest('.sq-hide'))) siren();
+  }, true); });
   function renderSquall(){
     var bar = el('squallBar');
     if (!bar) return;
     var hot = ok(S.alerts) ? S.alerts.filter(function(a){
       return isSquall(a) && !hushed[a.id] && !(Date.parse(a.ends || a.expires) < Date.now());
     }) : [];
+    var fresh = hot.filter(function(a){ return !sounded[a.id]; });
+    fresh.forEach(function(a){ sounded[a.id] = 1; });
+    if (!hot.length) sirenDue = false;
+    else if (fresh.length) siren();
     // Redraw only when the warnings change, so the tape doesn't jump back every check.
     var sig = hot.map(function(a){ return a.id + '|' + when(a); }).join();
     if (sig === tapeSig) return;
