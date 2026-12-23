@@ -511,17 +511,14 @@
   #ptSend{ position:sticky; top:var(--pt-top, 57px); z-index:5; } /* above the list, and stays under the tabs while it scrolls */
   .pt-send{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 10px; padding:12px 16px; background:var(--navy); color:#fff; border:0; border-radius:16px; box-shadow:0 4px 16px rgba(11,26,43,.3); font-size:16px; font-weight:600; }
   .pt-main:has(.pt-send) .pt-newbtn{ background:#fff; color:var(--navy); box-shadow:inset 0 0 0 2px var(--navy); } /* one main button at a time */
-  /* The picked parts sit in one brass bracket, like two people on one task in the Shop. Its top line runs
-     under the bar (--b is the bar's bottom padding), then turns up into the button. */
-  #ptSend:has(.pt-send){ padding-bottom:10px; background:#d5e2f0; }
-  .pt-send{ position:relative; --b:12px; --l:16px; margin:0 !important; }
-  .pt-send span{ position:relative; flex:1; align-self:stretch; display:flex; align-items:center; } .pt-send button{ position:relative; }
-  .pt-send span::after, .pt-send button::after, .pt-group::before{ content:''; position:absolute; box-sizing:border-box; border:0 solid var(--brass); pointer-events:none; }
-  .pt-send span::after{ top:calc(100% + var(--b) + 6px); left:calc(-1 * var(--l)); right:-24px; height:20px; border-width:4px 0 0 4px; border-radius:20px 0 0 0; }
-  .pt-send::after{ content:''; position:absolute; top:calc(100% + 6px); left:0; width:20px; height:20px; background:radial-gradient(circle at 100% 100%, transparent 20px, #d5e2f0 20.5px); pointer-events:none; } /* hides the line outside the curve while the parts scroll under */
-  .pt-send button::after{ top:100%; left:-10px; right:50%; height:calc(var(--b) + 10px); border-width:0 4px 4px 0; border-radius:0 0 14px 0; }
-  .pt-group{ position:relative; margin-bottom:12px; padding:8px 0 12px 12px; } .pt-group::before{ inset:16px 0 0 0; border-width:0 0 4px 4px; border-radius:0 0 0 20px; }
-  .pt-group .pt-card{ border-width:2px; border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; box-shadow:none; scroll-margin:calc(var(--pt-under, 170px) + 8px) 0 16px; } .pt-group .pt-card:last-child{ margin-bottom:0 !important; }
+  /* Two or more picked parts sit in one brass bracket, like two people on one task in the Shop. */
+  .pt-group .pt-card{ scroll-margin:calc(var(--pt-under, 170px) + 12px) 0 16px; }
+  .pt-group.many{ position:relative; margin-bottom:12px; padding:12px 0 12px 12px; }
+  .pt-group.many .pt-card{ border-width:2px; border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; box-shadow:none; } .pt-group.many .pt-card:last-of-type{ margin-bottom:0 !important; }
+  .pt-group.many::before{ content:''; position:absolute; inset:0; border:4px solid var(--brass); border-right:0; border-radius:20px 0 0 20px; pointer-events:none; }
+  .pt-group.drawing::before{ visibility:hidden; }
+  .pt-line{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } .pt-line path{ fill:none; stroke:var(--brass); stroke-width:4; stroke-dasharray:1 1; animation:ptLine .7s ease-in-out both; }
+  @keyframes ptLine{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
   .pt-send button{ min-height:56px; padding:0 28px; border:0; border-radius:14px; background:var(--brass); color:var(--brass-ink); font:inherit; font-size:18px; font-weight:800; cursor:pointer; }
   .pt-info{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; font-size:15px; }
   .pt-note{ padding:16px; border:1px solid var(--brass); border-radius:14px; background:var(--brass-tint); color:var(--brass-ink); font-size:16px; }
@@ -663,7 +660,7 @@
     body.parts-pc .pt-row .pt-badge{ flex:none; max-width:112px; padding:3px 9px; font-size:12px; text-align:center; } body.parts-pc .pt-row .pt-badge.noprice{ max-width:none; } body.parts-pc .pt-row small{ font-size:13px; }
     body.parts-pc .pt-count .sbp-step button{ width:36px; height:38px; } body.parts-pc .sbp-step .pt-n{ width:48px; height:32px; font-size:16px; } body.parts-pc .pt-stock{ display:block; min-width:52px; text-align:center; } body.parts-pc .pt-stock b{ font-size:18px; line-height:1.1; } body.parts-pc .pt-stock small{ font-size:12px; }
     body.parts-pc .pt-for{ flex-wrap:nowrap; gap:8px; padding:8px 12px; } body.parts-pc .pt-for .sbp-step button{ width:38px; } body.parts-pc .pt-for .sbp-step span{ min-width:28px; } body.parts-pc .pt-jobbtn{ flex:1 1 0; min-height:44px; font-size:15px; }
-    body.parts-pc .pt-send{ --b:6px; --l:14px; padding:6px 6px 6px 14px; border-radius:12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
+    body.parts-pc .pt-send{ padding:6px 6px 6px 14px; margin-bottom:6px; border-radius:12px; } body.parts-pc .pt-send button{ min-height:44px; font-size:16px; }
     body.parts-pc .od-head{ min-height:0; padding:8px 12px; } body.parts-pc .od-head h2{ font-size:16px; }
     body.parts-pc .od-b{ height:36px; } body.parts-pc .od-b.x{ width:36px; } body.parts-pc .od-row .od-in, body.parts-pc .od-link input{ height:36px; }
     body.parts-pc .od-row{ gap:6px 8px; padding:8px 12px; }
@@ -1278,7 +1275,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612240700';
+const BUILD_VERSION = '202612240800';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4816,7 +4813,7 @@ function ptRenderCat(){
   const free = !find && PT.filter === 'free' ; // Available counts only what no job is waiting for
   document.getElementById('partsView').classList.toggle('finding', find && !!(term || list.length));
   const heldFor = c => find || free || !c.held ? '' : ptHeldLines_(c.key, orders, true).map(l => '<small class="pt-heldfor">' + esc(l) + '</small>').join('');
-  document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (((card, rest) => (picked.length ? '<div class="pt-group">' + picked.map(card).join('') + '</div>' : '') + rest.map(card).join(''))(c => {
+  document.getElementById('ptCat').innerHTML = (ptShared_() ? '' : '<div class="pt-note" style="margin-bottom:12px">Ordering turns on once the new Code.gs is in the Sheet. The catalogue works as usual until then.</div>') + (((card, rest) => (picked.length ? '<div class="pt-group' + (picked.length > 1 ? ' many' : '') + '">' + picked.map(card).join('') + '</div>' : '') + rest.map(card).join(''))(c => {
     const open = PT.open === c.key, s = find && PT.sel[c.key], k = jsArg(c.key);
     const badges = (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
       (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' ordered</span>' : '');
@@ -4837,8 +4834,21 @@ function ptRenderCat(){
         (DATA.partMerges ? '<button class="pt-dup" onclick="ptCombine(' + k + ')">Entered twice? Combine duplicates</button>' : '') + '</div>' : '') + '</div>';
   }, list.filter(c => picked.indexOf(c) === -1)) || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
+  ptDrawLine_();
 }
 // ---- picking parts to order ----
+// The 2nd part picked draws the bracket: from the top right, around the parts, to its other end.
+// If the list redraws partway, the line carries on from where it was.
+function ptDrawLine_(){
+  const g = document.querySelector('.pt-group.many');
+  if (PT.tab === 'order'){ if (g && !PT.many) PT.drawAt = Date.now(); PT.many = !!g; }
+  const gone = Date.now() - (PT.drawAt || 0);
+  if (!g || gone > 700 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const w = g.offsetWidth, h = g.offsetHeight;
+  g.classList.add('drawing');
+  g.insertAdjacentHTML('beforeend', '<svg class="pt-line" aria-hidden="true"><path pathLength="1" style="animation-delay:-' + gone + 'ms" d="M' + w + ' 2H20A18 18 0 0 0 2 20V' + (h - 20) + 'A18 18 0 0 0 20 ' + (h - 2) + 'H' + w + '"/></svg>');
+  g.querySelector('.pt-line path').addEventListener('animationend', () => { g.classList.remove('drawing'); g.querySelector('.pt-line').remove(); });
+}
 // Who a picked part is coming from: the one switched to, the one typed under New part, or its usual supplier.
 function ptFrom_(c, s, saved){
   const typed = PT.extra.find(x => ptKey_(x) === c.key) || {}, own = typed.supplier || c.supplier, supplier = s.sup || own, got = saved({ partName: c.name, partNumber: c.number, supplier });
@@ -4859,7 +4869,7 @@ function ptToggle(key){
   }
   ptRenderCat();
   // It just moved up into the bracket. Follow it if that's off the screen.
-  const g = PT.sel[key] && document.querySelector('.pt-group'); if (g) g.lastElementChild.scrollIntoView({ block: 'nearest' });
+  const g = PT.sel[key] && document.querySelector('.pt-group'); if (g) Array.from(g.querySelectorAll('.pt-card')).pop().scrollIntoView({ block: 'nearest' });
 }
 function ptStep(key, d){ const s = PT.sel[key]; if (s){ s.n = Math.max(1, s.n + d); ptRenderCat(); } }
 function ptRenderSend(){
