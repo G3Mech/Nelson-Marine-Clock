@@ -508,7 +508,14 @@
   .pt-link{ color:var(--blue); font-weight:700; }
   .pc{ display:flex; flex-direction:column; gap:28px; padding:20px; }
   body.parts-pc #partsView{ padding:0; }
-  .pc .od{ order:-1; }
+  .pt-tabs{ position:sticky; top:0; z-index:6; display:flex; gap:8px; padding:6px 20px; background:#fff; border-bottom:1px solid var(--line); }
+  .pt-tabs button{ display:flex; align-items:center; justify-content:center; gap:8px; min-width:120px; min-height:44px; padding:4px 16px; border:0; border-radius:999px; background:transparent; color:var(--navy); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .pt-tabs button.on{ background:var(--navy); color:#fff; } .pt-tabs button.fresh{ animation:odFresh 1.6s ease-out; }
+  .pt-tabs .count{ background:var(--tint); color:var(--navy); font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px; } .pt-tabs .on .count{ background:var(--brass); color:var(--brass-ink); }
+  #ptBlocked .pt-note{ margin:12px 20px 0; }
+  #partsView[data-tab="inv"] .od, #partsView[data-tab="inv"] .pt-side, #partsView:not([data-tab="inv"]) .pt-main, #partsView[data-tab="order"] .tab-ship, #partsView[data-tab="ship"] .tab-order{ display:none; }
+  .od .tab-order, .od .tab-ship{ display:flex; flex-direction:column; gap:16px; }
+  #partsView .pt-side{ flex:1; }
   .od{ min-width:0; display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
   .od-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:var(--muted); }
   .od-opts{ display:flex; flex-wrap:wrap; gap:0 18px; } .od-opts label{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
@@ -530,20 +537,12 @@
   .od-row{ position:relative; }
   .od-placed{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px; background:#1f6b3a; color:#fff; font-size:20px; font-weight:800; animation:odWipe .28s cubic-bezier(.2,.8,.2,1); }
   .od-placed svg{ animation:drPop .4s .12s both; } .od-placed path{ stroke-dasharray:26; animation:odDraw .35s .16s both; }
-  .od-row.fresh{ animation:odFresh 1.6s ease-out; }
   @keyframes odWipe{ from{ clip-path:inset(0 0 0 100%); } to{ clip-path:inset(0); } }
   @keyframes odDraw{ from{ stroke-dashoffset:26; } to{ stroke-dashoffset:0; } }
-  @keyframes odFresh{ from{ background:#cfead8; } to{ background:#fff; } }
-  @media (prefers-reduced-motion: reduce){ .od-placed, .od-placed svg, .od-placed path, .od-row.fresh{ animation:none; } }
+  @keyframes odFresh{ from{ background:#8fd3a6; } }
+  @media (prefers-reduced-motion: reduce){ .od-placed, .od-placed svg, .od-placed path, .pt-tabs button.fresh{ animation:none; } }
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
-  @media (min-width:1200px){
-    body.parts-pc #partsView{ overflow:hidden; }
-    .pc{ display:grid; grid-template-columns:minmax(380px,2fr) minmax(0,3.6fr); gap:0; padding:0; height:100%; }
-    .pc .od{ order:0; } .pc > div{ min-height:0; overflow:auto; padding:20px; }
-    .pc .pt-main{ border-right:1px solid var(--line); } .pc #ptSend{ bottom:-12px; }
-    .pc .pt-row{ flex-wrap:wrap; } .pc .pt-row .grow{ flex:1 1 calc(100% - 190px); } .pc .pt-stock{ order:1; } .pc .pt-badge{ order:2; } .pc .pt-jobbtn{ flex-basis:140px; }
-  }
   @container (max-width:980px){
     .od-row{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px 110px; } .od-row:not(.wait) .od-btns{ grid-column:1 / -1; }
   }
@@ -600,7 +599,7 @@
   #drParts .sbp-row{ border-bottom-color:#ecc979; }
   /* The shop PC with the catalog squeezed to a strip beside a supplier's page. Mouse only, so targets can be smaller. */
   @media (max-width:700px){
-    body.parts-pc .pc{ gap:14px; padding:12px; } body.parts-pc .od{ gap:10px; }
+    body.parts-pc .pc{ gap:14px; padding:12px; } body.parts-pc .od > div{ gap:10px; } body.parts-pc .pt-tabs{ padding:6px 12px; } body.parts-pc .pt-tabs button{ min-width:0; }
     body.parts-pc .od-bar{ flex-wrap:nowrap; }
     body.parts-pc .od-opts{ flex-direction:column; flex-wrap:nowrap; gap:0; flex:none; } body.parts-pc .od-opts label, body.parts-pc .od-setup{ min-height:28px; } body.parts-pc .od-setup{ text-align:left; }
     body.parts-pc .od .empty-note{ padding:4px 0; margin:0; font-size:14px; }
@@ -819,7 +818,7 @@
     .parts-only .po-title{ min-width:0; font-size:16px; line-height:1.15; white-space:normal; overflow:hidden; text-overflow:ellipsis; }
     .parts-only .pt{ flex-direction:column; align-items:stretch; gap:16px; padding:12px; }
     .parts-only .pt-side{ flex:none; }
-    .parts-only .pt-side:has(.pt-order){ order:-1; }
+    .pt-tabs{ padding:6px 12px; } .pt-tabs button{ flex:1; min-width:0; padding:4px 8px; }
     .parts-only .pt-row{ flex-wrap:wrap; gap:10px; }
     .parts-only .pt-row .grow{ flex-basis:calc(100% - 60px); }
     .parts-only .pt-stock{ display:flex; align-items:baseline; gap:6px; margin-right:auto; }
@@ -3686,7 +3685,7 @@ function drPartsHtml_(t){
   const held = ptHeldFor_(t.taskId), coming = ptOrders_().filter(o => o.taskId === t.taskId && (o.status === 'toorder' || o.status === 'ordered'));
   const heldHtml = held.length ? '<div class="dr-sub">Held for this job. Untick anything you didn\'t use; it stays in stock.</div>' + held.map(o => { const off = !!(doneRev_ && doneRev_.unused && doneRev_.unused[o.orderId]);
     return '<div class="sbp-row" style="min-height:56px"><button class="pt-tick' + (off ? '' : ' on') + '" role="checkbox" aria-checked="' + !off + '" aria-label="Used ' + esc(o.partName) + '" onclick="drToggleHeld_(' + jsArg(o.orderId) + ')">' + (off ? '' : '&#10003;') + '</button><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>'; }).join('') : '';
-  const comingHtml = coming.length ? '<div class="dr-sub">Not here yet · ' + coming.length + '</div>' + coming.map(o => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), o.status === 'ordered' ? 'On the way' : 'Not ordered yet'].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>').join('') : '';
+  const comingHtml = coming.length ? '<div class="dr-sub">Not here yet · ' + coming.length + '</div>' + coming.map(o => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), o.status === 'ordered' ? 'Shipping' : 'Not ordered yet'].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>').join('') : '';
   return heldHtml + comingHtml + ((mine.length || !held.length) ? '<div class="dr-sub">On this job · ' + mine.length + '</div>' : '') + (mine.length ? mine.map(p => row(p)).join('') : held.length ? '' : '<div class="sb-sub" style="padding:8px 0">No parts on this job yet.</div>') +
     (other.length ? '<div class="dr-sub">Also on this work order · ' + other.length + '</div>' + other.map(p => row(p, p.taskId ? taskName_(p.taskId) : 'No job')).join('') : '');
 }
@@ -4375,7 +4374,8 @@ sbAddPart = function(boatId){
 // Orders and inventory live in the Sheet (Part Orders and Parts Inventory tabs), so
 // every device sees the same list: pick parts here for a job, Send to PC, order them
 // on the shop PC's page, mark them received, and Done on the job puts them on the boat.
-const PT = { q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], lastFor: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
+const PT = { tab: (function(){ let t = ''; try{ t = localStorage.getItem('nmb_parts_tab'); } catch(e){} return new URLSearchParams(location.search).has('orders') ? 'order' : ['order', 'ship', 'inv'].includes(t) ? t : PARTS_PC_ ? 'order' : 'inv'; })(),
+  q: '', open: '', filter: 'all', flash: '', sel: {}, extra: [], lastFor: null, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
 function ptKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
 // False until the Sheet's code has the shared list (older Code.gs).
 function ptShared_(){ return !!(DATA && Array.isArray(DATA.partOrders)); }
@@ -4476,16 +4476,22 @@ function ptRender(){
   const v = document.getElementById('partsView');
   if (!v.dataset.pt){
     v.dataset.pt = '1';
-    const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search the catalogue" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
-    // The shop PC gets everything on one page: the catalogue beside (or, on a tall
-    // screen, under) the parts to order and the parts on their way.
-    v.innerHTML = (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptCat"></div><div id="ptSend"></div></div>';
+    // One tab at a time (ptTab): what to order, what is shipping, and every part.
+    v.innerHTML = '<div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Shipping'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="od" id="odBody"></div></div>' : '<div class="pt">' + cat + '<div class="pt-side"><div id="ptOrders"></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    ptTab(PT.tab);
     document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
     // A refresh mid-typing would wipe the box, so it waits until they leave it.
     if (PARTS_PC_) document.getElementById('odBody').addEventListener('focusout', () => setTimeout(() => { if (OD.dirty) odRender(); }, 300));
   }
   ptRenderCat(); if (PARTS_PC_) odRender(); else ptRenderOrders();
 }
+function ptTab(t){
+  PT.tab = t; try{ localStorage.setItem('nmb_parts_tab', t); } catch(e){}
+  const v = document.getElementById('partsView'); v.dataset.tab = t; v.scrollTop = 0;
+  ['order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
+}
+function ptTabCounts_(want, way){ [['order', want], ['ship', way]].forEach(x => { document.querySelector('#ptTab_' + x[0] + ' .count').textContent = x[1].length; }); }
 function ptRenderCat(){
   const term = PT.q.trim().toLowerCase(), orders = ptOrders_(), all = ptCatalog_();
   const sum = (c, ok) => orders.filter(o => ptKey_(o) === c.key && ok(o)).reduce((n, o) => n + (Number(o.quantity) || 1), 0);
@@ -4500,7 +4506,7 @@ function ptRenderCat(){
       (ptShared_() ? '<button class="pt-tick' + (s ? ' on' : '') + '" role="checkbox" aria-checked="' + !!s + '" aria-label="Order ' + esc(c.name) + '" onclick="event.stopPropagation();ptToggle(' + k + ')">' + (s ? '&#10003;' : '') + '</button>' : '') +
       '<div class="grow"><b>' + esc(c.name) + '</b><small>' + [esc(c.number), esc(c.supplier), c.price ? '$' + Number(c.price).toFixed(2) : ''].filter(Boolean).join(' · ') + '</small></div>' +
       (ptNoPrice_(c) ? '<span class="pt-badge noprice">' + (ptNoPrice_(c) === c.uses.length ? 'No price' : 'No price on ' + ptNoPrice_(c) + ' of ' + c.uses.length) + '</span>' : '') +
-      (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' on the way</span>' : '') +
+      (c.wanted ? '<span class="pt-badge">' + c.wanted + ' to order</span>' : '') + (c.coming ? '<span class="pt-badge">' + c.coming + ' shipping</span>' : '') +
       (ptShared_() ? '<div class="pt-stock"><b>' + c.stock + (c.unit ? ' ' + esc(c.unit) : '') + '</b><small>in stock' + (Math.min(c.held, c.stock) ? ', ' + Math.min(c.held, c.stock) + ' held' : '') + '</small></div>' : '') + '</div>' +
       (s ? '<div class="pt-for"><button class="pt-jobbtn' + (s.who ? '' : ' empty') + '" onclick="ptPickFor(' + k + ')">' + (s.who ? esc(ptWho_(s.who)) : 'What is it for?') + '</button>' +
         '<div class="sbp-step"><button onclick="ptStep(' + k + ',-1)" aria-label="Less">&minus;</button><span>' + s.n + '</span><button onclick="ptStep(' + k + ',1)" aria-label="More">+</button></div>' +
@@ -4533,7 +4539,7 @@ function ptSendPicked(){
     return { orderId: 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), partName: c.name || c.number, partNumber: c.number, supplier: c.supplier, quantity: s.n, unit: s.u === 'ea' ? '' : s.u, listPrice: c.price || '', link: ptWeb_(c.link), boatId: s.who.boatId || '', taskId: s.who.taskId || '' }; });
   items.forEach(i => ptPend_(i.orderId, Object.assign({ status: 'toorder' }, i)));
   enqueue('requestParts', { items, employee: currentEmployee || '' });
-  PT.sel = {}; PT.extra = []; render();
+  PT.sel = {}; PT.extra = []; if (PARTS_PC_) ptTab('order'); render();
   ptToast_(items.length + (items.length === 1 ? ' part is' : ' parts are') + (PARTS_PC_ ? ' on the order list' : ' on the shop PC list'));
 }
 // Pick the job (or stock). Opens on the boats with open work, like the rest of the Shop.
@@ -4617,11 +4623,11 @@ function ptWeb_(u){ const x = String(u || '').trim(); return /^https?:\/\/[^\s"'
 function ptRenderOrders(){
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
   const card = (o, btns) => { const f = ptForName_(o); return '<div class="pt-order"><div class="pt-ohead"><b>' + esc(o.partName) + '</b><span class="pt-q">' + esc(ptQty_(o)) + '</span></div><small>' + [esc(o.partNumber), 'For ' + esc(f.boat) + (f.job ? ', ' + esc(f.job) : ''), o.status === 'ordered' && o.orderedAt ? 'ordered ' + ptAgo_(o.orderedAt) : ''].filter(Boolean).join(' · ') + '</small><div class="pt-obtns">' + btns + '</div></div>'; };
-  document.getElementById('ptOrders').innerHTML = '<div class="panel-title">To order <span class="count">' + want.length + '</span></div>' +
+  ptTabCounts_(want, way);
+  document.getElementById('ptOrders').innerHTML = '<div class="tab-order">' +
     (want.length ? want.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancel_(' + jsArg(o.orderId) + ')">Remove</button>')).join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
-    '<div class="panel-title" style="margin-top:20px">On the way <span class="count">' + way.length + '</span></div>' +
-    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on the way.</div>') +
-    (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '');
+    (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '') + '</div><div class="tab-ship">' +
+    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing shipping.</div>') + '</div>';
 }
 
 // ======================= Orders and arrivals on the shop PC's page =======================
@@ -4670,15 +4676,17 @@ function odRender(){
       (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
-    return '<div class="od-row wait' + (OD.fresh === o.orderId ? ' fresh' : '') + '">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
+    return '<div class="od-row wait">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
       ? '<span class="od-ok" style="align-self:center">&#10003; In stock' + (o.status === 'held' ? ', held for ' + esc(ptForName_(o).boat) : '') + '</span><button class="od-b" onclick="ptUnreceive_(' + id + ')">Undo</button>'
       : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
-  v.innerHTML = '<div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs ? '' : '<button class="od-setup" onclick="odTabsHelp()">Set up grouped tabs</button>') + '</div></div>' +
-    (OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '') +
+  ptTabCounts_(want, way);
+  document.getElementById('ptBlocked').innerHTML = OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '';
+  v.innerHTML = '<div class="tab-order"><div class="od-bar"><div class="panel-title" style="margin:0">To order <span class="count">' + want.length + '</span></div><div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs ? '' : '<button class="od-setup" onclick="odTabsHelp()">Set up grouped tabs</button>') + '</div></div>' +
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
-      : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts in the catalogue here, or send them from the tablet or a phone.</div>' : '') +
-    (way.length || today.length ? '<section class="od-sec"><div class="od-head wait"><h2>Waiting to arrive · ' + way.length + '</h2></div>' + way.concat(today).map(wait).join('') + '</section>' : '');
+      : ptShared_() ? '<div class="empty-note">Nothing to order. Tick parts under Inventory, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
+    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>Shipping · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing shipping. A part moves here when you hit Ordered.</div>') +
+    (today.length ? '<section class="od-sec"><div class="od-head"><h2>Just arrived · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
 // Supplier pages open in their own window, filling the space beside Inlet (see odSpot_).
@@ -4764,7 +4772,7 @@ function odOrdered(id, btn){
   if (price) body.listPrice = price;
   playOrderedSound();
   // The order is saved right away. Only the redraw waits for the row to show its
-  // check and fold away; then the part lights up under Waiting to arrive.
+  // check and fold away; then the Shipping tab lights up.
   const row = btn && btn.closest('.od-row');
   if (row && row.animate){
     OD.playing = (OD.playing || 0) + 1;
@@ -4773,7 +4781,7 @@ function odOrdered(id, btn){
     row.appendChild(ok); row.style.overflow = 'hidden';
     const h = row.offsetHeight + 'px';
     row.animate([{ height: h, opacity: 1 }, { height: '0px', minHeight: '0px', paddingTop: 0, paddingBottom: 0, opacity: 0 }], { delay: 750, duration: 250, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(() => { OD.playing--; OD.fresh = id; render(); OD.fresh = ''; }, 1020);
+    setTimeout(() => { OD.playing--; render(); const t = document.getElementById('ptTab_ship'); t.classList.remove('fresh'); void t.offsetWidth; t.classList.add('fresh'); }, 1020);
   }
   ptPutOrder_(id, body, body);
 }
