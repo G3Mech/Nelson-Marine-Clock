@@ -950,12 +950,12 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612245500">
-<script src="nm-photos.js?v=202612245500"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612245500">
-<script src="nm-squall.js?v=202612245500" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612245500">
-<script src="tide-wind.js?v=202612245500" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612245600">
+<script src="nm-photos.js?v=202612245600"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612245600">
+<script src="nm-squall.js?v=202612245600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612245600">
+<script src="tide-wind.js?v=202612245600" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1344,7 +1344,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612245500';
+const BUILD_VERSION = '202612245600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4065,28 +4065,35 @@ function resetTestTimers_(){
   holdClocks_(ids);
   enqueue('resetTestTimers', {});
 }
+// "Paused", plus the day when it wasn't today.
+function pausedOn_(iso){
+  const d = new Date(iso); if (!iso || isNaN(d)) return 'Paused';
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  if (days <= 0) return 'Paused';
+  if (days === 1) return 'Paused yesterday';
+  return 'Paused ' + d.toLocaleDateString('en-US', days < 7 ? { weekday: 'short' } : { month: 'short', day: 'numeric' });
+}
 function timerCards_(){
   const cards = [];
   const tasks = DATA.tasks || [];
   if (clocksOn_()){
     const openBy = {}, openKey = {};
     DATA.timeSegments.filter(s => !s.endedAt).forEach(s => { const t = findTaskById(s.taskId); if (t && t.status !== 'done') { openBy[s.employee] = 1; openKey[s.employee + '|' + s.taskId] = 1; cards.push({ who: s.employee, t, running: true }); } });
-    // Paused today: every job a person stopped (and has not finished) keeps a paused card, even while they time something else.
-    const today = new Date().toDateString(), last = {};
-    DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today && !openKey[s.employee + '|' + s.taskId]).forEach(s => {
+    // Paused: every job a person stopped and hasn't finished keeps a paused card, however long ago, even while they time something else.
+    const last = {};
+    DATA.timeSegments.filter(s => s.endedAt && !openKey[s.employee + '|' + s.taskId]).forEach(s => {
       const k = s.employee + '|' + s.taskId;
-      if (!last[k] || s.endedAt > last[k].endedAt) last[k] = s;
+      if (!last[k] || String(s.endedAt) > String(last[k].endedAt)) last[k] = s;
     });
-    Object.keys(last).forEach(k => { const sg = last[k], t = findTaskById(sg.taskId); if (t && t.status !== 'done' && !sg.finished) cards.push({ who: sg.employee, t, running: false }); });
-    // Also keep a paused card for any job someone left while others are still timing it, so the group stays together.
-    const seen_ = {}; cards.forEach(c => { seen_[c.who + '|' + c.t.taskId] = 1; });
-    DATA.timeSegments.filter(s => s.endedAt && new Date(s.endedAt).toDateString() === today).forEach(s => {
-      const k = s.employee + '|' + s.taskId; if (seen_[k]) return;
-      const lat = DATA.timeSegments.filter(x => x.taskId === s.taskId && x.employee === s.employee).reduce((m, x) => String(x.startedAt) > String(m.startedAt) ? x : m);
-      if (lat.finished) return;
-      const t = findTaskById(s.taskId);
-      if (t && t.status === 'active' && !personOn_(t, s.employee)){ seen_[k] = 1; cards.push({ who: s.employee, t, running: false }); }
+    Object.keys(last).forEach(k => {
+      const sg = last[k], t = findTaskById(sg.taskId);
+      if (!t || t.status === 'done' || sg.finished) return;
+      if (String(t.doneRequested || '').split(',').map(x => x.trim()).indexOf(sg.employee) !== -1) return; // already tapped Done on a shared job
+      cards.push({ who: sg.employee, t, running: false, stopped: sg.endedAt });
     });
+    // A paused job with no times on file has nobody to name.
+    const timed_ = {}; DATA.timeSegments.forEach(s => { timed_[s.taskId] = 1; });
+    tasks.filter(t => t.status === 'paused' && !timed_[t.taskId]).forEach(t => cards.push({ who: '', t, running: false }));
   } else {
     tasks.filter(t => t.status === 'active').forEach(t => cards.push({ who: t.activeEmployee || '—', t, running: true }));
   }
@@ -4097,14 +4104,14 @@ renderRunning = function(){
   runCount.textContent = cards.filter(c => c.running).length;
   if (!cards.length){ runList.innerHTML = '<div class="run-empty">Nothing running right now.</div>'; timerRopes_(); return; }
   const segMin_ = (taskId, who) => { const ss = (DATA.timeSegments || []).filter(s => s.taskId === taskId && (!who || s.employee === who)).map(s => new Date(s.startedAt).getTime()); return ss.length ? Math.min.apply(null, ss) : 0; };
-  cards.sort((a, b) => (a.running === b.running ? 0 : (a.running ? -1 : 1)) || segMin_(a.t.taskId) - segMin_(b.t.taskId) || String(a.t.taskId).localeCompare(String(b.t.taskId)) || segMin_(a.t.taskId, a.who) - segMin_(b.t.taskId, b.who) || String(a.who).localeCompare(String(b.who)));
-  const cardHtml_ = ({ who, t, running }) => {
+  cards.sort((a, b) => (a.running === b.running ? 0 : (a.running ? -1 : 1)) || (a.running ? 0 : String(b.stopped || '').localeCompare(String(a.stopped || ''))) || segMin_(a.t.taskId) - segMin_(b.t.taskId) || String(a.t.taskId).localeCompare(String(b.t.taskId)) || segMin_(a.t.taskId, a.who) - segMin_(b.t.taskId, b.who) || String(a.who).localeCompare(String(b.who)));
+  const cardHtml_ = ({ who, t, running, stopped }) => {
     const boat = boatById(t.boatId);
     const others = namesOn_(t).filter(n => n !== who);
-    const meta = (running ? '' : 'Paused · ') + esc(boat ? (boat.boatName || boat.model || '') : '') + (others.length && running ? ' · with ' + others.map(esc).join(', ') : '') + (!running && boat && boat.currentWorkOrder ? ' · WO ' + esc(boat.currentWorkOrder) : '');
-    const ms = clocksOn_() ? personMs_(t.taskId, who) : liveMs(t);
+    const meta = (running ? '' : pausedOn_(stopped) + ' · ') + esc(boat ? (boat.boatName || boat.model || '') : '') + (others.length && running ? ' · with ' + others.map(esc).join(', ') : '') + (!running && boat && boat.currentWorkOrder ? ' · WO ' + esc(boat.currentWorkOrder) : '');
+    const ms = clocksOn_() && who ? personMs_(t.taskId, who) : liveMs(t);
     const id = jsArg(t.taskId), w = jsArg(who);
-    return '<div class="tc' + (running ? '' : ' paused') + '"><div class="tc-top"><span class="tc-av">' + initial_(who) + '</span><span class="tc-who">' + esc(who) + '</span>' +
+    return '<div class="tc' + (running ? '' : ' paused') + '"><div class="tc-top"><span class="tc-av">' + initial_(who) + '</span><span class="tc-who">' + esc(who || 'No name') + '</span>' +
       '<span class="tc-time" data-sbtask="' + esc(t.taskId) + '" data-person="' + esc(clocksOn_() ? who : '') + '" data-short="' + (running ? '' : '1') + '">' + (running ? fmtElapsed(ms) : pausedFmt_(ms)) + '</span></div>' +
       '<div class="tc-task">' + esc(t.name) + '</div><div class="tc-meta">' + meta + '</div>' +
       '<div class="tc-btns">' + (running
