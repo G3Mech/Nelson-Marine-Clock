@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light">
+<style>:root{ color-scheme:only light; forced-color-adjust:none; }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inlet — Office</title>
 <link rel="icon" type="image/svg+xml" href="inlet-icon.svg">
@@ -1371,7 +1372,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612231230';
+const BUILD_VERSION = '202612231300';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
