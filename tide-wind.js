@@ -255,8 +255,8 @@
 
     if (ok(S.obs)){
       var o = S.obs, mph = Math.round(o.speed);
-      out += tile('Wind now (measured)', mph < 1 ? 'Calm' : mph + ' <span class="tw-unit">mph</span> ' + knots(o.speed) + ' <span class="tw-unit">knots ' + h(compass(o.dir)) + '</span>',
-        [o.gust != null ? 'Gusts ' + Math.round(o.gust) + ' mph, ' + knots(o.gust) + ' knots' : 'No gusts reported', o.name + (o.pos ? ', ' + away(o.pos) : ''), 'Read ' + clock(o.t)]);
+      out += tile('Wind now (measured)', mph < 1 ? 'Calm' : mph + ' <span class="tw-unit">mph ' + h(compass(o.dir)) + ' (' + knots(o.speed) + ' knots)</span>',
+        [o.gust != null ? 'Gusts ' + Math.round(o.gust) + ' mph (' + knots(o.gust) + ' knots)' : 'No gusts reported', o.name + (o.pos ? ', ' + away(o.pos) : ''), 'Read ' + clock(o.t)]);
     } else out += missing('Wind now (measured)', S.obs);
 
     if (ok(S.fc)){
