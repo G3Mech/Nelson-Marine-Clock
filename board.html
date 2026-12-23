@@ -560,7 +560,7 @@
   .cb-both{ margin-top:10px; padding:10px 14px; border-radius:12px; background:#e3f2ea; color:#1c5233; } .cb-warn, .cb-after{ margin-top:12px; } .cb-after{ font-size:15px; line-height:1.5; } #cbGo:disabled{ opacity:.45; cursor:default; }
   .od-hist{ display:block; width:100%; padding:0; border:none; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .od-hist svg{ width:18px; height:18px; margin-left:6px; vertical-align:-3px; color:var(--blue); }
   .pt-more{ display:flex; flex-wrap:wrap; gap:8px; }
-  .ph-big{ font-size:26px; font-weight:800; } .ph-note{ min-height:22px; color:var(--muted); font-size:15px; }
+  .ph-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; } .ph-top .od-b{ flex:none; height:44px !important; } .ph-big{ font-size:26px; font-weight:800; } .ph-note{ min-height:22px; color:var(--muted); font-size:15px; }
   .ph-plot{ position:relative; height:220px; margin:12px 0 4px; } .ph-plot svg{ display:block; width:100%; height:220px; touch-action:pan-y; } .ph-plot text{ font-size:13px; fill:var(--muted); }
   .ph-empty{ display:flex; align-items:center; justify-content:center; height:100%; border-radius:12px; background:var(--bg); color:var(--muted); font-size:15px; text-align:center; padding:0 24px; box-sizing:border-box; }
   .ph-tip{ position:absolute; top:0; z-index:1; padding:8px 12px; border-radius:10px; background:var(--nav); color:#fff; font-size:14px; line-height:1.5; white-space:nowrap; pointer-events:none; } .ph-tip small{ color:var(--label); }
@@ -1264,7 +1264,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612232200';
+const BUILD_VERSION = '202612232300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4580,12 +4580,46 @@ function phDraw_(){
   const first = one && one.rows[0], move = one && one.rows.length > 1 ? ptPriceMove_(first.price, one.last.price) : '';
   const big = low ? 'Cheapest: ' + ptMoney_(low.last.price) + ' at ' + esc(low.name) : one ? ptMoney_(one.last.price) + (one.key ? ' at ' + esc(one.name) : '') : '';
   const days = new Set(all.map(x => x.t).filter(Boolean));
-  body.innerHTML = '<div class="ph-big">' + big + '</div><div class="ph-note">' + (low ? 'As of ' + ptDay_(low.last.at) : one ? (move ? move + ' since ' + ptDay_(first.at) : ptDay_(one.last.at) ? 'As of ' + ptDay_(one.last.at) : '') : '') + '</div>' +
-    '<div class="ph-plot" id="phPlot">' + (PH.wait ? '<div class="ph-empty">Getting older prices…</div>' : days.size < 2 ? '<div class="ph-empty">One price so far. The chart starts when there is a second one.</div>' : '') + '</div>' +
+  body.innerHTML = '<div class="ph-top"><div class="ph-big">' + (big || 'No price yet') + '</div>' + (DATA.canAddPrice ? '<button class="od-b navy" onclick="phAdd_()">Add a price</button>' : '') + '</div><div class="ph-note">' + (low ? 'As of ' + ptDay_(low.last.at) : one ? (move ? move + ' since ' + ptDay_(first.at) : ptDay_(one.last.at) ? 'As of ' + ptDay_(one.last.at) : '') : '') + '</div>' +
+    '<div class="ph-plot" id="phPlot">' + (PH.wait ? '<div class="ph-empty">Getting older prices…</div>' : !all.length ? '<div class="ph-empty">No price saved yet.</div>' : days.size < 2 ? '<div class="ph-empty">One price so far. The chart starts when there is a second one.</div>' : '') + '</div>' +
     (list.length > 1 ? list.map(g => '<div class="ph-sup"><span class="grow"><span class="ph-key" style="background:' + g.color + '"></span>' + esc(g.name) + ' <small>' + [g.last.number && ptKey_({ partNumber: g.last.number }) !== ptKey_({ partNumber: PH.number }) ? esc(g.last.number) : '', ptDay_(g.last.at)].filter(Boolean).join(' · ') + '</small></span>' + (g.low ? '<span class="ph-low">Cheapest</span>' : '') + '<b>' + ptMoney_(g.last.price) + '</b></div>').join('') : '') +
     (PH.note ? '<div class="pt-note" style="margin-top:12px">' + PH.note + '</div>' : '') +
-    (PH.wait ? '' : '<div class="bp-h">Every price</div><table class="ph-list"><thead><tr><th>Date</th><th>Supplier</th><th class="n">Price each</th></tr></thead><tbody>' + all.map(x => '<tr><td>' + (ptDay_(x.at) || 'No date') + (x.who ? '<small>' + esc(x.who) + '</small>' : '') + '</td><td>' + esc(x.g.name) + '</td><td class="n">' + ptMoney_(x.price) + (x.was && x.was !== x.price ? '<small>' + ptPriceMove_(x.was, x.price).split(', ')[1] + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>');
+    (PH.wait || !all.length ? '' : '<div class="bp-h">Every price</div><table class="ph-list"><thead><tr><th>Date</th><th>Supplier</th><th class="n">Price each</th></tr></thead><tbody>' + all.map(x => '<tr><td>' + (ptDay_(x.at) || 'No date') + (x.who ? '<small>' + esc(x.who) + '</small>' : '') + '</td><td>' + esc(x.g.name) + '</td><td class="n">' + ptMoney_(x.price) + (x.was && x.was !== x.price ? '<small>' + ptPriceMove_(x.was, x.price).split(', ')[1] + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>');
   if (!PH.wait && days.size > 1) phPlot_(list);
+}
+// A price from any supplier, without ordering anything.
+function ptSuppliers_(){
+  const seen = {};
+  PT.SUPPLIERS.filter(x => x !== 'Other').concat((DATA.parts || []).map(p => p.supplier), (DATA.partsInventory || []).map(p => p.supplier), (DATA.partPrices || []).map(p => p.supplier)).forEach(x => { x = String(x || '').trim(); if (x && !seen[x.toLowerCase()]) seen[x.toLowerCase()] = x; });
+  return Object.values(seen);
+}
+function phAdd_(){
+  const c = ptCatalog_().find(x => x.key === PH.key); if (!c) return;
+  PH.op = 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')phOpen(PH.key);else if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\')phAddSave_()"><div class="sbp-head"><div><div class="sbp-title">Add a price</div><div class="sbp-sub">' + [c.name, c.number].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
+    '<label for="phSup" style="margin-top:0">Supplier</label><input id="phSup" autocomplete="off" list="phSups"><datalist id="phSups">' + ptSuppliers_().map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
+    '<label for="phPrice">Price each</label><input id="phPrice" inputmode="decimal" autocomplete="off" placeholder="0.00">' +
+    '<label for="phNum">Their part number, if it\'s different</label><input id="phNum" autocomplete="off">' +
+    '<div class="sbp-actions"><button class="sbp-cancel" onclick="phOpen(PH.key)">Back</button><button class="sbp-save" id="phSave" onclick="phAddSave_()">Save price</button></div></div></div>');
+  document.getElementById('phSup').focus();
+}
+async function phAddSave_(){
+  const val = id => document.getElementById(id).value.trim(), key = PH.key, c = ptCatalog_().find(x => x.key === key), typed = val('phSup'), price = val('phPrice').replace(/[$,\s]/g, ''), btn = document.getElementById('phSave');
+  if (!c || btn.disabled) return;
+  if (!typed){ ptToast_('Enter the supplier.'); document.getElementById('phSup').focus(); return; }
+  if (!(Number(price) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); document.getElementById('phPrice').focus(); return; }
+  const supplier = ptSuppliers_().find(x => x.toLowerCase() === typed.toLowerCase()) || typed;
+  if (!await ptAddPrice_(btn, PH.op, { partName: c.name, partNumber: c.number, usualSupplier: c.supplier, supplier, supplierNumber: val('phNum'), price: String(Number(price)) })) return;
+  if (document.getElementById('phSave') === btn) phOpen(key);
+  ptToast_(ptMoney_(price) + ' at ' + supplier + ' saved');
+}
+// Returns true once the Sheet has it. The form stays open if it didn't get there.
+async function ptAddPrice_(btn, op, body){
+  const was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+  try{ await postToSheet('addPartPrice', Object.assign({ employee: currentEmployee || '', opId: op }, body)); }
+  catch(err){ btn.disabled = false; btn.textContent = was; ptToast_(err.isNetworkError || err.isGarbled ? 'No signal. Try again when you\'re back online.' : err.message); return false; }
+  await refreshData(); await refreshData(); ptRender();
+  return true;
 }
 // Stepped lines: a price holds until the next one is entered.
 function phPlot_(list){
@@ -4750,7 +4784,7 @@ function ptRenderCat(){
           (c.link ? '<a class="pt-link" href="' + esc(ptWeb_(c.link)) + '" target="_blank" rel="noopener noreferrer" onclick="if(PARTS_PC_){event.preventDefault();OD.blocked=!odGo_(this.href,this.href);odRender()}">Supplier page</a><button class="od-b" onclick="ptDropLink(' + k + ')">Remove link</button>' : '<span>No link yet</span>') + '</div>' : '') +
         '<div class="bp-h">Used on · ' + c.uses.length + '</div>' + (c.uses.length ? c.uses.slice().reverse().slice(0, 8).map(u => '<div class="pt-use"><span>' + esc(ptJobName_(u)) + '</span><span>' + esc(u.quantity || '') + ' · ' + esc(u.employee || '') + '</span></div>').join('') : '<div class="sb-sub">Not used yet.</div>') +
         ptMergesOf_(c.key).map(m => '<div class="pt-merged"><span>' + esc([m.fromName, m.fromNumber].filter(Boolean).join(' · ')) + ' was combined into this on ' + ptDay_(m.at) + '</span><button class="od-b line" onclick="ptUndoCombine_(' + jsArg(m.mergeId) + ',this)">Undo</button></div>').join('') +
-        '<div class="pt-more">' + (!find && ptShared_() ? '<button class="pt-editbtn" onclick="ptOrderMore_(' + k + ')">Order more</button>' : '') + (c.price ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit part</button></div>' +
+        '<div class="pt-more">' + (!find && ptShared_() ? '<button class="pt-editbtn" onclick="ptOrderMore_(' + k + ')">Order more</button>' : '') + (c.price || DATA.canAddPrice ? '<button class="pt-editbtn" onclick="phOpen(' + k + ')">Price history</button>' : '') + '<button class="pt-editbtn" onclick="ptEdit(' + k + ')">Edit part</button></div>' +
         (DATA.partMerges ? '<button class="pt-dup" onclick="ptCombine(' + k + ')">Entered twice? Combine duplicates</button>' : '') + '</div>' : '') + '</div>';
   }).join('') || '<div class="empty-note"' + (find && !term ? ' hidden' : '') + '>' + (find ? 'No parts match. To add one, use + New part.' : term ? 'Nothing in stock matches. To order one, search on To Order.' : PT.filter === 'held' ? 'Nothing is being held for a job.' : PT.filter === 'free' && all.some(is.all) ? 'Everything in stock is held for a job.' : 'Nothing in stock yet. Parts show up here when you tap Received on the Ordered tab.') + '</div>');
   ptRenderSend();
@@ -4840,20 +4874,32 @@ function ptSetFor(taskId){
 // A part that isn't in the catalogue yet: goes straight onto the ticked parts.
 function ptNew(){
   if (!ptShared_()){ ptToast_('Ordering turns on once the new Code.gs is in the Sheet.'); return; }
-  const sups = Array.from(new Set((DATA.parts || []).map(p => p.supplier).filter(Boolean)));
+  const sups = ptSuppliers_();
+  PT.newOp = 'np' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">New part</div><div class="sbp-sub">Fill in what you know.</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
     '<label for="ptNName">Part name</label><input id="ptNName" autocomplete="off" value="' + (Object.keys(PT.sel).length ? '' : esc(PT.q.trim())) + '"><label for="ptNNum">Part number</label><input id="ptNNum" autocomplete="off">' +
     '<label for="ptNSup">Supplier</label><input id="ptNSup" autocomplete="off" list="ptSups"><datalist id="ptSups">' + sups.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
     '<label for="ptNLink">Link to its page</label><input id="ptNLink" type="url" inputmode="url" autocomplete="off" placeholder="https://"><label for="ptNPrice">Price each</label><input id="ptNPrice" inputmode="decimal" autocomplete="off">' +
-    '<div class="sbp-actions"><button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="ptNewSave()">Pick this part</button></div></div></div>');
+    '<div class="sbp-actions">' + (DATA.canAddPrice ? '<button class="sbp-cancel" id="ptNAdd" onclick="ptNewSave(true)">Just add it</button><button class="sbp-save" onclick="ptNewSave()">Order it</button>' : '<button class="sbp-cancel" onclick="ptCloseOv()">Cancel</button><button class="sbp-save" onclick="ptNewSave()">Pick this part</button>') + '</div></div></div>');
   document.getElementById('ptNName').focus();
 }
-function ptNewSave(){
+async function ptNewSave(only){
   const val = id => document.getElementById(id).value.trim();
   const x = { partName: val('ptNName'), partNumber: val('ptNNum'), supplier: val('ptNSup'), link: val('ptNLink'), listPrice: val('ptNPrice').replace(/[$,\s]/g, '') };
   if (!x.partName){ ptToast_('Enter a part name.'); return; }
   if (x.link && !ptWeb_(x.link)){ ptToast_('That link doesn\'t look right. Copy the whole address, starting with https://'); return; }
   if (x.listPrice && !(Number(x.listPrice) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); return; }
+  if (only){
+    // Already listed under this number (or name): its own details stay, and this is one more supplier's price.
+    const had = ptCatalog_().find(c => c.key === ptKey_(x)), btn = document.getElementById('ptNAdd');
+    if (btn.disabled) return;
+    if (had && !x.listPrice){ ptToast_(had.name + ' is already in the catalog. Enter a price to add one.'); return; }
+    if (!await ptAddPrice_(btn, PT.newOp, { partName: had ? had.name : x.partName, partNumber: had ? had.number : x.partNumber, usualSupplier: had ? had.supplier : x.supplier, supplier: x.supplier, price: x.listPrice ? String(Number(x.listPrice)) : '', link: x.link })) return;
+    if (document.getElementById('ptNAdd') === btn) ptCloseOv();
+    const q = document.getElementById('ptSearch'); PT.q = q.value = had ? had.name : x.partName; ptRenderCat();
+    ptToast_(had ? 'Price added to ' + had.name : x.partName + ' is in the catalog');
+    return;
+  }
   const k = ptKey_(x); PT.extra = PT.extra.filter(e => ptKey_(e) !== k).concat(x);
   ptCloseOv(); PT.q = ''; document.getElementById('ptSearch').value = '';
   if (!PT.sel[k]) ptToggle(k); else ptRenderCat();
