@@ -1238,7 +1238,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230930';
+const BUILD_VERSION = '202612231000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4478,8 +4478,16 @@ function ptDropOrder_(id){
   ptToast_('Order cancelled: ' + o.partName);
 }
 function ptCancel_(id){
-  const o = ptOrders_().find(x => x.orderId === id); if (!o || !confirm('Take ' + o.partName + ' off the order list?')) return;
+  const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
+  const f = ptForName_(o);
+  ptOv_('<div class="sbp" style="max-width:440px" onkeydown="if(event.key===\'Escape\')ptCloseOv()"><div class="sbp-head"><div><div class="sbp-title">Take it off the list?</div><div class="sbp-sub">' + [o.partName, ptQty_(o), f.boat].filter(Boolean).map(esc).join(' · ') + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
+    '<div class="sbp-actions" style="margin-top:0"><button class="sbp-cancel" onclick="ptCloseOv()">Keep it</button><button class="sbp-save" id="ptTakeOff" onclick="ptCloseOv();ptTakeOff_(' + jsArg(id) + ')">Take it off</button></div></div></div>');
+  document.getElementById('ptTakeOff').focus();
+}
+function ptTakeOff_(id){
+  const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
   ptPutOrder_(id, { status: 'cancelled' }, { status: 'cancelled' });
+  ptToast_(o.partName + ' is off the list');
 }
 
 function ptCatalog_(){
@@ -4614,7 +4622,7 @@ function ptForList_(){
 function ptAddJob(boatId){
   const input = document.getElementById('ptNewJob'), name = input.value.trim();
   if (!name){ input.focus(); return; }
-  if (isMoveTask_({ name })){ alert('Parts can\'t go on a haul, launch or move. Name the job the part is for.'); return; }
+  if (isMoveTask_({ name })){ ptToast_('Parts can\'t go on a haul, launch or move. Name the job the part is for.'); return; }
   const same = DATA.tasks.find(t => t.boatId === boatId && t.status !== 'done' && String(t.name).trim().toLowerCase() === name.toLowerCase());
   ptSetFor(same ? same.taskId : addJob_(boatId, name, 0));
 }
@@ -4638,7 +4646,7 @@ function ptSetFor(taskId){
 }
 // A part that isn't in the catalogue yet: goes straight onto the ticked parts.
 function ptNew(){
-  if (!ptShared_()){ alert('Ordering turns on once the new Code.gs is in the Sheet.'); return; }
+  if (!ptShared_()){ ptToast_('Ordering turns on once the new Code.gs is in the Sheet.'); return; }
   const sups = Array.from(new Set((DATA.parts || []).map(p => p.supplier).filter(Boolean)));
   ptOv_('<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">New part</div><div class="sbp-sub">Fill in what you know.</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body pt-edit">' +
     '<label for="ptNName">Part name</label><input id="ptNName" autocomplete="off" value="' + (Object.keys(PT.sel).length ? '' : esc(PT.q.trim())) + '"><label for="ptNNum">Part number</label><input id="ptNNum" autocomplete="off">' +
@@ -4650,9 +4658,9 @@ function ptNew(){
 function ptNewSave(){
   const val = id => document.getElementById(id).value.trim();
   const x = { partName: val('ptNName'), partNumber: val('ptNNum'), supplier: val('ptNSup'), link: val('ptNLink'), listPrice: val('ptNPrice').replace(/[$,\s]/g, '') };
-  if (!x.partName){ alert('Enter a part name.'); return; }
-  if (x.link && !ptWeb_(x.link)){ alert('That link doesn\'t look right. Copy the whole address, starting with https://'); return; }
-  if (x.listPrice && !(Number(x.listPrice) > 0)){ alert('Enter the price as a number, like 12.50.'); return; }
+  if (!x.partName){ ptToast_('Enter a part name.'); return; }
+  if (x.link && !ptWeb_(x.link)){ ptToast_('That link doesn\'t look right. Copy the whole address, starting with https://'); return; }
+  if (x.listPrice && !(Number(x.listPrice) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); return; }
   const k = ptKey_(x); PT.extra = PT.extra.filter(e => ptKey_(e) !== k).concat(x);
   ptCloseOv(); PT.q = ''; document.getElementById('ptSearch').value = '';
   if (!PT.sel[k]) ptToggle(k); else ptRenderCat();
@@ -4810,7 +4818,7 @@ function odLink(id){
 }
 function odSaveLink(id){
   const o = odFind_(id), url = ptWeb_(OD.link[id]); if (!o) return;
-  if (!url){ alert('That link doesn\'t look right. Copy the whole address, starting with https://'); return; }
+  if (!url){ ptToast_('That link doesn\'t look right. Copy the whole address, starting with https://'); return; }
   if (document.activeElement) document.activeElement.blur();
   delete OD.link[id]; delete OD.opened[id];
   // The link belongs to the part, so the same part on another line gets it too.
@@ -4840,14 +4848,14 @@ function odAskPrice_(id, o){
 function odAskSave_(id){
   const i = document.getElementById('odAsk'), v = i.value.replace(/[$,\s]/g, '');
   if (!v){ i.focus(); return; }
-  if (!(Number(v) > 0)){ alert('Enter the price as a number, like 12.50.'); i.focus(); return; }
+  if (!(Number(v) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); i.focus(); return; }
   odSetDraft(id, 'price', v); ptCloseOv(); odOrdered(id);
 }
 function odOrdered(id, skipPrice){
   const o = odFind_(id); if (!o) return;
   const price = odPriceOf_(o).replace(/[$,\s]/g, ''), d = OD.draft[id] || {}, qty = d.qty !== undefined ? Number(d.qty) : Number(o.quantity) || 1;
-  if (price && !(Number(price) > 0)){ alert('Enter the price as a number, like 12.50.'); return; }
-  if (!(qty > 0)){ alert('Enter how many you ordered.'); return; }
+  if (price && !(Number(price) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); return; }
+  if (!(qty > 0)){ ptToast_('Enter how many you ordered.'); return; }
   if (!price && !skipPrice){ odAskPrice_(id, o); return; }
   if (document.activeElement) document.activeElement.blur();
   delete OD.draft[id]; delete OD.link[id]; delete OD.opened[id];
@@ -4886,11 +4894,11 @@ function ptEditFill_(key){
 async function ptEditSave(){
   const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
   const partName = val('ptEdName'), partNumber = val('ptEdNum'), supplier = val('ptEdSup'), price = val('ptEdPrice').replace(/[$,\s]/g, '');
-  if (!partName){ alert('Enter a part name.'); return; }
-  if (price && !(Number(price) > 0)){ alert('Enter the price as a number, like 12.50.'); return; }
+  if (!partName){ ptToast_('Enter a part name.'); return; }
+  if (price && !(Number(price) > 0)){ ptToast_('Enter the price as a number, like 12.50.'); return; }
   const oldKey = PT.editKey, c = ptCatalog_().find(x => x.key === oldKey);
-  if (!c){ alert('This part just changed. Close this and open it again.'); return; }
-  if (c.uses.some(p => String(p.partId).indexOf('temp_') === 0)){ alert('This part is still being saved. Try again in a few seconds.'); return; }
+  if (!c){ ptToast_('This part just changed. Close this and open it again.'); return; }
+  if (c.uses.some(p => String(p.partId).indexOf('temp_') === 0)){ ptToast_('This part is still being saved. Try again in a few seconds.'); return; }
   const jobs = c.uses.map(p => {
     const want = { partName, partNumber, supplier }, body = {};
     if (price && !p.listPrice) want.listPrice = price;
