@@ -532,6 +532,7 @@
   .od-opts input{ width:15px; height:15px; margin:0; accent-color:var(--navy); }
   .od-sec{ background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
   .od-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px 20px; background:var(--tint); }
+  .od-head .od-ic{ width:28px; height:28px; margin-right:10px; vertical-align:-8px; color:var(--navy); }
   .od-head.wait{ background:var(--brass-tint); } .od-head h2{ margin:0; font-size:18px; color:var(--ink); overflow-wrap:anywhere; }
   .od-row{ display:grid; grid-template-columns:minmax(150px,1fr) minmax(110px,170px) 84px 100px auto; gap:12px; align-items:center; padding:10px 20px; border-top:1px solid var(--line); }
   .od-row.opened{ background:#f4f8fc; } .od-row.wait{ grid-template-columns:minmax(150px,1fr) minmax(110px,220px) 84px auto; }
@@ -1231,7 +1232,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230400';
+const BUILD_VERSION = '202612230430';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4662,6 +4663,9 @@ function ptRenderOrders(){
 const OD = { draft: {}, link: {}, opened: {}, win: null, winKey: '', wins: {},
   tabs: (function(){ try{ return localStorage.getItem('nmb_order_tabs') !== '0'; } catch(e){ return true; } })(),
   close: (function(){ try{ return localStorage.getItem('nmb_order_close') === '1'; } catch(e){ return false; } })() };
+const odIcon_ = d => '<svg class="od-ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const OD_TRUCK_ = odIcon_('<path d="M6 23H3V8h16v15h-6M19 13h5.5l4.5 5v5h-2M19 23h1"/><circle cx="9.5" cy="23.5" r="3"/><circle cx="23.5" cy="23.5" r="3"/>');
+const OD_BOX_ = odIcon_('<circle cx="16" cy="7" r="5.5"/><path d="M16 4.3v5.2M13.6 7.3 16 9.7l2.4-2.4M10 12.5 7 14l9 4 9-4-3-1.5M7 14l-3 3.5 9 4 3-3.5 3 3.5 9-4L25 14M7 19.5V26l9 4 9-4v-6.5M16 18v12"/>');
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
 // The part's own link counts, not the copy on the order, so removing it once clears
 // it everywhere. The order's copy only fills in until the Sheet has saved the part.
@@ -4714,8 +4718,8 @@ function odRender(){
     (want.length ? Object.keys(groups).sort((a, b) => (!a) - (!b) || title(a).localeCompare(title(b))).map(h => '<section class="od-sec"><div class="od-head"><h2>' + esc(title(h)) + ' · ' + groups[h].length + '</h2>' +
       (h && groups[h].length > 1 && OD.tabs ? '<button class="od-b navy" onclick="odOpenAll(' + jsArg(h) + ')">Open all ' + groups[h].length + '</button>' : '') + '</div>' + groups[h].map(row).join('') + '</section>').join('')
       : ptShared_() ? '<div class="empty-note">Nothing to order. Find a part above, or send them from the tablet or a phone.</div>' : '') + '</div><div class="tab-ship">' +
-    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
-    (today.length ? '<section class="od-sec"><div class="od-head"><h2>Just arrived · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
+    (way.length ? '<section class="od-sec"><div class="od-head wait"><h2>' + OD_TRUCK_ + 'Ordered · ' + way.length + '</h2></div>' + way.map(wait).join('') + '</section>' : '<div class="empty-note">Nothing on order. A part moves here when you hit Ordered.</div>') +
+    (today.length ? '<section class="od-sec"><div class="od-head"><h2>' + OD_BOX_ + 'Received · ' + today.length + '</h2></div>' + today.map(wait).join('') + '</section>' : '') + '</div>';
 }
 function odFind_(id){ return ptOrders_().find(o => o.orderId === id); }
 // Supplier pages open in their own window, filling the space beside Inlet (see odSpot_).
