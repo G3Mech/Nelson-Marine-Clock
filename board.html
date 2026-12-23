@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <!-- Advisory only -- see checkForStaleBuild_ further down for the real
      staleness protection (an active version check against version.json,
@@ -712,7 +713,7 @@
   .bp-header-title{ font-size:28px; font-weight:700; color:#fff; }
   #profileContent .bp-x{ width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
   #profileContent .bp-x:active{ background:var(--brass); color:var(--brass-ink); }
-  :root{ color-scheme: light; }
+  :root{ color-scheme: only light; }
   .overlay input, .overlay select, .overlay textarea, #profileContent input, #profileContent textarea{ background:#fff !important; color:var(--ink) !important; border:2px solid var(--line); border-radius:12px; font-size:16px; padding:12px 14px; box-sizing:border-box; }
   .overlay input:focus, .overlay select:focus, .overlay textarea:focus{ outline:none; border-color:var(--brass); background:#fdf8ec !important; }
   .overlay input::placeholder, .overlay textarea::placeholder{ color:#7b8696; }
@@ -1238,7 +1239,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612231130';
+const BUILD_VERSION = '202612231230';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
