@@ -1266,7 +1266,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612240100';
+const BUILD_VERSION = '202612240200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4872,7 +4872,7 @@ function ptPickFor(key){ PT.sending = false; PT.forKey = key; PT.forBoat = MOBIL
 function ptRenderFor(){
   const c = ptCatalog_().find(x => x.key === PT.forKey); if (!c) return;
   ptOv_('<div class="sbp pt-wide pt-pick"><div class="sbp-head"><div><div class="sbp-title">What is it for?</div><div class="sbp-sub">' + esc(c.name) + '</div></div><button class="bp-x" onclick="ptCloseOv()" aria-label="Close">&times;</button></div><div class="sbp-body">' +
-    '<button class="sbp-new" style="margin:0 0 12px" onclick="ptSetFor()">Stock, not for one job</button><div class="sbp-search"><input id="ptForQ" type="search" placeholder="Search boats" autocomplete="off" value="' + esc(PT.forQ) + '" oninput="PT.forQ=this.value;ptForList_();document.getElementById(\'ptForList\').parentNode.scrollTop=0"></div><div class="pt-forscroll"><div class="pt-wogrid" id="ptForList"></div></div></div></div>');
+    '<button class="sbp-new" style="margin:0 0 12px" onclick="ptSetFor()">Stock, not for a job</button><div class="sbp-search"><input id="ptForQ" type="search" placeholder="Search boats" autocomplete="off" value="' + esc(PT.forQ) + '" oninput="PT.forQ=this.value;ptForList_();document.getElementById(\'ptForList\').parentNode.scrollTop=0"></div><div class="pt-forscroll"><div class="pt-wogrid" id="ptForList"></div></div></div></div>');
   ptForList_();
 }
 function ptForList_(){
