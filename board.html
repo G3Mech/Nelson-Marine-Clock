@@ -540,6 +540,13 @@
   /* Use Parts: boats on the left, the parts screen on the right, each scrolling on its own. */
   .us{ display:none; } #partsView[data-tab="use"]{ overflow:hidden; } #partsView[data-tab="use"] .pc, #partsView[data-tab="use"] .pt, #partsView[data-tab="use"] #ptBlocked{ display:none; }
   #partsView[data-tab="use"]{ padding:0; } #partsView[data-tab="use"] .us{ height:calc(100% - var(--us-top, 57px)); display:grid; grid-template-columns:minmax(240px, 1fr) minmax(0, 2fr); grid-template-rows:minmax(0, 1fr); gap:20px; padding:20px; box-sizing:border-box; width:100%; max-width:1300px; margin:0 auto; }
+  /* Use Parts / Order Parts: Mobile's folder tabs on a navy band. The open one runs into the page under it. */
+  .parts-sw{ display:flex; gap:4px; padding:8px 12px 0; background:var(--navy); }
+  .parts-sw button{ flex:1; min-width:0; min-height:52px; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:16px 16px 0 0; background:rgba(255,255,255,.08); color:#b8cde6; font:inherit; font-size:17px; font-weight:600; white-space:nowrap; cursor:pointer; }
+  .parts-sw button.on{ background:#fff; color:var(--ink); font-weight:700; box-shadow:inset 0 4px 0 var(--brass); } #partsView[data-tab="use"] .parts-sw button.on{ background:var(--bg); }
+  #partsView[data-tab="use"] .pt-tabs{ display:none; }
+  .us-h{ flex:none; position:sticky; top:0; z-index:1; padding:4px 4px 6px; background:var(--bg); color:var(--navy); font-size:15px; font-weight:700; } .us-boat + .us-h{ margin-top:12px; }
+  .us-boat .grow{ flex:1; } .us-wo{ flex:none; padding:4px 10px; border:2px solid currentColor; border-radius:999px; color:var(--navy); font-size:13px; font-weight:600; } .us-boat.on .us-wo{ color:#fff; }
   .us-pick{ display:flex; flex-direction:column; gap:12px; min-height:0; }
   .us-pick input{ flex:none; width:100%; height:56px; box-sizing:border-box; padding:0 18px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-size:18px; }
   .us-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; display:flex; flex-direction:column; gap:8px; }
@@ -1331,7 +1338,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612244200';
+const BUILD_VERSION = '202612244300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4599,7 +4606,7 @@ async function sbpRemove(partId){
 // Orders and inventory live in the Sheet (Part Orders and Parts Inventory tabs), so
 // every device sees the same list: pick parts here for a job, Send to PC, order them
 // on the shop PC's page, mark them received, and Done on the job puts them on the boat.
-const US = { boat: '', q: '' }; // Use Parts: the boat picked, and the boat search
+const US = { boat: '', q: '', back: 'order' }; // Use Parts: the boat picked, the boat search, and the tab Order Parts goes back to
 const PT = { tab: (function(){ let t = ''; try{ t = localStorage.getItem('nmb_parts_tab'); } catch(e){} return new URLSearchParams(location.search).has('orders') ? 'order' : ['order', 'ship', 'inv'].concat(PARTS_ONLY_ ? [] : 'use').includes(t) ? t : 'order'; })(),
   q: '', open: '', filter: 'all', flash: '', sel: {}, keep: {}, extra: [], sending: false, SUPPLIERS: ['Mesco', 'Defender', 'West Marine', 'Other'] };
 function ptKey_(p){ return String(p.partNumber || p.partName || '').trim().toLowerCase(); }
@@ -4915,6 +4922,7 @@ function ptCatalog_(){
 }
 function ptAgo_(t){ const d = Math.floor((Date.now() - new Date(t).getTime()) / 86400000); return !(d > 0) ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
 function ptJobName_(p){ const t = findTaskById(p.taskId) || (DATA.completedTasks || []).find(x => x.taskId === p.taskId); const b = boatById(p.boatId); return (b ? (b.boatName || b.model) : '') + (t ? ' · ' + t.name : ''); }
+const swIcon_ = d => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function ptRender(){
   const v = document.getElementById('partsView');
   if (!v.dataset.pt){
@@ -4922,7 +4930,7 @@ function ptRender(){
     const cat = '<div class="pt-main"><div class="pt-tools"><div class="pt-search"><input id="ptSearch" type="search" placeholder="Search parts" autocomplete="off"></div><button class="pt-newbtn" onclick="ptNew()">+ New part</button></div><div class="sbp-chips" id="ptFilters"></div><div id="ptSend"></div><div id="ptCat"></div></div>';
     const head = '<h2 class="pt-listhead" id="ptListHead"></h2>';
     // One tab at a time (ptTab): what to order, what is ordered, and every part.
-    v.innerHTML = '<div class="pt-top"><div class="pt-tabs" role="tablist">' + (PARTS_ONLY_ ? '' : '<button role="tab" id="ptTab_use" onclick="ptTab(\'use\')">Use Parts</button>') + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="pt-list">' + head + '<div class="od" id="odBody"></div></div></div>' : '<div class="pt">' + cat + '<div class="pt-list">' + head + '<div class="pt-side"><div id="ptOrders"></div></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
+    v.innerHTML = '<div class="pt-top">' + (PARTS_ONLY_ ? '' : '<div class="parts-sw" role="group" aria-label="Parts"><button id="ptUse" onclick="ptTab(\'use\')">' + swIcon_('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>') + 'Use Parts</button><button id="ptOrd" onclick="if (PT.tab === \'use\') ptTab(US.back)">' + swIcon_('<path d="M4 17H2V5h12v12H9M14 9h4l4 4v4h-2M14 17h1"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>') + 'Order Parts</button></div>') + '<div class="pt-tabs" role="tablist">' + [['order', 'To Order'], ['ship', 'Ordered'], ['inv', 'Inventory']].map(t => '<button role="tab" id="ptTab_' + t[0] + '" onclick="ptTab(\'' + t[0] + '\')">' + t[1] + (t[0] === 'inv' ? '' : ' <span class="count">0</span>') + '</button>').join('') + '</div>' + (PARTS_PC_ ? '<div id="odOpts"></div>' : '') + '</div><div id="ptBlocked"></div>' + (PARTS_PC_ ? '<div class="pc">' + cat + '<div class="pt-list">' + head + '<div class="od" id="odBody"></div></div></div>' : '<div class="pt">' + cat + '<div class="pt-list">' + head + '<div class="pt-side"><div id="ptOrders"></div></div></div></div>') + '<div class="overlay" id="ptOverlay" style="display:none"></div>';
     ptTab(PT.tab);
     document.getElementById('ptSearch').addEventListener('input', e => { PT.q = e.target.value; ptRenderCat(); });
     // A refresh mid-typing would wipe the box, so it waits until they leave it.
@@ -4948,17 +4956,22 @@ function usRender_(){
   if (PARTS_ONLY_ || PT.tab !== 'use') return;
   usFrame_();
   document.getElementById('partsView').style.setProperty('--us-top', document.querySelector('.pt-top').offsetHeight + 'px');
-  const term = US.q.trim().toLowerCase(), jobs = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done' && !isMoveTask_(t)), on = b => jobs(b).some(t => t.status === 'active');
+  const term = US.q.trim().toLowerCase(), jobs = b => DATA.tasks.filter(t => t.boatId === b.boatId && t.status !== 'done');
   if (US.boat && !boatById(US.boat)) US.boat = '';
-  // Boats with open jobs, the ones being worked on first. A search looks through every boat.
-  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || (!testView_ && (term || jobs(b).length || b.boatId === US.boat)))
-    .filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, b.currentWorkOrder, cu && cu.name, b.boatId === TEST_BOAT_ ? 'test boat' : ''].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; })
-    .sort((a, b) => (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || on(b) - on(a) || !jobs(a).length - !jobs(b).length || workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder) || 0);
-  const html = boats.slice(0, 60).map(b => {
-    const cu = customerById(b.customerId), n = jobs(b).length, sel = b.boatId === US.boat;
-    return '<button class="us-boat' + (sel ? ' on' : '') + '" aria-pressed="' + sel + '" onclick="usPick_(' + jsArg(b.boatId) + ')"><span class="sb-dot' + (on(b) ? ' run' : '') + '"></span><span class="grow"><b>' + esc(b.boatName || b.model || 'Test boat') + '</b><small>' +
-      [b.boatName ? esc(b.model) : '', cu ? esc(cu.name) : '', n ? n + (n === 1 ? ' job' : ' jobs') : 'No open jobs'].filter(Boolean).join(' · ') + '</small></span></button>';
-  }).join('') || '<div class="us-none">No boats match.</div>';
+  const name = b => b.boatName || b.model || 'Test boat';
+  const boats = DATA.boats.filter(b => b.boatId === TEST_BOAT_ || !testView_)
+    .filter(b => { const cu = customerById(b.customerId); return !term || [b.boatName, b.model, b.currentWorkOrder, cu && cu.name, b.boatId === TEST_BOAT_ ? 'test boat' : ''].filter(Boolean).join(' ').toLowerCase().indexOf(term) !== -1; });
+  // Open work orders first, the same ones in the same order as the Shop tab. Then every other boat by name.
+  const isOpen = b => !!b.currentWorkOrder && jobs(b).length > 0;
+  const open = boats.filter(isOpen).sort((a, b) => workOrderSortKey(a.currentWorkOrder) - workOrderSortKey(b.currentWorkOrder));
+  const rest = boats.filter(b => !isOpen(b)).sort((a, b) => (a.boatId === TEST_BOAT_) - (b.boatId === TEST_BOAT_) || name(a).localeCompare(name(b)));
+  const row = b => {
+    const cu = customerById(b.customerId), js = jobs(b), n = js.length, sel = b.boatId === US.boat;
+    return '<button class="us-boat' + (sel ? ' on' : '') + '" aria-pressed="' + sel + '" onclick="usPick_(' + jsArg(b.boatId) + ')"><span class="sb-dot' + (js.some(t => t.status === 'active') ? ' run' : '') + '"></span><span class="grow"><b>' + esc(name(b)) + '</b><small>' +
+      [b.boatName ? esc(b.model) : '', cu ? esc(cu.name) : '', n ? n + (n === 1 ? ' job' : ' jobs') : ''].filter(Boolean).join(' · ') + '</small></span>' + (isOpen(b) ? '<span class="us-wo">WO ' + esc(b.currentWorkOrder) + '</span>' : '') + '</button>';
+  };
+  const part = (title, list) => list.length ? '<div class="us-h">' + title + ' · ' + list.length + '</div>' + list.map(row).join('') : '';
+  const html = part('Open work orders', open) + part('Other boats', rest) || '<div class="us-none">No boats match.</div>';
   const list = document.getElementById('usList'); if (usRender_.html !== html){ list.innerHTML = usRender_.html = html; }
   const b = US.boat && boatById(US.boat), cu = b && customerById(b.customerId);
   document.getElementById('usHead').innerHTML = b ? '<b>' + esc(b.boatName || b.model || 'Test boat') + '</b><small>' + [b.boatName ? esc(b.model) : '', cu ? esc(cu.name) : ''].filter(Boolean).join(' · ') + '</small>' : '<b>Pick a boat</b>';
@@ -4985,7 +4998,9 @@ function ptTab(t){
   PT.tab = t; try{ localStorage.setItem('nmb_parts_tab', t); } catch(e){}
   const v = document.getElementById('partsView'); v.dataset.tab = t; v.scrollTop = 0;
   const q = document.getElementById('ptSearch'); PT.q = q.value = ''; q.placeholder = t === 'order' ? 'Find a part to order' : 'Search what\'s in stock'; PT.open = ''; PT.keep = {};
-  ['use', 'order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); if (!b) return; b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
+  if (t !== 'use') US.back = t;
+  if (!PARTS_ONLY_) [['ptUse', t === 'use'], ['ptOrd', t !== 'use']].forEach(x => { const b = document.getElementById(x[0]); b.classList.toggle('on', x[1]); b.setAttribute('aria-pressed', x[1]); });
+  ['order', 'ship', 'inv'].forEach(x => { const b = document.getElementById('ptTab_' + x); b.classList.toggle('on', x === t); b.setAttribute('aria-selected', x === t); });
   ptRenderCat(); usRender_();
 }
 const PT_LIST_ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15M9 3h6v3.5H9zM9 11.5h6M9 15.5h6"/></svg>';
