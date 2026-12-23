@@ -548,13 +548,14 @@
   .od-b.go{ min-width:120px; border-color:var(--brass); background:var(--brass); color:var(--brass-ink); } .od-b.navy{ border-color:var(--navy); background:var(--navy); color:#fff; } .od-b.line{ border-color:var(--navy); color:var(--navy); }
   .od-b.x{ width:44px; padding:0; font-size:20px; color:var(--muted); }
   .od-link{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; } .od-link input{ flex:1 1 240px; width:auto; }
-  .od-row{ position:relative; }
+  .od-row, .pt-order{ position:relative; }
   .od-placed{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:12px; background:#1f6b3a; color:#fff; font-size:20px; font-weight:800; animation:odWipe .28s cubic-bezier(.2,.8,.2,1); }
-  .od-placed svg{ animation:drPop .4s .12s both; } .od-placed path{ stroke-dasharray:26; animation:odDraw .35s .16s both; }
+  .od-placed svg{ width:32px; height:32px; animation:drPop .4s .12s both; } .od-placed .od-drop{ animation:odDrop .45s .3s cubic-bezier(.5,0,.6,1.4) both; } .od-placed .od-chk path{ stroke-dasharray:26; animation:odDraw .35s .16s both; }
   @keyframes odWipe{ from{ clip-path:inset(0 0 0 100%); } to{ clip-path:inset(0); } }
+  @keyframes odDrop{ from{ transform:translateY(-9px); opacity:0; } }
   @keyframes odDraw{ from{ stroke-dashoffset:26; } to{ stroke-dashoffset:0; } }
   @keyframes odFresh{ from{ background:#8fd3a6; } }
-  @media (prefers-reduced-motion: reduce){ .od-placed, .od-placed svg, .od-placed path, .pt-tabs button.fresh{ animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .od-placed, .od-placed svg, .od-placed path, .od-placed .od-drop, .pt-tabs button.fresh{ animation:none; } }
   .od-ok{ color:#1f6b3a; font-weight:700; }
   .po-title{ font-size:18px; font-weight:600; color:var(--label); margin-left:6px; }
   @container (max-width:980px){
@@ -1237,7 +1238,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612230800';
+const BUILD_VERSION = '202612230830';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1323,6 +1324,7 @@ function playStartSound(){ tone(getCtx(), 880, getCtx().currentTime, 0.16); }
 function playPauseSound(){ tone(getCtx(), 550, getCtx().currentTime, 0.16); }
 // A part was ordered: four quick rising notes, the last one held.
 function playOrderedSound(){ try{ const ctx = getCtx(); [784, 1047, 1319, 1568].forEach((f, i) => tone(ctx, f, ctx.currentTime + i * 0.085, i === 3 ? 0.32 : 0.1)); } catch(e){} }
+function playReceivedSound(){ try{ const ctx = getCtx(); [523, 392, 784].forEach((f, i) => tone(ctx, f, ctx.currentTime + [0, 0.1, 0.26][i], i === 2 ? 0.32 : 0.1)); } catch(e){} }
 function playDoneSound(){ const ctx=getCtx(); tone(ctx,660,ctx.currentTime,0.14); tone(ctx,440,ctx.currentTime+0.13,0.20); }
 
 const statusDot = document.getElementById('statusDot');
@@ -4360,7 +4362,7 @@ sbAddPart = function(boatId){
   function kind(b){
     const c = b.classList, txt = (b.textContent || '').trim().toLowerCase();
     if (c.contains('tc-done')) return 'open';                                                                    // Done now opens the review; the finish sound plays on submit
-    if (c.contains('od-ordered')) return null;                                         // plays its own sound once the order is saved
+    if (c.contains('od-ordered') || c.contains('od-got')) return null;                                         // plays its own sound once the order is saved
     if (c.contains('tc-pause') || c.contains('tc-resume')) return null;               // timer cards: own sounds
     if (c.contains('sb-act')) return /^reopen/.test(txt) ? 'reopen' : null;                                                                       // Start / Resume / Join / Done: own sounds
     if (c.contains('name-btn')) return 'pick';
@@ -4456,6 +4458,7 @@ function ptPutOrder_(id, patch, body){
 function ptReceive_(id){
   const o = ptOrders_().find(x => x.orderId === id); if (!o) return;
   const open = !!(o.taskId && findTaskById(o.taskId) && findTaskById(o.taskId).status !== 'done');
+  playReceivedSound(); odPlay_(id, OD_BOX_, 'Received', 'inv');
   ptPutOrder_(id, { status: open ? 'held' : 'stock' }, { status: 'received' });
   ptToast_(o.partName + ' is in stock' + (open ? ', held for ' + ptForName_(o).boat : ''));
 }
@@ -4665,13 +4668,14 @@ function ptCount(key, d){
 }
 function ptWeb_(u){ const x = String(u || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(x) ? x : ''; }
 function ptRenderOrders(){
+  if (OD.playing) return; // a Received animation is running; it redraws when it ends
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
-  const card = (o, btns) => { const f = ptForName_(o); return '<div class="pt-order"><div class="pt-ohead"><b>' + esc(o.partName) + '</b><span class="pt-q">' + esc(ptQty_(o)) + '</span></div><small>' + [esc(o.partNumber), 'For ' + esc(f.boat) + (f.job ? ', ' + esc(f.job) : ''), o.status === 'ordered' && o.orderedAt ? 'ordered ' + ptAgo_(o.orderedAt) : ''].filter(Boolean).join(' · ') + '</small><div class="pt-obtns">' + btns + '</div></div>'; };
+  const card = (o, btns) => { const f = ptForName_(o); return '<div class="pt-order" data-id="' + esc(o.orderId) + '"><div class="pt-ohead"><b>' + esc(o.partName) + '</b><span class="pt-q">' + esc(ptQty_(o)) + '</span></div><small>' + [esc(o.partNumber), 'For ' + esc(f.boat) + (f.job ? ', ' + esc(f.job) : ''), o.status === 'ordered' && o.orderedAt ? 'ordered ' + ptAgo_(o.orderedAt) : ''].filter(Boolean).join(' · ') + '</small><div class="pt-obtns">' + btns + '</div></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptOrders').innerHTML = '<div class="tab-order">' +
     (want.length ? want.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancel_(' + jsArg(o.orderId) + ')">Remove</button>')).join('') : '<div class="run-empty">Nothing waiting to be ordered.</div>') +
     (ptShared_() ? '<p><a class="pt-link" href="board.html?orders">Open the order page</a></p>' : '') + '</div><div class="tab-ship">' +
-    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on order.</div>') + '</div>';
+    (way.length ? way.map(o => card(o, '<button class="sbp-cancel" onclick="ptCancelOrder(' + jsArg(o.orderId) + ')">Cancel</button><button class="sbp-save od-got" onclick="ptReceive_(' + jsArg(o.orderId) + ')">Received</button>')).join('') : '<div class="run-empty">Nothing on order.</div>') + '</div>';
 }
 
 // ======================= Orders and arrivals on the shop PC's page =======================
@@ -4680,7 +4684,7 @@ const OD = { draft: {}, link: {}, opened: {}, win: null, winKey: '', wins: {},
   close: (function(){ try{ return localStorage.getItem('nmb_order_close') === '1'; } catch(e){ return false; } })() };
 const odIcon_ = d => '<svg class="od-ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const OD_TRUCK_ = odIcon_('<path d="M6 23H3V8h16v15h-6M19 13h5.5l4.5 5v5h-2M19 23h1"/><circle cx="9.5" cy="23.5" r="3"/><circle cx="23.5" cy="23.5" r="3"/>');
-const OD_BOX_ = odIcon_('<circle cx="16" cy="7" r="5.5"/><path d="M16 4.3v5.2M13.6 7.3 16 9.7l2.4-2.4M10 12.5 7 14l9 4 9-4-3-1.5M7 14l-3 3.5 9 4 3-3.5 3 3.5 9-4L25 14M7 19.5V26l9 4 9-4v-6.5M16 18v12"/>');
+const OD_BOX_ = odIcon_('<g class="od-drop"><circle cx="16" cy="7" r="5.5"/><path d="M16 4.3v5.2M13.6 7.3 16 9.7l2.4-2.4"/></g><path d="M10 12.5 7 14l9 4 9-4-3-1.5M7 14l-3 3.5 9 4 3-3.5 3 3.5 9-4L25 14M7 19.5V26l9 4 9-4v-6.5M16 18v12"/>');
 function odHost_(u){ try{ return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } }
 // The part's own link counts, not the copy on the order, so removing it once clears
 // it everywhere. The order's copy only fills in until the Sheet has saved the part.
@@ -4701,7 +4705,7 @@ function odPriceOf_(o){ const d = OD.draft[o.orderId]; if (d && d.price !== unde
 function odSetDraft(id, k, v){ (OD.draft[id] = OD.draft[id] || {})[k] = v; }
 function odRender(){
   const v = document.getElementById('odBody');
-  if (OD.playing) return; // an Ordered animation is running; it redraws when it ends
+  if (OD.playing) return; // an Ordered or Received animation is running; it redraws when it ends
   const f = document.activeElement; if (f && f.tagName === 'INPUT' && f.type !== 'checkbox' && v.contains(f)){ OD.dirty = true; return; }
   OD.dirty = false;
   const all = ptOrders_(), want = all.filter(o => o.status === 'toorder'), way = all.filter(o => o.status === 'ordered');
@@ -4723,9 +4727,9 @@ function odRender(){
       (editing ? '<div class="od-link"><input id="odL_' + esc(o.orderId) + '" type="url" placeholder="Paste the address of the part\'s page" aria-label="Link" value="' + esc(OD.link[o.orderId]) + '" oninput="OD.link[' + id + ']=this.value" onkeydown="if(event.key===\'Enter\')odSaveLink(' + id + ')"><button class="od-b navy" onclick="odSaveLink(' + id + ')">Save link</button>' + (link ? '<button class="od-b" onclick="ptDropLink(' + jsArg(ptKey_(o)) + ')">Remove link</button>' : '') + '</div>' : '') + '</div>';
   };
   const wait = o => { const id = jsArg(o.orderId), here = ptHere_(o);
-    return '<div class="od-row wait">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
+    return '<div class="od-row wait" data-id="' + esc(o.orderId) + '">' + name(o) + who(o) + '<div>Qty ' + esc(ptQty_(o)) + '</div><div class="od-btns">' + (here
       ? '<span class="od-ok" style="align-self:center">&#10003; In stock' + (o.status === 'held' ? ', held for ' + esc(ptForName_(o).boat) : '') + '</span><button class="od-b" onclick="ptUnreceive_(' + id + ')">Undo</button>'
-      : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
+      : '<button class="od-b" onclick="ptCancelOrder(' + id + ')">Cancel order</button><button class="od-b navy od-got" onclick="ptReceive_(' + id + ')">Received</button>') + '</div></div>'; };
   ptTabCounts_(want, way);
   document.getElementById('ptBlocked').innerHTML = OD.blocked ? '<div class="pt-note">The browser blocked some pages. Click the blocked pop-up icon at the right of the address bar, choose "Always allow", then try again. You only do this once on this PC.</div>' : '';
   document.getElementById('odOpts').innerHTML = '<div class="od-opts">' + odOpt_('tabs', 'Open in New Tab') + odOpt_('close', 'Close Tab When Ordered') + (document.documentElement.dataset.inletTabs === OD_EXT_ ? '' : '<button class="od-setup" onclick="odTabsHelp()">' + (document.documentElement.dataset.inletTabs ? 'Update' : 'Set up') + ' Inlet Tabs</button>') + '</div>';
@@ -4813,6 +4817,18 @@ function odSaveLink(id){
   ptPend_('part:' + ptKey_(o), { partName: o.partName, link: url });
   ptPutOrder_(id, { link: url }, { link: url });
 }
+// The change is saved right away. Only the redraw waits for the row to show its
+// banner and fold away; then the tab the part went to lights up.
+const OD_CHECK_ = '<svg class="od-chk" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>';
+function odPlay_(id, icon, label, tab){
+  const row = Array.from(document.querySelectorAll('#partsView .od-row, #partsView .pt-order')).find(x => x.dataset.id === id);
+  if (!row || !row.animate) return;
+  OD.playing = (OD.playing || 0) + 1;
+  const ok = document.createElement('div'); ok.className = 'od-placed'; ok.innerHTML = icon + '<span>' + label + '</span>';
+  row.appendChild(ok); row.style.overflow = 'hidden';
+  row.animate([{ height: row.offsetHeight + 'px', opacity: 1 }, { height: '0px', minHeight: '0px', paddingTop: 0, paddingBottom: 0, marginTop: 0, opacity: 0 }], { delay: 750, duration: 250, easing: 'ease-in', fill: 'forwards' });
+  setTimeout(() => { OD.playing--; render(); const t = document.getElementById('ptTab_' + tab); t.classList.remove('fresh'); void t.offsetWidth; t.classList.add('fresh'); }, 1020);
+}
 // Ordered with no price: ask while the supplier's page is still open. It can be skipped.
 function odAskPrice_(id, o){
   const k = jsArg(id);
@@ -4839,18 +4855,7 @@ function odOrdered(id, skipPrice){
   const body = { status: 'ordered', quantity: qty };
   if (price) body.listPrice = price;
   playOrderedSound();
-  // The order is saved right away. Only the redraw waits for the row to show its
-  // check and fold away; then the Ordered tab lights up.
-  const row = Array.from(document.querySelectorAll('#odBody .od-row')).find(x => x.dataset.id === id);
-  if (row && row.animate){
-    OD.playing = (OD.playing || 0) + 1;
-    const ok = document.createElement('div'); ok.className = 'od-placed';
-    ok.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg><span>Ordered</span>';
-    row.appendChild(ok); row.style.overflow = 'hidden';
-    const h = row.offsetHeight + 'px';
-    row.animate([{ height: h, opacity: 1 }, { height: '0px', minHeight: '0px', paddingTop: 0, paddingBottom: 0, opacity: 0 }], { delay: 750, duration: 250, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(() => { OD.playing--; render(); const t = document.getElementById('ptTab_ship'); t.classList.remove('fresh'); void t.offsetWidth; t.classList.add('fresh'); }, 1020);
-  }
+  odPlay_(id, OD_CHECK_, 'Ordered', 'ship');
   ptPutOrder_(id, body, body);
 }
 function ptOv_(html){ const o = document.getElementById('ptOverlay'); o.innerHTML = html; o.style.display = 'flex'; o.onclick = e => { if (e.target === o) ptCloseOv(); }; }
