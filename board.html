@@ -519,6 +519,7 @@
   .pt-rope path{ fill:none; } .pt-rope .body{ stroke:#e3b257; stroke-width:8.6; } .pt-rope .lines{ stroke:#2e1f06; stroke-width:1.15; stroke-linecap:round; } .pt-rope .flecks{ stroke-width:.7; } .pt-rope .ends{ stroke:var(--navy); stroke-width:10; } .pt-rope .knot path:first-child{ fill:#e3b257; stroke:#2e1f06; stroke-width:1.3; }
   .pt-rope mask path{ fill:none; stroke:#fff; stroke-width:20; stroke-dasharray:1 1; } .pt-rope .draw{ animation:ptLine .5s ease-in-out both; }
   .pt-crane{ position:fixed; left:0; right:0; bottom:0; z-index:60; overflow:hidden; pointer-events:none; } .pt-crane svg{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+  #partsView{ background:var(--bg); } /* solid, so Windows can slide the page when it scrolls instead of redrawing all of it */
   .pt-was{ position:absolute; left:0; right:0; top:0; overflow:hidden; background:var(--bg); }
   .pt-fly{ position:absolute; left:0; top:0; box-sizing:border-box; margin:0 !important; border:2px solid var(--navy) !important; transform-origin:0 0; box-shadow:0 10px 26px rgba(12,30,52,.28) !important; }
   .hook{ fill:none; stroke-linecap:round; stroke-linejoin:round; } .hook .cable{ stroke:var(--navy); stroke-width:4.5; } .hook .wire{ stroke:#dbe6f2; stroke-width:1.8; }
@@ -1285,7 +1286,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612242300';
+const BUILD_VERSION = '202612242400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
