@@ -514,7 +514,7 @@
   /* Two or more picked parts are roped together (ptRope_). */
   .pt-group .pt-card{ scroll-margin:calc(var(--pt-under, 170px) + 12px) 0 16px; }
   .pt-group.many{ position:relative; margin-bottom:12px; padding:18px 0 18px 18px; }
-  .pt-group.many .pt-card{ border-width:2px; border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; box-shadow:none; } .pt-group.many .pt-card:last-of-type{ margin-bottom:0 !important; }
+  .pt-group.many .pt-card{ position:relative; z-index:1; border-width:2px; border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; box-shadow:none; } .pt-group.many .pt-card:last-of-type{ margin-bottom:0 !important; }
   .pt-rope{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
   .pt-rope path{ fill:none; } .pt-rope .body{ stroke:#e3b257; stroke-width:8.6; } .pt-rope .lines{ stroke:#2e1f06; stroke-width:1.15; stroke-linecap:round; } .pt-rope .flecks{ stroke-width:.7; } .pt-rope .ends{ stroke:var(--navy); stroke-width:10; } .pt-rope .knot path:first-child{ fill:#e3b257; stroke:#2e1f06; stroke-width:1.3; }
   .pt-rope mask path{ fill:none; stroke:#fff; stroke-width:20; stroke-dasharray:1 1; } .pt-rope .draw{ animation:ptLine .5s ease-in-out both; }
@@ -1286,7 +1286,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612242400';
+const BUILD_VERSION = '202612242500';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4850,17 +4850,27 @@ function ptRenderCat(){
 }
 // ---- picking parts to order ----
 // Two or more picked parts are roped together. The rope runs from the top right, around the
-// parts, to its other end, and pays out along that path when the 2nd part is picked.
-// If the list redraws partway, it carries on from where it was.
+// parts, to its other end, and pays out along that path when the 2nd part is picked. For each
+// part after that it lets out more rope: the bottom slides down behind the new part and comes up
+// snug under it. Unpicking one tightens it again. If the list redraws partway, it carries on.
 function ptDrawLine_(){
   const g = document.querySelector('.pt-group.many');
-  if (PT.tab === 'order'){ if (g && !PT.many) PT.drawAt = Date.now(); PT.many = !!g; }
+  if (PT.tab === 'order'){ if (g && !PT.many){ PT.drawAt = Date.now(); PT.rope = null; } PT.many = !!g; }
   if (ptDrawLine_.ro) ptDrawLine_.ro.disconnect();
   if (!g) return;
-  const put = () => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const part = () => Math.min(1, (performance.now() - PT.rope.at) / 340), high = () => { const u = part() - 1, r = PT.rope; return r.from + (r.to - r.from) * (1 + 2 * u * u * u + u * u); }; // goes a touch past, then settles
+  const draw = () => {
+    if (!g.isConnected) return;
     const gone = Date.now() - (PT.drawAt || 0), old = g.querySelector('.pt-rope'); if (old) old.remove();
-    g.insertAdjacentHTML('beforeend', ptRope_(g.offsetWidth, g.offsetHeight, gone < 500 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? gone : -1));
-    put.size = g.offsetWidth + 'x' + g.offsetHeight;
+    g.insertAdjacentHTML('beforeend', ptRope_(PT.rope.w, high(), gone < 500 && !still ? gone : -1));
+    if (part() < 1) requestAnimationFrame(draw);
+  };
+  const put = () => {
+    const w = g.offsetWidth, h = g.offsetHeight, r = PT.rope;
+    if (!r || r.w !== w || still || Date.now() - PT.drawAt < 500) PT.rope = { w, from: h, to: h, at: -1000 };
+    else if (r.to !== h) PT.rope = { w, from: high(), to: h, at: performance.now() };
+    put.size = w + 'x' + h; draw();
   };
   put();
   if (window.ResizeObserver){ ptDrawLine_.ro = new ResizeObserver(() => { if (put.size !== g.offsetWidth + 'x' + g.offsetHeight) put(); }); ptDrawLine_.ro.observe(g); }
@@ -4869,7 +4879,7 @@ function ptDrawLine_(){
 // at(s, n) turns "s along the rope, n off its middle" into a point.
 function ptStrands_(at, len){
   const half = 4;
-  const count = Math.max(1, Math.round(len / 11)), p = len / count, L = 10; // p: strand spacing, L: how far one strand leans
+  const p = 11, count = Math.ceil(len / p), L = 10; // p: strand spacing (fixed, so strands hold still as the rope gets longer), L: how far one strand leans
   let lines = '', flecks = '';
   for (let i = -2; i < count; i++){ // a few past each end, trimmed by the mask
     const s = i * p, f = s + p * .75;
