@@ -498,6 +498,18 @@
   .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .menu-btn{ display:none; min-height:44px; padding:0 16px; border:1px solid rgba(255,255,255,.35); border-radius:10px; background:none; color:#fff; font:600 15px Inter,sans-serif; cursor:pointer; }
+  .side-links{ display:flex; gap:14px; }
+  .side-links a{ color:var(--navy-label); padding:4px 0; }
+  .form-box{ width:min(440px, calc(100vw - 32px)); box-sizing:border-box; border:none; border-radius:14px; padding:22px 24px; box-shadow:0 18px 60px rgba(11,26,43,.35); }
+  .form-box::backdrop{ background:rgba(11,26,43,.5); }
+  .form-box h3{ margin:0 0 6px; }
+  .form-box label{ display:block; margin:12px 0 4px; font-size:13px; font-weight:600; }
+  .form-box input, .form-box select{ width:100%; min-height:44px; box-sizing:border-box; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:inherit; font:inherit; font-size:16px; }
+  .fb-hint{ margin-top:4px; font-size:12px; color:var(--slate); }
+  .fb-err{ margin-top:12px; color:var(--danger); font-weight:600; font-size:14px; }
+  .fb-err:empty{ display:none; }
+  .fb-btns{ display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
   /* Too narrow for the log's six columns: each job becomes a small block. */
   @media (max-width: 1000px){
     .hl-pair{ grid-template-columns:minmax(0,1fr); }
@@ -511,9 +523,13 @@
   }
   @media (max-width: 760px){
     .app{ flex-direction:column; }
-    .side{ width:auto; height:auto; position:static; flex-direction:row; flex-wrap:wrap; }
-    .side-group, .side-sub{ display:none; }
-    .tab-btn{ width:auto; }
+    .side{ width:auto; height:auto; position:static; flex-direction:row; flex-wrap:wrap; align-items:center; }
+    .side-sub{ display:none; }
+    .menu-btn{ display:block; margin-left:auto; padding:0 12px; font-size:14px; }
+    .side-brand .beta-pill{ display:none; }
+    .side .tabs, .side .side-foot{ display:none; }
+    .side.open .tabs{ display:flex; flex-direction:column; flex-wrap:nowrap; width:100%; background:none; border:none; }
+    .side.open .side-foot{ display:flex; width:100%; }
     .panel{ padding:18px 14px 30px; }
     .hl-ranges{ width:100%; }
     .hl-ranges button{ flex:1; padding:6px 2px; font-size:12px; }
@@ -529,10 +545,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612252700">
-<script src="nm-squall.js?v=202612252700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612252700">
-<script src="tide-wind.js?v=202612252700" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612252800">
+<script src="nm-squall.js?v=202612252800" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612252800">
+<script src="tide-wind.js?v=202612252800" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -554,6 +570,7 @@
 <div class="app">
 <nav class="side" aria-label="Sections">
   <div class="side-brand"><svg class="brand-logo" width="34" height="34" viewBox="0 0 120 120" role="img" aria-label="Inlet" focusable="false"><rect width="120" height="120" rx="28" fill="#16365C"/><g fill="none" stroke="#D9A441" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="76" rx="28" ry="8"/><path d="M32 76V98A28 8 0 0 0 88 98V76"/><path d="M32 87A28 8 0 0 0 88 87"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M28 24C28 50 60 48 60 74"/><path d="M92 24C92 50 60 48 60 74"/><path d="M60 20V74"/></g></svg><span class="brand-name">Inlet</span><span class="beta-pill">Beta</span></div>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" onclick="toggleMenu_()"><span id="menuNow">QuickBooks inbox</span> &#9662;</button>
   <div class="side-sub">Nelson Marine Office</div>
   <div class="tabs">
     <div class="side-group">Work</div>
@@ -572,6 +589,7 @@
     <button class="tab-btn" data-tab="employees">Employees</button>
   </div>
   <div class="side-foot">
+    <span class="side-links"><a href="board.html" target="_blank" rel="noopener">Shop</a><a href="board.html?parts" target="_blank" rel="noopener">Parts</a><a href="task-history.html" target="_blank" rel="noopener">Task history</a></span>
     <span id="connStatus"><span class="dot connecting" id="connDot"></span><span id="connLabel">Connecting…</span></span>
     <span class="bar-actions">
       <button id="refreshBtn" title="Get the latest data now">Refresh</button>
@@ -670,7 +688,7 @@
 <div class="panel" id="panel-billing">
   <h2>Billing</h2>
   <p class="subtext">Search for a finished job, then click it to see the hours, tasks, and parts to bill.</p>
-  <input type="text" id="billingSearch" placeholder="Search by customer, boat, or work order…" oninput="renderBillingList()">
+  <input type="text" id="billingSearch" data-nodirty autocomplete="off" placeholder="Search by customer, boat, or work order…" oninput="renderBillingList()">
   <div id="billingDetail"></div>
   <div id="billingList" class="loading">Loading…</div>
 
@@ -691,7 +709,7 @@
 </div>
 
 <!-- LOG -->
-<div class="panel" id="panel-log">
+<div class="panel" id="panel-log" data-nodirty>
   <h2>Hours log</h2>
   <p class="subtext">Pick dates, a person or a boat. Click a bar in a chart to see just those jobs.</p>
   <div class="filters hl-filters">
@@ -713,7 +731,7 @@
 <div class="hl-tip" id="hlTip" hidden></div>
 
 <!-- PHOTOS -->
-<div class="panel" id="panel-photos">
+<div class="panel" id="panel-photos" data-nodirty>
   <h2>Photos</h2>
   <p class="subtext">Click a photo to see it full size.</p>
   <div style="display:flex;gap:10px;">
@@ -743,7 +761,7 @@
   <div id="yardDropZone" class="yard-dropzone" ondragover="onSlipDragOver(event)" ondragleave="onSlipDragLeave(event)" ondrop="onYardDrop(event)">
     Drop a boat here to take it out of the water
   </div>
-  <input type="text" id="yardFilter" placeholder="Search by owner, model, or boat name…" oninput="renderChart()" style="margin-bottom:10px;">
+  <input type="text" id="yardFilter" data-nodirty placeholder="Search by owner, model, or boat name…" oninput="renderChart()" style="margin-bottom:10px;">
   <div id="yardWrap" class="loading">Loading…</div>
   </div>
 
@@ -946,12 +964,58 @@ function boatTasksSorted_(boatId){
     .sort((a, b) => (Number(a.priority) || 2) - (Number(b.priority) || 2) || (Number(a.order) || 0) - (Number(b.order) || 0));
 }
 
+// ---------- small edit form ----------
+// One pop-up form for the short edits. fields: { k, label, value, type,
+// options, hint }. save(values) does the work and returns a message to show in
+// the form when something is wrong; the form then stays open with what was typed.
+function formBox_(title, fields, save, okText){
+  const box = document.createElement('dialog');
+  box.className = 'form-box';
+  box.dataset.nodirty = '';   // it holds the refresh itself while open
+  box.innerHTML = '<form><h3>' + esc(title) + '</h3>' + fields.map((f, i) => {
+    const id = 'fb' + i, v = f.value == null ? '' : String(f.value);
+    const input = f.options
+      ? '<select id="' + id + '">' + f.options.map(o => { const val = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(val) + '"' + (String(val) === v ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>'
+      : '<input id="' + id + '" type="' + (f.type || 'text') + '"' + (f.attrs || '') + ' value="' + esc(v) + '">';
+    return '<label for="' + id + '">' + esc(f.label) + '</label>' + input + (f.hint ? '<div class="fb-hint">' + esc(f.hint) + '</div>' : '');
+  }).join('') + '<div class="fb-err" role="alert"></div><div class="fb-btns"><button type="button" class="btn">Cancel</button><button type="submit" class="btn primary">' + esc(okText || 'Save') + '</button></div></form>';
+  document.body.appendChild(box);
+  const err = box.querySelector('.fb-err'), ok = box.querySelector('[type=submit]');
+  let busy = false;
+  box.addEventListener('close', () => box.remove());
+  box.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+  box.querySelector('[type=button]').onclick = () => { if (!busy) box.close(); };
+  box.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    if (busy) return;
+    const vals = {};
+    fields.forEach((f, i) => { vals[f.k] = box.querySelector('#fb' + i).value.trim(); });
+    busy = true; ok.disabled = true; err.textContent = '';
+    let msg = '';
+    try { msg = await save(vals); } catch (x){ msg = 'Not saved: ' + (x && x.message ? x.message : x); }
+    busy = false; ok.disabled = false;
+    if (msg){ err.textContent = msg; return; }
+    box.close();
+    await loadAll();
+  };
+  box.showModal();
+  return box;
+}
+
 // ---------- side menu ----------
+// On a phone the menu is folded away behind a Menu button.
+function toggleMenu_(open){
+  const side = document.querySelector('.side'), on = open == null ? !side.classList.contains('open') : open;
+  side.classList.toggle('open', on);
+  document.getElementById('menuBtn').setAttribute('aria-expanded', on);
+}
 function showTab(tab){
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === (tab === 'boat' ? 'boats' : tab)));
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
   document.getElementById('panel-' + tab).classList.add('show');
   window.scrollTo(0, 0);
+  toggleMenu_(false);
+  document.getElementById('menuNow').textContent = (document.querySelector('.tab-btn.active') || { firstChild: {} }).firstChild.textContent || '';
   if (tab === 'assign') renderAssignMini_();
   if (tab === 'billing') loadBillingData();
   if (tab === 'photos') loadPhotosTab();
@@ -1075,21 +1139,26 @@ function boatRowInfo_(boat){
   const open = tasks.filter(t => t.status !== 'done');
   const live = tasks.filter(t => t.status === 'active');
   const next = live[0] || open[0] || null;
-  const done = tasks.length - open.length;
+  // Finished tasks leave Active Tasks, so they are counted from Recorded Times,
+  // for the work orders the open tasks are on. Without a number there is no
+  // telling which finished work belongs, so only what's left is shown.
+  const wos = [...new Set(open.map(t => String(t.workOrder || '')).filter(Boolean))], openIds = {};
+  open.forEach(t => { openIds[t.taskId] = true; });
+  const done = new Set((DATA.entries || []).filter(e => e.boatId === boat.boatId && !openIds[e.taskId] && e.workOrder && wos.some(w => sameWo_(w, e.workOrder))).map(e => e.taskId)).size;
   const inSlip = DATA.locations.some(l => l.boatId === boat.boatId);
-  return { tasks, open, live, next, done, inSlip, ms: tasks.reduce((s, t) => s + taskMs_(t), 0),
+  return { tasks, open, live, next, done, numbered: wos.length > 0, inSlip, ms: tasks.reduce((s, t) => s + taskMs_(t), 0),
     moveWaiting: open.some(t => isMoveName_(t.name)) };
 }
 function renderBoats(){
   const wrap = document.getElementById('boatsWrap');
   // A boat is "in work" while it has any row in Active Tasks.
-  const active = DATA.boats.filter(b => DATA.tasks.some(t => t.boatId === b.boatId));
+  const q = (document.getElementById('boatsSearch').value || '').trim().toLowerCase();
+  const active = DATA.boats.filter(b => !hideTest_(b.boatId, q) && DATA.tasks.some(t => t.boatId === b.boatId));
   const infos = active.map(b => ({ b, d: describeBoat(b), i: boatRowInfo_(b) }));
   const counts = { all: infos.length, live: infos.filter(x => x.i.live.length).length, move: infos.filter(x => x.i.moveWaiting).length,
     slip: infos.filter(x => x.i.inSlip).length, land: infos.filter(x => !x.i.inSlip).length };
   document.getElementById('boatsChips').innerHTML = BOATS_FILTERS.map(([k, label]) =>
     '<button type="button" class="chip' + (boatsFilter === k ? ' on' : '') + '" onclick="boatsFilter=' + jsArg(k) + ';renderBoats()">' + label + ' ' + counts[k] + '</button>').join('');
-  const q = (document.getElementById('boatsSearch').value || '').trim().toLowerCase();
   const shown = infos.filter(x => {
     if (boatsFilter === 'live' && !x.i.live.length) return false;
     if (boatsFilter === 'move' && !x.i.moveWaiting) return false;
@@ -1106,13 +1175,13 @@ function renderBoats(){
       const nx = i.next;
       const nextHtml = nx ? ((isMoveName_(nx.name) ? '<span class="move-tag">MOVE</span>' : '') + '<span class="n">' + esc(nx.name) + '</span>' +
         (nx.status === 'active' ? '<span class="bw-live">&#9679; ' + esc(nx.activeEmployee || 'On the clock') + '</span>' : '')) : '<span class="n" style="color:var(--slate);">All done</span>';
-      const pct = i.tasks.length ? Math.round(100 * i.done / i.tasks.length) : 0;
+      const all = i.done + i.open.length, pct = all ? Math.round(100 * i.done / all) : 0;
       return '<div class="bw-row" role="button" tabindex="0" onclick="openBoat(' + jsArg(b.boatId) + ')" onkeydown="if(event.key===\'Enter\')openBoat(' + jsArg(b.boatId) + ')">' +
         '<div><div class="bw-boat">' + esc(title) + '</div><div class="bw-sub">' + esc(sub) + '</div></div>' +
         '<div>' + pinHtml_(boatWhere_(b.boatId)) + '</div>' +
         '<div style="font-size:13px;">' + (esc(b.currentWorkOrder) || '—') + '</div>' +
         '<div class="bw-next">' + nextHtml + '</div>' +
-        '<div class="bw-prog"><span class="bw-bar"><i style="width:' + pct + '%"></i></span>' + i.done + ' of ' + i.tasks.length + '</div>' +
+        '<div class="bw-prog">' + (i.numbered ? '<span class="bw-bar"><i style="width:' + pct + '%"></i></span>' + i.done + ' of ' + all : i.open.length + ' left') + '</div>' +
         '<div style="font-size:13px;">' + fmtMs_(i.ms) + '</div></div>';
     }).join('')) + '</div>';
 }
@@ -1210,11 +1279,17 @@ function historyItem_(r, isNow, showBoat){
       '<span class="when">' + esc(fmtWhen_(r.at)) + '</span></div>' +
     '<div class="hist-who">' + esc(r.employee || '') + (d && d.customerName ? ' · ' + esc(d.customerName) : '') + '</div></div></div>';
 }
-async function addTaskToBoat(boatId){
-  const name = prompt('New task:'); if (!name || !name.trim()) return;
-  const res = await run('adminAddTask', { boatId, name: name.trim(), billMode: 'timed', priority: 2 });
-  if (res && res.error){ alert(res.error); return; }
-  await loadAll();
+function addTaskToBoat(boatId){
+  formBox_('Add a task', [
+    { k: 'name', label: 'Task', attrs: ' list="taskNameSuggestions" maxlength="120"' },
+    { k: 'hours', label: 'Estimated hours (optional)', type: 'number', attrs: ' min="0" step="0.25"' }
+  ], async v => {
+    if (!v.name) return 'Type what needs doing.';
+    const data = { boatId, name: v.name, billMode: 'timed', priority: 2 };
+    if (Number(v.hours) > 0) data.estimateMin = Math.round(Number(v.hours) * 60);
+    const res = await run('adminAddTask', data);
+    return (res && res.error) || '';
+  }, 'Add task');
 }
 // Last place the boat is headed in its open move tasks, else where it is now.
 function boatEndPlace_(boatId){
@@ -1225,17 +1300,17 @@ function boatEndPlace_(boatId){
   });
   return at;
 }
-async function addMoveToBoat(boatId){
+function addMoveToBoat(boatId){
   const from = boatEndPlace_(boatId);
-  const to = prompt('Move from ' + from + ' to where? (a slip like B4, or L1, L2, S1, S2, S3)');
-  if (!to || !to.trim()) return;
-  const want = to.trim().toLowerCase();
-  const ok = DATA.locations.some(l => slipDisp_(l.slipId).toLowerCase() === want) || Object.values(LOC_NAME_).some(n => n.toLowerCase() === want);
-  if (!ok){ alert(to.trim() + ' is not a slip or lift well spot.'); return; }
-  const name = DATA.locations.map(l => slipDisp_(l.slipId)).concat(Object.values(LOC_NAME_)).find(n => n.toLowerCase() === want);
-  const res = await run('adminAddTask', { boatId, name: 'Move from ' + from + ' to ' + name, billMode: 'timed', priority: 2 });
-  if (res && res.error){ alert(res.error); return; }
-  await loadAll();
+  const slips = DATA.locations.filter(l => !slipOOO_(l)).map(l => [slipDisp_(l.slipId), slipDisp_(l.slipId) + (l.boatId ? ' (taken now)' : '')])
+    .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+  formBox_('Move from ' + from, [
+    { k: 'to', label: 'Move to', options: [['', 'Pick a spot']].concat(Object.values(LOC_NAME_).map(n => [n, n]), slips).filter(o => o[0] !== from) }
+  ], async v => {
+    if (!v.to) return 'Pick where the boat goes.';
+    const res = await run('adminAddTask', { boatId, name: 'Move from ' + from + ' to ' + v.to, billMode: 'timed', priority: 2 });
+    return (res && res.error) || '';
+  }, 'Add move');
 }
 
 // ======================= Slip chart: the marina map from Shop (Dec 2026) =======================
@@ -1455,7 +1530,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612252700';
+const BUILD_VERSION = '202612252800';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1596,19 +1671,38 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
 // no reason to pay for that extra sheet read on every single dashboard
 // open the way the rest of the data is. Refetched each time the tab is
 // opened, so it stays reasonably current without slowing down every tab.
+let completedLoading_ = null;
+function loadCompleted_(){
+  if (!completedLoading_) completedLoading_ = (async () => {
+    try { await initialLoadPromise; DATA.completedTasks = await run('adminGetCompletedTasks'); }
+    finally { completedLoading_ = null; }
+  })();
+  return completedLoading_;
+}
 async function loadBillingData(){
-  document.getElementById('billingList').innerHTML = '<div class="loading">Loading…</div>';
+  // Only the first load says "Loading"; later ones swap the new data in.
+  if (!DATA.completedTasks) document.getElementById('billingList').innerHTML = '<div class="loading">Loading…</div>';
   // Wait for the dashboard's initial data load to fully finish first --
   // otherwise, if Billing is opened quickly after the dashboard itself,
   // this fetch and the initial one can race each other, and whichever
   // finishes last silently overwrites the other's result in the shared
   // DATA object (showing sometimes-correct, sometimes-partial results
   // depending purely on network timing).
-  await initialLoadPromise;
-  DATA.completedTasks = await run('adminGetCompletedTasks');
+  await loadCompleted_();
   renderBillingList();
   renderMissingWoList();
   renderFlaggedTasksList();
+  // Whatever is open is redrawn with the new data.
+  if (billOpen_) renderBillingDetailInner(billOpen_.boatId, billOpen_.workOrder);
+  if (missingWoOpen_){
+    const id = missingWoOpen_;
+    if (missingWorkOrderJobs().some(j => j.boatId === id)){ missingWoOpen_ = ''; renderMissingWoDetail(id); }
+    else closeMissingWo_();
+  }
+  if (flaggedOpen_){
+    if ((DATA.tasks || []).some(t => t.boatId === flaggedOpen_.boatId && t.status === 'flagged')) renderFlaggedTaskDetail(flaggedOpen_.boatId, flaggedOpen_.workOrder);
+    else closeFlagged_();
+  }
 }
 
 // DATA_VERSION is the server's data version this page last loaded (see
@@ -1670,10 +1764,13 @@ async function loadAll(){
   if (res && res.unchanged) return false;
   applyPendingOOO_(res);
   applyPendingLocs_(res);
+  if (!res.completedTasks) res.completedTasks = DATA.completedTasks;   // this load leaves them out
+  if (!res.qbPendingImports) res.qbPendingImports = DATA.qbPendingImports;
   DATA = res;
   DATA_VERSION = (res && res.version) || '';
   populateFilters();
   populateAssignCustomerSelect();
+  { const bs = document.getElementById('assignBoatSelect'); if (!bs.value && !document.getElementById('assignCustomerSelect').value) bs.innerHTML = allBoatOptions_(); }
   populateAssignLocSelect();
   populateTaskNameSuggestions();
   renderLog();
@@ -1705,6 +1802,14 @@ function populateTaskNameSuggestions(){
 }
 
 // ---------- lookups ----------
+// The test boat stays off the work lists unless it is searched for.
+const TEST_BOAT_ = 'b999';
+function hideTest_(boatId, q){ return boatId === TEST_BOAT_ && !/test/i.test(q || ''); }
+// "WO #4012" as saved, or a bare number, always shown as "WO #4012".
+function woLabel_(wo){ wo = String(wo == null ? '' : wo).trim(); return !wo ? 'No work order' : /^wo/i.test(wo) ? wo : 'WO #' + wo; }
+function sameWo_(a, b){ return woLabel_(a).toLowerCase() === woLabel_(b).toLowerCase(); }
+// Completed Tasks also holds tasks taken off a list before they were done.
+function isUnfinishedRow_(t){ return !!t.status && t.status !== 'done'; }
 function boatById(id){ return DATA.boats.find(b=>b.boatId===id); }
 function customerById(id){ return DATA.customers.find(c=>c.customerId===id); }
 function describeBoat(boat){
@@ -2150,6 +2255,13 @@ function collectTaskDrafts(){
     .filter(t => t.name);
 }
 renderTaskDrafts();
+function allBoatOptions_(){
+  return '<option value="">— Select boat (or pick a customer first) —</option>' +
+    DATA.boats.map(b => {
+      const cust = customerById(b.customerId);
+      return '<option value="'+esc(b.boatId)+'">'+(cust?esc(cust.name):'—')+' — '+esc(b.model)+(b.boatName?' "'+esc(b.boatName)+'"':'')+'</option>';
+    }).join('');
+}
 function populateAssignBoatSelect(customerId){
   const sel = document.getElementById('assignBoatSelect');
   document.getElementById('newBoatFields').style.display = 'none';
@@ -2161,11 +2273,7 @@ function populateAssignBoatSelect(customerId){
   if (!customerId){
     // No customer picked yet -- let the boat be chosen directly instead;
     // onBoatChange() will fill in the customer once one is selected.
-    sel.innerHTML = '<option value="">— Select boat (or pick a customer first) —</option>' +
-      DATA.boats.map(b => {
-        const cust = customerById(b.customerId);
-        return '<option value="'+esc(b.boatId)+'">'+(cust?esc(cust.name):'—')+' — '+esc(b.model)+(esc(b.boatName)?' "'+esc(b.boatName)+'"':'')+'</option>';
-      }).join('');
+    sel.innerHTML = allBoatOptions_();
     return;
   }
   if (customerId === '__new__'){
@@ -2216,6 +2324,7 @@ function onBoatChange(){
   addCarry_(val);
   renderTaskDrafts();
   renderAssignMini_();
+  if (val && val !== '__new__') loadCompleted_().then(renderAttachNote_, () => {});   // finished work with no number shows above the list
   if (val && val !== '__new__' && !BOAT_LOCS) loadBoatLocations_(false).then(() => renderTaskDrafts());
 }
 function locDisplayLabel(id){ return placeName_(id); }
@@ -2298,7 +2407,23 @@ function populateAssignLocSelect(){
   if (prevVal) sel.value = prevVal;
 }
 
-function reviewAssign(){
+// Where else a work order number is already used: '' if nowhere.
+function woUsedNote_(workOrder, boatId){
+  const d = woDigits_(workOrder); if (!d) return '';
+  const ids = new Set();
+  const hit = (id, wo) => { if (wo && woDigits_(wo) === d) ids.add(id); };
+  DATA.boats.forEach(b => hit(b.boatId, b.currentWorkOrder));
+  [DATA.tasks, DATA.completedTasks, DATA.entries].forEach(list => (list || []).forEach(t => hit(t.boatId, t.workOrder)));
+  const others = [...ids].filter(id => id !== boatId).map(id => { const x = describeBoat(boatById(id)); return x.customerName + (x.boatName || x.model ? ' (' + (x.boatName || x.model) + ')' : ''); });
+  if (others.length) return woLabel_(workOrder) + ' is already used on another boat: ' + others.join(', ') + '. Check the number.';
+  return ids.size ? woLabel_(workOrder) + ' is already used on this boat. This work will go on the same bill.' : '';
+}
+function attachNote_(boatId, workOrder){
+  const done = orphanDone_(boatId);
+  return done.length ? 'Finished work with no number will be put on ' + woLabel_(workOrder) + ': ' + done.map(t => t.name || 'Task').join(', ') + '.' : '';
+}
+async function reviewAssign(){
+  if (!DATA.completedTasks){ try { await loadCompleted_(); } catch (e){ alert('Could not check this boat\'s finished work. Try again.'); return; } }
   const locId = document.getElementById('assignLoc').value;
   const custSel = document.getElementById('assignCustomerSelect').value;
   const boatSel = document.getElementById('assignBoatSelect').value;
@@ -2357,6 +2482,8 @@ function reviewAssign(){
     const bd = describeBoat(bumpedBoat);
     warnHtml += '<div class="warn">The slip chart shows ' + esc(bd.customerName) + ' (' + esc(bd.model) + ') in ' + slipLabel(locId) + '. Saving marks that boat as on land.</div>';
   }
+
+  [woUsedNote_(wo, boatSel), attachNote_(boatSel, wo)].filter(Boolean).forEach(w => { warnHtml += '<div class="warn">' + esc(w) + '</div>'; });
 
   document.getElementById('assignReview').innerHTML =
     '<div class="review-box">' + warnHtml +
@@ -2449,6 +2576,13 @@ async function confirmAssign(){
       });
       if (res && res.error){ alert('Could not add the new customer: ' + res.error); return; }
       customerId = res.id;
+      // Saved now: if a later step fails, trying again uses this customer.
+      const nc = newCustVals_();
+      DATA.customers.push(Object.assign({ customerId: customerId, phoneType: document.getElementById('newCustPhoneType').value }, nc));
+      populateAssignCustomerSelect();
+      document.getElementById('assignCustomerSelect').value = customerId;
+      document.getElementById('assignCustomerSearch').value = nc.name;
+      document.getElementById('newCustomerFields').style.display = 'none';
     }
 
     let boatId = document.getElementById('assignBoatSelect').value;
@@ -2461,6 +2595,11 @@ async function confirmAssign(){
       });
       if (res && res.error){ alert('Could not add the new boat: ' + res.error); return; }
       boatId = res.id;
+      const nb = newBoatVals_(), bs = document.getElementById('assignBoatSelect');
+      DATA.boats.push(Object.assign({ boatId: boatId, customerId: customerId, currentWorkOrder: '', locType: '' }, nb));
+      bs.insertAdjacentHTML('beforeend', '<option value="' + esc(boatId) + '">' + esc(nb.model) + '</option>');
+      bs.value = boatId;
+      document.getElementById('newBoatFields').style.display = 'none';
     }
 
     const wasType = (boatById(boatId) || {}).locType;
@@ -2766,24 +2905,29 @@ function hlFromEastern_(text){
 }
 // Only what was changed is sent, so saving an entry without touching the times
 // leaves them (and the minutes) exactly as they were.
-async function editEntry(id){
+function editEntry(id){
   const entry = DATA.entries.find(e => e.taskId === id);
   const oldStart = hlEastern_(entry.segStart), oldEnd = hlEastern_(entry.segEnd);
-  const newEmp = prompt('Employee:', entry.employee); if (newEmp === null) return;
-  const newStart = prompt('Start, Eastern time (YYYY-MM-DD HH:MM):', oldStart); if (newStart === null) return;
-  const newEnd = prompt('End, Eastern time (YYYY-MM-DD HH:MM):', oldEnd); if (newEnd === null) return;
-  const change = { id: id };
-  if (newEmp.trim() && newEmp.trim() !== entry.employee) change.employee = newEmp.trim();
-  if (newStart !== oldStart || newEnd !== oldEnd){
-    const a = newStart !== oldStart ? hlFromEastern_(newStart) : entry.segStart;
-    const b = newEnd !== oldEnd ? hlFromEastern_(newEnd) : entry.segEnd;
-    const mins = Math.round((new Date(b) - new Date(a)) / 60000);
-    if (!a || !b || !(mins >= 0)){ alert('Those times could not be read, so nothing was changed. Type them like 2026-12-22 14:30, with the end after the start.'); return; }
-    Object.assign(change, { segStart: a, segEnd: b, durationMin: mins });
-  }
-  if (Object.keys(change).length === 1) return;
-  await run('adminEditEntry', change);
-  await loadAll();
+  const names = [...new Set([entry.employee].concat(DATA.employees).filter(Boolean))];
+  const local = t => t.replace(' ', 'T'), was = { start: local(oldStart), end: local(oldEnd) };
+  formBox_('Edit time: ' + (entry.taskName || entry.task || 'job'), [
+    { k: 'employee', label: 'Who', value: entry.employee, options: entry.employee ? names : [['', 'No name']].concat(names) },
+    { k: 'start', label: 'Start', type: 'datetime-local', value: was.start },
+    { k: 'end', label: 'End', type: 'datetime-local', value: was.end, hint: 'Eastern time. Hours are worked out from the start and end.' }
+  ], async v => {
+    const change = { id: id };
+    if (v.employee && v.employee !== entry.employee) change.employee = v.employee;
+    if (v.start !== was.start || v.end !== was.end){
+      const a = v.start !== was.start ? hlFromEastern_(v.start.replace('T', ' ')) : entry.segStart;
+      const b = v.end !== was.end ? hlFromEastern_(v.end.replace('T', ' ')) : entry.segEnd;
+      const mins = Math.round((new Date(b) - new Date(a)) / 60000);
+      if (!a || !b || !(mins >= 0)) return 'The end has to be after the start.';
+      Object.assign(change, { segStart: a, segEnd: b, durationMin: mins });
+    }
+    if (Object.keys(change).length === 1) return '';
+    const res = await run('adminEditEntry', change);
+    return (res && res.error) || '';
+  });
 }
 async function deleteEntry(id){
   if (!confirm('Delete this time entry? This cannot be undone from here.')) return;
@@ -2880,9 +3024,9 @@ function photoWorkOrderInfo(p){
   return workOrder;
 }
 async function loadPhotosTab(){
-  document.getElementById('photosWrap').innerHTML = '<div class="loading">Loading…</div>';
+  if (!DATA.completedTasks) document.getElementById('photosWrap').innerHTML = '<div class="loading">Loading…</div>';
   await initialLoadPromise;
-  if (!DATA.completedTasks) DATA.completedTasks = await run('adminGetCompletedTasks');
+  await loadCompleted_();
   renderPhotosTab();
 }
 
@@ -2891,7 +3035,7 @@ async function loadPhotosTab(){
 // this tab won't be opened every session, so there's no reason to pay
 // for the extra sheet read on every dashboard load.
 async function loadQBImportsTab(){
-  document.getElementById('qbImportsList').innerHTML = '<div class="loading">Loading…</div>';
+  if (!DATA.qbPendingImports) document.getElementById('qbImportsList').innerHTML = '<div class="loading">Loading…</div>';
   await initialLoadPromise;
   DATA.qbPendingImports = await run('adminGetPendingQBImports');
   renderQBImportsTab();
@@ -2930,7 +3074,7 @@ function previewQBImport(importId){
   qbEditDraft = null;
   qbPostState = null;
   const rows = (imp.lineItems || []).map(li =>
-    '<tr><td>'+escapeHtml(li.name)+'</td><td>'+(li.billModeGuess === 'complete' ? 'Completion' : 'Timed')+'</td>' +
+    '<tr><td>'+escapeHtml(li.name)+'</td>' +
     '<td>'+(li.quotedAmount != null && li.quotedAmount !== '' ? '$'+Number(li.quotedAmount).toFixed(2) : '—')+'</td></tr>'
   ).join('');
   const id = escapeAttr(importId);
@@ -2939,8 +3083,8 @@ function previewQBImport(importId){
       '<button class="billing-close" onclick="closeQBImportDetail()" title="Close">&times;</button>' +
       '<h3>Estimate '+escapeHtml(imp.qbNum || '—')+'</h3>' +
       '<div class="b-contact">'+escapeHtml(imp.rawCustomerName || '—')+(imp.qbDate ? ' · '+new Date(imp.qbDate).toLocaleDateString() : '')+'</div>' +
-      '<table class="billing-table"><thead><tr><th>Task</th><th>Billing (best guess)</th><th>Quoted</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="3">No line items came through for this one.</td></tr>') +
+      '<table class="billing-table"><thead><tr><th>Task</th><th>Quoted</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="2">No line items came through for this one.</td></tr>') +
       '</tbody></table>' +
       '<button class="btn primary" onclick="openQBPost('+jsArg(id)+')">Post Work Order</button> ' +
       '<button class="btn" onclick="editQBImport('+jsArg(id)+')">Edit</button> ' +
@@ -2954,11 +3098,8 @@ function previewQBImport(importId){
 // exactly, customer has one boat, boat's current spot). If everything
 // matches, posting is one more click.
 let qbPostState = null;
-function qbCurrentLoc_(boatId){
-  const l = DATA.locations.find(l => l.boatId === boatId);
-  return l ? l.slipId : '__yard__';
-}
 function openQBPost(importId){
+  loadCompleted_().then(renderQBPost, () => {});   // for the notes about numbers and finished work
   const imp = (DATA.qbPendingImports || []).find(i => i.importId === importId);
   if (!imp) return;
   qbEditDraft = null;
@@ -2984,23 +3125,16 @@ function qbPostSetCustomer_(customerId){
 function qbPostSetBoat_(boatId){
   const st = qbPostState;
   st.boatId = boatId;
-  st.locId = !boatId ? '' : (boatId === '__new__' ? '__yard__' : qbCurrentLoc_(boatId));
+  st.locId = !boatId ? '' : (boatId === '__new__' ? '__yard__' : boatWhereKey_(boatId));
 }
-// The task list that will actually be posted: the estimate's tasks, plus
-// a move line when the boat is going somewhere other than where it is
-// now (same rule as Manual Work Order).
+// The task list that will actually be posted: the boat's unfinished tasks, then
+// the estimate's. The spot picked is where the boat is NOW, the same as on New
+// work order, so it never adds a move.
 function qbPostTasks_(imp){
   const st = qbPostState;
-  const tasks = (imp.lineItems || []).map(li => ({ name: li.name, billMode: li.billModeGuess === 'complete' ? 'complete' : 'timed', priority: 2 }));
+  const tasks = (imp.lineItems || []).map(li => ({ name: li.name, billMode: 'timed', priority: 2 }));   // every job is timed
   // Unfinished tasks from before stay on the boat's list, first, with their own WO #.
   const carry = unfinishedTasks_(st.boatId).map(t => ({ keepId: t.taskId, name: t.name || 'Task', wo: t.workOrder || '' }));
-  if (st.boatId && st.boatId !== '__new__' && st.locId){
-    const from = qbCurrentLoc_(st.boatId);
-    if (from !== st.locId){
-      const line = st.locId === '__yard__' ? 'Haul and block up boat' : ('Move from ' + locDisplayLabel(from) + ' to ' + locDisplayLabel(st.locId));
-      tasks.unshift({ name: line, billMode: 'timed', priority: 2, auto: true });
-    }
-  }
   return carry.concat(tasks);
 }
 function qbPostWarnings_(){
@@ -3009,11 +3143,13 @@ function qbPostWarnings_(){
     const unfinished = DATA.tasks.filter(t => t.boatId === st.boatId && t.status !== 'done');
     if (unfinished.length) out.push('This boat has ' + unfinished.length + ' unfinished task(s) from before. They stay on its list, first, with their own WO #. Drag them into order on the boat page.');
   }
-  if (st.locId && st.locId !== '__yard__'){
+  const imp = (DATA.qbPendingImports || []).find(i => i.importId === st.importId) || {};
+  [woUsedNote_(imp.qbNum, st.boatId), imp.qbNum ? attachNote_(st.boatId, imp.qbNum) : ''].filter(Boolean).forEach(w => out.push(w));
+  if (isSlipKey_(st.locId)){
     const loc = DATA.locations.find(l => l.slipId === st.locId);
     if (loc && loc.boatId && loc.boatId !== st.boatId){
       const bd = describeBoat(boatById(loc.boatId));
-      out.push(slipLabel(st.locId) + ' currently has ' + bd.customerName + ' (' + bd.model + ') in it. That boat will be moved to the yard.');
+      out.push(slipLabel(st.locId) + ' has ' + bd.customerName + ' (' + bd.model + ') in it on the slip chart. Saving marks that boat as on land.');
     }
   }
   return out;
@@ -3038,14 +3174,16 @@ function renderQBPost(){
       opt('__new__', '+ New boat', st.boatId === '__new__');
   }
 
-  const cur = st.boatId && st.boatId !== '__new__' ? qbCurrentLoc_(st.boatId) : null;
-  const locSel = opt('', '— Select slip or yard —', !st.locId) +
-    opt('__yard__', 'Yard / Land Storage' + (cur === '__yard__' ? ' (where it is now)' : ''), st.locId === '__yard__') +
-    DATA.locations.slice().sort((a,b) => slipNumOf(a) - slipNumOf(b)).map(l => {
+  const cur = st.boatId && st.boatId !== '__new__' ? boatWhereKey_(st.boatId) : null;
+  const spot = k => opt(k, placeName_(k) + (k === cur ? ' (on the chart now)' : ''), k === st.locId);
+  const group = (label, html) => '<optgroup label="' + label + '">' + html + '</optgroup>';
+  const locSel = opt('', '— Pick where the boat is —', !st.locId) +
+    group('On land', ['__yard__'].concat(Object.keys(LAND_NAME_)).map(spot).join('')) +
+    group('Lift well and Sluethway', Object.keys(LOC_NAME_).map(spot).join('')) +
+    group('Slips', DATA.locations.filter(l => !slipOOO_(l) || l.boatId).sort((a, b) => slipDisp_(a.slipId).localeCompare(slipDisp_(b.slipId), undefined, { numeric: true })).map(l => {
       const d = describeLocation(l);
-      const label = slipLabel(l.slipId) + (l.slipId === cur ? ' (where it is now)' : (l.boatId ? ' — currently ' + d.customerName + (d.model ? ' / ' + d.model : '') : ' — empty'));
-      return opt(l.slipId, label, l.slipId === st.locId);
-    }).join('');
+      return opt(l.slipId, slipLabel(l.slipId) + (l.slipId === cur ? ' (on the chart now)' : (l.boatId ? ' — ' + d.customerName + (d.model ? ' / ' + d.model : '') : ' — empty')), l.slipId === st.locId);
+    }).join(''));
 
   const tasks = qbPostTasks_(imp);
   const warns = qbPostWarnings_();
@@ -3064,14 +3202,14 @@ function renderQBPost(){
           '<input type="text" id="qbPostBoatName" placeholder="Boat name (optional)" value="' + escapeAttr(st.newBoatName) + '" oninput="qbPostState.newBoatName=this.value">' +
           '<input type="text" id="qbPostBoatLoa" placeholder="LOA (optional)" value="' + escapeAttr(st.newBoatLoa) + '" oninput="qbPostState.newBoatLoa=this.value">' +
         '</div>' : '') +
-      '<label>Slip or yard</label><select id="qbPostLoc" onchange="qbPostState.locId=this.value; renderQBPost()">' + locSel + '</select>' +
+      '<label>Boat is now at</label><select id="qbPostLoc" onchange="qbPostState.locId=this.value; renderQBPost()">' + locSel + '</select>' +
       '<div class="review-box">' +
         warns.map(w => '<div class="warn">' + escapeHtml(w) + '</div>').join('') +
         '<p><b>' + escapeHtml(wo || 'No work order #') + '</b> — ' + tasks.length + ' task(s):</p>' +
-        '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + ' <span style="color:var(--slate);">— ' + (t.keepId ? 'unfinished, stays on ' + escapeHtml(t.wo || 'no WO yet') : (t.billMode === 'timed' ? 'Timed' : 'Completion') + (t.auto ? ', added for the move' : '')) + '</span></li>').join('') + '</ul>' +
+        '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + (t.keepId ? ' <span style="color:var(--slate);">— unfinished, stays on ' + escapeHtml(t.wo || 'no WO yet') + '</span>' : '') + '</li>').join('') + '</ul>' +
         '<button class="btn primary big" id="qbPostBtn" onclick="postQBImport()"' + (st.posting ? ' disabled' : '') + '>' + (st.posting ? 'Posting…' : 'Post Work Order') + '</button>' +
         '<button class="btn" style="width:100%;margin-top:8px;" onclick="previewQBImport('+jsArg(st.importId)+')">Cancel</button>' +
-        '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need priorities or other changes? Open in Manual Work Order</a></p>' +
+        '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need to add a move or haul, or change the order? Open in New work order</a></p>' +
       '</div>' +
     '</div>';
 }
@@ -3083,7 +3221,7 @@ async function postQBImport(){
   if (st.customerId === '__new__' && !st.newCustName.trim()){ alert('Enter the new customer\'s name.'); return; }
   if (!st.boatId){ alert('Pick the boat.'); return; }
   if (st.boatId === '__new__' && !st.newBoatModel.trim()){ alert('Enter the new boat\'s model.'); return; }
-  if (!st.locId){ alert('Pick a slip or the yard.'); return; }
+  if (!st.locId){ alert('Pick where the boat is now.'); return; }
   const tasks = qbPostTasks_(imp).map(t => t.keepId ? { keepId: t.keepId, name: t.name } : { name: t.name, billMode: t.billMode, priority: t.priority });
   if (!tasks.some(t => !t.keepId)){ alert('This estimate has no tasks. Use Edit to add some.'); return; }
   const warns = qbPostWarnings_();
@@ -3097,22 +3235,28 @@ async function postQBImport(){
     if (customerId === '__new__'){
       const res = await run('adminAddCustomer', { name: st.newCustName.trim(), phone: '', phoneType: '', email: '', address: '' });
       if (res && res.error) throw new Error('could not add the customer: ' + res.error);
-      customerId = res.id;
+      customerId = st.customerId = res.id;
+      DATA.customers.push({ customerId: customerId, name: st.newCustName.trim() });
     }
     let boatId = st.boatId;
     if (boatId === '__new__'){
       const res = await run('adminAddBoat', { customerId: customerId, model: st.newBoatModel.trim(), boatName: st.newBoatName.trim(), loa: st.newBoatLoa.trim() });
       if (res && res.error) throw new Error('could not add the boat: ' + res.error);
-      boatId = res.id;
+      boatId = st.boatId = res.id;
+      DATA.boats.push({ boatId: boatId, customerId: customerId, model: st.newBoatModel.trim(), boatName: st.newBoatName.trim(), loa: st.newBoatLoa.trim(), currentWorkOrder: '', locType: '' });
     }
+    const wasKey = boatWhereKey_(boatId), wasType = (boatById(boatId) || {}).locType || '';
     const result = await run('adminAssignWorkOrder', {
-      locationId: st.locId === '__yard__' ? '' : st.locId,
+      locationId: isSlipKey_(st.locId) ? st.locId : '',
       boatId: boatId,
       workOrder: imp.qbNum ? ('WO #' + imp.qbNum) : '',
       tasks: tasks
     });
     if (result && result.error) throw new Error(result.error);
     postedBoat = boatId;
+    const wantType = isSlipKey_(st.locId) || st.locId === '__yard__' ? '' : st.locId;
+    if (wasType !== wantType) await run('adminUpdateBoat', { id: boatId, locType: wantType });
+    if (wasKey !== st.locId) logOfficeMove_(boatId, st.locId, wasKey);
     await run('adminMarkQBImportUsed', st.importId);
   } catch (err) {
     postPop_.close();
@@ -3154,10 +3298,6 @@ function renderQBEdit(){
     '<div class="task-draft-box">' +
       '<span class="task-draft-num">'+(i+1)+'</span>' +
       '<input class="task-draft-name" value="'+escapeAttr(li.name)+'" placeholder="Task description" oninput="qbEditDraft.lineItems['+i+'].name=this.value">' +
-      '<select class="task-draft-mode" onchange="qbEditDraft.lineItems['+i+'].billModeGuess=this.value">' +
-        '<option value="timed"'+(li.billModeGuess==='timed'?' selected':'')+'>Timed</option>' +
-        '<option value="complete"'+(li.billModeGuess==='complete'?' selected':'')+'>Completion</option>' +
-      '</select>' +
       '<button class="task-draft-delete" title="Remove this task" onclick="qbEditRemoveTask('+i+')">&times;</button>' +
     '</div>'
   ).join('');
@@ -3246,7 +3386,7 @@ function useQBImport(importId){
   renderTaskDrafts();
 
   closeQBImportDetail();
-  alert('Estimate ' + (imp.qbNum || '') + ' loaded. Pick the boat, check the customer, then press Review & Save. Nothing is saved yet.');
+  alert('Estimate ' + (imp.qbNum || '') + ' loaded. Pick the boat, check the customer, then press Review & send to techs. Nothing is saved yet.');
 }
 async function deleteQBImport(importId){
   if (!confirm('Delete this estimate from the list? Nothing in QuickBooks is affected.')) return;
@@ -3297,7 +3437,7 @@ function renderPhotosTab(){
   wrap.innerHTML = sortedKeys.map((key, gi) => {
     const group = groups[key];
     const cards = group.items.map((g, ii) => {
-      const label = '<b>'+esc(g.who)+'</b><br>' + (g.workOrder ? 'WO '+esc(g.workOrder) : 'No work order') + (g.p.taskId ? ' · task photo' : '');
+      const label = '<b>'+esc(g.who)+'</b><br>' + esc(woLabel_(g.workOrder)) + (g.p.taskId ? ' · task photo' : '');
       return '<div class="photo-card" onclick="openPhotoFromGroup('+gi+','+ii+')">' +
         '<div class="photo-card-img"><img src="'+esc(g.p.url)+'" alt="Photo" loading="lazy"></div>' +
         '<div class="photo-card-label">'+label+'</div>' +
@@ -3349,10 +3489,17 @@ function showTaskPhotos(taskId){
 // tag each row with the work order it belongs to, so a "job" here means
 // one boatId + workOrder combination.
 
+// Names (with any time already on them) of tasks dropped before being finished.
+function droppedTasks_(rows){ return rows.filter(isUnfinishedRow_).map(t => (t.name || 'Task') + (Number(t.accumulatedMs) >= 60000 ? ' (' + fmtMs_(Number(t.accumulatedMs)) + ' of work)' : '')); }
+function openOnWo_(boatId, workOrder){
+  const boat = boatById(boatId), current = !!boat && !!boat.currentWorkOrder && sameWo_(boat.currentWorkOrder, workOrder);
+  return DATA.tasks.filter(t => t.boatId === boatId && t.status !== 'done' && (t.workOrder ? sameWo_(t.workOrder, workOrder) : current));
+}
+function unpriced_(parts){ const n = parts.filter(p => !(Number(p.listPrice) > 0)).length; return n ? n + (n === 1 ? ' part' : ' parts') : ''; }
 function billingJobs(){
   const byKey = {};
   (DATA.completedTasks || []).forEach(t => {
-    if (!t.boatId) return;
+    if (!t.boatId || isUnfinishedRow_(t)) return;
     const wo = String(t.workOrder || '');
     const key = t.boatId + '||' + wo;
     if (!byKey[key]) byKey[key] = { boatId: t.boatId, workOrder: wo, tasks: [], lastActivity: '' };
@@ -3382,8 +3529,9 @@ function renderBillingList(){
   const rows = jobs.map(j => {
     const boat = boatById(j.boatId);
     const cust = boat ? customerById(boat.customerId) : null;
+    if (hideTest_(j.boatId, term)) return null;
     const who = (cust ? cust.name : '—') + (boat && boat.model ? ' — ' + boat.model : '');
-    const haystack = (who + ' ' + j.workOrder).toLowerCase();
+    const haystack = (who + ' ' + (boat && boat.boatName || '') + ' ' + j.workOrder).toLowerCase();
     if (term && haystack.indexOf(term) === -1) return null;
     const hours = billingJobHours(j.boatId, j.workOrder);
     const hasFlat = j.tasks.some(t => String(t.billMode||'').trim().toLowerCase() === 'complete');
@@ -3397,7 +3545,7 @@ function renderBillingList(){
   wrap.innerHTML = rows.map(r =>
     '<div class="billing-row" onclick="renderBillingDetail('+jsArg(r.j.boatId)+','+jsArg(String(r.j.workOrder))+')">' +
       '<div><div class="b-who">'+esc(r.who)+'</div>' +
-      '<div class="b-meta">WO '+r.j.workOrder+' · '+r.j.tasks.length+' task(s)'+(r.hasFlat?' · includes flat-fee item(s)':'')+'</div></div>' +
+      '<div class="b-meta">'+esc(woLabel_(r.j.workOrder))+' · '+r.j.tasks.length+' task(s)'+(r.hasFlat?' · includes flat-fee item(s)':'')+'</div></div>' +
       '<div class="b-hours">'+r.hours.toFixed(2)+' hrs</div>' +
     '</div>'
   ).join('');
@@ -3406,13 +3554,19 @@ function renderBillingList(){
 // auto-refresh on its own, so without this, clicking a job right after
 // completing its tasks (via the phone, in a separate session) would show
 // stale data that doesn't include what was just finished.
+let billOpen_ = null, flaggedOpen_ = null;
+function closeBill_(){ billOpen_ = null; document.getElementById('billingDetail').innerHTML = ''; }
+function closeFlagged_(){ flaggedOpen_ = null; document.getElementById('flaggedTasksDetail').innerHTML = ''; }
+function closeMissingWo_(){ missingWoOpen_ = ''; document.getElementById('missingWoDetail').innerHTML = ''; syncMissingWoRows_(); }
 function renderBillingDetail(boatId, workOrder){
+  billOpen_ = { boatId, workOrder };
   renderBillingDetailInner(boatId, workOrder);
 }
 function renderBillingDetailInner(boatId, workOrder){
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
-  const completed = (DATA.completedTasks || []).filter(t => t.boatId === boatId && String(t.workOrder) === String(workOrder));
+  const onWo = (DATA.completedTasks || []).filter(t => t.boatId === boatId && String(t.workOrder) === String(workOrder));
+  const completed = onWo.filter(t => !isUnfinishedRow_(t)), dropped = droppedTasks_(onWo);
   const entries = (DATA.entries || []).filter(e => e.boatId === boatId && String(e.workOrder) === String(workOrder));
 
   const completedByTaskId = {};
@@ -3431,12 +3585,9 @@ function renderBillingDetailInner(boatId, workOrder){
   // entirely just because its Completed Tasks record isn't there yet.
   const allTaskIds = Array.from(new Set([...Object.keys(completedByTaskId), ...Object.keys(hoursByTaskId)]));
 
-  // If this is the boat's CURRENT work order, any tasks still active mean
-  // the job isn't actually finished yet -- flag that clearly rather than
-  // silently showing a partial bill as if it were the whole thing.
-  const stillActive = (boat && String(boat.currentWorkOrder) === String(workOrder))
-    ? DATA.tasks.filter(t => t.boatId === boatId)
-    : [];
+  // Open tasks that belong on this bill: those with this number, or with none
+  // while this is the boat's current one. Older work orders count too.
+  const stillOpen = openOnWo_(boatId, workOrder);
 
   let totalHours = 0;
   const rows = allTaskIds.map(taskId => {
@@ -3471,9 +3622,10 @@ function renderBillingDetailInner(boatId, workOrder){
 
   document.getElementById('billingDetail').innerHTML =
     '<div class="billing-detail">' +
-      '<button class="billing-close" onclick="document.getElementById(\'billingDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
-      (stillActive.length > 0 ? '<div class="billing-outstanding">This is the boat\'s current work order, and it still has '+stillActive.length+' task(s) not yet finished — this bill may be incomplete.</div>' : '') +
-      '<h3>Work Order '+esc(workOrder)+'</h3>' +
+      '<button class="billing-close" onclick="closeBill_()" title="Close">&times;</button>' +
+      (stillOpen.length ? '<div class="billing-outstanding">Not finished yet, so this bill may be incomplete: '+stillOpen.map(t => esc(t.name)).join(', ')+'.</div>' : '') +
+      (dropped.length ? '<div class="billing-outstanding">Taken off the list before being finished, and not on this bill: '+dropped.map(esc).join(', ')+'.</div>' : '') +
+      '<h3>'+esc(woLabel_(workOrder))+'</h3>' +
       '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">No completed tasks recorded for this work order.</td></tr>') +
@@ -3483,7 +3635,7 @@ function renderBillingDetailInner(boatId, workOrder){
       '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>List Price</th><th>Total</th></tr></thead><tbody>' +
       (partsRows || '<tr><td colspan="4">No parts logged for this work order.</td></tr>') +
       '</tbody></table>' +
-      '<div class="billing-total">Parts total: $'+partsTotal.toFixed(2)+'</div>' +
+      '<div class="billing-total">Parts total: $'+partsTotal.toFixed(2)+(unpriced_(parts) ? '<div style="color:var(--danger);font-size:13px;">Leaves out '+unpriced_(parts)+' with no price</div>' : '')+'</div>' +
       '<button class="btn primary" onclick="copyBillingSummary('+jsArg(boatId)+','+jsArg(String(workOrder))+')">Copy Summary</button>' +
     '</div>';
 }
@@ -3496,7 +3648,7 @@ function renderBillingDetailInner(boatId, workOrder){
 function missingWorkOrderJobs(){
   const byBoat = {};
   (DATA.completedTasks || []).forEach(t => {
-    if (!t.boatId || t.workOrder) return;
+    if (!t.boatId || t.workOrder || isUnfinishedRow_(t) || hideTest_(t.boatId)) return;
     if (!byBoat[t.boatId]) byBoat[t.boatId] = { boatId: t.boatId, tasks: [], lastActivity: '' };
     byBoat[t.boatId].tasks.push(t);
     if (t.completedAt && t.completedAt > byBoat[t.boatId].lastActivity) byBoat[t.boatId].lastActivity = t.completedAt;
@@ -3536,7 +3688,8 @@ function renderMissingWoDetail(boatId){
   syncMissingWoRows_();
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
-  const completed = (DATA.completedTasks || []).filter(t => t.boatId === boatId && !t.workOrder);
+  const completed = orphanDone_(boatId);
+  const parts = (DATA.parts || []).filter(p => p.boatId === boatId && !p.workOrder);
   const entries = (DATA.entries || []).filter(e => e.boatId === boatId && !e.workOrder);
 
   const hoursByTaskId = {};
@@ -3556,13 +3709,15 @@ function renderMissingWoDetail(boatId){
 
   document.getElementById('missingWoDetail').innerHTML =
     '<div class="billing-detail" style="border-color:var(--danger);background:var(--danger-bg);">' +
-      '<button class="billing-close" onclick="document.getElementById(\'missingWoDetail\').innerHTML=\'\'; missingWoOpen_=\'\'; syncMissingWoRows_();" title="Close">&times;</button>' +
+      '<button class="billing-close" onclick="closeMissingWo_()" title="Close">&times;</button>' +
       '<h3>No work order yet</h3>' +
       '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Type</th><th>Hours</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">Nothing here.</td></tr>') +
       '</tbody></table>' +
       '<div class="billing-total">Total hours so far: '+totalHours.toFixed(2)+'</div>' +
+      (parts.length ? '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>List Price</th></tr></thead><tbody>' + parts.map(p =>
+        '<tr><td>'+esc(p.partName)+(p.partNumber ? ' <span class="b-part-num">('+esc(p.partNumber)+')</span>' : '')+'</td><td>'+(esc(p.quantity) || 1)+'</td><td>'+(Number(p.listPrice) > 0 ? '$'+Number(p.listPrice).toFixed(2) : 'No price')+'</td></tr>').join('') + '</tbody></table>' : '') +
       '<div style="margin-top:10px;"><button class="btn primary" onclick="createWoFromMissing('+jsArg(boatId)+')">Create Work Order</button></div>' +
     '</div>';
 }
@@ -3587,7 +3742,7 @@ function createWoFromMissing(boatId){
 // blank workOrder on that boat's Completed Tasks rows).
 function orphanDone_(boatId){
   if (!boatId || boatId === '__new__') return [];
-  return ((DATA && DATA.completedTasks) || []).filter(t => t.boatId === boatId && !t.workOrder);
+  return ((DATA && DATA.completedTasks) || []).filter(t => t.boatId === boatId && !t.workOrder && !isUnfinishedRow_(t));
 }
 function renderAttachNote_(){
   const el = document.getElementById('woAttachNote');
@@ -3610,7 +3765,7 @@ function renderAttachNote_(){
 function flaggedTaskJobs(){
   const byKey = {};
   (DATA.tasks || []).filter(t => t.status === 'flagged').forEach(t => {
-    if (!t.boatId) return;
+    if (!t.boatId || hideTest_(t.boatId)) return;
     const wo = String(t.workOrder || '');
     const key = t.boatId + '||' + wo;
     if (!byKey[key]) byKey[key] = { boatId: t.boatId, workOrder: wo, tasks: [] };
@@ -3635,11 +3790,12 @@ function renderFlaggedTasksList(){
     const who = (cust ? cust.name : '—') + (boat && boat.model ? ' — ' + boat.model : '');
     return '<div class="billing-row" onclick="renderFlaggedTaskDetail('+jsArg(j.boatId)+','+jsArg(String(j.workOrder))+')">' +
       '<div><div class="b-who">'+esc(who)+'</div>' +
-      '<div class="b-meta">'+(j.workOrder ? 'WO '+j.workOrder+' · ' : 'No work order · ')+j.tasks.length+' task(s) flagged as incompletable</div></div>' +
+      '<div class="b-meta">'+esc(woLabel_(j.workOrder))+' · '+j.tasks.length+' task(s) flagged as incompletable</div></div>' +
     '</div>';
   }).join('');
 }
 function renderFlaggedTaskDetail(boatId, workOrder){
+  flaggedOpen_ = { boatId, workOrder };
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
   const tasks = (DATA.tasks || []).filter(t => t.boatId === boatId && t.status === 'flagged' && String(t.workOrder || '') === String(workOrder));
@@ -3650,7 +3806,7 @@ function renderFlaggedTaskDetail(boatId, workOrder){
 
   document.getElementById('flaggedTasksDetail').innerHTML =
     '<div class="billing-detail" style="border-color:var(--caution-border);background:var(--caution-bg);">' +
-      '<button class="billing-close" onclick="document.getElementById(\'flaggedTasksDetail\').innerHTML=\'\';" title="Close">&times;</button>' +
+      '<button class="billing-close" onclick="closeFlagged_()" title="Close">&times;</button>' +
       '<h3>Flagged — Can\'t Complete</h3>' +
       '<div class="b-contact">'+esc(contact)+'<br>'+esc(boatDesc)+'</div>' +
       '<table class="billing-table"><thead><tr><th>Task</th><th>Note</th></tr></thead><tbody>' +
@@ -3661,7 +3817,8 @@ function renderFlaggedTaskDetail(boatId, workOrder){
 async function copyBillingSummary(boatId, workOrder){
   const boat = boatById(boatId);
   const cust = boat ? customerById(boat.customerId) : null;
-  const completed = (DATA.completedTasks || []).filter(t => t.boatId === boatId && String(t.workOrder) === String(workOrder));
+  const onWo = (DATA.completedTasks || []).filter(t => t.boatId === boatId && String(t.workOrder) === String(workOrder));
+  const completed = onWo.filter(t => !isUnfinishedRow_(t)), dropped = droppedTasks_(onWo);
   const entries = (DATA.entries || []).filter(e => e.boatId === boatId && String(e.workOrder) === String(workOrder));
 
   const completedByTaskId = {};
@@ -3695,7 +3852,7 @@ async function copyBillingSummary(boatId, workOrder){
   });
 
   const text = [
-    'Work Order ' + workOrder,
+    woLabel_(workOrder),
     cust ? cust.name : '',
     cust ? [cust.phone, cust.email].filter(Boolean).join(' · ') : '',
     cust ? cust.address : '',
@@ -3709,7 +3866,9 @@ async function copyBillingSummary(boatId, workOrder){
     'Parts:',
     partLines.length ? partLines.join('\n') : '  - None logged',
     '',
-    'Parts total: $' + partsTotal.toFixed(2)
+    'Parts total: $' + partsTotal.toFixed(2) + (unpriced_(parts) ? ' (leaves out ' + unpriced_(parts) + ' with no price)' : ''),
+    openOnWo_(boatId, workOrder).length ? 'Not finished yet: ' + openOnWo_(boatId, workOrder).map(t => t.name).join(', ') : '',
+    dropped.length ? 'Taken off unfinished: ' + dropped.join(', ') : ''
   ].filter(Boolean).join('\n');
 
   try{
@@ -3903,11 +4062,13 @@ async function generateSlips(){
   await loadAll();
   alert('Added ' + res.created + ' new slip(s). Any slip numbers that already existed were left alone.');
 }
-async function editTask(id){
+function editTask(id){
   const task = DATA.tasks.find(t => t.taskId === id);
-  const name = prompt('Task name:', task.name); if (name === null) return;
-  await run('adminUpdateTask', { id, name });
-  await loadAll();
+  formBox_('Edit task', [{ k: 'name', label: 'Task', value: task.name }], async v => {
+    if (!v.name) return 'A task needs a name.';
+    const res = await run('adminUpdateTask', { id, name: v.name });
+    return (res && res.error) || '';
+  });
 }
 async function deleteTask(id){
   if (!confirm('Delete this task?')) return;
@@ -3990,15 +4151,20 @@ async function addCustomerTab(){
   ['custName','custPhone','custPhoneType','custEmail','custAddress'].forEach(f => document.getElementById(f).value = '');
   await loadAll();
 }
-async function editCustomer(id){
-  const c = customerById(id);
-  const name = prompt('Customer name:', c.name); if (name===null) return;
-  const phone = prompt('Phone:', c.phone); if (phone===null) return;
-  const phoneType = prompt('Phone type (Cell/Home/Work/Office, or blank):', c.phoneType || ''); if (phoneType===null) return;
-  const email = prompt('Email:', c.email); if (email===null) return;
-  const address = prompt('Address:', c.address); if (address===null) return;
-  await run('adminUpdateCustomer', { id, name, phone, phoneType, email, address });
-  await loadAll();
+function editCustomer(id){
+  const c = customerById(id), types = ['', 'Cell', 'Home', 'Work', 'Office'];
+  if (c.phoneType && types.indexOf(c.phoneType) < 0) types.push(c.phoneType);
+  formBox_('Edit customer', [
+    { k: 'name', label: 'Name', value: c.name },
+    { k: 'phone', label: 'Phone', value: c.phone, type: 'tel' },
+    { k: 'phoneType', label: 'Phone type', value: c.phoneType || '', options: types.map(t => [t, t || 'Not set']) },
+    { k: 'email', label: 'Email', value: c.email },
+    { k: 'address', label: 'Address', value: c.address }
+  ], async v => {
+    if (!v.name) return 'A customer needs a name.';
+    const res = await run('adminUpdateCustomer', Object.assign({ id }, v));
+    return (res && res.error) || '';
+  });
 }
 async function deleteCustomer(id){
   if (!confirm('Delete this customer? (Blocked if they still have boats on file.)')) return;
@@ -4014,13 +4180,17 @@ async function addBoatToCustomer(customerId){
   await run('adminAddBoat', { customerId, model, boatName, loa });
   await loadAll();
 }
-async function editBoat(id){
+function editBoat(id){
   const b = boatById(id);
-  const model = prompt('Boat model:', b.model); if (model===null) return;
-  const boatName = prompt('Boat name:', b.boatName); if (boatName===null) return;
-  const loa = prompt('LOA / length:', b.loa); if (loa===null) return;
-  await run('adminUpdateBoat', { id, model, boatName, loa });
-  await loadAll();
+  formBox_('Edit boat', [
+    { k: 'model', label: 'Make and model', value: b.model },
+    { k: 'boatName', label: 'Boat name', value: b.boatName },
+    { k: 'loa', label: 'Length (LOA)', value: b.loa }
+  ], async v => {
+    if (!v.model) return 'A boat needs a make and model.';
+    const res = await run('adminUpdateBoat', Object.assign({ id }, v));
+    return (res && res.error) || '';
+  });
 }
 async function deleteBoat(id){
   if (!confirm('Delete this boat? (Blocked if it is currently assigned to a slip/stand.)')) return;
@@ -4065,6 +4235,7 @@ const DIRTY_HOLD_MS = 5 * 60000;
 }, true));
 
 function userIsEditing_(){
+  if (document.querySelector('.form-box[open]')) return true;
   const a = document.activeElement;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
   return formDirtySince && (Date.now() - formDirtySince) < DIRTY_HOLD_MS;
@@ -4139,6 +4310,13 @@ document.getElementById('refreshBtn').addEventListener('click', () => {
 });
 setInterval(() => refreshNow_(false), 5000);   // cheap: unchanged polls return a few bytes
 setInterval(() => updateStamp_(), 5000);
+// Running clocks keep counting on screen between changes.
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || userIsEditing_() || document.querySelector('.dragging') || !DATA.tasks.some(t => t.status === 'active')) return;
+  const tab = activeTab_(), a = document.activeElement;
+  if (a && a.closest && a.closest('#boatsWrap, #boatPageWrap')) return;
+  if (tab === 'boats') renderBoats(); else if (tab === 'boat') renderBoatPage();
+}, 30000);
 window.addEventListener('focus', () => { if (Date.now() - lastUpdatedAt > 10000) refreshNow_(false); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && Date.now() - lastUpdatedAt > 10000) refreshNow_(false);
@@ -4152,7 +4330,7 @@ let initialLoadPromise = startAdmin_();
 // awaits initialLoadPromise and would wait on itself forever.
 initialLoadPromise.then(() => { if (activeTab_() === 'qbimports') loadQBImportsTab(); });
 </script>
-<script src="nm-lights.js?v=202612252700" defer></script>
-<script src="nm-office-voice.js?v=202612252700" defer></script>
+<script src="nm-lights.js?v=202612252800" defer></script>
+<script src="nm-office-voice.js?v=202612252800" defer></script>
 </body>
 </html>
