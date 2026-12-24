@@ -957,14 +957,15 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612252200"></script>
-<script src="nm-battery.js?v=202612252200" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612252200">
-<script src="nm-photos.js?v=202612252200"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612252200">
-<script src="nm-squall.js?v=202612252200" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612252200">
-<script src="tide-wind.js?v=202612252200" defer></script>
+<script src="nm-clockcheck.js?v=202612252300"></script>
+<script src="nm-battery.js?v=202612252300" defer></script>
+<script src="nm-donesound.js?v=202612252300" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612252300">
+<script src="nm-photos.js?v=202612252300"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612252300">
+<script src="nm-squall.js?v=202612252300" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612252300">
+<script src="tide-wind.js?v=202612252300" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1357,7 +1358,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612252200';
+const BUILD_VERSION = '202612252300';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -5931,6 +5932,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612252200" defer></script>
+<script src="nm-lights.js?v=202612252300" defer></script>
 </body>
 </html>
