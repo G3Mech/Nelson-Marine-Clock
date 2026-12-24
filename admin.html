@@ -357,7 +357,7 @@
   .drag-handle{ border:none; background:none; color:#8a94a3; font-size:16px; cursor:grab; padding:4px 2px; letter-spacing:-3px; font-family:inherit; }
   .drag-handle:focus{ outline:2px solid var(--brass); border-radius:4px; }
   .bp-num{ width:20px; font-weight:600; color:var(--slate); font-size:13px; text-align:right; }
-  .bp-name{ flex:1 1 160px; font-weight:600; font-size:14px; min-width:0; }
+  .bp-name{ flex:1 1 110px; font-weight:600; font-size:14px; min-width:0; }
   .bp-st{ font-size:12.5px; color:var(--slate); white-space:nowrap; }
   .bp-st.live{ color:var(--go); font-weight:600; }
   .bp-task select{ width:auto; min-width:0; padding:5px 6px; font-size:12px; }
@@ -498,6 +498,33 @@
   .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .sub-tabs{ display:flex; flex-wrap:wrap; gap:4px; padding:18px 34px 0; max-width:1240px; }
+  .sub-tabs[hidden], .sub-tabs button[hidden]{ display:none; }
+  .sub-tabs button{ border:none; border-bottom:3px solid transparent; background:none; padding:9px 12px; font:600 14px Inter,sans-serif; color:var(--slate); cursor:pointer; }
+  .sub-tabs button.on{ color:var(--navy); border-bottom-color:var(--brass); }
+  .td-cards{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; margin-top:16px; align-items:start; }
+  .td-col{ display:grid; gap:18px; min-width:0; }
+  .td-card{ padding:16px 20px 8px; min-width:0; }
+  .td-card h3{ margin:0 0 10px; font-size:18px; display:flex; align-items:center; gap:10px; }
+  .td-line{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--line); }
+  .td-line .txt{ flex:1 1 200px; min-width:0; background:none; border:none; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; overflow-wrap:anywhere; }
+  .td-line .txt:hover b{ text-decoration:underline; }
+  .td-line .txt b{ font-weight:600; font-size:15px; }
+  .td-line .txt span{ display:block; margin-top:2px; font-size:13px; color:var(--slate); }
+  .td-line .btn{ margin:0; }
+  .td-more{ border:none; background:none; padding:10px 0; font:600 13px Inter,sans-serif; color:var(--pause-blue); cursor:pointer; }
+  .td-none{ padding:10px 0 12px; border-top:1px solid var(--line); color:var(--slate); font-size:14px; }
+  .bp-more{ margin-top:20px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; align-items:start; }
+  .bp-more .card{ padding:16px 20px; }
+  .bp-wohead{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 0 4px; font-weight:700; font-size:14px; }
+  .bp-wohead span{ flex:1; }
+  .bp-line{ display:flex; gap:12px; justify-content:space-between; padding:7px 0; border-top:1px solid var(--line); font-size:14px; }
+  .bp-line > :first-child{ min-width:0; overflow-wrap:anywhere; }
+  .bp-line small{ display:block; color:var(--slate); font-size:12.5px; }
+  .bp-line .r{ flex:none; color:var(--slate); }
+  .linkish{ border:none; background:none; padding:0; font:inherit; color:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .billed-pick{ display:flex; align-items:center; gap:8px; margin:12px 0 !important; font-size:14px; cursor:pointer; } .billed-pick[hidden]{ display:none; }
+  .billed-pick input{ width:18px; height:18px; margin:0; }
   .menu-btn{ display:none; min-height:44px; padding:0 16px; border:1px solid rgba(255,255,255,.35); border-radius:10px; background:none; color:#fff; font:600 15px Inter,sans-serif; cursor:pointer; }
   .side-links{ display:flex; gap:14px; }
   .side-links a{ color:var(--navy-label); padding:4px 0; }
@@ -531,6 +558,8 @@
     .side.open .tabs{ display:flex; flex-direction:column; flex-wrap:nowrap; width:100%; background:none; border:none; }
     .side.open .side-foot{ display:flex; width:100%; }
     .panel{ padding:18px 14px 30px; }
+    .sub-tabs{ padding:10px 14px 0; }
+    .td-cards, .bp-more{ grid-template-columns:minmax(0, 1fr); }
     .hl-ranges{ width:100%; }
     .hl-ranges button{ flex:1; padding:6px 2px; font-size:12px; }
     .hl-tiles{ grid-template-columns:1fr 1fr; gap:10px; }
@@ -545,10 +574,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612252800">
-<script src="nm-squall.js?v=202612252800" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612252800">
-<script src="tide-wind.js?v=202612252800" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612252900">
+<script src="nm-squall.js?v=202612252900" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612252900">
+<script src="tide-wind.js?v=202612252900" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -570,23 +599,15 @@
 <div class="app">
 <nav class="side" aria-label="Sections">
   <div class="side-brand"><svg class="brand-logo" width="34" height="34" viewBox="0 0 120 120" role="img" aria-label="Inlet" focusable="false"><rect width="120" height="120" rx="28" fill="#16365C"/><g fill="none" stroke="#D9A441" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="76" rx="28" ry="8"/><path d="M32 76V98A28 8 0 0 0 88 98V76"/><path d="M32 87A28 8 0 0 0 88 87"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M28 24C28 50 60 48 60 74"/><path d="M92 24C92 50 60 48 60 74"/><path d="M60 20V74"/></g></svg><span class="brand-name">Inlet</span><span class="beta-pill">Beta</span></div>
-  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" onclick="toggleMenu_()"><span id="menuNow">QuickBooks inbox</span> &#9662;</button>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" onclick="toggleMenu_()"><span id="menuNow">Today</span> &#9662;</button>
   <div class="side-sub">Nelson Marine Office</div>
   <div class="tabs">
-    <div class="side-group">Work</div>
-    <button class="tab-btn active" data-tab="qbimports">QuickBooks inbox <span class="tab-badge" id="qbBadge"></span></button>
-    <button class="tab-btn" data-tab="assign">New work order</button>
-    <button class="tab-btn" data-tab="boats">Boats in work</button>
-    <button class="tab-btn" data-tab="billing">Billing</button>
-    <div class="side-group">Yard</div>
-    <button class="tab-btn" data-tab="chart">Slip chart</button>
-    <button class="tab-btn" data-tab="moves">Boat moves</button>
-    <button class="tab-btn" data-tab="tides">Tide &amp; wind</button>
-    <div class="side-group">Records</div>
-    <button class="tab-btn" data-tab="log">Hours log</button>
-    <button class="tab-btn" data-tab="photos">Photos</button>
-    <button class="tab-btn" data-tab="customers">Customers &amp; boats</button>
-    <button class="tab-btn" data-tab="employees">Employees</button>
+    <button class="tab-btn active" data-sec="today">Today <span class="tab-badge" id="todayBadge"></span></button>
+    <button class="tab-btn" data-sec="work">Work orders</button>
+    <button class="tab-btn" data-sec="people">Boats &amp; customers</button>
+    <button class="tab-btn" data-sec="yard">Yard</button>
+    <button class="tab-btn" data-sec="hours">Hours</button>
+    <button class="tab-btn" data-sec="settings">Settings</button>
   </div>
   <div class="side-foot">
     <span class="side-links"><a href="board.html" target="_blank" rel="noopener">Shop</a><a href="board.html?parts" target="_blank" rel="noopener">Parts</a><a href="task-history.html" target="_blank" rel="noopener">Task history</a></span>
@@ -601,6 +622,27 @@
 <div class="build-stale-strip" id="buildStaleStrip">
   A newer version of this page is available.
   <button class="btn small primary" id="buildStaleReloadBtn">Reload now</button>
+</div>
+
+<nav class="sub-tabs" id="subTabs" aria-label="Pages in this section" hidden>
+  <button data-tab="boats" data-sec="work">In work</button>
+  <button data-tab="billing" data-sec="work">Billing</button>
+  <button data-tab="assign" data-sec="work">New work order</button>
+  <button data-tab="qbimports" data-sec="work">QuickBooks inbox <span class="tab-badge" id="qbBadge"></span></button>
+  <button data-tab="customers" data-sec="people">Boats &amp; customers</button>
+  <button data-tab="photos" data-sec="people">Photos</button>
+  <button data-tab="chart" data-sec="yard">Slip chart</button>
+  <button data-tab="moves" data-sec="yard">Boat moves</button>
+  <button data-tab="tides" data-sec="yard">Tide &amp; wind</button>
+</nav>
+
+<!-- TODAY -->
+<div class="panel show" id="panel-today">
+  <h2>Today</h2>
+  <p class="subtext">What the office needs to do. Press a button to take care of a line, or click it to open the boat.</p>
+  <input type="text" id="findBox" data-nodirty placeholder="Find any boat, customer or work order" oninput="renderFind_()" autocomplete="off">
+  <div id="findResults"></div>
+  <div id="todayWrap" class="loading">Loading…</div>
 </div>
 
 <!-- NEW WORK ORDER -->
@@ -676,7 +718,7 @@
 </div>
 
 <!-- QUICKBOOKS IMPORTS -->
-<div class="panel show" id="panel-qbimports">
+<div class="panel" id="panel-qbimports">
   <h2>QuickBooks inbox</h2>
   <p class="subtext" style="font-weight:600;color:var(--navy);font-size:15px;margin-top:-2px;">Temporary until QuickBooks is phased out. Try &ldquo;New Work Order&rdquo; to post work to the app manually. (It takes less than 5 minutes!)</p>
   <p class="subtext">Click an estimate to open it. Edit to fix the name or tasks. Post Work Order to pick the boat and slip and send it to the techs. Delete to remove it from this list.</p>
@@ -689,11 +731,12 @@
   <h2>Billing</h2>
   <p class="subtext">Search for a finished job, then click it to see the hours, tasks, and parts to bill.</p>
   <input type="text" id="billingSearch" data-nodirty autocomplete="off" placeholder="Search by customer, boat, or work order…" oninput="renderBillingList()">
+  <label class="billed-pick" id="billedPick" hidden><input type="checkbox" id="showBilled" data-nodirty onchange="renderBillingList()"> Show billed work orders too</label>
   <div id="billingDetail"></div>
   <div id="billingList" class="loading">Loading…</div>
 
   <div class="missing-wo-section">
-    <p class="subtext">Finished work on boats with no work order yet. Assign a work order to the boat and the work is added to its bill automatically.</p>
+    <p class="subtext">Finished work on boats with no work order yet. Give it a work order number and it moves to the list above.</p>
     <div id="missingWoBox" class="missing-wo-box" style="display:none;">
       <div class="missing-wo-title">Missing Work Orders (Billable Time with No W.O.)</div>
       <div id="missingWoList"></div>
@@ -796,7 +839,7 @@
 
 <!-- ONE BOAT (opened from Boats in work) -->
 <div class="panel" id="panel-boat">
-  <button class="btn small" style="margin:0;" onclick="showTab('boats')">&lsaquo; Boats in work</button>
+  <button class="btn small" style="margin:0;" onclick="showTab(boatFrom_)">&lsaquo; Back</button>
   <div id="boatPageWrap"></div>
 </div>
 
@@ -811,8 +854,8 @@
 
 <!-- CUSTOMERS -->
 <div class="panel" id="panel-customers">
-  <h2>Customers &amp; boats</h2>
-  <p class="subtext">Add a new customer below. Use the search bar to find a customer. To add a boat, press "+ Add Boat" under the customer's name.</p>
+  <h2>Boats &amp; customers</h2>
+  <p class="subtext">Click a boat to open it. Add a new customer below. Use the search bar to find a customer. To add a boat, press "+ Add Boat" under the customer's name.</p>
   <h3>Add a new customer</h3>
   <p class="subtext" style="font-weight:600;color:var(--navy);margin-top:-4px;">Temporary feature until QuickBooks is retired</p>
   <div class="form-grid">
@@ -1009,13 +1052,21 @@ function toggleMenu_(open){
   side.classList.toggle('open', on);
   document.getElementById('menuBtn').setAttribute('aria-expanded', on);
 }
+let boatFrom_ = 'today';
 function showTab(tab){
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === (tab === 'boat' ? 'boats' : tab)));
+  // A boat's page stays under the section it was opened from.
+  if (tab !== 'boat') boatFrom_ = tab;
+  const at = tab === 'boat' ? boatFrom_ : tab, sub = document.querySelector('#subTabs [data-tab="' + at + '"]');
+  const sec = sub ? sub.dataset.sec : Object.keys(SECTION_HOME_).find(k => SECTION_HOME_[k] === at);
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+  document.getElementById('subTabs').hidden = !sub;
+  document.querySelectorAll('#subTabs button').forEach(b => { b.hidden = b.dataset.sec !== sec; b.classList.toggle('on', b.dataset.tab === at); });
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
   document.getElementById('panel-' + tab).classList.add('show');
   window.scrollTo(0, 0);
   toggleMenu_(false);
   document.getElementById('menuNow').textContent = (document.querySelector('.tab-btn.active') || { firstChild: {} }).firstChild.textContent || '';
+  if (tab === 'today') loadToday_();
   if (tab === 'assign') renderAssignMini_();
   if (tab === 'billing') loadBillingData();
   if (tab === 'photos') loadPhotosTab();
@@ -1186,12 +1237,180 @@ function renderBoats(){
     }).join('')) + '</div>';
 }
 
+// ======================= Today =======================
+// What was billed, from the Work Orders tab: one row per boat + work order, a
+// blank number being that boat's work that never had one. Only work finished
+// up to billedAt is billed, so anything finished later shows up again.
+function billedAt_(boatId, wo){
+  const w = (DATA.workOrders || []).find(x => x.boatId === boatId && (wo ? x.workOrder && sameWo_(x.workOrder, wo) : !x.workOrder));
+  return w && w.billedAt ? new Date(w.billedAt).toISOString() : '';
+}
+function isBilled_(t){ const at = billedAt_(t.boatId, t.workOrder); return !!at && String(t.completedAt || '') <= at; }
+// Work not billed yet, one entry per boat + work order.
+function unbilledJobs_(){
+  const by = {};
+  const job = t => { const k = t.boatId + '|' + (t.workOrder ? woLabel_(t.workOrder).toLowerCase() : ''); return by[k] || (by[k] = { boatId: t.boatId, workOrder: String(t.workOrder || ''), done: [], open: [] }); };
+  (DATA.completedTasks || []).forEach(t => { if (t.boatId && !isUnfinishedRow_(t) && !hideTest_(t.boatId) && !isBilled_(t)) job(t).done.push(t); });
+  DATA.tasks.forEach(t => { if (t.boatId && t.status !== 'done' && !hideTest_(t.boatId)) job(t).open.push(t); });
+  return Object.values(by);
+}
+function jobParts_(j){
+  const at = billedAt_(j.boatId, j.workOrder);
+  return (DATA.parts || []).filter(p => p.boatId === j.boatId && (j.workOrder ? p.workOrder && sameWo_(p.workOrder, j.workOrder) : !p.workOrder) && !(at && String(p.loggedAt || '') <= at));
+}
+function jobMin_(j){
+  const ids = {}; j.done.forEach(t => { ids[t.taskId] = true; });
+  return (DATA.entries || []).filter(e => ids[e.taskId]).reduce((n, e) => n + (Number(e.durationMin) || 0), 0);
+}
+function hrs_(min){ return (min / 60).toFixed(1) + ' h'; }
+function boatTitle_(boatId){ const d = describeBoat(boatById(boatId)); return d.boatName || d.model || '—'; }
+function ownerOf_(boatId){ return describeBoat(boatById(boatId)).customerName || ''; }
+function names_(list){ return list.slice(0, 2).map(t => t.name || 'Task').join(', ') + (list.length > 2 ? ' and ' + (list.length - 2) + ' more' : ''); }
+// When someone last worked on an open task.
+function lastWorked_(t){
+  return (DATA.jobSegments || []).filter(x => x.taskId === t.taskId).map(x => String(x.endedAt || x.startedAt || '')).sort().pop() || '';
+}
+const PAUSED_DAYS_ = 3;
+function todayLists_(){
+  const jobs = unbilledJobs_(), latest = j => j.done.map(t => String(t.completedAt || '')).sort().pop() || '';
+  const yard = jobs.filter(j => !j.workOrder).sort((a, b) => latest(b).localeCompare(latest(a)));
+  const ready = jobs.filter(j => j.workOrder && j.done.length && !openOnWo_(j.boatId, j.workOrder).length).sort((a, b) => latest(b).localeCompare(latest(a)));
+  const live = DATA.tasks.filter(t => t.status === 'active');
+  const stuck = DATA.tasks.filter(t => t.status === 'flagged' && !hideTest_(t.boatId));
+  const time = [];
+  DATA.tasks.forEach(t => {
+    if (hideTest_(t.boatId)) return;
+    if (t.status === 'active' && t.activeSince && Date.now() - Date.parse(t.activeSince) >= HL_LONG_MIN * 60000) time.push({ t, why: 'Running since ' + fmtWhen_(t.activeSince) + (t.activeEmployee ? ', ' + t.activeEmployee : '') });
+    if (t.status !== 'paused') return;
+    const at = lastWorked_(t), days = at ? Math.floor((Date.now() - Date.parse(at)) / 86400000) : 0;
+    if (days >= PAUSED_DAYS_) time.push({ t, why: 'Paused ' + days + ' days ago with ' + fmtMs_(taskMs_(t)) + ' on it' });
+  });
+  const byId = {}; jobs.forEach(j => j.done.forEach(t => { byId[t.taskId] = t; }));
+  (DATA.entries || []).forEach(e => {
+    const t = byId[e.taskId]; if (!t) return;
+    const min = Number(e.durationMin) || 0;
+    if (min >= HL_LONG_MIN) time.push({ t, entry: e.taskId, why: hrs_(min) + ' on one job, finished ' + fmtWhen_(t.completedAt) });
+    else if (!e.employee || e.employee === 'Unknown') time.push({ t, entry: e.taskId, why: hrs_(min) + ' with nobody\'s name on it' });
+  });
+  return { yard, ready, stuck, time, live };
+}
+let todayQbAt_ = 0;
+const todayAll_ = {};
+async function loadToday_(){
+  try {
+    await loadCompleted_();
+    if (!DATA.qbPendingImports || Date.now() - todayQbAt_ > 300000){ const q = await run('adminGetPendingQBImports'); todayQbAt_ = Date.now(); DATA.qbPendingImports = q; }
+  } catch (e){ if (!DATA.completedTasks){ document.getElementById('todayWrap').innerHTML = '<div class="empty-note">Could not load. Press Refresh to try again.</div>'; return; } }
+  document.getElementById('qbBadge').textContent = (DATA.qbPendingImports || []).length || '';
+  renderToday(); renderBoatPage();
+}
+function renderToday(){
+  if (!DATA.completedTasks) return;
+  const L = todayLists_(), qb = DATA.qbPendingImports || [];
+  document.getElementById('todayBadge').textContent = (L.yard.length + L.ready.length + L.stuck.length + L.time.length + qb.length) || '';
+  if (activeTab_() !== 'today') return;
+  const line = (boatId, what, sub, btns) => '<div class="td-line"><button type="button" class="txt" onclick="openBoat(' + jsArg(boatId) + ')"><b>' + esc(boatTitle_(boatId)) + ' · ' + esc(what) + '</b><span>' + sub.filter(Boolean).map(esc).join(' · ') + '</span></button>' + (btns || '') + '</div>';
+  const btn = (label, js, main) => '<button class="btn small' + (main ? ' primary' : '') + '" onclick="' + js + '">' + label + '</button>';
+  const partsText = j => { const p = jobParts_(j), n = p.filter(x => !(Number(x.listPrice) > 0)).length; return p.length ? p.length + (p.length === 1 ? ' part' : ' parts') + (n ? ', ' + n + ' with no price' : '') : ''; };
+  const card = (id, title, rows, none, foot) => {
+    const all = todayAll_[id], shown = all ? rows : rows.slice(0, 6);
+    return '<section class="card td-card"><h3>' + title + (rows.length ? ' <span class="tab-badge">' + rows.length + '</span>' : '') + '</h3>' +
+      (rows.length ? shown.join('') : '<div class="td-none">' + none + '</div>') +
+      (rows.length > 6 ? '<button type="button" class="td-more" onclick="todayAll_.' + id + '=' + !all + ';renderToday()">' + (all ? 'Show fewer' : 'Show all ' + rows.length) + '</button>' : '') + (foot || '') + '</section>';
+  };
+  const yard = L.yard.map(j => { const a = jsArg(j.boatId), min = jobMin_(j);
+    return line(j.boatId, names_(j.done.concat(j.open)), [ownerOf_(j.boatId), j.done.length ? hrs_(min) + ' done' : '', j.open.length ? j.open.length + ' still open' : '', partsText(j)],
+      (DATA.canBill && j.done.length ? btn('Already billed', 'markBilled_(' + a + ",\'\')") : '') + btn('Give it a WO #', DATA.canBill ? 'giveNumber_(' + a + ')' : 'createWoFromMissing(' + a + ')', true)); });
+  const oldFoot = DATA.canBill && L.yard.filter(j => j.done.length).length > 6 ? '<button type="button" class="td-more" style="margin-left:14px;" onclick="markAllBilled_()">All the finished ones are already billed</button>' : '';
+  const ready = L.ready.map(j => { const est = j.done.reduce((n, t) => n + (Number(t.estimateMin) || 0), 0), min = jobMin_(j);
+    return line(j.boatId, woLabel_(j.workOrder), [ownerOf_(j.boatId), names_(j.done), hrs_(min) + (est ? ' of ' + hrs_(est) + ' estimated' : ''), partsText(j)],
+      btn('Check and bill', 'openBill_(' + jsArg(j.boatId) + ',' + jsArg(j.workOrder) + ')', true)); });
+  const stuck = L.stuck.map(t => { const n = (DATA.boatNotes || []).filter(x => x.taskId === t.taskId).pop(), ph = (DATA.photos || []).filter(p => p.taskId === t.taskId).length;
+    return line(t.boatId, t.name, [ownerOf_(t.boatId), t.note || (n ? (n.employee ? n.employee + ': ' : '') + n.text : 'No reason written down'), ph ? ph + (ph === 1 ? ' photo' : ' photos') : ''], btn('Open', 'openBoat(' + jsArg(t.boatId) + ')')); });
+  const time = L.time.map(x => line(x.t.boatId, x.t.name, [x.why], x.entry ? btn('Fix the time', 'editEntry(' + jsArg(x.entry) + ')') : btn('Open', 'openBoat(' + jsArg(x.t.boatId) + ')')));
+  const wrap = document.getElementById('todayWrap');
+  wrap.className = '';
+  wrap.innerHTML = '<div class="td-cards"><div class="td-col">' +
+    card('yard', 'New from the yard', yard, 'All of the crew\'s work has a work order number.', oldFoot) +
+    card('ready', 'Ready to bill', ready, 'No finished work orders are waiting.') +
+    (qb.length ? card('qb', 'Estimates from QuickBooks', qb.map(q => '<div class="td-line"><button type="button" class="txt" onclick="openEstimate_(' + jsArg(q.importId) + ')"><b>' + esc(q.rawCustomerName || '—') + '</b><span>Estimate ' + esc(q.qbNum || '—') + '</span></button>' + btn('Open', 'openEstimate_(' + jsArg(q.importId) + ')') + '</div>'), '') : '') +
+    '</div><div class="td-col">' +
+    card('stuck', 'Stuck', stuck, 'Nothing is marked can\'t complete.') +
+    card('time', 'Check the time', time, 'No hours look wrong.') +
+    '<section class="card td-card"><h3>On the clock now</h3>' + (L.live.length ? L.live.map(t => line(t.boatId, t.name, [t.activeEmployee, ownerOf_(t.boatId)],
+      '<span class="bp-st">' + fmtMs_(taskMs_(t)) + (Number(t.estimateMin) ? ' of ' + fmtMs_(Number(t.estimateMin) * 60000) : '') + '</span>')).join('') : '<div class="td-none">Nobody is on the clock.</div>') + '</section></div></div>';
+}
+async function openEstimate_(id){ showTab('qbimports'); await loadQBImportsTab(); previewQBImport(id); }
+async function openBill_(boatId, wo){
+  showTab('billing');
+  await loadCompleted_();
+  renderBillingDetail(boatId, wo);
+}
+function giveNumber_(boatId){
+  formBox_('Work order number for ' + boatTitle_(boatId), [
+    { k: 'wo', label: 'Work order number', attrs: ' inputmode="numeric" autocomplete="off"', hint: 'Goes on this boat\'s work, hours and parts that have no number yet, finished or not.' }
+  ], async v => {
+    const wo = woValue_(v.wo), used = woUsedNote_(wo, boatId);
+    if (!wo) return 'Type the number.';
+    // Someone else's number is usually a typing mistake: say so once, then allow it.
+    if (/another boat/.test(used) && giveNumber_.warned !== boatId + wo){ giveNumber_.warned = boatId + wo; return used + ' Press Save again to use it anyway.'; }
+    const res = await run('adminNumberWork', { boatId: boatId, workOrder: wo });
+    if (res && res.error) return res.error;
+    DATA.completedTasks = null; await loadCompleted_();
+    return '';
+  });
+}
+async function setBilled_(boatId, wo, billed){
+  const res = await run('adminSetBilled', { boatId: boatId, workOrder: wo, billed: billed });
+  if (res && res.error) throw new Error(res.error);
+}
+async function markBilled_(boatId, wo, undo){
+  if (!undo){
+    const open = wo ? openOnWo_(boatId, wo).length : 0;
+    if (!confirm('Mark ' + (wo ? woLabel_(wo) : 'the finished work with no number') + ' for ' + boatTitle_(boatId) + ' as billed?' + (open ? ' It still has ' + open + ' open task(s), which will show up again when they are done.' : ''))) return;
+  }
+  try { await setBilled_(boatId, wo, !undo); } catch (e){ alert('Not saved: ' + e.message); return; }
+  await loadAll();
+  if (activeTab_() === 'billing') await loadBillingData(); else await loadToday_();
+}
+async function markAllBilled_(){
+  const list = todayLists_().yard.filter(j => j.done.length);
+  if (!confirm('Mark the finished work on all ' + list.length + ' of these boats as billed? You can take any of them back from the boat\'s page.')) return;
+  const foot = document.querySelector('#todayWrap .td-more[onclick^="markAll"]');
+  let n = 0, err = '';
+  for (const j of list){
+    if (foot) foot.textContent = 'Saving ' + (n + 1) + ' of ' + list.length + '…';
+    try { await setBilled_(j.boatId, '', true); n++; } catch (e){ err = e.message; break; }
+  }
+  if (err) alert('Saved ' + n + ' of ' + list.length + ', then stopped: ' + err);
+  await loadAll(); await loadToday_();
+}
+// One search over boats, their owners and every work order number they've had.
+function renderFind_(){
+  const q = document.getElementById('findBox').value.trim().toLowerCase(), el = document.getElementById('findResults');
+  document.getElementById('todayWrap').hidden = !!q;
+  if (!q){ el.innerHTML = ''; return; }
+  const words = q.split(/\s+/), wos = {};
+  const add = (id, wo) => { if (wo) (wos[id] = wos[id] || {})[woLabel_(wo)] = true; };
+  DATA.boats.forEach(b => add(b.boatId, b.currentWorkOrder));
+  [DATA.tasks, DATA.completedTasks, DATA.entries].forEach(l => (l || []).forEach(t => add(t.boatId, t.workOrder)));
+  const hit = text => words.every(w => text.toLowerCase().includes(w));
+  const boats = DATA.boats.filter(b => { const c = customerById(b.customerId); return hit([b.model, b.boatName, c ? customerSearchText_(c) : '', Object.keys(wos[b.boatId] || {}).join(' ')].join(' ')); });
+  const owners = DATA.customers.filter(c => !DATA.boats.some(b => b.customerId === c.customerId) && hit(customerSearchText_(c)));
+  el.innerHTML = '<div class="card td-card" style="margin-top:12px;">' + (boats.length + owners.length ? boats.slice(0, 30).map(b => { const d = describeBoat(b), w = Object.keys(wos[b.boatId] || {});
+    return '<div class="td-line"><button type="button" class="txt" onclick="openBoat(' + jsArg(b.boatId) + ')"><b>' + esc([d.customerName, d.boatName, d.model].filter(Boolean).join(' · ')) + '</b><span>' + esc([boatWhere_(b.boatId), w.slice(0, 4).join(', ')].filter(Boolean).join(' · ')) + '</span></button></div>'; }).join('') +
+    owners.slice(0, 10).map(c => '<div class="td-line"><button type="button" class="txt" onclick="findCustomer_(' + jsArg(c.name) + ')"><b>' + esc(c.name) + '</b><span>No boats on file</span></button></div>').join('') +
+    (boats.length > 30 ? '<div class="td-none">' + (boats.length - 30) + ' more. Type more to narrow it down.</div>' : '') : '<div class="td-none">Nothing matches.</div>') + '</div>';
+}
+function findCustomer_(name){ document.getElementById('custSearch').value = name; showTab('customers'); renderCustomers(); }
+
 // ---------- one boat ----------
 let openBoatId = '';
 function openBoat(boatId){
   openBoatId = boatId;
   showTab('boat');
   renderBoatPage();
+  if (!DATA.completedTasks) loadCompleted_().then(renderBoatPage, () => {});
   loadBoatLocations_(false).then(() => { if (openBoatId === boatId) renderBoatHistory_(); });
 }
 function renderBoatPage(){
@@ -1208,7 +1427,7 @@ function renderBoatPage(){
       pinHtml_(boatWhere_(boat.boatId)) +
       '<span class="bp-wo">' + (esc(boat.currentWorkOrder) || 'No work order') + '</span>' +
       '<button class="btn small" onclick="editBoat(' + jsArg(boat.boatId) + ')">Edit boat</button>' +
-      (tasks.length ? '<button class="btn small" onclick="deleteWorkOrder(' + jsArg(boat.boatId) + ')" title="Permanently delete this work order and all its tasks">Delete work order</button>' : '') +
+      (tasks.length ? '<button class="btn small" onclick="deleteWorkOrder(' + jsArg(boat.boatId) + ')" title="Permanently delete a work order and its open tasks">Delete work order</button>' : '') +
     '</div>' +
     '<div class="bp-cols">' +
       '<section class="card bp-tasks"><div class="bp-sec-head"><h3>Tasks</h3>' +
@@ -1239,8 +1458,40 @@ function renderBoatPage(){
       '</section>' +
       '<section class="card bp-hist"><div class="bp-sec-head"><h3>Where it\'s been</h3></div><div id="bpHistory"></div></section>' +
     '</div>';
+  wrap.insertAdjacentHTML('beforeend', boatMoreHtml_(boat.boatId));
   makeSortable_(document.getElementById('bpTaskList'), '.bp-task', (from, to, byKey) => reorderBoatTasks_(boat.boatId, from, to, byKey));
   renderBoatHistory_();
+}
+// Everything else about the boat: finished work by work order, parts and notes.
+function boatMoreHtml_(boatId){
+  const a = jsArg(boatId), groups = {};
+  (DATA.completedTasks || []).filter(t => t.boatId === boatId && !isUnfinishedRow_(t)).forEach(t => {
+    const k = t.workOrder ? woLabel_(t.workOrder) : '';
+    (groups[k] = groups[k] || { wo: String(t.workOrder || ''), rows: [] }).rows.push(t);
+  });
+  const mins = {}; (DATA.entries || []).filter(e => e.boatId === boatId).forEach(e => { mins[e.taskId] = (mins[e.taskId] || 0) + (Number(e.durationMin) || 0); });
+  const last = g => g.rows.map(t => String(t.completedAt || '')).sort().pop();
+  const done = Object.values(groups).sort((x, y) => (x.wo ? 1 : 0) - (y.wo ? 1 : 0) || String(last(y)).localeCompare(String(last(x)))).map(g => {
+    const w = jsArg(g.wo), at = billedAt_(boatId, g.wo), all = g.rows.every(isBilled_);
+    return '<div class="bp-wohead"><span>' + esc(woLabel_(g.wo)) + (at ? ' · billed ' + esc(fmtWhen_(at).replace(/,? \d+:.*/, '')) : '') + '</span>' +
+      (g.wo ? '<button class="btn small" onclick="openBill_(' + a + ',' + w + ')">See bill</button>' : (all ? '' : '<button class="btn small primary" onclick="' + (DATA.canBill ? 'giveNumber_(' : 'createWoFromMissing(') + a + ')">Give it a WO #</button>')) +
+      (DATA.canBill ? (at ? '<button class="btn small" onclick="markBilled_(' + a + ',' + w + ',true)">Not billed</button>' : '') + (all ? '' : '<button class="btn small" onclick="markBilled_(' + a + ',' + w + ')">Mark billed</button>') : '') + '</div>' +
+      g.rows.sort((x, y) => String(y.completedAt).localeCompare(String(x.completedAt))).map(t => '<div class="bp-line"><div>' + esc(t.name) + '<small>' + esc([t.employee, fmtWhen_(t.completedAt), at && !isBilled_(t) ? 'since the last bill' : ''].filter(Boolean).join(' · ')) + '</small></div><div class="r">' + (t.taskId in mins ? fmtMs_(mins[t.taskId] * 60000) + (Number(t.estimateMin) ? ' of ' + fmtMs_(Number(t.estimateMin) * 60000) : '') : '—') + '</div></div>').join('');
+  }).join('');
+  const parts = (DATA.parts || []).filter(p => p.boatId === boatId).sort((x, y) => String(y.loggedAt).localeCompare(String(x.loggedAt)));
+  const notes = (DATA.boatNotes || []).filter(n => n.boatId === boatId).sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || String(y.loggedAt).localeCompare(String(x.loggedAt)));
+  return '<div class="bp-more"><section class="card"><div class="bp-sec-head"><h3>Finished work</h3></div>' + (DATA.completedTasks ? done || '<div class="empty-note">Nothing finished yet.</div>' : '<div class="loading">Loading…</div>') + '</section>' +
+    '<div><section class="card"><div class="bp-sec-head"><h3>Notes</h3><button class="btn small primary" onclick="addNote_(' + a + ')">+ Note</button></div>' +
+      (notes.map(n => { const t = n.taskId && DATA.tasks.concat(DATA.completedTasks || []).find(x => x.taskId === n.taskId); return '<div class="bp-line"><div>' + esc(n.text) + '<small>' + esc([n.pinned ? 'Pinned' : '', n.employee, fmtWhen_(n.loggedAt), t ? t.name : ''].filter(Boolean).join(' · ')) + '</small></div></div>'; }).join('') || '<div class="empty-note">No notes.</div>') + '</section>' +
+    '<section class="card" style="margin-top:20px;"><div class="bp-sec-head"><h3>Parts</h3></div>' +
+      (parts.map(p => '<div class="bp-line"><div>' + esc(p.partName) + '<small>' + esc([p.partNumber, 'Qty ' + (p.quantity || 1), woLabel_(p.workOrder), p.employee, fmtWhen_(p.loggedAt)].filter(Boolean).join(' · ')) + '</small></div><div class="r">' + (Number(p.listPrice) > 0 ? '$' + Number(p.listPrice).toFixed(2) : 'No price') + '</div></div>').join('') || '<div class="empty-note">No parts logged.</div>') + '</section></div></div>';
+}
+function addNote_(boatId){
+  formBox_('Add a note', [{ k: 'text', label: 'Note', attrs: ' maxlength="500"', hint: 'The crew sees it on this boat.' }], async v => {
+    if (!v.text) return 'Type the note.';
+    await crewPost_('addBoatNote', { boatId: boatId, text: v.text, employee: 'Office' });
+    return '';
+  });
 }
 async function reorderBoatTasks_(boatId, from, to, byKey){
   const tasks = boatTasksSorted_(boatId);
@@ -1530,7 +1781,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612252800';
+const BUILD_VERSION = '202612252900';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1663,9 +1914,9 @@ document.getElementById('buildStaleReloadBtn').addEventListener('click', () => {
 checkForStaleBuild_();
 setInterval(checkForStaleBuild_, 5 * 60000);
 
-document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', () => showTab(btn.dataset.tab));
-});
+const SECTION_HOME_ = { today: 'today', work: 'boats', people: 'customers', yard: 'chart', hours: 'log', settings: 'employees' };
+document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => showTab(SECTION_HOME_[btn.dataset.sec])));
+document.querySelectorAll('#subTabs button').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
 // Completed Tasks is only fetched when the Billing tab is actually
 // opened -- it's not needed by anything else in the dashboard, so there's
 // no reason to pay for that extra sheet read on every single dashboard
@@ -1776,6 +2027,7 @@ async function loadAll(){
   renderLog();
   renderChart();
   renderBoats();
+  renderToday();
   renderBoatPage();
   renderCustomers();
   renderEmployees();
@@ -3524,7 +3776,9 @@ function renderBillingList(){
   const wrap = document.getElementById('billingList');
   if (!DATA) return;
   const term = document.getElementById('billingSearch').value.trim().toLowerCase();
-  const jobs = billingJobs().sort((a,b) => (b.lastActivity||'').localeCompare(a.lastActivity||''));
+  document.getElementById('billedPick').hidden = !DATA.canBill;
+  const withBilled = document.getElementById('showBilled').checked;
+  const jobs = billingJobs().map(j => Object.assign(j, { billed: !!billedAt_(j.boatId, j.workOrder) && j.tasks.every(isBilled_) })).filter(j => withBilled || term || !j.billed).sort((a,b) => (b.lastActivity||'').localeCompare(a.lastActivity||''));
 
   const rows = jobs.map(j => {
     const boat = boatById(j.boatId);
@@ -3545,7 +3799,7 @@ function renderBillingList(){
   wrap.innerHTML = rows.map(r =>
     '<div class="billing-row" onclick="renderBillingDetail('+jsArg(r.j.boatId)+','+jsArg(String(r.j.workOrder))+')">' +
       '<div><div class="b-who">'+esc(r.who)+'</div>' +
-      '<div class="b-meta">'+esc(woLabel_(r.j.workOrder))+' · '+r.j.tasks.length+' task(s)'+(r.hasFlat?' · includes flat-fee item(s)':'')+'</div></div>' +
+      '<div class="b-meta">'+esc(woLabel_(r.j.workOrder))+' · '+r.j.tasks.length+' task(s)'+(r.hasFlat?' · includes flat-fee item(s)':'')+(r.j.billed?' · billed '+esc(fmtWhen_(billedAt_(r.j.boatId, r.j.workOrder))):'')+'</div></div>' +
       '<div class="b-hours">'+r.hours.toFixed(2)+' hrs</div>' +
     '</div>'
   ).join('');
@@ -3558,6 +3812,13 @@ let billOpen_ = null, flaggedOpen_ = null;
 function closeBill_(){ billOpen_ = null; document.getElementById('billingDetail').innerHTML = ''; }
 function closeFlagged_(){ flaggedOpen_ = null; document.getElementById('flaggedTasksDetail').innerHTML = ''; }
 function closeMissingWo_(){ missingWoOpen_ = ''; document.getElementById('missingWoDetail').innerHTML = ''; syncMissingWoRows_(); }
+// What the QuickBooks estimate quoted, when this work order came from one.
+function quoteHtml_(workOrder){
+  const q = (DATA.quotes || []).find(x => x.qbNum && woDigits_(x.qbNum) === woDigits_(workOrder)), items = q ? q.lineItems.filter(li => Number(li.quotedAmount) > 0) : [];
+  if (!items.length) return '';
+  return '<h3 style="margin-top:18px;">Quoted</h3><table class="billing-table"><tbody>' + items.map(li => '<tr><td>'+esc(li.name)+'</td><td>$'+Number(li.quotedAmount).toFixed(2)+'</td></tr>').join('') + '</tbody></table>' +
+    '<div class="billing-total">Quoted total: $'+items.reduce((n, li) => n + Number(li.quotedAmount), 0).toFixed(2)+'</div>';
+}
 function renderBillingDetail(boatId, workOrder){
   billOpen_ = { boatId, workOrder };
   renderBillingDetailInner(boatId, workOrder);
@@ -3636,6 +3897,10 @@ function renderBillingDetailInner(boatId, workOrder){
       (partsRows || '<tr><td colspan="4">No parts logged for this work order.</td></tr>') +
       '</tbody></table>' +
       '<div class="billing-total">Parts total: $'+partsTotal.toFixed(2)+(unpriced_(parts) ? '<div style="color:var(--danger);font-size:13px;">Leaves out '+unpriced_(parts)+' with no price</div>' : '')+'</div>' +
+      quoteHtml_(workOrder) +
+      (DATA.canBill ? (billedAt_(boatId, workOrder) ? '<div class="b-contact">Billed '+esc(fmtWhen_(billedAt_(boatId, workOrder)))+(completed.every(isBilled_) ? '' : '. Finished since then: '+esc(completed.filter(t => !isBilled_(t)).map(t => t.name).join(', ')))+'</div>' : '') : '') +
+      (DATA.canBill && (!billedAt_(boatId, workOrder) || !completed.every(isBilled_)) ? '<button class="btn navy" style="margin-right:8px;" onclick="markBilled_('+jsArg(boatId)+','+jsArg(String(workOrder))+')">Mark billed</button>' : '') +
+      (DATA.canBill && billedAt_(boatId, workOrder) ? '<button class="btn" style="margin-right:8px;" onclick="markBilled_('+jsArg(boatId)+','+jsArg(String(workOrder))+',true)">Not billed</button>' : '') +
       '<button class="btn primary" onclick="copyBillingSummary('+jsArg(boatId)+','+jsArg(String(workOrder))+')">Copy Summary</button>' +
     '</div>';
 }
@@ -3648,7 +3913,7 @@ function renderBillingDetailInner(boatId, workOrder){
 function missingWorkOrderJobs(){
   const byBoat = {};
   (DATA.completedTasks || []).forEach(t => {
-    if (!t.boatId || t.workOrder || isUnfinishedRow_(t) || hideTest_(t.boatId)) return;
+    if (!t.boatId || t.workOrder || isUnfinishedRow_(t) || hideTest_(t.boatId) || isBilled_(t)) return;
     if (!byBoat[t.boatId]) byBoat[t.boatId] = { boatId: t.boatId, tasks: [], lastActivity: '' };
     byBoat[t.boatId].tasks.push(t);
     if (t.completedAt && t.completedAt > byBoat[t.boatId].lastActivity) byBoat[t.boatId].lastActivity = t.completedAt;
@@ -3718,7 +3983,7 @@ function renderMissingWoDetail(boatId){
       '<div class="billing-total">Total hours so far: '+totalHours.toFixed(2)+'</div>' +
       (parts.length ? '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>List Price</th></tr></thead><tbody>' + parts.map(p =>
         '<tr><td>'+esc(p.partName)+(p.partNumber ? ' <span class="b-part-num">('+esc(p.partNumber)+')</span>' : '')+'</td><td>'+(esc(p.quantity) || 1)+'</td><td>'+(Number(p.listPrice) > 0 ? '$'+Number(p.listPrice).toFixed(2) : 'No price')+'</td></tr>').join('') + '</tbody></table>' : '') +
-      '<div style="margin-top:10px;"><button class="btn primary" onclick="createWoFromMissing('+jsArg(boatId)+')">Create Work Order</button></div>' +
+      '<div style="margin-top:10px;"><button class="btn primary" onclick="'+(DATA.canBill ? 'giveNumber_(' : 'createWoFromMissing(')+jsArg(boatId)+')">Give it a WO #</button>'+(DATA.canBill ? ' <button class="btn" onclick="markBilled_('+jsArg(boatId)+',\'\')">Already billed</button>' : '')+'</div>' +
     '</div>';
 }
 // Opens New work order for this boat with its finished, unbilled tasks as the
@@ -3742,7 +4007,7 @@ function createWoFromMissing(boatId){
 // blank workOrder on that boat's Completed Tasks rows).
 function orphanDone_(boatId){
   if (!boatId || boatId === '__new__') return [];
-  return ((DATA && DATA.completedTasks) || []).filter(t => t.boatId === boatId && !t.workOrder && !isUnfinishedRow_(t));
+  return ((DATA && DATA.completedTasks) || []).filter(t => t.boatId === boatId && !t.workOrder && !isUnfinishedRow_(t) && !isBilled_(t));
 }
 function renderAttachNote_(){
   const el = document.getElementById('woAttachNote');
@@ -4075,14 +4340,18 @@ async function deleteTask(id){
   await run('adminDeleteTask', id);
   await loadAll();
 }
-async function deleteWorkOrder(boatId){
-  const boat = boatById(boatId);
-  const taskCount = DATA.tasks.filter(t => t.boatId === boatId).length;
-  const label = boat ? (boat.model + (boat.boatName ? ' "'+boat.boatName+'"' : '')) : 'this boat';
-  const wo = boat ? boat.currentWorkOrder : '';
-  if (!confirm('Delete work order' + (wo ? ' ' + wo : '') + ' for ' + label + '? This permanently deletes all ' + taskCount + ' task(s) under it -- not archived, gone entirely. This cannot be undone.')) return;
-  await run('adminDeleteWorkOrder', boatId);
-  await loadAll();
+function deleteWorkOrder(boatId){
+  const tasks = DATA.tasks.filter(t => t.boatId === boatId), by = {};
+  tasks.forEach(t => { const k = t.workOrder ? woLabel_(t.workOrder) : ''; (by[k] = by[k] || []).push(t); });
+  const keys = Object.keys(by), names = k => by[k].map(t => t.name).join(', ');
+  const gone = async wo => { const res = await (wo === undefined ? run('adminDeleteWorkOrder', boatId) : run('adminDeleteWorkOrder', boatId, wo)); return (res && res.error) || ''; };
+  // Until Code.gs can delete just one, everything open on the boat goes.
+  if (!DATA.canBill || keys.length === 1){
+    if (!confirm('Delete ' + (keys.length === 1 ? (keys[0] || 'the work with no number') : 'every work order') + ' for ' + boatTitle_(boatId) + '? These open tasks are erased and cannot be brought back: ' + tasks.map(t => t.name).join(', ') + '.')) return;
+    return gone(DATA.canBill ? keys[0] : undefined).then(async err => { if (err) alert(err); await loadAll(); });
+  }
+  formBox_('Delete a work order', [{ k: 'wo', label: 'Which one', options: [['?', 'Pick one']].concat(keys.map(k => [k, (k || 'No number') + ': ' + names(k)])), hint: 'Its open tasks are erased and cannot be brought back. Finished work stays.' }],
+    async v => v.wo === '?' ? 'Pick a work order.' : gone(v.wo), 'Delete');
 }
 async function updateTaskPriority(id, selectEl){
   const priority = parseInt(selectEl.value, 10);
@@ -4126,7 +4395,7 @@ function renderCustomers(){
       '</div>' +
       '<div class="loc-body">' +
         (boats.length===0 ? '<div class="empty-note">No boats on file.</div>' : '') +
-        boats.map(b=>'<div class="task-line"><span class="name">'+escapeHtml(b.model+(b.loa?' ('+b.loa+')':'')+(b.boatName?' — "'+b.boatName+'"':''))+'</span>' +
+        boats.map(b=>'<div class="task-line"><span class="name"><button type="button" class="linkish" onclick="openBoat('+jsArg(b.boatId)+')">'+escapeHtml(b.model+(b.loa?' ('+b.loa+')':'')+(b.boatName?' — "'+b.boatName+'"':''))+'</button></span>' +
           '<span><button class="btn small" onclick="editBoat('+jsArg(b.boatId)+')">Edit</button>' +
           '<button class="btn small danger" onclick="deleteBoat('+jsArg(b.boatId)+')">Delete</button></span></div>').join('') +
         '<div class="add-row">' +
@@ -4276,7 +4545,8 @@ async function refreshNow_(manual){
     const changed = await loadAll();
     const tab = activeTab_();
     if (manual && (tab === 'boat' || tab === 'moves')){ await loadBoatLocations_(true); renderBoatHistory_(); renderMoves(); }
-    if (changed && tab === 'billing') await loadBillingData();
+    if (changed && (tab === 'today' || tab === 'boat')) await loadToday_();
+    else if (changed && tab === 'billing') await loadBillingData();
     else if (changed && tab === 'qbimports') await loadQBImportsTab();
     lastUpdatedAt = Date.now();
     setConn_('online');
@@ -4314,8 +4584,8 @@ setInterval(() => updateStamp_(), 5000);
 setInterval(() => {
   if (document.visibilityState !== 'visible' || userIsEditing_() || document.querySelector('.dragging') || !DATA.tasks.some(t => t.status === 'active')) return;
   const tab = activeTab_(), a = document.activeElement;
-  if (a && a.closest && a.closest('#boatsWrap, #boatPageWrap')) return;
-  if (tab === 'boats') renderBoats(); else if (tab === 'boat') renderBoatPage();
+  if (a && a.closest && a.closest('#boatsWrap, #boatPageWrap, #todayWrap')) return;
+  if (tab === 'today') renderToday(); else if (tab === 'boats') renderBoats(); else if (tab === 'boat') renderBoatPage();
 }, 30000);
 window.addEventListener('focus', () => { if (Date.now() - lastUpdatedAt > 10000) refreshNow_(false); });
 document.addEventListener('visibilitychange', () => {
@@ -4323,14 +4593,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 let initialLoadPromise = startAdmin_();
-// QuickBooks Imports is the tab the page opens on, and its list is
-// fetched separately from the main data (see loadQBImportsTab) -- so load
-// it as soon as the main data is in. Chained after initialLoadPromise
-// rather than called inside startAdmin_, because loadQBImportsTab itself
-// awaits initialLoadPromise and would wait on itself forever.
-initialLoadPromise.then(() => { if (activeTab_() === 'qbimports') loadQBImportsTab(); });
+// The page opens on Today. Chained after the first load, not inside it: loading
+// Today waits for that load and would otherwise wait on itself.
+initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612252800" defer></script>
-<script src="nm-office-voice.js?v=202612252800" defer></script>
+<script src="nm-lights.js?v=202612252900" defer></script>
+<script src="nm-office-voice.js?v=202612252900" defer></script>
 </body>
 </html>

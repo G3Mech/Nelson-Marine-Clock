@@ -97,7 +97,7 @@
 </main>
 
 <div class="menu-overlay" id="menuOverlay"></div>
-<script src="nm-menu.js?v=202612252800" data-current="task-history.html"></script>
+<script src="nm-menu.js?v=202612252900" data-current="task-history.html"></script>
 
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
@@ -216,7 +216,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612252800';
+const BUILD_VERSION = '202612252900';
 
 // ======================= build-staleness check =======================
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
@@ -306,7 +306,7 @@ function buildSessions(events, task){
       if (e.action !== 'pause') marks.push({ at: e.timestamp, text: (e.action === 'complete' ? 'Finished' : 'Flagged') + (who ? ' by ' + who : '') });
     }
     else {
-      const label = { add: 'Added', delete: 'Deleted', undo: 'Reopened', archive: 'Archived', unflag: 'Unflagged' }[e.action] || e.action;
+      const label = { add: 'Added', delete: 'Deleted', undo: 'Reopened', archive: 'Archived', unflag: 'Unflagged', 'time edited': 'Time changed', 'time deleted': 'Time deleted' }[e.action] || e.action;
       marks.push({ at: e.timestamp, text: label + (who ? ' by ' + who : '') + (e.note ? ' — ' + e.note : '') });
     }
   });
@@ -430,6 +430,6 @@ async function boot(){
 }
 boot();
 </script>
-<script src="nm-lights.js?v=202612252800" defer></script>
+<script src="nm-lights.js?v=202612252900" defer></script>
 </body>
 </html>
