@@ -1,21 +1,10 @@
-// Warns when a device running Inlet is about to die: a banner plus a recorded line.
+// Warns when a device running Inlet is about to die: a banner.
 // Uses the Battery Status API (Chrome, Edge, Android). Safari and Firefox don't have
 // it, so this does nothing there.
 (function(){
   if (!navigator.getBattery || window.top !== window) return;   // pages shown inside Shop stay quiet
   const LOW = 10;                  // percent
-  const sound = new Audio('battery-low.mp3');
-  sound.preload = 'auto';
-  let warned = false;              // once per discharge
-  let waitingForTap = false;
   let banner = null;
-
-  // Browsers can block sound until someone has touched the page. If so, play on the next tap.
-  function play(){
-    const p = sound.play();
-    if (p) p.then(() => { waitingForTap = false; }).catch(() => { waitingForTap = true; });
-  }
-  document.addEventListener('click', () => { if (waitingForTap){ waitingForTap = false; play(); } }, true);
 
   function show(pct){
     if (!banner){
@@ -34,12 +23,9 @@
     const pct = Math.round(b.level * 100);
     if (b.charging || pct > LOW){
       if (banner){ banner.remove(); banner = null; }
-      sound.pause(); sound.currentTime = 0;
-      warned = false; waitingForTap = false;
       return;
     }
     show(pct);
-    if (!warned){ warned = true; play(); }
   }
 
   navigator.getBattery().then(b => {
