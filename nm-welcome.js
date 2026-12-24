@@ -74,6 +74,12 @@
     if (b) welcome(b.dataset.name);
   }, true);
 
+  // Shop's Test button: going into Test forgets who has been welcomed, so it can be tried again.
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#testBoatBtn');
+    if (b && b.getAttribute('aria-pressed') === 'false') try { localStorage.removeItem(KEY); } catch (x){}
+  }, true);
+
   // Mobile.
   if (typeof saveCurrentUser === 'function'){
     const save = saveCurrentUser;
