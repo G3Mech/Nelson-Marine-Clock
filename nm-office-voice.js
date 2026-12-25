@@ -6,7 +6,7 @@
   const COOLDOWN_MS = 6 * 3600000;
   const ACTIVE_MS = 10 * 60000;      // nobody at the computer for this long: hold it until they're back
   const LOAD_EVERY_MS = 5 * 60000;   // how often to look for newly finished jobs and estimates from other tabs
-  const KEY = 'nmbOfficeVoice_v2';   // change the number to make every computer play again: { welcome: time last played, attention: time last played }
+  const KEY = 'nmbOfficeVoice_v2';   // { welcome: time last played, attention: time last played }. A new number plays them again everywhere.
   const sounds = { welcome: new Audio('welcome.mp3'), attention: new Audio('welcome-attention.mp3') };
   let activeAt = Date.now(), loadedAt = 0, held = '', playing = false;
 
