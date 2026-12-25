@@ -253,6 +253,55 @@ window.NMEngine = (function(){
   const badHours = h => h && !(Number(h) >= 0);
   const engineName = i => { const v = opts.get(), e = v && list(v.boat)[i]; return esc(e && e.name || 'Engine'); };
 
+  // Engines already on other boats, by model. What the model decides is kept where the boats agree;
+  // serial number, hours, transmission and the like belong to the one engine.
+  const SHARED = ['fuel', 'cooling', 'oil', 'oilQty', 'coolant', 'manual'];
+  const plain = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const agreed = all => all.length && all.every(x => plain(x) === plain(all[0])) ? all[0] : '';
+  function models(boats, skipId){
+    const by = {};
+    boats.filter(b => b.boatId !== skipId && b.boatId !== 'b999').forEach(b => list(b).forEach(e => { // b999: the test boat
+      const k = plain(e.name); if (k) (by[k] = by[k] || []).push(e);
+    }));
+    return Object.entries(by).map(([key, engines]) => {
+      const fill = {}, parts = {};
+      SHARED.forEach(k => { const x = agreed(engines.map(e => e[k]).filter(Boolean)); if (x) fill[k] = x; });
+      engines.forEach(e => e.parts.forEach(p => { if (p.what && p.number) (parts[plain(p.what)] = parts[plain(p.what)] || []).push(p); }));
+      return { key, name: engines[0].name, fill, parts: Object.values(parts).filter(ps => agreed(ps.map(p => p.number))).map(ps => ps[0]) };
+    });
+  }
+  // Suggests those models under the make and model box. Picking one fills in only empty boxes, and
+  // typing a different engine afterwards takes back what it filled. Returns the parts that came along.
+  function suggest(d, known, full, parts, noParts){
+    const box = d.querySelector('[name=name]'), menu = document.createElement('div');
+    let filled = [];
+    menu.className = 'nme-suggest'; menu.hidden = true;
+    box.parentElement.after(menu); // outside the label, or a tap would go to the box as well
+    box.closest('.nme-grid, .nme-scroll').classList.add('nme-has-suggest');
+    const undo = () => { filled.forEach(([f, x]) => { if (f.value === x) f.value = ''; }); filled = []; parts = []; };
+    box.addEventListener('input', () => {
+      if (filled.length || parts.length) undo();
+      const words = box.value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), typed = plain(box.value);
+      const hits = typed.length < 2 ? [] : known.filter(m => words.every(w => m.key.includes(w)) || m.key.includes(typed))
+        .sort((a, b) => b.key.startsWith(typed) - a.key.startsWith(typed) || a.name.localeCompare(b.name)).slice(0, 4);
+      menu.innerHTML = hits.map(m => {
+        const brings = full ? [m.fill.oil, m.fill.oilQty, m.parts.length && noParts ? m.parts.length + (m.parts.length === 1 ? ' part' : ' parts') : ''].filter(Boolean).join(' · ') : '';
+        return '<button type="button"><b>' + esc(m.name) + '</b>' + (brings ? '<span>' + esc(brings) + '</span>' : '') + '</button>';
+      }).join('');
+      menu.hidden = !hits.length;
+      Array.from(menu.children).forEach((b, n) => { b.onclick = () => {
+        const m = hits[n];
+        box.value = m.name; menu.hidden = true;
+        if (!full) return;
+        Object.entries(m.fill).forEach(([k, x]) => { const f = d.querySelector('[name="' + k + '"]'); if (f && !f.value){ f.value = x; if (f.value === x) filled.push([f, x]); } });
+        if (noParts) parts = m.parts;
+      }; });
+    });
+    // Tapping or tabbing anywhere else puts the list away.
+    ['pointerdown', 'focusin'].forEach(t => d.addEventListener(t, ev => { if (ev.target !== box && !menu.contains(ev.target)) menu.hidden = true; }));
+    return () => parts;
+  }
+
   // i: which engine; one past the last adds a new one.
   function edit(i, typed, problem){
     const v = opts.get(); if (!v) return;
@@ -263,6 +312,8 @@ window.NMEngine = (function(){
     const body = v.full ? GROUPS.map(([title, fields]) => (title ? '<h4>' + title + '</h4>' : '') + '<div class="nme-grid">' + fields.map(field).join('') + '</div>').join('') : field(GROUPS[0][1][0]);
     const d = dialog('<h3>' + (old ? 'Engine' : 'New engine') + '</h3><p>' + esc(v.boat.boatName || v.boat.model || '') + '</p>' + body +
       (old && v.full ? '<button type="button" class="nme-remove">Remove this engine</button>' : ''), problem, v.full);
+    const noParts = !(old && old.parts.length);
+    const partsToo = suggest(d, models(v.boats || [], v.boat.boatId), v.full, typed && typed.parts || [], noParts);
     const gone = d.querySelector('.nme-remove');
     if (gone) gone.onclick = () => {
       if (!confirm('Remove ' + (old.name || 'this engine') + ' and everything saved with it?')) return;
@@ -275,6 +326,7 @@ window.NMEngine = (function(){
         read.hours = plainHours(read.hours);
         if (badHours(read.hours)){ err.textContent = 'Hours is a number.'; return; }
         if (read.manual && !link(read.manual)){ err.textContent = 'That manual link doesn\u2019t look right.'; return; }
+        if (partsToo().length) read.parts = partsToo();
       }
       // Only what they changed, so an edit made elsewhere meanwhile stays.
       const was = old || tidy({}), diff = Object.keys(read).filter(k => read[k] !== was[k]);
@@ -483,6 +535,10 @@ window.NMEngine = (function(){
   .nme-box input:focus, .nme-box select:focus, .nme-box textarea:focus{ outline:none; border-color:#d9a441; background:#fbf3e2; }
   .nme-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 10px; } .nme-box.wide .nme-grid label:only-child{ grid-column:1 / -1; }
   @media (min-width:640px){ .nme-box.wide .nme-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } .nme-box.wide .nme-grid:has(label:nth-child(4)), .nme-box.wide .nme-grid:has(label:nth-child(2):last-child){ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  .nme-has-suggest{ position:relative; }
+  .nme-suggest{ position:absolute; z-index:2; top:74px; left:0; right:0; border:2px solid #16365c; border-radius:12px; background:#fff; box-shadow:0 10px 28px rgba(11,26,43,.28); overflow:hidden; } .nme-suggest[hidden]{ display:none; }
+  .nme-suggest button{ display:block; width:100%; min-height:52px; margin:0; padding:8px 14px; border:0; border-top:1px solid #dbe2ea; background:#fff; color:#0b1a2b; font:inherit; text-align:left; cursor:pointer; } .nme-suggest button:first-child{ border-top:0; }
+  .nme-suggest button:active, .nme-suggest button:focus-visible{ background:#e3edf8; } .nme-suggest b{ display:block; font-size:17px; } .nme-suggest span{ display:block; color:#5b6b80; font-size:14px; }
   .nme-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .nme-chips button{ min-height:44px; max-width:100%; padding:4px 14px; border:2px solid #c8d2de; border-radius:12px; background:#fff; color:#16365c; font:700 15px ${F}; text-align:left; cursor:pointer; }
   .nme-chips button[aria-pressed=true]{ border-color:#d9a441; background:#fbf3e2; color:#2b1d00; } .nme-chips small{ display:block; color:#5b6b80; font-weight:600; }
