@@ -576,6 +576,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612254800">
 <script src="slip-chart.js?v=202612221000"></script>
+<script src="nm-jobs.js?v=202612254800"></script>
 <link rel="stylesheet" href="nm-squall.css?v=202612254800">
 <script src="nm-squall.js?v=202612254800" defer></script>
 <link rel="stylesheet" href="tide-wind.css?v=202612254800">
@@ -993,7 +994,7 @@ function placeIcon_(name){
   return { 'On stands': 'stand', 'Trailer': 'trailer', 'Left the yard': 'away', 'On land': 'yard', 'Crane Well': 'hook', 'Pad': 'sling' }[name] || 'slip';
 }
 function pinHtml_(name){ return '<span class="pin"><i class="locico ' + placeIcon_(name) + '"></i>' + esc(name) + '</span>'; }
-function isMoveName_(name){ return /^\s*(launch|haul|move)/i.test(name || ''); }
+function isMoveName_(name){ return NMBJobs.isMoveName(name); }
 function fmtMs_(ms){
   const m = Math.round((ms || 0) / 60000);
   return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
@@ -2081,7 +2082,7 @@ async function loadAll(){
 // before, across every boat -- most jobs repeat common items (oil change,
 // zincs, bottom paint, etc).
 function populateTaskNameSuggestions(){
-  const names = [...new Set(DATA.tasks.map(t => t.name).filter(Boolean))].sort();
+  const names = NMBJobs.past(DATA).map(j => j.name);
   document.getElementById('taskNameSuggestions').innerHTML = names.map(n => '<option value="'+escapeAttr(n)+'">').join('');
 }
 
@@ -2265,7 +2266,7 @@ function addCarry_(boatId){
 // Mobile reads it (text after the last "to"; haul/launch default to L1).
 function carryEnd_(t){
   const n = String(t.name || ''), m = n.match(/^\s*(launch|haul|move)\b/i);
-  if (!m) return '';
+  if (!m || !isMoveName_(n)) return '';
   const k = n.toLowerCase().lastIndexOf(' to ');
   if (k >= 0) return n.slice(k + 4).trim();
   if (/sling/i.test(n)) return LAND_NAME_.pad;
@@ -2376,7 +2377,7 @@ function assignInputProblem_(custSel, boatSel){
     if (c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return 'That email address does not look right.';
   }
   if (boatSel === '__new__' && !newBoatVals_().model) return 'The new boat needs at least a model.';
-  const bad = taskDrafts.findIndex(t => t.kind === 'task' && /^\s*(launch|haul|move)\b/i.test(t.name || ''));
+  const bad = taskDrafts.findIndex(t => t.kind === 'task' && isMoveName_(t.name));
   if (bad >= 0) return 'Task ' + (bad + 1) + ' starts with Launch, Haul or Move. Use the Move, Haul or Launch buttons for those so the techs get the right prompts.';
   return '';
 }
@@ -2385,7 +2386,7 @@ function draftName_(t, from){
   if (t.kind === 'haul') return t.dest === 'slings' ? 'Haul and hold in slings' : 'Haul and block' + (haulSpot_(t) ? ' to ' + haulSpot_(t) : '');
   if (t.kind === 'launch') return launchDest_(t) === 'liftwell1' ? 'Launch' : 'Launch to ' + placeName_(launchDest_(t));
   if (t.kind === 'move') return t.dest ? ('Move ' + (from ? 'from ' + from + ' ' : '') + 'to ' + placeName_(t.dest)) : '';
-  return cleanText_(t.name, LIM_.task);
+  return cleanText_(NMBJobs.std(t.name, DATA), LIM_.task);
 }
 function renderTaskDrafts(){
   renderAttachNote_();
