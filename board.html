@@ -959,17 +959,17 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254400">
+<link rel="stylesheet" href="slip-chart.css?v=202612254600">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254400"></script>
-<script src="nm-battery.js?v=202612254400" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254400">
-<script src="nm-photos.js?v=202612254400"></script>
-<script src="nm-newboat.js?v=202612254400"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254400">
-<script src="nm-squall.js?v=202612254400" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254400">
-<script src="tide-wind.js?v=202612254400" defer></script>
+<script src="nm-clockcheck.js?v=202612254600"></script>
+<script src="nm-battery.js?v=202612254600" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254600">
+<script src="nm-photos.js?v=202612254600"></script>
+<script src="nm-newboat.js?v=202612254600"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254600">
+<script src="nm-squall.js?v=202612254600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254600">
+<script src="tide-wind.js?v=202612254600" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1363,7 +1363,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612254400';
+const BUILD_VERSION = '202612254600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -6029,6 +6029,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612254400" defer></script>
+<script src="nm-lights.js?v=202612254600" defer></script>
 </body>
 </html>
