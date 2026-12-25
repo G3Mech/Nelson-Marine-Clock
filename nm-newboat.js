@@ -1,6 +1,6 @@
 /* Add a boat from Mobile and Shop.
  *
- * NMBoat.open({ data, who, prefill, onPick(boatId), onSave(boat, body) })
+ * NMBoat.open({ data, who, prefill, slipName(slipId), onPick(boatId), onSave(boat, body) })
  *   Shows the form. onPick: they tapped a boat that's already on file.
  *   onSave: the boat is already in `data`; the page queues `body` as 'addBoat'.
  * NMBoat.apply(data, queue)  keeps boats the server doesn't have yet on a fresh
@@ -59,7 +59,17 @@
   }
   const ownerMatches = (data, typed) => norm(typed).length < 3 ? [] : (data.customers || []).filter(c => ownerIs(typed, c.name)).slice(0, 3);
 
-  const PLACES = [['stands', 'On stands'], ['trailer', 'Trailer']];
+  // Empty, working slips, grouped by the letter of the dock and in number order.
+  function freeSlips(data, slipName){
+    const out = (data.locations || []).filter(l => !l.boatId && !(l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder || '').trim())))
+      .map(l => ({ id: l.slipId, name: slipName(l.slipId) }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const groups = {};
+    out.forEach(s => { const k = /^[A-Z]\d+$/.test(s.name) ? s.name[0] + ' dock' : 'Other'; (groups[k] = groups[k] || []).push(s); });
+    return Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b)).map(k => ({ title: k, slips: groups[k] }));
+  }
+  // The Pad holds one boat.
+  const padFree = data => !(data.boats || []).some(b => b.locType === 'pad' && !(data.locations || []).some(l => l.boatId === b.boatId));
   const CSS = '.nbt-ov{position:fixed;inset:0;z-index:700;background:rgba(10,26,43,.55);display:flex;align-items:flex-end;justify-content:center}' +
     '.nbt{width:100%;max-width:560px;max-height:94%;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#0b1a2b;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Inter,system-ui,sans-serif}' +
     '@media(min-width:700px){.nbt-ov{align-items:flex-start;padding-top:24px}.nbt{border-radius:20px;padding:20px 24px}}' +
@@ -77,6 +87,10 @@
     '.nbt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}' +
     '.nbt-chip{min-height:48px;padding:0 18px;border:2px solid #0b1a2b;border-radius:24px;background:#fff;color:#0b1a2b;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-chip.on{border-color:#d9a441;background:#fbf0d9}' +
+    '.nbt-slips h3{margin:12px 0 6px;font-size:13px;font-weight:600;color:#5b6675}' +
+    '.nbt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}' +
+    '.nbt-grid .nbt-chip{padding:0 4px;border-width:1px;border-radius:12px}' +
+    '.nbt-grid .nbt-chip.on{border-width:2px}' +
     '.nbt-save{display:block;width:100%;min-height:60px;margin-top:20px;border:0;border-radius:14px;background:#d9a441;color:#2b1d00;font:600 18px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-save:disabled{opacity:.45;cursor:default}';
 
@@ -91,7 +105,9 @@
     }
     const data = opts.data, pre = clean(opts.prefill);
     const asModel = /\d/.test(pre); // "Sea Ray 240" is a model, "Salt Life" a name
-    let place = '';
+    let place = '', slip = null; // a land spot, or { id, name }
+    const places = [['stands', 'On stands'], ['trailer', 'Trailer']].concat(padFree(data) ? [['pad', 'Pad']] : []);
+    const slips = freeSlips(data, opts.slipName);
     ov = document.createElement('div');
     ov.className = 'nbt-ov';
     ov.innerHTML = '<form class="nbt" role="dialog" aria-modal="true" aria-label="New boat" autocomplete="off">' +
@@ -102,7 +118,9 @@
       '<div class="nbt-boats"></div>' +
       '<label>Owner<input name="owner" maxlength="80" enterkeyhint="done" autocapitalize="words"></label>' +
       '<div class="nbt-owners"></div>' +
-      '<div class="nbt-chips">' + PLACES.map(p => '<button type="button" class="nbt-chip" data-place="' + p[0] + '" aria-pressed="false">' + p[1] + '</button>').join('') + '</div>' +
+      '<div class="nbt-chips">' + places.map(p => '<button type="button" class="nbt-chip" data-place="' + p[0] + '" aria-pressed="false">' + p[1] + '</button>').join('') +
+        (slips.length ? '<button type="button" class="nbt-chip nbt-aslip" aria-expanded="false">A slip\u2026</button>' : '') + '</div>' +
+      '<div class="nbt-slips" hidden>' + slips.map(g => '<h3>' + esc(g.title) + '</h3><div class="nbt-grid">' + g.slips.map(s => '<button type="button" class="nbt-chip" data-slip="' + esc(s.id) + '" data-name="' + esc(s.name) + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>').join('') + '</div>' +
       '<button type="submit" class="nbt-save">Add boat</button></form>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', onKey);
@@ -128,6 +146,14 @@
       save.textContent = found.length || theirs.length ? 'Add as new boat' : 'Add boat';
     }
     form.addEventListener('input', look);
+    const slipList = ov.querySelector('.nbt-slips'), aSlip = ov.querySelector('.nbt-aslip');
+    const mark = (x, on) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); };
+    const listSlips = show => { slipList.hidden = !show; if (aSlip) aSlip.setAttribute('aria-expanded', show); };
+    function showPlace(){
+      form.querySelectorAll('[data-place]').forEach(x => mark(x, x.dataset.place === place));
+      form.querySelectorAll('[data-slip]').forEach(x => mark(x, !!slip && x.dataset.slip === slip.id));
+      if (aSlip){ aSlip.classList.toggle('on', !!slip); aSlip.textContent = slip ? 'Slip ' + slip.name.replace(/^Slip /, '') : 'A slip\u2026'; }
+    }
     // Enter moves on; only the last box (or the button) adds the boat.
     form.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.name === 'owner') return;
@@ -142,8 +168,16 @@
       else if (b.dataset.boat){ close(); opts.onPick(b.dataset.boat); }
       else if (b.dataset.owner){ f.namedItem('owner').value = b.dataset.owner; look(); }
       else if (b.dataset.place){
-        place = place === b.dataset.place ? '' : b.dataset.place;
-        form.querySelectorAll('[data-place]').forEach(x => { const on = x.dataset.place === place; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        place = place === b.dataset.place ? '' : b.dataset.place; slip = null;
+        listSlips(false); showPlace();
+      }
+      else if (b === aSlip){
+        listSlips(slipList.hidden);
+        if (!slipList.hidden) slipList.scrollIntoView({ block: 'nearest' });
+      }
+      else if (b.dataset.slip){
+        slip = { id: b.dataset.slip, name: b.dataset.name }; place = '';
+        listSlips(false); showPlace();
       }
     });
     form.addEventListener('submit', e => {
@@ -155,18 +189,22 @@
       const boat = { boatId: 'b' + uuid(), customerId, model, boatName, loa, currentWorkOrder: '', thumbnailPhotoId: '', locType: place, addedBy: opts.who || '', addedAt: new Date().toISOString() };
       const customer = owner && !known ? { customerId, name: owner } : null;
       recent[boat.boatId] = { boat, customer, at: Date.now() };
-      put(data, boat, customer);
+      const slipId = slip ? slip.id : '';
+      recent[boat.boatId].slipId = slipId;
+      put(data, boat, customer, slipId);
       close();
-      opts.onSave(boat, { boatId: boat.boatId, customerId, boatName, model, loa, owner, locType: place, employee: opts.who || '' });
+      opts.onSave(boat, { boatId: boat.boatId, customerId, boatName, model, loa, owner, locType: place, slipId, slipName: slip ? slip.name : '', employee: opts.who || '' });
     });
     ov.addEventListener('click', e => { if (e.target === ov && !val('boatName') && !val('model') && !val('owner')) close(); });
     look();
     f.namedItem(asModel ? 'model' : 'boatName').focus();
   }
 
-  function put(data, boat, customer){
+  function put(data, boat, customer, slipId){
     if (!data || !data.boats || data.boats.some(b => b.boatId === boat.boatId)) return;
     data.boats.push(Object.assign({}, boat));
+    const spot = slipId && (data.locations || []).find(l => l.slipId === slipId && !l.boatId);
+    if (spot) spot.boatId = boat.boatId;
     if (customer && data.customers && !data.customers.some(c => c.customerId === customer.customerId)) data.customers.push(Object.assign({}, customer));
   }
   function apply(data, queue){
@@ -175,16 +213,17 @@
       if (item.action !== 'addBoat') return;
       const b = item.body;
       put(data, { boatId: b.boatId, customerId: b.customerId, model: b.model, boatName: b.boatName, loa: b.loa, currentWorkOrder: '', thumbnailPhotoId: '', locType: b.locType, addedBy: b.employee, addedAt: item.tapAt },
-        b.owner ? { customerId: b.customerId, name: b.owner } : null);
+        b.owner ? { customerId: b.customerId, name: b.owner } : null, b.slipId);
     });
     Object.keys(recent).forEach(id => {
       const r = recent[id];
       if (Date.now() - r.at > 120000 || data.boats.some(b => b.boatId === id)){ delete recent[id]; return; } // the server has it now
-      put(data, r.boat, r.customer);
+      put(data, r.boat, r.customer, r.slipId);
     });
   }
   function drop(boatId, data){
     delete recent[boatId];
+    if (data) (data.locations || []).forEach(l => { if (l.boatId === boatId) l.boatId = ''; });
     if (data && data.boats) data.boats = data.boats.filter(b => b.boatId !== boatId);
   }
 
