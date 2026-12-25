@@ -19,7 +19,7 @@ window.NMEngine = (function(){
   // What the Edit pop-up asks for. Code.gs keeps the same keys (ENGINE_FIELDS_).
   // [key, label, longest, example or choices]
   const GROUPS = [
-    ['', [['name', 'Make and model', 60, 'e.g. Yamaha F150'], ['serial', 'Serial number', 40], ['hours', 'Hours', 8]]],
+    ['', [['name', 'Make and model', 60, 'e.g. Yamaha F150'], ['serial', 'Serial number', 40], ['hours', 'Total Service Hours', 8]]],
     ['Basics', [['year', 'Year', 4], ['fuel', 'Fuel', 0, ['Gas', 'Diesel']], ['cooling', 'Cooling', 0, ['Raw water', 'Freshwater']]]],
     ['Fluids', [['oil', 'Oil type', 40], ['oilQty', 'Oil amount', 20], ['coolant', 'Coolant', 40], ['gearOil', 'Gear oil', 40]]],
     ['Transmission and prop', [['gearbox', 'Transmission', 60], ['ratio', 'Ratio', 20], ['shaft', 'Shaft', 30], ['prop', 'Prop', 40]]],
@@ -276,7 +276,7 @@ window.NMEngine = (function(){
     const d = dialog('<h3>Log service</h3><p>' + engineName(i) + '</p><div class="nme-chips">' +
       SERVICE.map(([w]) => '<button type="button" aria-pressed="' + t.picked.includes(w) + '">' + w + '</button>').join('') + '</div>' +
       input('other', 'Something else', t.other, ' maxlength="60"') +
-      '<div class="nme-grid">' + input('date', 'Date', t.date, ' type="date" required') + input('hours', 'Engine hours', t.hours, ' maxlength="8" inputmode="decimal"') + '</div>', problem);
+      '<div class="nme-grid">' + input('date', 'Date', t.date, ' type="date" required') + input('hours', 'Total Service Hours', t.hours, ' maxlength="8" inputmode="decimal"') + '</div>', problem);
     d.querySelector('.nme-chips').onclick = ev => { const b = ev.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
     d.querySelector('form').onsubmit = async ev => {
       ev.preventDefault();
