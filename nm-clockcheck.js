@@ -26,6 +26,29 @@
     return ((data && data.timeSegments) || []).find(s => s.employee === who && s.taskId !== exceptTaskId && due(s)) || null;
   }
 
+  // A clock tapped by mistake: this little time doesn't make someone part of a job.
+  const STRAY_MS = 60000;
+  // Everyone with time on a job: { name: { ms, open, done } }.
+  function crew(data, t){
+    const by = {}, tapped = String(t.doneRequested || '').split(',').map(x => x.trim());
+    ((data && data.timeSegments) || []).forEach(s => {
+      if (s.taskId !== t.taskId || !s.employee) return;
+      const c = by[s.employee] || (by[s.employee] = { ms: 0, open: false, done: tapped.indexOf(s.employee) !== -1, last: '' });
+      const from = Date.parse(s.startedAt);
+      if (s.endedAt) c.ms += Number(s.ms) || Math.max(0, Date.parse(s.endedAt) - from) || 0;
+      else { c.open = true; c.ms += Math.max(0, Date.now() - from); }
+      if (String(s.startedAt) >= c.last){ c.last = String(s.startedAt); c.finished = !!s.finished; }
+    });
+    Object.keys(by).forEach(n => { const c = by[n]; c.done = !c.open && (c.done || c.finished); });
+    return by;
+  }
+  // Who still has to tap Done before the job closes, besides "who". The same rule as
+  // clockOut_ in Code.gs, which skips stray taps once it sends clockRules.
+  function waitingOn(data, t, who){
+    const by = crew(data, t);
+    return Object.keys(by).filter(n => n !== who && !by[n].done && (by[n].open || !data.clockRules || by[n].ms >= STRAY_MS));
+  }
+
   const day0 = ms => new Date(ms).setHours(0, 0, 0, 0);
   const clock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   function dayName(ms){
@@ -55,7 +78,13 @@
     '.nmck-day{min-height:48px;padding:0 16px;border:2px solid #c9d9ea;border-radius:12px;background:#fff;color:#16365c;font-size:16px;font-weight:600}' +
     '.nmck-day.on{border-color:#16365c;background:#16365c;color:#fff}' +
     '.nmck input{box-sizing:border-box;width:100%;height:56px;padding:0 16px;border:2px solid #c9d9ea;border-radius:12px;background:#fff;color:#0b1a2b;font-family:inherit;font-size:22px;-webkit-appearance:none;appearance:none}' +
+    '.nmck-hm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.nmck-hm label{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;color:#4a5768}' +
     '.nmck-sum{min-height:24px;margin-top:8px;font-size:16px;font-weight:600;color:#16365c}.nmck-sum.bad{color:#a8332a}';
+
+  function addCss(){
+    if (document.getElementById('nmckCss')) return;
+    const st = document.createElement('style'); st.id = 'nmckCss'; st.textContent = css; document.head.appendChild(st);
+  }
 
   let open_ = null;
   function busy(){ return !!open_; }
@@ -67,9 +96,7 @@
   // Gives null (backed out), { now: true }, or { at, note } for an earlier stop.
   function ask(o){
     if (open_) open_(null);
-    if (!document.getElementById('nmckCss')){
-      const st = document.createElement('style'); st.id = 'nmckCss'; st.textContent = css; document.head.appendChild(st);
-    }
+    addCss();
     const start = Date.parse(o.startedAt);
     const ov = document.createElement('div');
     ov.className = 'nmck';
@@ -140,5 +167,44 @@
     });
   }
 
-  window.NMBClock = { LONG_MS, isLong, due, dueFor, openSeg, stillWorking, ask, busy, close, when, length };
+  // Done on a job nobody started. o: { job, boat, who, where, endsAt }
+  //   endsAt: when that work ended, if they've been timing another job since then
+  // Gives null (backed out), { ms: 0 }, or { startedAt, at, note }.
+  function askLength(o){
+    if (open_) open_(null);
+    addCss();
+    const ov = document.createElement('div');
+    ov.className = 'nmck';
+    const picks = [15, 30, 45, 60, 90, 120, 180, 240];
+    ov.innerHTML = '<form class="nmck-box" role="alertdialog" aria-modal="true" aria-labelledby="nmckT" autocomplete="off"><h2 id="nmckT">How long did it take?</h2><p>' + esc(o.job + (o.boat ? ' on ' + o.boat : '')) + '</p>' +
+      '<div class="nmck-days">' + picks.map(m => '<button type="button" class="nmck-day" data-m="' + m + '">' + length(m * 60000) + '</button>').join('') + '</div>' +
+      '<div class="nmck-hm"><label><input name="h" inputmode="numeric" maxlength="2">h</label><label><input name="m" inputmode="numeric" maxlength="3">min</label></div>' +
+      '<button type="submit" class="nmck-btn main" disabled>Done</button>' +
+      '<button type="button" class="nmck-link" data-a="none">No time to add</button>' +
+      '<button type="button" class="nmck-link" data-a="back">Back</button></form>';
+    document.body.appendChild(ov);
+    const form = ov.firstChild, h = form.elements.namedItem('h'), m = form.elements.namedItem('m'), save = form.querySelector('[type=submit]');
+    return new Promise(resolve => {
+      open_ = out => { open_ = null; ov.remove(); resolve(out); };
+      const mins = () => (parseInt(h.value, 10) || 0) * 60 + (parseInt(m.value, 10) || 0);
+      const check = () => {
+        const n = mins();
+        save.disabled = !(n > 0 && n <= 24 * 60);
+        form.querySelectorAll('.nmck-day').forEach(b => b.classList.toggle('on', Number(b.dataset.m) === n));
+      };
+      form.oninput = check;
+      form.querySelectorAll('.nmck-day').forEach(b => b.onclick = () => { const n = Number(b.dataset.m); h.value = Math.floor(n / 60) || ''; m.value = n % 60 || ''; check(); });
+      form.querySelector('[data-a=none]').onclick = () => open_({ ms: 0 });
+      form.querySelector('[data-a=back]').onclick = () => open_(null);
+      form.onsubmit = e => {
+        e.preventDefault();
+        if (save.disabled) return;
+        const ms = mins() * 60000, end = o.endsAt ? Date.parse(o.endsAt) : Date.now();
+        open_({ ms, startedAt: new Date(end - ms).toISOString(), at: new Date(end).toISOString(),
+          note: 'Time typed in at Done (' + (o.where || 'app') + '): ' + o.who + ' said it took ' + length(ms) + '. Nobody had started a clock.' });
+      };
+    });
+  }
+
+  window.NMBClock = { LONG_MS, isLong, due, dueFor, openSeg, stillWorking, STRAY_MS, crew, waitingOn, ask, askLength, busy, close, when, length };
 })();
