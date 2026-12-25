@@ -12,12 +12,13 @@ window.NMEngine = (function(){
   const str = v => String(v == null ? '' : v).trim();
   const filled = e => !!(e.name || e.serial || e.hours);
   const partList = v => (Array.isArray(v) ? v : []).map(p => ({ what: str(p && p.what), number: str(p && p.number) })).filter(p => p.what || p.number);
-  // Our own drawing of a V engine, front on.
-  const ICON = '<svg class="nme-icon" viewBox="0 0 96 80" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' +
-    '<path d="M20 5h13v9H20zM41.500 5h13v9h-13zM63 5h13v9H63z"/><path d="M17 14h19v15H17zM38.500 14h19v15h-19zM60 14h19v15H60z"/>' +
-    '<path d="M17 29C7 32 5 41 9 50l13 17c4 5 10 9 16 10h20c6-1 12-5 16-10l13-17c4-9 2-18-8-21"/>' +
-    '<path d="M22 37h20M54 37h20M29 46l12 13M67 46L55 59"/><circle cx="48" cy="39" r="6"/><circle cx="23" cy="48" r="5"/><circle cx="73" cy="48" r="5"/>' +
-    '<circle cx="48" cy="64" r="12"/><circle cx="48" cy="64" r="4"/></svg>';
+  // Our own drawing of a V engine, front on: air cleaner, valve covers, crank pulley, manifolds, oil pan.
+  const ICON = '<svg class="nme-icon" viewBox="0 0 96 80" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' +
+    '<g fill="currentColor" stroke="none"><rect x="31" y="2" width="34" height="11" rx="3"/><rect x="2" y="11" width="24" height="12" rx="3" transform="rotate(-42 14 17)"/>' +
+    '<rect x="70" y="11" width="24" height="12" rx="3" transform="rotate(42 82 17)"/><circle cx="48" cy="52" r="4.2"/></g>' +
+    '<path d="M40 13v6M56 13v6M19.5 21.5l4 4M76.5 21.5l-4 4M39 27h18"/>' +
+    '<path d="M31 19h34q3 0 5 2l9 11q2 3 .5 6L69 62q-1.5 4-5 4H32q-3.5 0-5-4L16.5 38q-1.5-3 .5-6l9-11q2-2 5-2zM35 67v6q0 4 4 4h18q4 0 4-4v-6"/>' +
+    '<circle cx="48" cy="52" r="9.5"/><path d="M35 38l6.5 7M61 38l-6.5 7" stroke-width="7"/><path d="M14 44C3 47 3 65 19 65M82 44c11 3 11 21-5 21" stroke-width="7"/></svg>';
 
   function list(boat){
     let info = [];
@@ -213,12 +214,12 @@ window.NMEngine = (function(){
 
   const css = document.createElement('style');
   css.textContent =
-    '.nme{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:44px; margin:0; padding:10px 12px; border:0; border-radius:14px; background:#16365c; color:#d9a441; font:inherit; text-align:center; cursor:pointer; }' +
-    '.nme:disabled{ cursor:default; opacity:1; } .nme:active:not(:disabled){ background:#0b1a2b; }' +
-    '.nme-label{ color:#fff; font-size:16px; font-weight:700; line-height:1.2; }' +
+    '.nme{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:44px; margin:0; padding:10px 12px; border:2px solid #16365c; border-radius:14px; background:#fff; color:#16365c; font:inherit; text-align:center; cursor:pointer; }' +
+    '.nme:disabled{ cursor:default; opacity:1; } .nme:active:not(:disabled){ background:#e3edf8; }' +
+    '.nme-label{ color:#16365c; font-size:16px; font-weight:700; line-height:1.2; }' +
     '.nme .nme-icon{ flex:none; width:78px; height:65px; }' +
-    '.nme-names{ display:flex; flex-direction:column; max-width:100%; color:#fff; font-size:15px; line-height:1.3; overflow-wrap:anywhere; } .nme-names b{ font-weight:600; }' +
-    '.nme-none .nme-names{ color:#d9a441; font-weight:700; }' +
+    '.nme-names{ display:flex; flex-direction:column; max-width:100%; color:#0b1a2b; font-size:15px; line-height:1.3; overflow-wrap:anywhere; } .nme-names b{ font-weight:600; }' +
+    '.nme-none .nme-names{ color:#1d5fa8; font-weight:700; }' +
     '.nme-page{ box-sizing:border-box; width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0 0 16px; border:0; background:#f2f5f9; color:#0b1a2b; font-family:Inter, system-ui, sans-serif; overflow:auto; }' +
     '.nme-page[open]{ display:flex; flex-direction:column; gap:16px; }' +
     '.nme-top{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px 10px 20px; background:#0b1a2b; border-bottom:4px solid #d9a441; color:#fff; font-size:24px; font-weight:700; }' +
