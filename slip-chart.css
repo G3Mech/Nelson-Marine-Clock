@@ -56,3 +56,16 @@
 .mm-slip.ooo::before{ content:''; position:absolute; inset:0; pointer-events:none; background:
   linear-gradient(to top right, transparent calc(50% - 2px), #c2492b calc(50% - 2px), #c2492b calc(50% + 2px), transparent calc(50% + 2px)),
   linear-gradient(to bottom right, transparent calc(50% - 2px), #c2492b calc(50% - 2px), #c2492b calc(50% + 2px), transparent calc(50% + 2px)); }
+
+/* Buttons that pick where a boat is, the same everywhere: navy with a brass icon
+   (like the location pill), solid brass once picked, grey when the spot is taken. */
+.locgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+button.locbtn.locbtn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; min-width:0; min-height:60px; margin:0; padding:8px 12px; border:2px solid #16365c; border-radius:14px; background:#16365c; color:#fff; font:600 16px/1.2 Inter, system-ui, sans-serif; text-align:center; cursor:pointer; }
+button.locbtn.locbtn.tgt{ border-color:#d9a441; }
+button.locbtn.locbtn.on{ background:#d9a441; border-color:#d9a441; color:#2b1d00; }
+button.locbtn.locbtn:disabled{ background:#eef1f5; border-color:#d5dbe3; color:#5b6675; cursor:default; }
+.locbtn .locico{ width:24px; height:24px; flex:none; }
+.locbtn.on .locico, .locbtn:disabled .locico{ filter:brightness(0); } .locbtn:disabled .locico{ opacity:.45; }
+.locbtn small{ display:block; margin-top:2px; font-size:12px; font-weight:400; line-height:1.1; color:inherit; }
+button.locbtn.locbtn.compact{ min-height:52px; padding:4px; }
+button.locbtn.locbtn.stack{ flex-direction:column; gap:4px; padding:6px 4px; font-size:14px; }

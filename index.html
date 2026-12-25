@@ -404,10 +404,6 @@
   .dr-mv{ border-radius:16px; padding:12px; margin:0 -12px; }
   .dr-mv.need{ background:#fdeae4; box-shadow:inset 0 0 0 2px #c2492b; }
   .dr-locs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-  .dr-loc{ min-height:48px; padding:0 16px; border-radius:12px; border:2px solid #16365c; background:var(--white); color:#16365c; font-size:16px; font-weight:600; display:flex; align-items:center; gap:6px; }
-  .dr-loc.tgt{ border-color:var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
-  .dr-loc.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
-  .dr-loc.other{ border-style:dashed; }
   .mv-card h3{ margin:0 0 8px; font-size:20px; color:var(--ink); } .mv-card p{ margin:0 0 24px; font-size:17px; color:var(--text); } .mv-card .btn{ width:100%; }
   .mv-ov{ position:fixed; inset:0; z-index:96; background:#d3e3f3; display:none; flex-direction:column; }
   .mv-ov.show{ display:flex; }
@@ -666,24 +662,21 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-now.warn{ background:var(--brass); color:var(--brass-ink); }
   .yw-now.warn .locico{ filter:brightness(0); }
   .yw-btns{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
-  .yw-b{ min-height:56px; border-radius:14px; border:2px solid var(--line); background:#fff; color:var(--ink); font-size:16px; font-weight:700; }
-  .yw-b:active{ background:var(--brass-tint); }
-  .yw-b.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
   .yw-left{ display:block; width:100%; margin-top:8px; min-height:44px; border:0; background:transparent; color:var(--muted); font-size:14px; font-weight:600; text-decoration:underline; }
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612221000">
+<link rel="stylesheet" href="slip-chart.css?v=202612254300">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254200"></script>
-<script src="nm-battery.js?v=202612254200" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254200">
-<script src="nm-photos.js?v=202612254200"></script>
-<script src="nm-newboat.js?v=202612254200"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254200">
-<script src="nm-squall.js?v=202612254200" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254200">
-<script src="tide-wind.js?v=202612254200" defer></script>
+<script src="nm-clockcheck.js?v=202612254300"></script>
+<script src="nm-battery.js?v=202612254300" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254300">
+<script src="nm-photos.js?v=202612254300"></script>
+<script src="nm-newboat.js?v=202612254300"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254300">
+<script src="nm-squall.js?v=202612254300" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254300">
+<script src="tide-wind.js?v=202612254300" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -938,7 +931,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612254200';
+const BUILD_VERSION = '202612254300';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2919,9 +2912,9 @@ function drMoveHtml_(t){
   if (tg) keys.push(tg.key);
   if (s.dest && keys.indexOf(s.dest) < 0) keys.push(s.dest);
   ['stands', 'trailer', 'left'].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== me).length < LOC_CAP_[k])).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); });
-  const chip = k => '<button class="dr-loc' + (s.dest === k ? ' on' : '') + (tg && tg.key === k ? ' tgt' : '') + '" onclick="drPick_(' + jsArg(k) + ')">' + (s.dest === k ? ic_(I_.check, 18, 3) : '') + esc(scDestName_(k)) + '</button>';
+  const chip = k => '<button class="locbtn' + (s.dest === k ? ' on' : '') + (tg && tg.key === k ? ' tgt' : '') + '" onclick="drPick_(' + jsArg(k) + ')">' + (s.dest === k ? ic_(I_.check, 18, 3) : '<i class="locico ' + locIcon_(k.indexOf('slip:') === 0 ? scDestName_(k) : k) + '"></i>') + esc(scDestName_(k)) + '</button>';
   return '<div class="dr-mv' + (s.need && !s.dest ? ' need' : '') + '" id="drMv"><span class="label">Where is the boat now?</span><div class="dr-locs">' + keys.map(chip).join('') +
-    '<button class="dr-loc other" onclick="drChart_()">Other slip</button></div></div>';
+    '<button class="locbtn" onclick="drChart_()"><i class="locico slip"></i>Other slip</button></div></div>';
 }
 function drPick_(k){
   const s = currentSheet_; if (!s) return;
@@ -3135,11 +3128,11 @@ function locationSheetHtml_(){
   // places on land. The slip chart is for boats in the water.
   const boatId = currentSheet_.boatId, boat = (DATA.boats || []).find(x => x.boatId === boatId);
   const cur = boat ? boat.locType : '';
-  const opt = (k, label) => '<button class="name-btn' + (cur === k ? ' on' : '') + '" onclick="setLandLocation_(' + jsArg(boatId) + ',\'' + k + '\')">' + label + (cur === k ? ' &middot; now' : '') + '</button>';
+  const opt = (k, label) => '<button class="locbtn' + (cur === k ? ' on' : '') + '" onclick="setLandLocation_(' + jsArg(boatId) + ',\'' + k + '\')"><i class="locico ' + locIcon_(k) + '"></i><span>' + label + (cur === k ? '<small>Now</small>' : '') + '</span></button>';
   // The Pad holds one boat: offer it only while it is free (or this boat is on it).
   const padFree = !(DATA.boats || []).some(b => b.boatId !== boatId && b.locType === 'pad' && !slipForBoat(b.boatId));
-  return sheetHead_('Where is the boat?') + '<div>' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + (padFree || cur === 'pad' ? opt('pad', 'Pad') : '') + opt('left', 'Left the yard') +
-    '<button class="name-btn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')">A slip&hellip;</button>' + '</div>';
+  return sheetHead_('Where is the boat?') + '<div class="locgrid">' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + (padFree || cur === 'pad' ? opt('pad', 'Pad') : '') + opt('left', 'Left the yard') +
+    '<button class="locbtn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')"><i class="locico slip"></i>A slip&hellip;</button>' + '</div>';
 }
 async function setLandLocation_(boatId, key, quiet){
   if (!quiet) closeSheet_();
@@ -3186,12 +3179,12 @@ function ywRender_(){
     const loc = slipForBoat(b.boatId), t = b.locType || '';
     const label = loc ? slipDisp_(loc.slipId) : nmLocName_(b), id = jsArg(b.boatId);
     const short = !loc && t === 'pad';
-    const btn = (k, text) => '<button class="yw-b' + (!loc && t === k ? ' on' : '') + '" onclick="ywSet(' + id + ',\'' + k + '\')">' + text + '</button>';
+    const btn = (k, text) => '<button class="locbtn' + (!loc && t === k ? ' on' : '') + '" onclick="ywSet(' + id + ',\'' + k + '\')"><i class="locico ' + locIcon_(k) + '"></i>' + text + '</button>';
     const c = customerById(b.customerId), hasName = !!(b.boatName && b.boatName.trim());
     return '<div class="yw-card' + (ywTouched_.has(b.boatId) ? ' set' : '') + '"><div class="yw-name">' + esc(hasName ? b.boatName : (b.model || 'Boat')) + '</div>' +
       '<div class="yw-meta">' + esc([hasName ? b.model : '', c ? c.name : ''].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="yw-now' + (!loc && (!t || short) ? ' warn' : '') + '">' + '<i class="locico ' + locIcon_(loc ? label : t) + '"></i>' + esc(short ? 'Pad · short-term, where does it go?' : label) + '</div>' +
-      '<div class="yw-btns">' + btn('stands', 'Stands') + btn('trailer', 'Trailer') + '<button class="yw-b' + (loc ? ' on' : '') + '" onclick="ywSlip(' + id + ')">' + (loc ? esc(label) : 'Slip&hellip;') + '</button></div>' +
+      '<div class="yw-btns">' + btn('stands', 'Stands') + btn('trailer', 'Trailer') + '<button class="locbtn' + (loc ? ' on' : '') + '" onclick="ywSlip(' + id + ')"><i class="locico slip"></i>' + (loc ? esc(label) : 'Slip&hellip;') + '</button></div>' +
       '<button class="yw-left' + (!loc && t === 'left' ? ' on' : '') + '" onclick="ywSet(' + id + ',\'left\')">Left the yard</button></div>';
   }).join('');
   list.innerHTML = rows || '<div class="yw-empty">' + (ywQ_ ? 'No boat matches.' : 'Nothing left to place.') + '</div>';
@@ -4707,7 +4700,7 @@ function renderSlipChart_(first){
     vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) * (window.MM_PORTRAIT_ ? 0.5 : 0.62)); vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) * (window.MM_PORTRAIT_ ? 0.62 : 0.55)); nmCenterOn_(vp, window.scPick_ ? '.mm-slip.cur, .mm-sec.cur' : '');
   }
   if (window.scPick_){
-    const pk = window.scPick_, pc = (k, label) => '<button class="sc-chip' + (pk.sel === k ? ' on' : '') + '" onclick="pickDest_(\'' + k + '\')">' + label + '</button>';
+    const pk = window.scPick_, pc = (k, label) => '<button class="sc-chip locbtn stack' + (pk.sel === k ? ' on' : '') + '" onclick="pickDest_(\'' + k + '\')"><i class="locico ' + locIcon_(k) + '"></i>' + label + '</button>';
     document.getElementById('scBar').innerHTML = pc('stands', 'On stands') + pc('trailer', 'Trailer') + pc('left', 'Left the yard') + '<button class="sc-chip go" ' + (pk.sel ? '' : 'disabled ') + 'onclick="scPickConfirm_()">' + (pk.sel ? 'Move to ' + esc(scDestName_(pk.sel)) : 'Pick a spot') + '</button>';
     document.getElementById('scListBox').style.display = 'none'; return;
   }
@@ -5050,6 +5043,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612254200" defer></script>
+<script src="nm-lights.js?v=202612254300" defer></script>
 </body>
 </html>

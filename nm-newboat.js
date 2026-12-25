@@ -89,12 +89,9 @@
     '.nbt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}' +
     '.nbt-chip{min-height:48px;padding:0 18px;border:2px solid #0b1a2b;border-radius:24px;background:#fff;color:#0b1a2b;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-chip.on{border-color:#d9a441;background:#fbf0d9}' +
-    '.nbt-chip small{display:block;font-size:12px;font-weight:400;line-height:1}.nbt-chip:disabled{border-color:#d5dbe3;background:#f4f6f8;color:#6b7686;cursor:default}' +
-    '.nbt-where{font-size:13px;font-weight:600;color:#5b6675;margin-top:12px}' +
+    '.nbt-where{font-size:13px;font-weight:600;color:#5b6675;margin:12px 0 6px}' +
     '.nbt-slips h3{margin:12px 0 6px;font-size:13px;font-weight:600;color:#5b6675}' +
     '.nbt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}' +
-    '.nbt-grid .nbt-chip{padding:0 4px;border-width:1px;border-radius:12px}' +
-    '.nbt-grid .nbt-chip.on{border-width:2px}' +
     '.nbt-save{display:block;width:100%;min-height:60px;margin-top:20px;border:0;border-radius:14px;background:#d9a441;color:#2b1d00;font:600 18px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-save:disabled{opacity:.45;cursor:default}';
 
@@ -110,14 +107,14 @@
     const data = opts.data, pre = clean(opts.prefill);
     const asModel = /\d/.test(pre); // "Sea Ray 240" is a model, "Salt Life" a name
     let place = '', slip = null; // a land spot, or { id, name }
-    const places = [['stands', 'On stands', true], ['trailer', 'Trailer', true]].concat([['pad', 'Pad', zoneFree(data, 'pad')]]);
+    const places = [['stands', 'On stands', true, 'stand'], ['trailer', 'Trailer', true, 'trailer'], ['pad', 'Pad', zoneFree(data, 'pad'), 'sling']];
     const slips = freeSlips(data, opts.slipName);
     // The Crane Well is a slip in the Sheet, but not an A, B or C one: it goes with the lift well.
     const crane = (data.locations || []).find(l => opts.slipName(l.slipId) === 'Crane Well'), craneName = 'Crane Well';
     let craneFree = false;
     slips.forEach(g => { g.slips = g.slips.filter(s => { const is = s.name === craneName; if (is) craneFree = true; return !is; }); });
     // A spot with a boat in it stays in the list, greyed out, so it doesn't look forgotten.
-    const spot = (attr, name, free) => '<button type="button" class="nbt-chip" ' + attr + ' data-name="' + esc(name) + '" aria-pressed="false"' + (free ? '>' : ' disabled>') + esc(name) + (free ? '' : '<small>Taken</small>') + '</button>';
+    const spot = (attr, name, free, icon) => '<button type="button" class="locbtn' + (icon ? '' : ' compact') + '" ' + attr + ' data-name="' + esc(name) + '" aria-pressed="false"' + (free ? '>' : ' disabled>') + (icon ? '<i class="locico ' + icon + '"></i>' : '') + '<span>' + esc(name) + (free ? '' : '<small>Taken</small>') + '</span></button>';
     const docks = slips.filter(g => g.slips.length), zones = from => ZONES.filter(z => z[0].indexOf(from) === 0).map(z => spot('data-place="' + z[0] + '"', z[1], zoneFree(data, z[0]))).join('');
     const group = (title, html) => '<h3>' + esc(title) + '</h3><div class="nbt-grid">' + html + '</div>';
     const more = group(crane ? 'Lift well and Crane Well' : 'Lift well', zones('liftwell') + (crane ? spot('data-slip="' + esc(crane.slipId) + '"', craneName, craneFree) : '')) + group('Sluethway', zones('sluice'));
@@ -131,8 +128,8 @@
       '<div class="nbt-boats"></div>' +
       '<label>Owner<input name="owner" maxlength="80" enterkeyhint="done" autocapitalize="words"></label>' +
       '<div class="nbt-owners"></div>' +
-      '<div class="nbt-where" id="nbtWhere">Location</div><div class="nbt-chips" role="group" aria-labelledby="nbtWhere">' + places.map(p => spot('data-place="' + p[0] + '"', p[1], p[2])).join('') +
-        (docks.length || more ? '<button type="button" class="nbt-chip nbt-aslip" aria-expanded="false">A slip\u2026</button>' : '') + '</div>' +
+      '<div class="nbt-where" id="nbtWhere">Location</div><div class="locgrid" role="group" aria-labelledby="nbtWhere">' + places.map(p => spot('data-place="' + p[0] + '"', p[1], p[2], p[3])).join('') +
+        (docks.length || more ? '<button type="button" class="locbtn nbt-aslip" aria-expanded="false"><i class="locico slip"></i><span>A slip\u2026</span></button>' : '') + '</div>' +
       '<div class="nbt-slips" hidden>' + docks.map(g => group(g.title, g.slips.map(s => spot('data-slip="' + esc(s.id) + '"', s.name, true)).join(''))).join('') + more + '</div>' +
       '<button type="submit" class="nbt-save">Add boat</button></form>';
     document.body.appendChild(ov);
@@ -167,7 +164,7 @@
       form.querySelectorAll('[data-place]').forEach(x => mark(x, x.dataset.place === place));
       form.querySelectorAll('[data-slip]').forEach(x => mark(x, !!slip && x.dataset.slip === slip.id));
       const zone = ZONES.find(z => z[0] === place), name = slip ? slip.name : zone ? zone[1] : '';
-      if (aSlip){ aSlip.classList.toggle('on', !!name); aSlip.textContent = slip && /^[A-Z]\d+$/.test(name) ? 'Slip ' + name : name || 'A slip\u2026'; }
+      if (aSlip){ aSlip.classList.toggle('on', !!name); aSlip.querySelector('span').textContent = slip && /^[A-Z]\d+$/.test(name) ? 'Slip ' + name : name || 'A slip\u2026'; }
       look();
     }
     // Enter moves on; only the last box (or the button) adds the boat.
