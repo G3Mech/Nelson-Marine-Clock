@@ -74,6 +74,15 @@ window.NMEngine = (function(){
       '<span class="nme-label">' + (engines.length > 1 ? 'Engines' : 'Engine') + '</span>' + ICON + '<span class="nme-names">' + (names || '+ Add') + '</span></button>';
   }
 
+  // One full-width button (Mobile): icon, title, then each engine's name and hours.
+  function rowButton(boat, open){
+    const engines = list(boat);
+    if (!open && !engines.length) return '';
+    const lines = engines.map(e => '<span>' + esc([e.name || 'Engine', e.hours ? num(e.hours) + '\u00a0hrs' : ''].filter(Boolean).join(' · ')) + '</span>').join('');
+    return '<button type="button" class="nme-row1"' + (open ? ' onclick="' + open + '"' : ' disabled') + '>' + ICON +
+      '<span class="nme-lines"><b>' + (engines.length > 1 ? 'Engine Profiles' : 'Engine Profile') + '</b>' + (lines || '<span class="nme-add">+ Add engine</span>') + '</span><i></i></button>';
+  }
+
   // What a wide card shows (Shop): the icon, the name and what a mechanic asks for first.
   // Two or three engines share the width, so each gets less.
   function summary(boat, tasks){
@@ -413,6 +422,11 @@ window.NMEngine = (function(){
   .nme-none .nme-names{ color:#1d5fa8; font-weight:700; }
 
   /* Sizes in %, not vw and vh: Office is zoomed, and those would run off its screen. */
+  .nme-row1{ box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; min-height:64px; margin:12px 0 0; padding:8px 16px 8px 12px; border:2px solid #16365c; border-radius:14px; background:#fff; color:#16365c; font:inherit; text-align:left; cursor:pointer; }
+  .nme-row1:active:not(:disabled){ background:#e3edf8; } .nme-row1 .nme-icon{ flex:none; width:54px; height:45px; } .nme-lines{ flex:1; min-width:0; overflow-wrap:anywhere; } .nme-lines b{ display:block; font-size:17px; font-weight:700; line-height:1.3; }
+  .nme-lines span{ display:block; color:#0b1a2b; font-size:15px; line-height:1.35; } .nme-lines .nme-add{ color:#1d5fa8; font-weight:700; }
+  .nme-row1 i{ flex:none; width:9px; height:9px; border:solid #16365c; border-width:2px 2px 0 0; transform:rotate(45deg); }
+  @media (max-width:380px){ .nme-row1{ gap:10px; padding:8px 14px 8px 10px; } .nme-row1 .nme-icon{ width:44px; height:37px; } }
   .nme-sum{ display:flex; align-items:center; gap:18px; color:#16365c; } .nme-sum .nme-icon{ flex:none; width:114px; height:95px; }
   .nme-main, .nme-each{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; } .nme-main > b{ display:block; color:#0b1a2b; font-size:23px; line-height:1.2; }
   .nme-sum dl{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 12px; margin:8px 0 0; } .nme-sum dt{ color:#5b6b80; font-size:13px; font-weight:600; } .nme-sum dd{ margin:0; color:#0b1a2b; font-size:17px; font-weight:600; line-height:1.25; }
@@ -480,5 +494,5 @@ window.NMEngine = (function(){
   .nme-cancel{ border:2px solid #16365c; background:#fff; color:#16365c; } .nme-save{ border:2px solid #d9a441; background:#d9a441; color:#2b1d00; }`;
   document.head.appendChild(css);
 
-  return { section, summary, open, refresh };
+  return { section, row: rowButton, summary, open, refresh };
 })();
