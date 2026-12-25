@@ -87,7 +87,7 @@ if (IN_SHOP_) document.body.classList.add('in-shop');
 </main>
 
 <div class="menu-overlay" id="menuOverlay"></div>
-<script src="nm-menu.js?v=202612253500" data-current="eloi.html"></script>
+<script src="nm-menu.js?v=202612253800" data-current="eloi.html"></script>
 
 <script>
 /* ELOI (eloi.html): live readings from the Eloi box, each with a graph of the
@@ -166,7 +166,7 @@ if (!getCrewKey() && !IN_SHOP_) showCrewLogin_(false);   // Shop asks for it its
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below.
-const BUILD_VERSION = '202612253500';
+const BUILD_VERSION = '202612253800';
 
 // ======================= build-staleness check =======================
 const BUILD_CHECK_URL = 'https://raw.githubusercontent.com/g3mech/Nelson-Marine-Clock/main/version.json';
@@ -384,6 +384,6 @@ setInterval(poll_, POLL_MS);
 setInterval(render_, 1000);
 document.addEventListener('visibilitychange', poll_);
 </script>
-<script src="nm-lights.js?v=202612253500" defer></script>
+<script src="nm-lights.js?v=202612253800" defer></script>
 </body>
 </html>
