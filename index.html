@@ -238,6 +238,7 @@
   .btn.danger{ border:1px solid var(--line); background:var(--white); color:var(--stop); font-size:15px; height:56px; }
   .btn:disabled{ opacity:.5; }
   .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip-row.est{ display:grid; grid-template-columns:repeat(5, 1fr); } .chip-row.est .chip{ padding:0; white-space:nowrap; }
   .chip{ height:44px; min-width:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
   .chip.on{ border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
   .unit-chip{ min-width:44px; padding:0 8px; }
@@ -407,6 +408,7 @@
   .dn-ov{ position:fixed; inset:0; z-index:90; background:rgba(11,26,43,.55); display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; overscroll-behavior:contain; }
   .dn-ov.show{ display:flex; }
   .sheet.dr-sheet{ gap:16px; padding-bottom:0; }
+  .sheet.dr-sheet .nmj{ margin:0; gap:10px; } .sheet.dr-sheet .nmj-row + .nmj-row{ padding-top:10px; } .sheet.dr-sheet .nmj-hits:empty + .nmj-row{ padding-top:0; } .sheet.dr-sheet:has(#newTaskName){ max-height:95dvh; }
   .dr-early{ align-self:flex-end; margin:-12px 0; }
   .dr-sheet .dr-time > b{ font-size:36px; }
   .dr-sheet .dr-av{ width:40px; height:40px; font-size:18px; }
@@ -683,19 +685,19 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255100">
+<link rel="stylesheet" href="slip-chart.css?v=202612255200">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255100"></script>
-<script src="nm-jobs.js?v=202612255100"></script>
-<script src="nm-battery.js?v=202612255100" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255100">
-<script src="nm-photos.js?v=202612255100"></script>
-<script src="nm-newboat.js?v=202612255100"></script>
-<script src="nm-moves.js?v=202612255100"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255100">
-<script src="nm-squall.js?v=202612255100" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255100">
-<script src="tide-wind.js?v=202612255100" defer></script>
+<script src="nm-clockcheck.js?v=202612255200"></script>
+<script src="nm-jobs.js?v=202612255200"></script>
+<script src="nm-battery.js?v=202612255200" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255200">
+<script src="nm-photos.js?v=202612255200"></script>
+<script src="nm-newboat.js?v=202612255200"></script>
+<script src="nm-moves.js?v=202612255200"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255200">
+<script src="nm-squall.js?v=202612255200" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255200">
+<script src="tide-wind.js?v=202612255200" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -950,7 +952,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612255100';
+const BUILD_VERSION = '202612255200';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -3005,8 +3007,8 @@ function newTaskSheetHtml_(){
     '<div class="field"><span class="label">What\'s the job</span>' +
       '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
     (currentSheet_.noteId ? '' : '<div id="newTaskPick"></div>') +
-    (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row">' +
-      [30, 60, 120, 240].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
+    (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row est">' +
+      [15, 30, 45, 60, 90, 120, 180, 240, 360, 480].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
     '</div></div>' : '') +
     '<div class="btn-grid dr-foot"><button class="btn secondary" onclick="addTaskBeta(false)">Add</button>' +
       '<button class="btn primary" onclick="addTaskBeta(true)">Add &amp; start</button></div>';
@@ -5197,6 +5199,6 @@ setTimeout(orderCatchUp_, 3000);
 // Keeps a copy of the pages so they open with no signal (sw.js).
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612255100" defer></script>
+<script src="nm-lights.js?v=202612255200" defer></script>
 </body>
 </html>
