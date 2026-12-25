@@ -7,13 +7,15 @@
   const isMove = t => !!(t && (t.moveType || isMoveName(t.name)));
 
   // Service work, in the order a job name lists it. also: other ways people write the same thing.
+  // verb: what it means with no verb picked, when that isn't Replace.
   const ITEMS = [
     { name: 'Oil', also: ['engine oil'] },
     { name: 'Oil filter', also: ['filter'] },
     { name: 'Gear oil', also: ['gear lube', 'lower unit oil'] },
     { name: 'Fuel filter' },
     { name: 'Fuel' },
-    { name: 'Antifreeze' }
+    { name: 'Antifreeze' },
+    { name: 'Fresh water system', also: ['freshwater system'], verb: 'Winterize' }
   ];
   const squash = s => String(s || '').toLowerCase().replace(/\b(change[ds]?|changing|the|new)\b/g, '').replace(/[^a-z0-9]+/g, '');
   const split = name => String(name || '').split(/,|&|\+|;|\band\b/i).map(squash).filter(Boolean);
@@ -28,26 +30,28 @@
   const MAKES = /^(yamaha|mercury|mercruiser|honda|suzuki|evinrude|johnson|tohatsu|volvo|yanmar|westerbeke|universal|perkins|cummins|caterpillar|racor|garmin|raymarine|lowrance|simrad|furuno|bennett|lenco|jabsco|rule|shurflo)$/i;
   const lower = s => /^[A-Z][a-z]+\b/.test(s) && !MAKES.test(s.match(/^[A-Za-z]+/)[0]) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
-  // The service items a name is made of, or null when there's anything else in it.
-  // more: other jobs that can be picked along with them.
-  function parts(name, more){
-    const known = Object.assign({}, itemOf); (more || []).forEach(n => { known[squash(n)] = n; });
-    const got = split(name).map(k => known[k]);
-    return got.length && got.every(Boolean) ? got : null;
+  const VERBS = ['Replace', 'Repair', 'Install', 'Check', 'Winterize'];
+  const VERB = new RegExp('^\\s*(' + VERBS.join('|') + ')\\b\\s*', 'i');
+  const verbOf = name => { const m = String(name || '').match(VERB); return m ? upper(m[1].toLowerCase()) : ''; };
+  // The service items a name is made of ("Replace oil and oil filter", "Oil change"), or null when there's anything else in it.
+  function parts(name){
+    const keys = split(String(name || '').replace(VERB, '')), got = keys.map(k => itemOf[k]);
+    // "Filter" on its own could be any filter.
+    return got.length && got.every(Boolean) && (keys.indexOf('filter') === -1 || got.indexOf('Oil') !== -1) ? got : null;
   }
-  // "Oil, oil filter and antifreeze"
-  function join(names, more){
-    const order = ITEMS.map(it => it.name).concat(more || []);
-    const list = order.filter(n => names.indexOf(n) !== -1).map((n, i) => i ? lower(n) : n);
-    return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+  // "Replace oil, oil filter, and antifreeze". Service items are replaced unless it says otherwise.
+  const usual = names => { const v = ITEMS.filter(it => names.indexOf(it.name) !== -1).map(it => it.verb || 'Replace'); return v.every(x => x === v[0]) ? v[0] : 'Replace'; };
+  function join(names, verb){
+    const list = ITEMS.map(it => it.name).filter(n => names.indexOf(n) !== -1).map(lower);
+    return list.length ? (verb || usual(names)) + ' ' + (list.length < 3 ? list.join(' and ') : list.slice(0, -1).join(', ') + ', and ' + list[list.length - 1]) : '';
   }
 
-  const VERBS = ['Replace', 'Repair', 'Install', 'Check'];
   // The standard wording for a name someone typed.
   // data: when given, a job done before keeps the wording it had.
   function std(name, data){
     const s = clean(name); if (!s) return '';
-    const got = parts(s); if (got) return join(got);
+    if (!s.replace(VERB, '')) return ''; // "Replace" what?
+    const got = parts(s); if (got) return join(got, verbOf(s));
     if (/^(splash|put (the )?(boat )?(back )?in(to)? (the )?water|launch (the )?boat)$/i.test(s)) return 'Launch';
     if (/^((pull|haul) ?(out)? ?(the )?boat( out)?|pull out|haul out|take (the )?boat out( of (the )?water)?)$/i.test(s)) return 'Haul';
     if (isMoveName(s)) return upper(s);
@@ -72,7 +76,7 @@
     });
     return Object.keys(by).map(k => by[k]).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last));
   }
-  // Jobs done at least twice that aren't made of service items, like "Winterize fresh water system".
+  // Jobs done at least twice that aren't made of service items, like "Spring commissioning".
   const regulars = data => past(data).filter(j => j.done > 1 && !parts(j.name)).slice(0, 4).map(j => j.name);
   // Jobs that fit what's being typed: every word starts a word in the name.
   function suggest(data, typed, max){
@@ -92,26 +96,27 @@
     '.nmj button.nmj-move{display:inline-flex;align-items:center;gap:8px;border-color:#16365c;border-radius:12px;background:#16365c;color:#fff}' +
     '.nmj button.nmj-move.on{border-color:#d9a441;background:#d9a441;color:#2b1d00}.nmj-move.on .locico{filter:brightness(0)}' +
     '.nmj-hits{flex-direction:column;flex-wrap:nowrap}.nmj-hits button{border-radius:12px;padding:8px 16px;text-align:left}' +
-    '@media(max-width:560px){.nmj-verbs{display:grid;grid-template-columns:repeat(4,1fr)}.nmj .nmj-verbs button{padding:0 4px}.nmj button{font-size:15px;min-height:46px}}';
+    '@media(max-width:560px){.nmj button{font-size:15px;min-height:46px}.nmj-verbs{gap:4px}.nmj .nmj-verbs button{flex:1 1 auto;padding:0 3px;font-size:14px}}';
   // The buttons under a job name box. They write the name into the box, and light up to match what's in it.
   // o: { input, data(), moves: ['launch', 'haul', 'move'], pickSpot(done(name)), changed(name) }
   function picker(box, o){
     if (!document.getElementById('nmjCss')){ const st = document.createElement('style'); st.id = 'nmjCss'; st.textContent = CSS; document.head.appendChild(st); }
-    const more = regulars(o.data()), items = ITEMS.map(it => it.name).concat(more);
+    const more = regulars(o.data());
     const btn = (kind, v, label) => '<button type="button" data-' + kind + '="' + esc(v) + '" aria-pressed="false">' + (label || esc(v)) + '</button>';
     const MOVE = { launch: ['Launch', 'sling'], haul: ['Haul', 'sling'], move: ['Move', 'slip'] };
     box.className = 'nmj';
-    box.innerHTML = '<div class="nmj-row nmj-hits"></div><div class="nmj-row">' + items.map(n => btn('item', n)).join('') + '</div>' +
-      '<div class="nmj-row nmj-verbs">' + VERBS.map(v => btn('verb', v)).join('') + '</div>' +
-      '<div class="nmj-row">' + (o.moves || []).map(k => '<button type="button" class="nmj-move" data-move="' + k + '" aria-pressed="false"><i class="locico ' + MOVE[k][1] + '"></i>' + MOVE[k][0] + '</button>').join('') + '</div>';
+    box.innerHTML = '<div class="nmj-row nmj-hits"></div><div class="nmj-row nmj-verbs">' + VERBS.map(v => btn('verb', v)).join('') + '</div>' +
+      '<div class="nmj-row nmj-items">' + ITEMS.map(it => btn('item', it.name)).join('') + '</div>' +
+      // Whole jobs, which Replace and the rest don't go in front of.
+      '<div class="nmj-row">' + more.map(n => btn('job', n)).join('') + (o.moves || []).map(k => '<button type="button" class="nmj-move" data-move="' + k + '" aria-pressed="false"><i class="locico ' + MOVE[k][1] + '"></i>' + MOVE[k][0] + '</button>').join('') + '</div>';
     const hits = box.querySelector('.nmj-hits');
     const light = () => {
-      const v = o.input.value, got = parts(v, more) || [], verb = (v.match(/^\s*([a-z]+)\b/i) || [])[1] || '';
+      const v = o.input.value, got = parts(v) || [], verb = verbOf(v) || (got.length ? usual(got) : ''), move = isMoveName(v) ? v.trim().split(/\s/)[0].toLowerCase() : '';
       box.querySelectorAll('button[aria-pressed]').forEach(b => {
-        const on = b.dataset.item ? got.indexOf(b.dataset.item) !== -1 : (b.dataset.verb || b.dataset.move).toLowerCase() === verb.toLowerCase() && (!b.dataset.move || isMoveName(v));
+        const d = b.dataset, on = d.item ? got.indexOf(d.item) !== -1 : d.job ? jobKey(d.job) === jobKey(v) : d.verb ? d.verb === verb : d.move === move;
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
       });
-      hits.innerHTML = got.length || isMoveName(v) ? '' : suggest(o.data(), v).map(n => '<button type="button" data-hit="' + esc(n) + '">' + esc(n) + '</button>').join('');
+      hits.innerHTML = got.length || move || !v.replace(VERB, '').trim() ? '' : suggest(o.data(), v).map(n => '<button type="button" data-hit="' + esc(n) + '">' + esc(n) + '</button>').join('');
     };
     const set = v => { o.input.value = v; o.changed(v); light(); };
     if (o.input.nmjLight) o.input.removeEventListener('input', o.input.nmjLight); // the box outlives the buttons on Shop
@@ -124,14 +129,15 @@
       const v = o.input.value, d = b.dataset;
       if (d.hit) set(d.hit);
       else if (d.item){
-        const got = parts(v, more) || [], at = got.indexOf(d.item);
+        const got = parts(v) || [], at = got.indexOf(d.item), was = verbOf(v), own = got.length ? usual(got) : '';
         if (at === -1) got.push(d.item); else got.splice(at, 1);
-        set(join(got, more));
-      } else if (d.verb){
-        // "Replace " goes in front of what's there, in place of another one of these.
-        const rest = parts(v, more) || isMoveName(v) ? '' : v.replace(new RegExp('^\\s*(' + VERBS.join('|') + ')\\b\\s*', 'i'), '').trim();
-        set(d.verb + ' ' + lower(rest)); o.input.focus();
-        try{ o.input.setSelectionRange(o.input.value.length, o.input.value.length); } catch(_){}
+        set(join(got, was) || (was && was !== own ? was + ' ' : '')); // a verb they picked stays
+      } else if (d.job) set(b.classList.contains('on') ? '' : d.job);
+      else if (d.verb){
+        // Goes in front of what's there, in place of another one of these. The keyboard stays down: it would cover the items.
+        const got = parts(v), rest = got || isMoveName(v) || more.some(n => jobKey(n) === jobKey(v)) ? '' : v.replace(VERB, '').trim();
+        set(got ? join(got, d.verb) : !rest && verbOf(v) === d.verb ? '' : d.verb + ' ' + lower(rest));
+        try{ if (document.activeElement === o.input) o.input.setSelectionRange(o.input.value.length, o.input.value.length); } catch(_){}
       } else if (d.move === 'move') o.pickSpot(set);
       else set(b.classList.contains('on') ? '' : MOVE[d.move][0]);
     });
