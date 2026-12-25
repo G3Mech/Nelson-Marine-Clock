@@ -801,6 +801,7 @@
   .tc-older{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:52px; padding:0 16px; margin:0 0 12px; border:2px solid var(--line); border-radius:16px; background:#fff; color:var(--navy); font:600 16px Inter, sans-serif; cursor:pointer; }
   .tc-older .caret{ width:8px; height:8px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-3px) rotate(45deg); margin-right:4px; } .tc-older .caret.up{ transform:translateY(2px) rotate(225deg); }
   #newTaskOverlay .sheet{ max-width:680px; max-height:92vh; }
+  #newTaskEst{ display:grid; grid-template-columns:repeat(5, 1fr); flex:1; margin:0; } #newTaskEst .sbp-chip{ padding:0; white-space:nowrap; }
   #newTaskOverlay .btn-row button{ min-height:52px; font-size:17px; }
   #whoamiOverlay{ z-index:610 !important; } /* over New task, which waits for the name */
   .undo-bar{ position:fixed; right:16px; bottom:24px; transform:translateY(20px); display:flex; align-items:center; gap:20px; background:var(--nav); color:#fff; padding:10px 10px 10px 24px; border-radius:16px; font-size:17px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:900; box-shadow:0 8px 32px rgba(11,26,43,.4); }
@@ -982,19 +983,19 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255100">
+<link rel="stylesheet" href="slip-chart.css?v=202612255200">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255100"></script>
-<script src="nm-jobs.js?v=202612255100"></script>
-<script src="nm-battery.js?v=202612255100" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255100">
-<script src="nm-photos.js?v=202612255100"></script>
-<script src="nm-newboat.js?v=202612255100"></script>
-<script src="nm-moves.js?v=202612255100"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255100">
-<script src="nm-squall.js?v=202612255100" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255100">
-<script src="tide-wind.js?v=202612255100" defer></script>
+<script src="nm-clockcheck.js?v=202612255200"></script>
+<script src="nm-jobs.js?v=202612255200"></script>
+<script src="nm-battery.js?v=202612255200" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255200">
+<script src="nm-photos.js?v=202612255200"></script>
+<script src="nm-newboat.js?v=202612255200"></script>
+<script src="nm-moves.js?v=202612255200"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255200">
+<script src="nm-squall.js?v=202612255200" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255200">
+<script src="tide-wind.js?v=202612255200" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1127,7 +1128,7 @@
     <p id="newTaskBoatLabel">What needs doing?</p>
     <input type="text" id="newTaskInput" placeholder="e.g. Replace bilge pump">
     <div id="newTaskPick"></div>
-    <div class="nt-est"><span>Estimate</span><div class="sbp-chips" id="newTaskEst"><button type="button" class="sbp-chip" data-min="30">30 min</button><button type="button" class="sbp-chip" data-min="60">1 hr</button><button type="button" class="sbp-chip" data-min="120">2 hr</button><button type="button" class="sbp-chip" data-min="240">4 hr</button></div></div>
+    <div class="nt-est"><span>Estimate</span><div class="sbp-chips" id="newTaskEst"><button type="button" class="sbp-chip" data-min="15">15 min</button><button type="button" class="sbp-chip" data-min="30">30 min</button><button type="button" class="sbp-chip" data-min="45">45 min</button><button type="button" class="sbp-chip" data-min="60">1 hr</button><button type="button" class="sbp-chip" data-min="90">1.5 hr</button><button type="button" class="sbp-chip" data-min="120">2 hr</button><button type="button" class="sbp-chip" data-min="180">3 hr</button><button type="button" class="sbp-chip" data-min="240">4 hr</button><button type="button" class="sbp-chip" data-min="360">6 hr</button><button type="button" class="sbp-chip" data-min="480">8 hr</button></div></div>
     <div class="btn-row">
       <button class="btn-secondary" id="newTaskCancelBtn">Cancel</button>
       <button class="btn-secondary" id="newTaskAddBtn">Add</button>
@@ -1390,7 +1391,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612255100';
+const BUILD_VERSION = '202612255200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -5729,7 +5730,7 @@ function ptAddJob(boatId){
   const input = document.getElementById('ptNewJob'), name = NMBJobs.std(input.value, DATA);
   if (!name){ input.focus(); return; }
   if (isMoveTask_({ name })){ ptToast_('Parts can\'t go on a haul, launch or move. Name the job the part is for.'); return; }
-  const same = DATA.tasks.find(t => t.boatId === boatId && t.status !== 'done' && String(t.name).trim().toLowerCase() === name.toLowerCase());
+  const same = DATA.tasks.find(t => t.boatId === boatId && t.status !== 'done' && NMBJobs.std(t.name, DATA).toLowerCase() === name.toLowerCase());
   ptSetFor(same ? same.taskId : addJob_(boatId, name, 0));
 }
 // A job added here gets its real id a moment later; carry it to everything that points at it.
@@ -6191,6 +6192,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612255100" defer></script>
+<script src="nm-lights.js?v=202612255200" defer></script>
 </body>
 </html>
