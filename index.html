@@ -3003,8 +3003,8 @@ function mountJobPicker_(){
     pickNewBoatSlip_(boat.boatName || boat.model || 'Boat', '', key => back(key ? 'Move ' + (from === 'No location yet' ? '' : 'from ' + from + ' ') + 'to ' + scDestName_(key) : s.name));
   } });
 }
-// A boat in the water can be hauled or moved, one on land launched.
-function jobMoves_(boat){ return inWater_(boat) ? ['haul', 'move'] : boat.locType ? ['launch'] : ['launch', 'haul', 'move']; }
+// A boat in the water can be hauled or moved, one on land launched, and its haul can be put on the list too.
+function jobMoves_(boat){ return inWater_(boat) ? ['haul', 'move'] : boat.locType ? ['launch', 'haul'] : ['launch', 'haul', 'move']; }
 function newTaskSheetHtml_(){
   return sheetHead_('New task', currentSheet_.draft === undefined ? {} : { back: 'openNotes(currentSheet_.draft)' }) +
     '<div class="field"><span class="label">What\'s the job</span>' +
