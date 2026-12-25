@@ -205,8 +205,7 @@
   .sbp.mv-wide .mv-map{ flex:1; min-height:0; max-height:none; margin-bottom:8px; display:flex; overflow:auto; touch-action:none; }
   .sbp.mv-wide .mv-map .slip-chart-canvas.marina{ zoom:1; flex:none; margin:auto; }
   .sbp.mv-wide .mv-h{ margin:2px 0 6px; }
-  .sbp.mv-wide .dr-move > .mv-grid{ flex:none; grid-template-columns:repeat(3,1fr); margin-bottom:6px; }
-  .sbp.mv-wide .mv-tile.big{ min-height:60px; flex-direction:row; gap:12px; }
+  .sbp.mv-wide .dr-move > .mv-grid{ flex:none; grid-template-columns:repeat(4,1fr); margin-bottom:6px; }
   .sbp.mv-wide .mv-time{ margin-top:0; } .sbp.mv-wide .sbp-actions{ margin-top:8px !important; }
   .mm-dock{ background:#9fb6cf; border-radius:6px; color:#0b1a2b; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; text-align:center; letter-spacing:.04em; text-transform:uppercase; overflow:hidden; }
   .mm-dock.thin{ width:20px; } .mm-dock.half{ height:20px; align-self:start; margin-top:4px; } .mm-dock.thin.top{ justify-self:end; } .mm-dock.thin.bottom{ justify-self:start; }
@@ -409,11 +408,6 @@
   .sb-pill{ border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; border:2px solid var(--navy); color:var(--navy); background:#fff; }
   .sb-pill.loc{ background:var(--navy); color:#fff; display:inline-flex; align-items:center; gap:6px; }
   .mv-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-bottom:16px; }
-  .mv-tile{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:14px; min-height:72px; padding:8px; font-size:16px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; }
-  .mv-tile small{ font-size:12px; font-weight:600; color:#5b6b7e; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .mv-tile.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
-  .mv-tile.full{ background:#eef1f5; color:#8a97a6; cursor:not-allowed; }
-  .mv-tile .locico{ width:26px; height:26px; } .mv-tile.big{ min-height:88px; font-size:18px; } .mv-tile.big .locico{ width:32px; height:32px; }
   .mv-h{ font-size:14px; font-weight:700; color:#5b6b7e; margin:4px 0 8px; }
   .mv-time{ text-align:center; color:#5b6b7e; font-size:14px; margin-top:4px; }
   .dr-move{ margin-top:20px; } .dr-move .bp-h{ margin-bottom:8px; } .dr-move .sbp-chips{ margin-bottom:8px; } .dr-dest{ background:var(--brass-tint); border:2px solid var(--brass); color:var(--brass-ink); border-radius:12px; padding:10px 14px; font-weight:700; margin:0 0 20px; display:flex; align-items:center; gap:8px; justify-content:center; }
@@ -733,6 +727,8 @@
   .wo-completed .sb-card.wip .sb-head, .wo-completed .sb-card.wip .sb-row{ border-bottom-color:var(--line); }
   .wo-completed .sb-card.wip .sb-pill:not(.loc){ background:var(--tint); border-color:#9fb6cf; color:var(--navy); }
   .wo-completed .sb-card.wip .sb-pill.inprog{ background:#c2492b; border-color:#c2492b; color:#fff; font-weight:800; }
+  .sub-newboat{ margin-left:auto; min-height:48px; padding:0 20px; border:0; border-radius:12px; background:#d9a441; color:#2b1d00; font:600 16px Inter, sans-serif; cursor:pointer; }
+  .search-suggestion-item.add-boat .s-main{ color:#1d5fa8 !important; }
   .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
   .sub-sep{ width:1px; align-self:stretch; background:var(--line); margin:4px 4px; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
@@ -963,16 +959,17 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612221000">
+<link rel="stylesheet" href="slip-chart.css?v=202612254400">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612253800"></script>
-<script src="nm-battery.js?v=202612253800" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612253800">
-<script src="nm-photos.js?v=202612253800"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253800">
-<script src="nm-squall.js?v=202612253800" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253800">
-<script src="tide-wind.js?v=202612253800" defer></script>
+<script src="nm-clockcheck.js?v=202612254400"></script>
+<script src="nm-battery.js?v=202612254400" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254400">
+<script src="nm-photos.js?v=202612254400"></script>
+<script src="nm-newboat.js?v=202612254400"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254400">
+<script src="nm-squall.js?v=202612254400" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254400">
+<script src="tide-wind.js?v=202612254400" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1019,6 +1016,7 @@
   <button class="sub-tab-btn" id="subDoneBtn" onclick="setShopView('completed')">Completed <span class="count" id="subDoneCount">0</span></button>
   </div>
   <div class="sub-seasons" id="shopSeasons"></div>
+  <button class="sub-newboat" id="shopNewBoat" style="display:none" onclick="openNewBoat_('')">+ New boat</button>
 </div>
 
 <div class="body" id="mainView">
@@ -1365,7 +1363,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612253800';
+const BUILD_VERSION = '202612254400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1670,6 +1668,7 @@ setInterval(flushQueue, 30000);
 // storage filled up, every write silently failed, and buttons
 // appeared to do nothing.
 function notifyActionFailed_(item){
+  if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) closeBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
     ptJobId_(item.tempId, ''); // parts picked for it are still ordered, as stock
@@ -2381,6 +2380,28 @@ function renderSearchSuggestions(){
   box.querySelectorAll('.search-suggestion-item[data-boat]').forEach(el => {
     el.addEventListener('click', () => openBoatProfile(el.dataset.boat));
   });
+  if (canAddBoat_()){
+    box.insertAdjacentHTML('beforeend', '<div class="search-suggestion-item add-boat"><div class="s-main">+ New boat</div></div>');
+    box.querySelector('.add-boat').addEventListener('click', () => openNewBoat_(document.getElementById('boardSearch').value));
+  }
+}
+
+// ======================= new boat =======================
+// The button shows once Code.gs can take a new boat. Not while Test is on.
+function canAddBoat_(){ return !!(DATA && DATA.canAddBoat) && !testView_; }
+function openNewBoat_(prefill){
+  const search = document.getElementById('boardSearch');
+  search.value = ''; search.blur();
+  document.getElementById('searchSuggestions').classList.remove('show');
+  renderWorkOrders();
+  requireEmployee(() => NMBoat.open({ data: () => DATA, who: currentEmployee, prefill, slipName: slipDisp_, pickSlip: pickNewBoatSlip_, onPick: openBoatProfile, onSave: (boat, body, more) => {
+    enqueue('addBoat', body);
+    more.forEach(x => enqueue(x[0], x[1]));
+    cacheData();
+    render();
+    openBoatProfile(boat.boatId);
+    openAddTask(boat.boatId, (body.owner || '—') + ' — ' + (boat.model || boat.boatName));
+  } }));
 }
 
 // ======================= boat profile page =======================
@@ -3445,6 +3466,7 @@ async function refreshData_(){
     if (json.unchanged){ lastFetchOk = true; lastFetchAt = Date.now(); updateStatusBar(); if (!wasOk){ flushQueue(); partsFrameTell_(); } return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
+    NMBoat.apply(json, loadQueue());
     applyPendingLocs_(json);
     keepClocks_(json, held, askedAt);
     DATA = json; dataAskedAt_ = askedAt;
@@ -3510,7 +3532,7 @@ function boot(){
   loadLocalState();
   if (currentEmployee) whoamiName.textContent = currentEmployee;
   const cached = IN_MOBILE_ ? mobileData_() : loadCachedData();
-  if (cached){ DATA = mergeCachedWithOverrides(cached); render(); }
+  if (cached){ NMBoat.apply(cached, loadQueue()); DATA = mergeCachedWithOverrides(cached); render(); }
   refreshData();
   setInterval(refreshData, REFRESH_MS);
   setInterval(() => { tickTimers(); updateStatusBar(); }, 1000);
@@ -3712,7 +3734,7 @@ function destConfirm_(key){
 }
 function destHtml_(t){
   const r = doneRev_, opts = destOptions_(t.boatId);
-  return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Confirm boat location</div><div class="sbp-chips">' + opts.map(o => '<button class="sbp-chip' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '" style="vertical-align:-3px;margin-right:6px"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
+  return '<div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '"><div class="bp-h">Confirm boat location</div><div class="sbp-chips">' + opts.map(o => '<button class="locbtn' + (r.dest === o.key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(o.key) + ')"><i class="locico ' + o.icon + '"></i>' + esc(o.label) + '</button>').join('') + '</div></div>';
 }
 let mvZoomKeep_ = null, tabZoomKeep_ = null;
 function fitMvMap_(c){
@@ -3899,19 +3921,19 @@ function moveScreenHtml_(t, boat, who, mine){
   const tgtD = moveTarget_(t);
   const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'No location yet');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
-  const tile = (key, label, icon, extra, sub, off) => '<button class="mv-tile' + (extra || '') + (r.dest === key ? ' on' : '') + (off ? ' full' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
-  const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', '', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
+  const tile = (key, label, icon, sub, off) => '<button class="locbtn' + (r.dest === key ? ' on' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i><span>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+  const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
   return '<div class="sbp' + (marinaPreset_() ? ' mv-wide' : '') + '"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
     (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
-    '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand', ' big') + tile('trailer', 'Trailer', 'trailer', ' big') + tile('pad', 'Pad', 'sling', ' big', '', zoneBoats_('pad').some(b => b.boatId !== me)) + tile('left', 'Left the yard', 'away', ' big') + '</div></div>' +
+    '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand') + tile('trailer', 'Trailer', 'trailer') + (padTaken => tile('pad', 'Pad', 'sling', padTaken ? 'Taken' : '', padTaken))(zoneBoats_('pad').some(b => b.boatId !== me)) + tile('left', 'Left the yard', 'away') + '</div></div>' +
     '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
     '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
 }
 // ---- Change a boat's location from the location pill (boat profile and Active cards) ----
 // Same choices as Mobile: a boat on land gets the land spots and "A slip"; a boat in the
 // water goes straight to the map. Saved through applyDest_, like a move on the Slip Chart.
-let locPick_ = null; // { boatId, sel, map }
+let locPick_ = null; // { boatId, sel, map }, or { name, done, sel, map } for a boat still being added
 function locPill_(boat){
   return '<button type="button" class="sb-pill loc tap" aria-label="Change location, now ' + esc(curLabel_(boat)) + '" onclick="openLocPick_(' + jsArg(boat.boatId) + ')">' +
     locLabel_(boat) + '<span class="caret" aria-hidden="true"></span></button>';
@@ -3921,35 +3943,42 @@ function openLocPick_(boatId){
   locPick_ = { boatId, sel: '', map: inWater_(boat) && boat.locType !== 'pad' && marinaPreset_() };
   mvZoomKeep_ = null; renderLocPick_(true);
 }
+// The New boat form's "A slip": the same map, but the spot goes back to the form.
+function pickNewBoatSlip_(name, key, done){
+  locPick_ = { boatId: '', name, done, sel: key, map: true };
+  mvZoomKeep_ = null; renderLocPick_(true);
+}
 function closeLocPick_(){
+  const done = locPick_ && locPick_.done;
   locPick_ = null;
+  if (done) done('');
   const ov = document.getElementById('locPickOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; }
 }
 function locPickMap_(){ locPick_.map = true; renderLocPick_(true); }
 function renderLocPick_(fresh){
-  const boat = boatById(locPick_.boatId); if (!boat){ closeLocPick_(); return; }
+  const adding = !!locPick_.done, boat = adding ? { boatId: '', boatName: locPick_.name } : boatById(locPick_.boatId); if (!boat){ closeLocPick_(); return; }
   let ov = document.getElementById('locPickOverlay');
   if (!ov){
     ov = document.createElement('div'); ov.id = 'locPickOverlay'; ov.className = 'overlay';
     ov.addEventListener('click', e => { if (e.target === ov) closeLocPick_(); });
     document.body.appendChild(ov);
   }
-  const id = boat.boatId, cur = slipForBoat(id), here = cur ? 'slip:' + cur.slipId : boat.locType || '';
-  const head = '<div class="sbp-head"><div><div class="sbp-title">Where is the boat?</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; now: ' + esc(curLabel_(boat)) + '</div></div><button class="bp-x" onclick="closeLocPick_()" aria-label="Close">&times;</button></div>';
-  const tile = (key, label, icon) => '<button class="mv-tile big' + (here === key ? ' on' : '') + '" onclick="saveLocPick_(' + jsArg(key) + ')"><i class="locico ' + icon + '"></i>' + esc(label) + (here === key ? '<small>Now</small>' : '') + '</button>';
+  const id = boat.boatId, cur = adding ? null : slipForBoat(id), here = cur ? 'slip:' + cur.slipId : boat.locType || '';
+  const head = '<div class="sbp-head"><div><div class="sbp-title">Where is the boat?</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + (adding ? '' : ' &middot; now: ' + esc(curLabel_(boat))) + '</div></div><button class="bp-x" onclick="closeLocPick_()" aria-label="Close">&times;</button></div>';
+  const tile = (key, label, icon) => '<button class="locbtn' + (here === key ? ' on' : '') + '" onclick="saveLocPick_(' + jsArg(key) + ')"><i class="locico ' + icon + '"></i><span>' + esc(label) + (here === key ? '<small>Now</small>' : '') + '</span></button>';
   if (!locPick_.map){
     const opts = destOptions_(id);
     // The custom pier layout has no preset map, so its slips are listed as buttons.
-    const slips = marinaPreset_() ? '<button class="mv-tile big" onclick="locPickMap_()"><i class="locico slip"></i>A slip&hellip;</button>' : opts.filter(o => o.type === 'slip').map(o => tile(o.key, o.label, 'slip')).join('');
+    const slips = marinaPreset_() ? '<button class="locbtn" onclick="locPickMap_()"><i class="locico slip"></i>A slip&hellip;</button>' : opts.filter(o => o.type === 'slip').map(o => tile(o.key, o.label, 'slip')).join('');
     ov.innerHTML = '<div class="sbp" style="max-width:520px">' + head + '<div class="sbp-body"><div class="mv-grid lp-grid">' +
       tile('stands', 'On stands', 'stand') + tile('trailer', 'Trailer', 'trailer') + (opts.some(o => o.key === 'pad') ? tile('pad', 'Pad', 'sling') : '') + tile('left', 'Left the yard', 'away') + slips + '</div></div></div>';
     ov.style.display = 'flex'; return;
   }
-  const chip = (key, label) => '<button class="sbp-chip' + (locPick_.sel === key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(key) + ')">' + label + '</button>';
+  const chip = (key, label, icon) => '<button class="locbtn' + (locPick_.sel === key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(key) + ')"><i class="locico ' + icon + '"></i>' + label + '</button>';
   const old = fresh ? null : document.getElementById('lpMap'), at = old ? [old.scrollLeft, old.scrollTop] : null;
   ov.innerHTML = '<div class="sbp mv-wide">' + head + '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-map" id="lpMap"><div class="slip-chart-canvas marina">' +
-    marinaHtml_({ me: id, sel: locPick_.sel, tgt: '' }) + '</div></div></div><div class="lp-bar">' + chip('stands', 'On stands') + chip('trailer', 'Trailer') + chip('left', 'Left the yard') +
-    '<button class="sbp-save" ' + (locPick_.sel ? '' : 'disabled ') + 'onclick="saveLocPick_(locPick_.sel)">' + (locPick_.sel ? 'Move to ' + esc(destName_(locPick_.sel)) : 'Pick a spot') + '</button></div></div></div>';
+    marinaHtml_({ me: id, sel: locPick_.sel, tgt: '' }) + '</div></div></div><div class="lp-bar">' + (adding ? '' : chip('stands', 'On stands', 'stand') + chip('trailer', 'Trailer', 'trailer') + chip('left', 'Left the yard', 'away')) +
+    '<button class="sbp-save" ' + (locPick_.sel ? '' : 'disabled ') + 'onclick="saveLocPick_(locPick_.sel)">' + (locPick_.sel ? (adding ? 'Select ' : 'Move to ') + esc(destName_(locPick_.sel)) : 'Pick a spot') + '</button></div></div></div>';
   ov.style.display = 'flex';
   const c = document.getElementById('lpMap');
   fitMvMap_(c);
@@ -3958,6 +3987,7 @@ function renderLocPick_(fresh){
 }
 function saveLocPick_(key){
   if (!locPick_ || !key) return;
+  if (locPick_.done){ const done = locPick_.done; locPick_.done = null; closeLocPick_(); mmSnd_('drop'); done(key); return; }
   const boatId = locPick_.boatId, boat = boatById(boatId), cur = slipForBoat(boatId);
   if (!boat || key === (cur ? 'slip:' + cur.slipId : boat.locType || '')){ closeLocPick_(); return; }
   const done = applyDest_(boatId, key, err => alert('Could not update the location: ' + (err && err.message ? err.message : err)));
@@ -4627,7 +4657,10 @@ function setShopView(v){
   document.getElementById('subDoneBtn').classList.toggle('on', v === 'completed');
   if (DATA) renderWorkOrders();
 }
-function syncShopSubBar_(){ document.getElementById('shopSubBar').style.display = (activeTab === 'workorders' || !activeTab) ? 'flex' : 'none'; }
+function syncShopSubBar_(){
+  document.getElementById('shopSubBar').style.display = (activeTab === 'workorders' || !activeTab) ? 'flex' : 'none';
+  document.getElementById('shopNewBoat').style.display = canAddBoat_() ? '' : 'none';
+}
 const showTabBase_ = showTab;
 showTab = function(name){ showTabBase_(name); syncShopSubBar_(); };
 const renderBaseSub_ = render;
@@ -5996,6 +6029,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612253800" defer></script>
+<script src="nm-lights.js?v=202612254400" defer></script>
 </body>
 </html>

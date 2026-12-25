@@ -149,6 +149,9 @@
   .more-btn{ border:0; background:none; color:var(--blue); font-size:13px; font-weight:600; padding:12px 0; }
 
   .start-empty{ padding:48px 24px; text-align:center; color:var(--muted); }
+  .add-boat-btn{ display:inline-flex; align-items:center; gap:8px; min-height:56px; margin-top:24px; padding:0 24px; border:0; border-radius:14px; background:#d9a441; color:#2b1d00; font:600 17px Inter, sans-serif; cursor:pointer; }
+  .suggestion-item.add-boat{ display:flex; align-items:center; gap:10px; min-height:56px; box-sizing:border-box; color:#1d5fa8; }
+  .suggestion-item.add-boat .s-main{ color:#1d5fa8; font-weight:600; }
   .start-empty h2{ font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; color:var(--ink); margin:16px 0 8px; font-weight:600; }
 
   /* bottom dock: clock panel + tab bar */
@@ -401,10 +404,6 @@
   .dr-mv{ border-radius:16px; padding:12px; margin:0 -12px; }
   .dr-mv.need{ background:#fdeae4; box-shadow:inset 0 0 0 2px #c2492b; }
   .dr-locs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-  .dr-loc{ min-height:48px; padding:0 16px; border-radius:12px; border:2px solid #16365c; background:var(--white); color:#16365c; font-size:16px; font-weight:600; display:flex; align-items:center; gap:6px; }
-  .dr-loc.tgt{ border-color:var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
-  .dr-loc.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
-  .dr-loc.other{ border-style:dashed; }
   .mv-card h3{ margin:0 0 8px; font-size:20px; color:var(--ink); } .mv-card p{ margin:0 0 24px; font-size:17px; color:var(--text); } .mv-card .btn{ width:100%; }
   .mv-ov{ position:fixed; inset:0; z-index:96; background:#d3e3f3; display:none; flex-direction:column; }
   .mv-ov.show{ display:flex; }
@@ -600,6 +599,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 .sc-chip.un{ border-color:#c2492b; background:#fdeae4; color:#7a2410; }
 .sc-ov:not(.pick) #scClose, .sc-ov.pick #scMenu{ display:none; } .sc-ov.pick .sc-tg{ display:none !important; } .sc-ov.pick .sc-bar{ display:none !important; }
 .sc-cf{ position:absolute; inset:0; z-index:20; background:rgba(11,26,43,.55); display:flex; align-items:center; justify-content:center; padding:24px; }
+/* No slip numbers on the docks: keep the picked spot in view above the question. */
+.sc-cf{ align-items:flex-end; background:rgba(11,26,43,.2); }
 .sc-cf-card{ background:#fff; border-radius:20px; padding:24px; width:min(100%,360px); box-shadow:0 8px 24px rgba(11,26,43,.3); }
 .sc-cf-card h3{ margin:0 0 4px; font-size:20px; color:var(--ink); } .sc-cf-card p{ margin:0 0 24px; font-size:16px; color:var(--muted); }
 .sc-cf-btns{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .sc-cf-btns button{ height:56px; border-radius:14px; font-size:17px; font-weight:600; border:2px solid var(--navy); background:#fff; color:var(--navy); } .sc-cf-btns .go{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
@@ -663,23 +664,21 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-now.warn{ background:var(--brass); color:var(--brass-ink); }
   .yw-now.warn .locico{ filter:brightness(0); }
   .yw-btns{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
-  .yw-b{ min-height:56px; border-radius:14px; border:2px solid var(--line); background:#fff; color:var(--ink); font-size:16px; font-weight:700; }
-  .yw-b:active{ background:var(--brass-tint); }
-  .yw-b.on{ background:var(--brass); border-color:var(--brass); color:var(--brass-ink); }
   .yw-left{ display:block; width:100%; margin-top:8px; min-height:44px; border:0; background:transparent; color:var(--muted); font-size:14px; font-weight:600; text-decoration:underline; }
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612221000">
+<link rel="stylesheet" href="slip-chart.css?v=202612254400">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612253800"></script>
-<script src="nm-battery.js?v=202612253800" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612253800">
-<script src="nm-photos.js?v=202612253800"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253800">
-<script src="nm-squall.js?v=202612253800" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253800">
-<script src="tide-wind.js?v=202612253800" defer></script>
+<script src="nm-clockcheck.js?v=202612254400"></script>
+<script src="nm-battery.js?v=202612254400" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254400">
+<script src="nm-photos.js?v=202612254400"></script>
+<script src="nm-newboat.js?v=202612254400"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254400">
+<script src="nm-squall.js?v=202612254400" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254400">
+<script src="tide-wind.js?v=202612254400" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -934,7 +933,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612253800';
+const BUILD_VERSION = '202612254400';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1291,6 +1290,7 @@ setInterval(sendWaiting_, 30000);
 // storage filled up, every write silently failed, and buttons
 // appeared to do nothing.
 function notifyActionFailed_(item){
+  if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) renderBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
   } else if (item.action === 'addPart' && item.tempId){
@@ -1663,6 +1663,7 @@ async function refreshData_(){
     if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); clockCheck_(); return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
+    NMBoat.apply(json, loadQueue());
     applyPendingLocs_(json); applyQueuedParts_(json);
     reconcilePendingMoves_(json);
     applyQueuedClocks_(json);
@@ -1676,7 +1677,7 @@ async function refreshData_(){
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     // Keep what's already on screen: it holds this phone's own waiting
     // clock taps, which the saved copy from the last good refresh doesn't.
-    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; } }
+    if (!DATA){ const cached = loadCachedData(); if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
@@ -1869,6 +1870,26 @@ function myTaskRowsHtml_(){
   }).join('');
 }
 function renderSearchSuggestions(){
+  renderSearchRows_();
+  if (!canAddBoat_()) return;
+  const box = document.getElementById('searchSuggestions');
+  box.insertAdjacentHTML('beforeend', '<div class="suggestion-item add-boat">' + ic_(I_.plus, 20, 2.5) + '<div class="s-main">New boat</div></div>');
+  box.querySelector('.add-boat').addEventListener('click', () => openNewBoat_(document.getElementById('boatSearch').value));
+}
+// The button shows once Code.gs can take a new boat.
+function canAddBoat_(){ return !!(DATA && DATA.canAddBoat); }
+function openNewBoat_(prefill){
+  document.getElementById('boatSearch').blur();
+  document.getElementById('searchSuggestions').classList.remove('show');
+  requireUser(() => NMBoat.open({ data: () => DATA, who: currentUser, prefill, slipName: slipDisp_, pickSlip: pickNewBoatSlip_, onPick: openBoatProfile, onSave: (boat, body, more) => {
+    enqueue('addBoat', body);
+    more.forEach(x => enqueue(x[0], x[1]));
+    cacheData();
+    openBoatProfile(boat.boatId);
+    openNewTask();
+  } }));
+}
+function renderSearchRows_(){
   const term = document.getElementById('boatSearch').value.trim().toLowerCase();
   const box = document.getElementById('searchSuggestions');
   // currentWorkOrder on a boat is a label stamped on at assignment time
@@ -2596,7 +2617,8 @@ function renderBoatProfile(){
   const wrap = document.getElementById('profileContent');
   document.getElementById('whoLabel').textContent = currentUser ? '· ' + currentUser : '';
   if (!DATA || !currentProfileBoatId){
-    wrap.innerHTML = '<div class="start-empty">' + ic_(I_.search, 40, 1.75) + '<h2>Find a boat</h2><div>Search by boat, customer, or work order.</div></div>';
+    wrap.innerHTML = '<div class="start-empty">' + ic_(I_.search, 40, 1.75) + '<h2>Find a boat</h2><div>Search by boat, customer, or work order.</div>' +
+      (canAddBoat_() ? '<button class="add-boat-btn" onclick="openNewBoat_(\'\')">' + ic_(I_.plus, 20, 2.5) + 'New boat</button>' : '') + '</div>';
     renderDock_(null);
     return;
   }
@@ -2892,9 +2914,9 @@ function drMoveHtml_(t){
   if (tg) keys.push(tg.key);
   if (s.dest && keys.indexOf(s.dest) < 0) keys.push(s.dest);
   ['stands', 'trailer', 'left'].concat(Object.keys(LOC_CAP_).filter(k => zoneBoats_(k).filter(b => b.boatId !== me).length < LOC_CAP_[k])).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); });
-  const chip = k => '<button class="dr-loc' + (s.dest === k ? ' on' : '') + (tg && tg.key === k ? ' tgt' : '') + '" onclick="drPick_(' + jsArg(k) + ')">' + (s.dest === k ? ic_(I_.check, 18, 3) : '') + esc(scDestName_(k)) + '</button>';
+  const chip = k => '<button class="locbtn' + (s.dest === k ? ' on' : '') + (tg && tg.key === k ? ' tgt' : '') + '" onclick="drPick_(' + jsArg(k) + ')">' + (s.dest === k ? ic_(I_.check, 18, 3) : '<i class="locico ' + locIcon_(k.indexOf('slip:') === 0 ? scDestName_(k) : k) + '"></i>') + esc(scDestName_(k)) + '</button>';
   return '<div class="dr-mv' + (s.need && !s.dest ? ' need' : '') + '" id="drMv"><span class="label">Where is the boat now?</span><div class="dr-locs">' + keys.map(chip).join('') +
-    '<button class="dr-loc other" onclick="drChart_()">Other slip</button></div></div>';
+    '<button class="locbtn" onclick="drChart_()"><i class="locico slip"></i>Other slip</button></div></div>';
 }
 function drPick_(k){
   const s = currentSheet_; if (!s) return;
@@ -3108,11 +3130,11 @@ function locationSheetHtml_(){
   // places on land. The slip chart is for boats in the water.
   const boatId = currentSheet_.boatId, boat = (DATA.boats || []).find(x => x.boatId === boatId);
   const cur = boat ? boat.locType : '';
-  const opt = (k, label) => '<button class="name-btn' + (cur === k ? ' on' : '') + '" onclick="setLandLocation_(' + jsArg(boatId) + ',\'' + k + '\')">' + label + (cur === k ? ' &middot; now' : '') + '</button>';
+  const opt = (k, label) => '<button class="locbtn' + (cur === k ? ' on' : '') + '" onclick="setLandLocation_(' + jsArg(boatId) + ',\'' + k + '\')"><i class="locico ' + locIcon_(k) + '"></i><span>' + label + (cur === k ? '<small>Now</small>' : '') + '</span></button>';
   // The Pad holds one boat: offer it only while it is free (or this boat is on it).
   const padFree = !(DATA.boats || []).some(b => b.boatId !== boatId && b.locType === 'pad' && !slipForBoat(b.boatId));
-  return sheetHead_('Where is the boat?') + '<div>' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + (padFree || cur === 'pad' ? opt('pad', 'Pad') : '') + opt('left', 'Left the yard') +
-    '<button class="name-btn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')">A slip&hellip;</button>' + '</div>';
+  return sheetHead_('Where is the boat?') + '<div class="locgrid">' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + (padFree || cur === 'pad' ? opt('pad', 'Pad') : '') + opt('left', 'Left the yard') +
+    '<button class="locbtn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')"><i class="locico slip"></i>A slip&hellip;</button>' + '</div>';
 }
 async function setLandLocation_(boatId, key, quiet){
   if (!quiet) closeSheet_();
@@ -3159,12 +3181,12 @@ function ywRender_(){
     const loc = slipForBoat(b.boatId), t = b.locType || '';
     const label = loc ? slipDisp_(loc.slipId) : nmLocName_(b), id = jsArg(b.boatId);
     const short = !loc && t === 'pad';
-    const btn = (k, text) => '<button class="yw-b' + (!loc && t === k ? ' on' : '') + '" onclick="ywSet(' + id + ',\'' + k + '\')">' + text + '</button>';
+    const btn = (k, text) => '<button class="locbtn' + (!loc && t === k ? ' on' : '') + '" onclick="ywSet(' + id + ',\'' + k + '\')"><i class="locico ' + locIcon_(k) + '"></i>' + text + '</button>';
     const c = customerById(b.customerId), hasName = !!(b.boatName && b.boatName.trim());
     return '<div class="yw-card' + (ywTouched_.has(b.boatId) ? ' set' : '') + '"><div class="yw-name">' + esc(hasName ? b.boatName : (b.model || 'Boat')) + '</div>' +
       '<div class="yw-meta">' + esc([hasName ? b.model : '', c ? c.name : ''].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="yw-now' + (!loc && (!t || short) ? ' warn' : '') + '">' + '<i class="locico ' + locIcon_(loc ? label : t) + '"></i>' + esc(short ? 'Pad · short-term, where does it go?' : label) + '</div>' +
-      '<div class="yw-btns">' + btn('stands', 'Stands') + btn('trailer', 'Trailer') + '<button class="yw-b' + (loc ? ' on' : '') + '" onclick="ywSlip(' + id + ')">' + (loc ? esc(label) : 'Slip&hellip;') + '</button></div>' +
+      '<div class="yw-btns">' + btn('stands', 'Stands') + btn('trailer', 'Trailer') + '<button class="locbtn' + (loc ? ' on' : '') + '" onclick="ywSlip(' + id + ')"><i class="locico slip"></i>' + (loc ? esc(label) : 'Slip&hellip;') + '</button></div>' +
       '<button class="yw-left' + (!loc && t === 'left' ? ' on' : '') + '" onclick="ywSet(' + id + ',\'left\')">Left the yard</button></div>';
   }).join('');
   list.innerHTML = rows || '<div class="yw-empty">' + (ywQ_ ? 'No boat matches.' : 'Nothing left to place.') + '</div>';
@@ -4480,7 +4502,7 @@ function boot(){
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   // Ask the server and start the timers first, so a drawing problem with
   // the saved copy can never stop the page from connecting.
-  if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; }
+  if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; }
   refreshData().then(() => {
     try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); }
     // The names arrive with the data: fill in the picker if it's already up.
@@ -4631,18 +4653,27 @@ window.addEventListener('resize', () => { const ov = document.getElementById('sc
 function scDestName_(k){ return k.indexOf('slip:') === 0 ? slipDisp_(k.slice(5)) : (LOC_NAME_[k] || { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', none: 'No location yet' }[k] || k); }
 function pickDest_(k){
   if (!window.scPick_) return; window.scPick_.sel = k; renderSlipChart_(false); mmSnd_('sel');
-  if (window.scPick_.onPick){ scPickConfirm_(); return; }
+  const name = window.scPick_.name;
+  if (window.scPick_.onPick && !name){ scPickConfirm_(); return; }
   const ov = document.getElementById('scOverlay'); let cf = document.getElementById('scConfirm'); if (cf) cf.remove();
   const b = (DATA.boats || []).find(x => x.boatId === window.scPick_.me);
   cf = document.createElement('div'); cf.id = 'scConfirm'; cf.className = 'sc-cf';
-  cf.innerHTML = '<div class="sc-cf-card"><h3>Move to ' + esc(scDestName_(k)) + '?</h3><p>' + esc((b && (b.boatName || b.model)) || 'This boat') + '</p><div class="sc-cf-btns"><button id="scCfNo">Cancel</button><button class="go" id="scCfYes">Move</button></div></div>';
+  cf.innerHTML = '<div class="sc-cf-card"><h3>' + (name ? 'Select ' : 'Move to ') + esc(scDestName_(k)) + '?</h3><p>' + esc(name || (b && (b.boatName || b.model)) || 'This boat') + '</p><div class="sc-cf-btns"><button id="scCfNo">Cancel</button><button class="go" id="scCfYes">' + (name ? 'Select' : 'Move') + '</button></div></div>';
   ov.appendChild(cf);
+  nmCenterOn_(document.getElementById('scVp'), '.mm-slip.sel, .mm-sec.sel');
   const no = () => { cf.remove(); window.scPick_.sel = ''; renderSlipChart_(false); };
   cf.addEventListener('click', e => { if (e.target === cf) no(); });
   document.getElementById('scCfNo').addEventListener('click', no);
   document.getElementById('scCfYes').addEventListener('click', () => { cf.remove(); scPickConfirm_(); });
 }
 function scInWater_(boatId){ const b = (DATA.boats || []).find(x => x.boatId === boatId); return !!slipForBoat(boatId) || !!(b && LOC_CAP_[b.locType] && b.locType !== 'pad'); }
+// The New boat form's "A slip": the same chart, but the spot goes back to the form.
+function pickNewBoatSlip_(name, key, done){
+  openSlipChart_('new');
+  Object.assign(window.scPick_, { sel: key, name, onPick: done, onCancel: () => done('') });
+  renderSlipChart_(false);
+  if (key) nmCenterOn_(document.getElementById('scVp'), '.mm-slip.sel, .mm-sec.sel');
+}
 function openSlipPicker_(boatId){ if (scInWater_(boatId)) openSlipChart_(boatId); else openLocationSheet(boatId); }
 async function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
@@ -4680,7 +4711,7 @@ function renderSlipChart_(first){
     vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) * (window.MM_PORTRAIT_ ? 0.5 : 0.62)); vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) * (window.MM_PORTRAIT_ ? 0.62 : 0.55)); nmCenterOn_(vp, window.scPick_ ? '.mm-slip.cur, .mm-sec.cur' : '');
   }
   if (window.scPick_){
-    const pk = window.scPick_, pc = (k, label) => '<button class="sc-chip' + (pk.sel === k ? ' on' : '') + '" onclick="pickDest_(\'' + k + '\')">' + label + '</button>';
+    const pk = window.scPick_, pc = (k, label) => '<button class="sc-chip locbtn stack' + (pk.sel === k ? ' on' : '') + '" onclick="pickDest_(\'' + k + '\')"><i class="locico ' + locIcon_(k) + '"></i>' + label + '</button>';
     document.getElementById('scBar').innerHTML = pc('stands', 'On stands') + pc('trailer', 'Trailer') + pc('left', 'Left the yard') + '<button class="sc-chip go" ' + (pk.sel ? '' : 'disabled ') + 'onclick="scPickConfirm_()">' + (pk.sel ? 'Move to ' + esc(scDestName_(pk.sel)) : 'Pick a spot') + '</button>';
     document.getElementById('scListBox').style.display = 'none'; return;
   }
@@ -5023,6 +5054,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612253800" defer></script>
+<script src="nm-lights.js?v=202612254400" defer></script>
 </body>
 </html>
