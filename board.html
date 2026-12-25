@@ -472,6 +472,7 @@
   .dr-state{ font-size:16px; font-weight:700; color:var(--brass-dark,#6b4a00); margin:-8px 0 16px; min-height:22px; }
   @media (prefers-reduced-motion: reduce){ .dr-ringc{ animation-duration:3s; } .dr-check:not(.pending) .dr-tk path{ transition:none; } }
   .dr-time{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .dr-early{ display:block; margin:-8px 0 8px auto; min-height:44px; padding:0 4px; border:0; background:none; color:var(--blue); font:inherit; font-size:16px; font-weight:600; text-decoration:underline; cursor:pointer; }
   .dr-time span{ color:var(--muted); font-size:15px; }
   .dr-time b{ font-family:"Space Grotesk", Inter, sans-serif; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink); }
   .sbp-addedbox{ background:var(--brass-tint); border:2px solid var(--brass); border-radius:16px; padding:6px 16px 2px; margin:0 0 16px; }
@@ -733,7 +734,7 @@
   .sub-sep{ width:1px; align-self:stretch; background:var(--line); margin:4px 4px; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
   .sub-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
-  .tc-resume{ grid-column:1 / -1; background:var(--blue); color:#fff; }
+  .tc-resume{ background:var(--blue); color:#fff; }
   .run-empty{ color:var(--muted); }
   /* boat pop-up */
   #whoamiOverlay .who-sheet{ width:min(640px, 92vw); max-width:640px; padding:28px; border-radius:24px; background:#fff; box-shadow:0 24px 64px rgba(11,26,43,.35); }
@@ -784,6 +785,8 @@
   .sbp-head .bp-x{ flex:none; margin-left:12px; width:52px; height:52px; border:none; border-radius:50%; background:var(--navy); color:#fff; font-size:32px; line-height:1; cursor:pointer; }
   .sbp-body{ padding:20px 32px 28px; overflow-y:auto; }
   .sbp-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .common-jobs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 16px; } .common-jobs:empty{ display:none; }
+  .common-jobs .sbp-chip{ border-radius:12px; padding:8px 14px; text-align:left; }
   .sbp-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:10px 18px; font-size:16px; font-weight:600; cursor:pointer; min-height:48px; }
   .sbp-chip.on{ background:var(--brass-tint); border-color:var(--brass); color:var(--brass-ink); }
   .sbp-search input{ width:100%; font-size:18px !important; padding:16px 18px !important; min-height:60px; margin-bottom:8px; }
@@ -868,6 +871,7 @@
   /* Every part of the boat page is the same box: navy header with its button, list under it. */
   .bp-card{ position:relative; margin:-24px 12px 0; padding:14px 18px 16px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(22,54,92,.18); }
   #profileContent .bp-card .bp-name{ margin:0; font-size:40px; line-height:1.1; overflow-wrap:anywhere; }
+  .bp-engine{ display:block; min-height:40px; padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:18px; font-weight:600; text-align:left; cursor:pointer; } .bp-engine.none{ color:var(--blue); }
   .bp-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:0 16px; background:#fff; }
   #profileContent .bp-list .sb-row{ min-height:64px; padding:6px 0; box-sizing:border-box; } .bp-list .sb-row:last-child{ border-bottom:0; }
   #profileContent .bp-list .sb-act{ width:88px; min-width:0; min-height:44px; padding:0; font-size:16px; }
@@ -959,17 +963,18 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254700">
+<link rel="stylesheet" href="slip-chart.css?v=202612254800">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254700"></script>
-<script src="nm-battery.js?v=202612254700" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254700">
-<script src="nm-photos.js?v=202612254700"></script>
-<script src="nm-newboat.js?v=202612254700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254700">
-<script src="nm-squall.js?v=202612254700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254700">
-<script src="tide-wind.js?v=202612254700" defer></script>
+<script src="nm-clockcheck.js?v=202612254800"></script>
+<script src="nm-jobs.js?v=202612254800"></script>
+<script src="nm-battery.js?v=202612254800" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254800">
+<script src="nm-photos.js?v=202612254800"></script>
+<script src="nm-newboat.js?v=202612254800"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254800">
+<script src="nm-squall.js?v=202612254800" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254800">
+<script src="tide-wind.js?v=202612254800" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1101,6 +1106,7 @@
     <h3>Add a task</h3>
     <p id="newTaskBoatLabel">What needs doing?</p>
     <input type="text" id="newTaskInput" placeholder="e.g. Replace bilge pump">
+    <div class="common-jobs" id="newTaskCommon"></div>
     <div class="nt-est"><span>Estimate</span><div class="sbp-chips" id="newTaskEst"><button type="button" class="sbp-chip" data-min="30">30 min</button><button type="button" class="sbp-chip" data-min="60">1 hr</button><button type="button" class="sbp-chip" data-min="120">2 hr</button><button type="button" class="sbp-chip" data-min="240">4 hr</button></div></div>
     <div class="btn-row">
       <button class="btn-secondary" id="newTaskCancelBtn">Cancel</button>
@@ -1363,7 +1369,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612254700';
+const BUILD_VERSION = '202612254800';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1693,6 +1699,7 @@ function notifyActionFailed_(item){
   if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) closeBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
+    saveQueue(loadQueue().filter(q => !(q.action === 'updateBoatNote' && q.body.taskId === item.tempId)));
     ptJobId_(item.tempId, ''); // parts picked for it are still ordered, as stock
   } else if (item.action === 'addPart' && item.tempId){
     DATA.parts = (DATA.parts || []).filter(p => p.partId !== item.tempId);
@@ -1720,6 +1727,7 @@ function reconcileTempTaskId(tempId, realId){
   const q = loadQueue();
   q.forEach(item => { if (item.body && item.body.taskId === tempId) item.body.taskId = realId; });
   saveQueue(q);
+  [DATA.boatNotes, DATA.timeSegments].forEach(list => (list || []).forEach(x => { if (x.taskId === tempId) x.taskId = realId; }));
   ptJobId_(tempId, realId);
   const made = loadCreated_()[tempId];
   if (made) noteCreated_(realId, made);
@@ -1902,11 +1910,13 @@ function setFlag(task, flagged){
   render();
 }
 
-let addTaskBoatId = null;
-function openAddTask(boatId, custBoatLabel){
-  addTaskBoatId = boatId;
+// note: one that becomes this job, and stays pinned to it.
+let addTaskBoatId = null, addTaskNoteId_ = '';
+function openAddTask(boatId, custBoatLabel, note){
+  addTaskBoatId = boatId; addTaskNoteId_ = note ? note.noteId : '';
   document.getElementById('newTaskBoatLabel').textContent = custBoatLabel;
-  document.getElementById('newTaskInput').value = '';
+  document.getElementById('newTaskInput').value = note ? String(note.text || '').split('\n').map(x => x.replace(/^[\s•-]+/, '').trim()).filter(Boolean)[0].slice(0, 120) : '';
+  document.getElementById('newTaskCommon').innerHTML = note ? '' : NMBJobs.common(DATA, boatId).map(n => '<button type="button" class="sbp-chip" onclick="document.getElementById(\'newTaskInput\').value=this.textContent">' + esc(n) + '</button>').join('');
   document.querySelectorAll('#newTaskEst .sbp-chip').forEach(b => b.classList.remove('on'));
   document.getElementById('newTaskOverlay').style.display = 'flex';
   setTimeout(() => document.getElementById('newTaskInput').focus(), 50);
@@ -1940,7 +1950,9 @@ document.getElementById('newTaskAddBtn').addEventListener('click', () => {
   const name = document.getElementById('newTaskInput').value.trim();
   if (!name) return;
   const onEst = document.querySelector('#newTaskEst .sbp-chip.on');
-  addJob_(addTaskBoatId, name, onEst ? Number(onEst.dataset.min) : 0);
+  const tempId = addJob_(addTaskBoatId, name, onEst ? Number(onEst.dataset.min) : 0);
+  const note = addTaskNoteId_ && (DATA.boatNotes || []).find(n => n.noteId === addTaskNoteId_);
+  if (note){ note.taskId = tempId; enqueue('updateBoatNote', { noteId: note.noteId, taskId: tempId }); }
   document.getElementById('newTaskOverlay').style.display = 'none';
   render();
 });
@@ -3489,6 +3501,7 @@ async function refreshData_(){
     settleOverrides_(askedAt);
     json.tasks = mergeFetchedTasks(json.tasks);
     NMBoat.apply(json, loadQueue());
+    loadQueue().forEach(q => { const n = q.action === 'updateBoatNote' && (json.boatNotes || []).find(x => x.noteId === q.body.noteId); if (n) n.taskId = q.body.taskId; });
     applyPendingLocs_(json);
     keepClocks_(json, held, askedAt);
     DATA = json; dataAskedAt_ = askedAt;
@@ -3512,7 +3525,7 @@ const CLOCK_HOLD_ = {}; // taskId -> when it was last tapped
 function holdClocks_(ids){ ids.forEach(id => { CLOCK_HOLD_[id] = Date.now(); }); }
 // Jobs whose tap is still waiting to be saved right now.
 function heldClocks_(){
-  const last = loadQueue().reduce((m, q) => ['clockIn', 'clockOut', 'resetTestTimers'].indexOf(q.action) === -1 ? m : Math.max(m, Date.parse(q.tapAt) || 0), 0);
+  const last = loadQueue().reduce((m, q) => ['clockIn', 'clockOut', 'startedEarlier', 'resetTestTimers'].indexOf(q.action) === -1 ? m : Math.max(m, Date.parse(q.tapAt) || 0), 0);
   return Object.keys(CLOCK_HOLD_).filter(id => CLOCK_HOLD_[id] <= last);
 }
 function keepClocks_(json, held, askedAt){
@@ -3628,6 +3641,7 @@ function clockIn_(t, who){
 function clockOut_(t, who, done, stop){
   const at = stop ? stop.at : new Date().toISOString();
   window.lastClockOutAt_ = at;
+  if (stop && stop.startedAt) DATA.timeSegments.push({ taskId: t.taskId, boatId: t.boatId, employee: who, startedAt: stop.startedAt, endedAt: '' });
   closeSegFor_(t, who, at);
   const othersOpen = openSegs_(t.taskId).length;
   if (done) DATA.timeSegments.forEach(s => { if (s.taskId === t.taskId && s.employee === who) s.finished = true; });
@@ -3636,8 +3650,25 @@ function clockOut_(t, who, done, stop){
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
   } else syncTaskFromSegs_(t);
   holdClocks_([t.taskId]);
-  enqueue('clockOut', { taskId: t.taskId, employee: who, at, done: !!done, note: stop ? stop.note : undefined });
+  enqueue('clockOut', { taskId: t.taskId, employee: who, at, done: !!done, note: stop ? stop.note : undefined, startedAt: stop ? stop.startedAt : undefined });
   if (done) playDoneSound(); else playPauseSound();
+}
+
+// The clock was started late: move its start back (startedEarlier_ in Code.gs).
+function startEarlier_(t, who, a){
+  const s = NMBClock.openSeg(DATA, t.taskId, who); if (!s) return;
+  s.startedAt = a.startedAt;
+  syncTaskFromSegs_(t); holdClocks_([t.taskId]);
+  enqueue('startedEarlier', { taskId: t.taskId, employee: who, startedAt: a.startedAt, note: a.note });
+}
+function canStartEarlier_(t, who){ return clocksOn_() && DATA.clockRules >= 3 && !!who && isTimed_(t) && !!NMBClock.openSeg(DATA, t.taskId, who); }
+function drEarlier_(){
+  const r = doneRev_, t = r && findTaskById(r.taskId), s = t && NMBClock.openSeg(DATA, r.taskId, r.who), boat = t && boatById(t.boatId); if (!s) return;
+  NMBClock.askStart({ job: t.name, boat: boat ? (boat.boatName || boat.model || '') : '', who: r.who, where: 'Shop tablet', startedAt: s.startedAt, after: NMBClock.lastStop(DATA, r.who, Date.parse(s.startedAt)) }).then(a => {
+    const now = findTaskById(r.taskId);
+    if (!a || !now || doneRev_ !== r) return;
+    startEarlier_(now, r.who, a); renderDoneReview_(); render();
+  });
 }
 
 // ---- clocks left running (nm-clockcheck.js) ----
@@ -4070,13 +4101,22 @@ function drPartsHtml_(t){
   const row = (p, label) => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier), label ? esc(label) : ''].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '') + '</b></div>';
   const mine = all.filter(p => p.taskId === t.taskId);
   const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
-  const other = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
+  const last = NMBJobs.lastParts(DATA, t);
+  const lastHtml = last.parts.length ? '<div class="dr-sub">Used last time · ' + new Date(last.when).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</div>' + last.parts.map(p => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(p.partName) + '</b><small>' + [esc(p.partNumber), esc(p.supplier)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(p.quantity || '1') + '</b><button class="sb-act" onclick="drAddLast_(' + jsArg(p.partId) + ')">Add</button></div>').join('') : '';
+  const other = all.filter(p => !last.ids[p.partId] && p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
   const held = ptHeldFor_(t.taskId), coming = ptOrders_().filter(o => o.taskId === t.taskId && (o.status === 'toorder' || o.status === 'ordered'));
   const heldHtml = held.length ? '<div class="dr-sub">Held for this job. Untick anything you didn\'t use; it stays in stock.</div>' + held.map(o => { const off = !!(doneRev_ && doneRev_.unused && doneRev_.unused[o.orderId]);
     return '<div class="sbp-row" style="min-height:56px"><button class="pt-tick' + (off ? '' : ' on') + '" role="checkbox" aria-checked="' + !off + '" aria-label="Used ' + esc(o.partName) + '" onclick="drToggleHeld_(' + jsArg(o.orderId) + ')">' + (off ? '' : '&#10003;') + '</button><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), esc(o.supplier)].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>'; }).join('') : '';
   const comingHtml = coming.length ? '<div class="dr-sub">Not here yet · ' + coming.length + '</div>' + coming.map(o => '<div class="sbp-row" style="min-height:56px"><div class="grow"><b>' + esc(o.partName) + '</b><small>' + [esc(o.partNumber), o.status === 'ordered' ? 'Ordered' : 'Not ordered yet'].filter(Boolean).join(' · ') + '</small></div><b>' + esc(ptQty_(o)) + '</b></div>').join('') : '';
-  return heldHtml + comingHtml + ((mine.length || !held.length) ? '<div class="dr-sub">On this job · ' + mine.length + '</div>' : '') + (mine.length ? mine.map(p => row(p)).join('') : held.length ? '' : '<div class="sb-sub" style="padding:8px 0">No parts on this job yet.</div>') +
+  return heldHtml + comingHtml + ((mine.length || !held.length) ? '<div class="dr-sub">On this job · ' + mine.length + '</div>' : '') + (mine.length ? mine.map(p => row(p)).join('') : held.length ? '' : '<div class="sb-sub" style="padding:8px 0">No parts on this job yet.</div>') + lastHtml +
     (other.length ? '<div class="dr-sub">Also on this work order · ' + other.length + '</div>' + other.map(p => row(p, p.taskId ? taskName_(p.taskId) : 'No job')).join('') : '');
+}
+// One tap: the same part and amount this boat took last time.
+function drAddLast_(partId){
+  const p = (DATA.parts || []).find(x => x.partId === partId), r = doneRev_; if (!p || !r) return;
+  sbpEnsureDom_();
+  sbpPost_({ taskId: r.taskId, boatId: p.boatId, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', quantity: String(p.quantity || '1'), listPrice: p.listPrice || '', employee: r.who || currentEmployee || '' });
+  refreshDoneParts_();
 }
 function drToggleHeld_(id){ if (!doneRev_) return; const u = doneRev_.unused = doneRev_.unused || {}; u[id] = !u[id]; refreshDoneParts_(); }
 function refreshDoneParts_(){
@@ -4106,6 +4146,7 @@ function renderDoneReview_(){
   ov.innerHTML = '<div class="sbp"><div class="sbp-head"><div><div class="sbp-title">Review and finish</div><div class="sbp-sub">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body">' +
     '<div class="dr-time">' + drWho_(r.who, names) + '<b>' + fmtElapsed(mine) + '</b></div>' +
+    (canStartEarlier_(t, r.who) ? '<button class="dr-early" onclick="drEarlier_()">Started earlier</button>' : '') +
     drCrewHtml_(crew, names, r.who, est, total) +
     (isMoveTask_(t) ? destHtml_(t) : '') +
     '<div class="sbp-addedbox" style="margin-top:20px"><div class="sbp-added-h"><span class="sbp-check">&#10003;</span>Parts</div><div id="drParts">' + drPartsHtml_(t) + '</div></div>' +
@@ -4118,7 +4159,7 @@ function renderDoneReview_(){
 function sbDoneConfirm_(){
   const r = doneRev_; if (!r || r.busy) return;
   { const tt = findTaskById(r.taskId); if (isMoveTask_(tt) && !r.dest){ r.need = true; renderDoneReview_(); const m = document.querySelector('#doneReviewOverlay .dr-move'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
-  const long = !r.stop && longSeg_(r.taskId, r.who);
+  const long = !r.stop && !r.typed && longSeg_(r.taskId, r.who);
   if (long){
     askStop_(long, { now: 'Finished just now', later: 'Cancel' }).then(a => {
       if (!a || doneRev_ !== r) return;
@@ -4127,6 +4168,20 @@ function sbDoneConfirm_(){
     });
     return;
   }
+  const t0 = findTaskById(r.taskId), on = !!(t0 && r.who && clocksOn_() && NMBClock.openSeg(DATA, r.taskId, r.who));
+  if (t0 && r.who && !r.typed && !r.stop && clocksOn_() && isTimed_(t0) && !isMoveTask_(t0) && liveMs(t0) < NMBClock.STRAY_MS && (on ? canStartEarlier_(t0, r.who) : DATA.clockRules && t0.status !== 'active')){
+    const b0 = boatById(t0.boatId), other = on ? null : DATA.timeSegments.find(s => s.employee === r.who && !s.endedAt);
+    NMBClock.askLength({ job: t0.name, boat: b0 ? (b0.boatName || b0.model || '') : '', who: r.who, where: 'Shop tablet', ran: on, endsAt: other ? other.startedAt : '' }).then(a => {
+      if (!a || doneRev_ !== r) return;
+      r.typed = true;
+      if (a.startedAt){ if (on) startEarlier_(t0, r.who, a); else r.stop = a; }
+      sbDoneConfirm_();
+    });
+    return;
+  }
+  // Done on a job they'd already paused: it was finished when they stopped.
+  const paused = r.who && !on && !r.stop && clocksOn_() ? NMBClock.pausedAt(DATA, r.taskId, r.who) : '';
+  if (paused) r.stop = { at: paused };
   r.busy = true;
   clearInterval(doneRevTimer_);
   const t = findTaskById(r.taskId), boat = t ? boatById(t.boatId) : null;
@@ -4150,18 +4205,20 @@ function sbDoneConfirm_(){
     '<div class="dr-time">' + drWho_(r.who, Object.keys(crew)) + '<b>' + fmtElapsed(sum.mine) + '</b></div>' + (sum.rows ? '<div class="dr-crew" style="text-align:left">' + sum.rows + '</div>' : '') +
     '<div class="sbp-actions" style="margin-top:12px"><button class="sbp-save" onclick="closeDoneReview_()">Back to shop</button></div></div></div>';
   ov.style.display = 'flex';
-  if (verify) verifyShopDone_(r.taskId, r.who, doneAt_);
+  if (verify) verifyShopDone_(r.taskId, r.who, doneAt_, !!paused);
 }
 // The ring spins until the Sheet itself has this person's closed segment
 // (or the task is in Completed Tasks), then turns into the check. Reads the
 // raw server answer, not the screen's own copy, so a waiting tap can't fake it.
-function shopDoneSaved_(d, taskId, who, atMs){
+// paused: that stop was on file already, so it proves nothing about this Done.
+function shopDoneSaved_(d, taskId, who, atMs, paused){
   const near = v => { const x = Date.parse(v); return !isNaN(x) && Math.abs(x - atMs) < 3000; };
-  if ((d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
+  if ((d.tasks || []).some(t => t.taskId === taskId && String(t.doneRequested || '').split(',').map(x => x.trim()).indexOf(who) !== -1)) return true;
+  if (!paused && (d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
   if ((d.entries || []).some(e => e.taskId === taskId && e.employee === who && e.segEnd && near(e.segEnd))) return true;
   return (d.completedTasks || []).some(c => c.taskId === taskId);
 }
-async function verifyShopDone_(taskId, who, at){
+async function verifyShopDone_(taskId, who, at, paused){
   if (window.drVerify_) window.drVerify_.stop = true;
   const job = window.drVerify_ = { stop: false }, atMs = Date.parse(at), t0 = Date.now();
   const mark = () => document.getElementById('drMark'), st = () => document.getElementById('drState');
@@ -4171,7 +4228,7 @@ async function verifyShopDone_(taskId, who, at){
     try {
       const d = JSON.parse(await fetchText_(crewUrl_('getAll') + '&n=' + Date.now()));
       if (job.stop) return;
-      if (!d.error && shopDoneSaved_(d, taskId, who, atMs)){
+      if (!d.error && shopDoneSaved_(d, taskId, who, atMs, paused)){
         const m = mark(); if (m){ m.classList.remove('pending', 'slow'); m.classList.add('play'); }
         if (st()) st().textContent = 'Saved';
         return;
@@ -4183,7 +4240,7 @@ async function verifyShopDone_(taskId, who, at){
 function sbDoneNow_(taskId, who, stop){
   const t = findTaskById(taskId); if (!t) return;
   if (!isTimed_(t)){ completeSimpleTask(t); return; }
-  if (clocksOn_() && who && personOn_(t, who)){ clockOut_(t, who, true, stop); render(); return; }
+  if (clocksOn_() && who && (stop || personOn_(t, who))){ clockOut_(t, who, true, stop); render(); return; }
   if (clocksOn_() && openSegs_(t.taskId).length){ alert(namesOn_(t).join(', ') + ' still timing this. Each person taps Done on their own clock.'); return; }
   completeTimedTask(t);
 }
@@ -4332,7 +4389,7 @@ renderRunning = function(){
       (running && longSeg_(t.taskId, who) ? '<button type="button" class="tc-long" onclick="sbStillOn(' + id + ',' + w + ')">On the clock since ' + esc(NMBClock.when(Date.parse(longSeg_(t.taskId, who).startedAt))) + '. Still working?</button>' : '') +
       '<div class="tc-btns">' + (running
         ? '<button class="tc-pause" onclick="sbPause(' + id + ',' + w + ')">Pause</button><button class="tc-done" onclick="sbDone(' + id + ',' + w + ')">Done</button>'
-        : '<button class="tc-resume" onclick="sbResume(' + id + ',' + w + ')">Resume</button>') + '</div></div>';
+        : '<button class="tc-resume" onclick="sbResume(' + id + ',' + w + ')">Resume</button><button class="tc-done" onclick="sbDone(' + id + ',' + w + ')">Done</button>') + '</div></div>';
   };
   const groups = [];
   const liveTasks = {}; cards.forEach(c => { if (c.running) liveTasks[c.t.taskId] = 1; });
@@ -4398,6 +4455,7 @@ function noteJobs_(boatId){
   return { open, done };
 }
 const BOAT_SVG_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z"/><path d="M21 14 10 2 3 14h18Z"/><path d="M10 2v16"/></svg>';
+const PLUS_SVG_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const JOB_SVG_ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></svg>';
 // One round pin button per note (and in the composer). It asks boat or job;
 // job then lists the boat's jobs in the same pop-up, at the same size.
@@ -4415,6 +4473,7 @@ function pinTags_(boatPinned, jobId){
 }
 let sbPin_ = null;   // { boatId, boat, jobId, onBoat, onJob } while the pin pop-up is open
 function sbClosePin_(){ const ov = document.getElementById('sbPinOverlay'); if (ov) ov.style.display = 'none'; sbPin_ = null; }
+function sbPinToJob_(){ const p = sbPin_; sbClosePin_(); if (p) p.toJob(); }
 function sbPinBoat_(){ const p = sbPin_; sbClosePin_(); if (p) p.onBoat(); }
 function sbPinJob_(taskId){ const p = sbPin_; sbClosePin_(); if (p) p.onJob(taskId); }
 function sbOpenPin_(p){
@@ -4435,7 +4494,8 @@ function sbRenderPin_(listJobs){
       (jobs.open.length ? '<div class="jp-h">Open</div>' + jobs.open.map(t => row(t.taskId, t.name, t.status === 'active' ? 'Timing' : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : '')).join('') : '') +
       (jobs.done.length ? '<div class="jp-h">Completed</div>' + jobs.done.map(t => row(t.taskId, t.name, t.completedAt ? new Date(t.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '')).join('') : '')
     : '<button class="pin-pick boat' + (p.boat ? ' on' : '') + '" onclick="sbPinBoat_()">' + BOAT_SVG_ + '<span>' + (p.boat ? 'Unpin from boat' : 'Pin to boat') + '</span></button>' +
-      '<button class="pin-pick' + (job ? ' on' : '') + '"' + (any ? '' : ' disabled') + ' onclick="sbRenderPin_(true)">' + JOB_SVG_ + '<span>' + (job ? 'Change job' : 'Pin to job') + '<small>' + (job ? esc(job) : any ? '' : 'No jobs on this boat') + '</small></span></button>';
+      '<button class="pin-pick' + (job ? ' on' : '') + '"' + (any ? '' : ' disabled') + ' onclick="sbRenderPin_(true)">' + JOB_SVG_ + '<span>' + (job ? 'Change job' : 'Pin to job') + '<small>' + (job ? esc(job) : any ? '' : 'No jobs on this boat') + '</small></span></button>' +
+      (p.toJob ? '<button class="pin-pick" onclick="sbPinToJob_()">' + PLUS_SVG_ + '<span>Needs work<small>Add it as a job</small></span></button>' : '');
   ov.innerHTML = '<div class="sbp pin-pop"><div class="sbp-head">' + (listJobs ? '<button class="bp-x pin-back" onclick="sbRenderPin_(false)" aria-label="Back">&#8249;</button>' : '') +
     '<div class="pin-title"><div class="sbp-title">' + (listJobs ? 'Pin to job' : 'Pin note') + '</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + '</div></div><button class="bp-x" onclick="sbClosePin_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body' + (listJobs ? '' : ' pin-two') + '">' + body + '</div></div>';
@@ -4445,7 +4505,10 @@ function sbRenderPin_(listJobs){
 function sbPinNote(noteId){
   const n = (DATA.boatNotes || []).find(x => x.noteId === noteId);
   if (!n || String(noteId).indexOf('temp_') === 0) return;
-  sbOpenPin_({ boatId: n.boatId, boat: isPinned_(n), jobId: n.taskId || '', onBoat: () => sbTogglePin(noteId), onJob: id => sbSetNoteJob(noteId, id) });
+  const boat = boatById(n.boatId), cust = boat && customerById(boat.customerId), job = findTaskById(n.taskId);
+  // Until the note is on an open job, it can become one.
+  const toJob = job && job.status !== 'done' ? null : () => openAddTask(n.boatId, (cust ? cust.name : '—') + ' — ' + (boat ? boat.model || '' : ''), n);
+  sbOpenPin_({ boatId: n.boatId, boat: isPinned_(n), jobId: n.taskId || '', toJob, onBoat: () => sbTogglePin(noteId), onJob: id => sbSetNoteJob(noteId, id) });
 }
 function sbPinDraft(boatId, jobId){
   sbOpenPin_({ boatId, boat: sbNotePin_, jobId, onBoat: () => { sbNotePin_ = !sbNotePin_; renderBoatProfile(); }, onJob: id => { sbNoteJob_ = id; renderBoatProfile(); } });
@@ -4513,6 +4576,7 @@ renderBoatProfile = function(){
       (hero ? '<img class="bp-photo" src="' + esc(NMPhotos.size(hero.url, 1000)) + '" alt="" onclick="NMPhotos.open(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
       '<div class="bp-card"><div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
       '<div class="sb-sub" style="font-size:18px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
+      (boat.engine || DATA.canEngine ? '<button class="bp-engine' + (boat.engine ? '' : ' none') + '"' + (DATA.canEngine ? ' aria-label="Engine, change" onclick="sbEngine_(' + bid + ')"' : ' disabled') + '>' + (boat.engine ? esc(boat.engine) : '+ Engine') + '</button>' : '') +
       '<div style="font-size:18px">' + (cust ? esc(cust.name) : '') + '</div>' +
       '<div class="sb-pills">' + locPill_(boat) + (boat.currentWorkOrder ? '<span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span>' : '') + '</div>' +
       '</div>');
@@ -4543,6 +4607,23 @@ function bpFrame_(){
     '<div class="bp-header"><span class="bp-header-title">Boat Profile</span><button class="bp-x" onclick="closeBoatProfile()" aria-label="Close">&times;</button></div>' +
     '<div class="bp-side"><div id="bpLeft"></div><div class="bp-pad" id="bpPhotos"></div></div>' +
     '<div class="bp-main"><div class="bp-pad" id="bpTasksBox"></div><div id="bpNotes"></div><div class="bp-pad" id="bpDone"></div></div>';
+}
+function sbEngine_(boatId){
+  const boat = boatById(boatId); if (!boat) return;
+  let ov = document.getElementById('sbEngineOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'sbEngineOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = '<form class="sheet" autocomplete="off"><h3>Engine</h3><p>' + esc(boat.boatName || boat.model || '') + '</p><input type="text" maxlength="60" aria-label="Engine" placeholder="e.g. Yamaha F150" value="' + esc(boat.engine || '') + '">' +
+    '<div class="btn-row"><button type="button" class="btn-secondary">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form>';
+  const form = ov.firstChild, input = form.querySelector('input'), close = () => { ov.style.display = 'none'; };
+  form.querySelector('.btn-secondary').onclick = close;
+  form.onsubmit = async e => {
+    e.preventDefault(); close();
+    const before = boat.engine || '', engine = input.value.trim(); if (engine === before) return;
+    boat.engine = engine; renderBoatProfile();
+    try{ await postToSheet('updateBoat', { id: boatId, engine }); }
+    catch(err){ const now = boatById(boatId); if (now) now.engine = before; renderBoatProfile(); alert('Could not save the engine: ' + (err && err.message ? err.message : err)); }
+  };
+  ov.style.display = 'flex'; input.focus();
 }
 function sbNewNote_(){
   sbNoteDraft_ = ''; sbNotePin_ = false; renderBoatProfile();
@@ -6050,6 +6131,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612254700" defer></script>
+<script src="nm-lights.js?v=202612254800" defer></script>
 </body>
 </html>

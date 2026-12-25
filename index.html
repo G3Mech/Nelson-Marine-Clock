@@ -226,6 +226,8 @@
   .btn.quiet{ border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; height:56px; }
   .btn.danger{ border:1px solid var(--line); background:var(--white); color:var(--stop); font-size:15px; height:56px; }
   .btn:disabled{ opacity:.5; }
+  .common-jobs{ display:flex; flex-direction:column; gap:8px; }
+  .common-jobs .chip{ height:auto; min-height:44px; padding:8px 16px; border-radius:12px; justify-content:flex-start; text-align:left; }
   .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{ height:44px; min-width:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
   .chip.on{ border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
@@ -396,6 +398,7 @@
   .dn-ov{ position:fixed; inset:0; z-index:90; background:rgba(11,26,43,.55); display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; overscroll-behavior:contain; }
   .dn-ov.show{ display:flex; }
   .sheet.dr-sheet{ gap:16px; padding-bottom:0; }
+  .dr-early{ align-self:flex-end; margin:-12px 0; }
   .dr-sheet .dr-time > b{ font-size:36px; }
   .dr-sheet .dr-av{ width:40px; height:40px; font-size:18px; }
   .dr-sheet .boxed{ padding:12px 16px; }
@@ -671,17 +674,18 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254700">
+<link rel="stylesheet" href="slip-chart.css?v=202612254800">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254700"></script>
-<script src="nm-battery.js?v=202612254700" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254700">
-<script src="nm-photos.js?v=202612254700"></script>
-<script src="nm-newboat.js?v=202612254700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254700">
-<script src="nm-squall.js?v=202612254700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254700">
-<script src="tide-wind.js?v=202612254700" defer></script>
+<script src="nm-clockcheck.js?v=202612254800"></script>
+<script src="nm-jobs.js?v=202612254800"></script>
+<script src="nm-battery.js?v=202612254800" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254800">
+<script src="nm-photos.js?v=202612254800"></script>
+<script src="nm-newboat.js?v=202612254800"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254800">
+<script src="nm-squall.js?v=202612254800" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254800">
+<script src="tide-wind.js?v=202612254800" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -936,7 +940,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612254700';
+const BUILD_VERSION = '202612254800';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1013,10 +1017,10 @@ let pendingStatusOverride = {};
 // our own copy in place until the server's data agrees.
 const pendingDone_ = {}, pendingReopen_ = {};
 const PENDING_MOVE_MS = 3 * 60 * 1000;
-function markDoneLocal_(task, totalMs){
+function markDoneLocal_(task, totalMs, at){
   delete pendingReopen_[task.taskId];
   const row = { taskId: task.taskId, boatId: task.boatId, name: task.name, status: 'done', note: task.note || '', billMode: task.billMode || 'timed',
-    priority: task.priority, workOrder: task.workOrder || '', source: task.source || '', completedAt: new Date().toISOString(),
+    priority: task.priority, workOrder: task.workOrder || '', source: task.source || '', completedAt: at || new Date().toISOString(),
     accumulatedMs: totalMs, '': String(totalMs), employee: currentUser || '' };
   DATA.completedTasks = (DATA.completedTasks || []).filter(x => x.taskId !== task.taskId);
   DATA.completedTasks.push(row);
@@ -1312,6 +1316,7 @@ function notifyActionFailed_(item){
   if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) renderBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
+    saveQueue(loadQueue().filter(q => !(q.action === 'updateBoatNote' && q.body.taskId === item.tempId)));
   } else if (item.action === 'addPart' && item.tempId){
     DATA.parts = (DATA.parts || []).filter(p => p.partId !== item.tempId);
   } else if (item.action === 'addBoatNote'){
@@ -1338,7 +1343,7 @@ function reconcileTempTaskId(tempId, realId){
   const q = loadQueue();
   q.forEach(item => { if (item.body && item.body.taskId === tempId) item.body.taskId = realId; });
   saveQueue(q);
-  if (DATA) [DATA.boatNotes, DATA.photos].forEach(list => (list || []).forEach(x => { if (x.taskId === tempId) x.taskId = realId; }));
+  if (DATA) [DATA.boatNotes, DATA.photos, DATA.timeSegments].forEach(list => (list || []).forEach(x => { if (x.taskId === tempId) x.taskId = realId; }));
   waitingPhotos_.forEach(w => { if (w.taskId === tempId){ w.taskId = realId; photoStore_('readwrite', s => s.put(w)).catch(() => {}); } });
   setTimeout(flushPhotos_, 0);
   if (currentProfileBoatId) renderBoatProfile();
@@ -1648,6 +1653,8 @@ function applyQueuedClocks_(d){
         const t = (d.tasks || []).find(x => x.taskId === b.taskId);
         d.timeSegments.push({ segmentId: 'local-' + at, taskId: b.taskId, boatId: t ? t.boatId : '', employee: b.employee, startedAt: at, endedAt: '', ms: '' });
       }
+    } else if (item.action === 'startedEarlier'){
+      d.timeSegments.forEach(s => { if (s.taskId === b.taskId && s.employee === b.employee && !s.endedAt) s.startedAt = b.startedAt; });
     } else if (item.action === 'clockOut' && b.taskId && b.employee){
       const at = b.at || new Date().toISOString();
       d.timeSegments.forEach(s => {
@@ -1660,7 +1667,7 @@ function applyQueuedClocks_(d){
   // Make each touched task's own row agree with its segments, so a running
   // clock still shows as running (status / who / since).
   const touched = {};
-  loadQueue().forEach(item => { if ((item.action === 'clockIn' || item.action === 'clockOut') && item.body && item.body.taskId) touched[item.body.taskId] = true; });
+  loadQueue().forEach(item => { if (['clockIn', 'clockOut', 'startedEarlier'].indexOf(item.action) !== -1 && item.body && item.body.taskId) touched[item.body.taskId] = true; });
   (d.tasks || []).forEach(t => {
     if (!touched[t.taskId] || t.status === 'done') return;
     const open = d.timeSegments.filter(g => g.taskId === t.taskId && !g.endedAt);
@@ -2161,6 +2168,10 @@ function applyWaiting_(d, askedAt){
   loadQueue().forEach(q => {
     if (q.action === 'addBoatNote') lay('boatNotes', 'noteId', { noteId: q.tempId, boatId: q.body.boatId, text: q.body.text, employee: q.body.employee, loggedAt: q.tapAt, taskId: q.body.taskId || '', pinned: q.body.pinned ? 'yes' : '' });
   });
+  loadQueue().forEach(q => {
+    const n = q.action === 'updateBoatNote' && (d.boatNotes || []).find(x => x.noteId === q.body.noteId);
+    if (n) n.taskId = q.body.taskId;
+  });
   waitingPhotos_.forEach(w => {
     lay('photos', 'photoId', photoRow_(w));
     if (w.hero){ const b = (d.boats || []).find(x => x.boatId === w.boatId); if (b) b.thumbnailPhotoId = w.id; }
@@ -2425,6 +2436,26 @@ function clockInLocal_(t){
   enqueue('clockIn', { taskId: t.taskId, employee: currentUser, at });
   playStartSound();
 }
+// The clock was started late: move its start back (startedEarlier_ in Code.gs).
+function startEarlierLocal_(t, a){
+  const s = NMBClock.openSeg(DATA, t.taskId, currentUser);
+  if (!s) return;
+  s.startedAt = a.startedAt;
+  syncTaskFromSegs_(t);
+  enqueue('startedEarlier', { taskId: t.taskId, employee: currentUser, startedAt: a.startedAt, note: a.note });
+}
+function canStartEarlier_(t){ return DATA.clockRules >= 3 && isTimed_(t) && isMine_(t) && !!NMBClock.openSeg(DATA, t.taskId, currentUser); }
+function askStartEarlier_(taskId){
+  const t = findTaskById(taskId), s = t && NMBClock.openSeg(DATA, taskId, currentUser), boat = t && boatById(t.boatId);
+  if (!s) return;
+  NMBClock.askStart({ job: t.name, boat: boat ? (boat.boatName || boat.model || '') : '', who: currentUser, mine: true, where: 'Mobile', startedAt: s.startedAt,
+    after: NMBClock.lastStop(DATA, currentUser, Date.parse(s.startedAt)) }).then(a => {
+    const now = findTaskById(taskId);
+    if (!a || !now) return;
+    startEarlierLocal_(now, a);
+    renderBoatProfile(); if (currentSheet_) renderSheet_();
+  });
+}
 function doneBy_(t){ return String(t.doneRequested || '').split(',').map(x => x.trim()).filter(Boolean); }
 // stop: { at, note } when they told us they stopped earlier than now, with startedAt
 // too when nobody had started a clock and they typed in how long it took.
@@ -2439,7 +2470,7 @@ function clockOutLocal_(t, done, stop){
   if (done && !othersOpen && !NMBClock.waitingOn(DATA, t, currentUser).length){
     t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
-    markDoneLocal_(t, liveMs(t));
+    markDoneLocal_(t, liveMs(t), at);
   } else syncTaskFromSegs_(t);
   enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done, note: stop ? stop.note : undefined, startedAt: stop ? stop.startedAt : undefined });
   if (done) playDoneSound(); else playPauseSound();
@@ -2565,17 +2596,22 @@ function finishTaskBeta(taskId, stop, typed){
     if (!s){ openConfirmDone(taskId); return; }
     if (!s.dest){ s.need = true; renderSheet_(); mmSnd_('no'); const m = document.getElementById('drMv'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   }
-  const long = !stop && clocksOn_() && isTimed_(task) && isMine_(task) && longSeg_(taskId);
+  const long = !stop && !typed && clocksOn_() && isTimed_(task) && isMine_(task) && longSeg_(taskId);
   if (long){
     askStop_(long, { now: 'I finished just now', later: 'Cancel' }).then(a => { if (a) finishTaskBeta(taskId, a.at ? a : undefined); });
     return;
   }
-  if (!typed && clocksOn_() && DATA.clockRules && isTimed_(task) && task.status !== 'active' && liveMs(task) < NMBClock.STRAY_MS){
-    const boat = boatById(task.boatId), on = myRunningTask_(), seg = on && NMBClock.openSeg(DATA, on.taskId, currentUser);
-    NMBClock.askLength({ job: task.name, boat: boat ? (boat.boatName || boat.model || '') : '', who: currentUser, where: 'Mobile', endsAt: seg ? seg.startedAt : '' })
-      .then(a => { if (a) finishTaskBeta(taskId, a.startedAt ? a : undefined, a); });
+  const mine_ = isMine_(task);
+  if (!typed && clocksOn_() && isTimed_(task) && !isMoveTask_(task) && liveMs(task) < NMBClock.STRAY_MS && (mine_ ? canStartEarlier_(task) : DATA.clockRules && task.status !== 'active')){
+    const boat = boatById(task.boatId), on = mine_ ? null : myRunningTask_(), seg = on && NMBClock.openSeg(DATA, on.taskId, currentUser);
+    NMBClock.askLength({ job: task.name, boat: boat ? (boat.boatName || boat.model || '') : '', who: currentUser, where: 'Mobile', ran: mine_, endsAt: seg ? seg.startedAt : '' })
+      .then(a => { if (a) finishTaskBeta(taskId, a.startedAt && !mine_ ? a : undefined, a); });
     return;
   }
+  if (typed && typed.startedAt && mine_) startEarlierLocal_(task, typed);
+  // Done on a job you'd already paused: it was finished when you stopped.
+  const paused = !stop && !mine_ && clocksOn_() && isTimed_(task) ? NMBClock.pausedAt(DATA, taskId, currentUser) : '';
+  if (paused) stop = { at: paused };
   if (isMoveTask_(task)){
     movedTo = moveBoatTo_(task.boatId, currentSheet_.dest);
   }
@@ -2586,13 +2622,14 @@ function finishTaskBeta(taskId, stop, typed){
   if (unused_.length){ enqueue('releaseParts', { taskId, orderIds: unused_ }); unused_.forEach(id => { releasedParts_[id] = true; }); }
   if (clocksOn_() && isTimed_(task) && (stop || NMBClock.crew(DATA, task)[currentUser] || isMine_(task))){
     clockOutLocal_(task, true, stop);
-    const snap = { at: window.lastClockOutAt_, mine: personMs_(task.taskId, currentUser), crew: [] };
+    const snap = { at: window.lastClockOutAt_, paused: !!paused, mine: personMs_(task.taskId, currentUser), crew: [] };
     const names = []; (DATA.timeSegments || []).forEach(g => { if (g.taskId === task.taskId && g.employee && names.indexOf(g.employee) < 0) names.push(g.employee); });
     names.sort((a, b) => (a === currentUser ? -1 : b === currentUser ? 1 : 0)).forEach(n => {
       const running = openSegs_(task.taskId).some(g => g.employee === n);
       snap.crew.push({ name: n, me: n === currentUser, ms: personMs_(task.taskId, n), state: n === currentUser || task.status === 'done' || doneBy_(task).indexOf(n) !== -1 ? 'done' : running ? 'running' : 'paused' });
     });
     snap.waiting = task.status === 'done' ? [] : NMBClock.waitingOn(DATA, task, currentUser);
+    doneHere_[taskId] = Date.now();
     closeSheet_(); renderBoatProfile();
     openDoneScreen_(task, snap);
     return;
@@ -2652,7 +2689,7 @@ function openDoneScreen_(t, snap){
     (next ? '<div class="dn-next-l">NEXT ON THIS BOAT</div><div class="dn-next"><b>' + esc(next.name) + '</b><span>' + (Number(next.estimateMin) > 0 ? 'est ' + esc(fmtEstimate_(next.estimateMin)) : 'No estimate') + '</span></div>' : '') +
     '<button class="dn-back" onclick="closeDoneScreen_()">Back to boat</button></div>';
   el.classList.add('show'); el.scrollTop = 0; const dw = el.querySelector('.dn-wrap'); if (dw) dw.scrollTop = 0;
-  verifyDone_(t.taskId, currentUser, snap.at);
+  verifyDone_(t.taskId, currentUser, snap.at, snap.paused);
 }
 function closeDoneScreen_(){
   if (doneVerify_) doneVerify_.stop = true;
@@ -2660,16 +2697,17 @@ function closeDoneScreen_(){
   document.getElementById('doneOv').classList.remove('show');
   try { if (currentProfileBoatId) renderBoatProfile(); } catch (_) {}
 }
-function segSaved_(d, taskId, who, atMs){
+// paused: that stop was on file already, so it proves nothing about this Done.
+function segSaved_(d, taskId, who, atMs, paused){
   const near = (v) => { const x = Date.parse(v); return !isNaN(x) && Math.abs(x - atMs) < 3000; };
-  if ((d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
+  if (!paused && (d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
   if ((d.entries || []).some(e => e.taskId === taskId && e.employee === who && e.segEnd && near(e.segEnd))) return true;
   // a paused job has no clock to stop: the Sheet only notes who tapped Done
   if ((d.tasks || []).some(t => t.taskId === taskId && doneBy_(t).indexOf(who) !== -1)) return true;
   // finished tasks leave Active Tasks, so their segments vanish from getAll
   return (d.completedTasks || []).some(c => c.taskId === taskId);
 }
-async function verifyDone_(taskId, who, at){
+async function verifyDone_(taskId, who, at, paused){
   const job = doneVerify_ = { stop: false };
   const atMs = Date.parse(at), t0 = Date.now();
   const mark = () => document.getElementById('dnMark'), state = () => document.getElementById('dnState');
@@ -2679,7 +2717,7 @@ async function verifyDone_(taskId, who, at){
     try {
       const d = await fetchAllData(true);
       if (job.stop) return;
-      if (segSaved_(d, taskId, who, atMs)){
+      if (segSaved_(d, taskId, who, atMs, paused)){
         if (mark()) mark().classList.add('ok');
         if (state()) state().textContent = 'Saved';
         try { playDoneSound(); } catch (_) {}
@@ -2819,6 +2857,7 @@ function renderBoatProfile(){
       '<button class="card-edit" aria-label="Edit boat details" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')">'+ic_(I_.pencil, 18)+'</button>' +
       '<h1 class="boat-name">'+esc(title)+'</h1>' +
       (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
+      (boat.engine ? '<div class="boat-sub">'+esc(boat.engine)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
         '<button class="pill loc" aria-label="Change location, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'<span class="caret" aria-hidden="true"></span></button>' +
@@ -2882,14 +2921,15 @@ function taskRowBeta_(t){
     dot = 'paused';
     const wait = doneBy_(t).indexOf(currentUser) !== -1 ? NMBClock.waitingOn(DATA, t, currentUser) : [];
     subParts.push('<span class="task-sub">'+(wait.length ? 'Open for '+esc(wait.join(', ')) : 'Paused')+' · '+fmtShortTime(ms)+' so far</span>');
-    right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Resume</button>';
+    right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Resume</button>' +
+      (doneBy_(t).indexOf(currentUser) === -1 && canFinish_(t) ? '<button class="row-btn brass" onclick="openConfirmDone('+id+')">Done</button>' : '');
   } else {
     if (ms > 0) subParts.push('<span class="task-sub">'+fmtShortTime(ms)+' so far</span>');
     right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Start</button>';
   }
   if (Number(t.estimateMin) > 0 && subParts.length < 2) subParts.push('<span class="task-sub">est ' + esc(fmtEstimate_(t.estimateMin)) + '</span>');
   const tn = latestTaskNote_(t.taskId);
-  const noteTag = tn ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
+  const noteTag = tn && noteLines_(tn.text)[0] !== t.name ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
   return '<div class="task-row"><span class="task-dot '+dot+'"></span>' +
     '<button class="task-main" onclick="openTaskActions('+id+')"><div class="task-name">'+esc(t.name)+'</div>'+subParts.join('')+noteTag+'</button>' +
     right + '</div>';
@@ -2944,14 +2984,22 @@ function tickTimers(){
 }
 
 // ======================= task sheets =======================
-function openNewTask(){
+// noteId: a note saying what's wrong becomes the job, and stays pinned to it.
+function openNewTask(noteId){
   if (!currentProfileBoatId) return;
-  showSheet_('newTask', { name: '' });
+  const n = noteId && (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  showSheet_('newTask', { name: n ? (noteLines_(n.text)[0] || '').slice(0, 120) : '', noteId: n ? noteId : '' });
+}
+function pickCommonJob_(name){ currentSheet_.name = name; document.getElementById('newTaskName').value = name; }
+function commonJobsHtml_(){
+  const list = currentSheet_.noteId ? [] : NMBJobs.common(DATA, currentProfileBoatId);
+  return list.length ? '<div class="common-jobs">' + list.map(n => '<button class="chip" onclick="pickCommonJob_('+jsArg(n)+')">'+esc(n)+'</button>').join('') + '</div>' : '';
 }
 function newTaskSheetHtml_(){
   return sheetHead_('New task') +
     '<div class="field"><span class="label">What\'s the job</span>' +
       '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" data-autofocus autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
+    commonJobsHtml_() +
     (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row">' +
       [30, 60, 120, 240].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
     '</div></div>' : '') +
@@ -2970,6 +3018,8 @@ function addTaskBeta(andStart){
   DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '', createdBy: currentUser || '' });
   noteCreated_(tempId, currentUser);
   enqueueWithTemp_('addTask', Object.assign({ boatId, name, billMode: 'timed', employee: currentUser || '' }, estimateMin ? { estimateMin } : {}), tempId);
+  const note = currentSheet_ && currentSheet_.noteId && (DATA.boatNotes || []).find(n => n.noteId === currentSheet_.noteId);
+  if (note){ note.taskId = tempId; enqueue('updateBoatNote', { noteId: note.noteId, taskId: tempId }); }
   closeSheet_();
   if (andStart) startTaskBeta(tempId); else renderBoatProfile();
 }
@@ -2988,6 +3038,7 @@ function taskActionsSheetHtml_(){
       : '<button class="btn '+(canFinish_(t) ? 'secondary' : 'primary')+'" onclick="joinTask_('+id+')">'+(running ? 'Join' : t.status === 'paused' ? 'Resume' : 'Start')+'</button>';
     if (running || isTimed_(t)) btns.push(canFinish_(t) ? '<div class="btn-grid">'+first+'<button class="btn primary" onclick="openConfirmDone('+id+')">Done</button></div>' : first);
     else btns.push('<button class="btn primary" onclick="finishTaskBeta('+id+')">Done</button>');
+    if (canStartEarlier_(t)) btns.push('<button class="btn quiet" onclick="askStartEarlier_('+id+')">I started earlier</button>');
     if (t.status !== 'active') btns.push('<button class="btn quiet" onclick="closeSheet_();openFlagConfirm(findTaskById('+id+'))">'+ic_(I_.flag, 18)+'Flag: can\'t finish</button>');
   }
   // With time on it, only the office can delete it (Code.gs checks too).
@@ -3050,7 +3101,8 @@ function confirmDoneSheetHtml_(){
   const partRow = (p, label) => { const q = parseQty_(p.quantity); return '<div class="list-row"><div class="grow"><div class="name">' + esc(p.partName) + '</div><div class="sub">' + [partSub_(p), label ? esc(label) : ''].filter(Boolean).join(' · ') + '</div></div><b>' + (p.quantity ? esc(qtyStr_(q.n, q.unit)) : '') + '</b></div>'; };
   const minePts = all.filter(p => p.taskId === t.taskId);
   const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
-  const otherPts = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
+  const last = NMBJobs.lastParts(DATA, t);
+  const otherPts = all.filter(p => !last.ids[p.partId] && p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
   const taskNm = id => { const x = (DATA.tasks || []).find(y => y.taskId === id); return x ? x.name : ''; };
   const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId).sort((x, y) => (y.loggedAt || '').localeCompare(x.loggedAt || '')).slice(0, 3);
   const s = currentSheet_;
@@ -3064,10 +3116,13 @@ function confirmDoneSheetHtml_(){
   return sheetHead_('Review and finish') +
     '<div class="dr-sub1">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div>' +
     '<div class="dr-time"><span class="dr-who"><span class="dr-av">' + esc(String(who || '?').charAt(0).toUpperCase()) + '</span><span><small>Logged time</small>' + esc(who || '') + '</span></span><b>' + fmtElapsed(mine) + '</b></div>' +
+    (canStartEarlier_(t) ? '<button class="link-btn dr-early" onclick="askStartEarlier_(' + jsArg(t.taskId) + ')">I started earlier</button>' : '') +
     crewHtml +
     (isMoveTask_(t) ? drMoveHtml_(t) : '') +
     '<div class="boxed"><div class="dr-ph"><span class="label">Parts · ' + (minePts.length + heldFor_(t.taskId).length) + '</span><button class="dr-add" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add part</button></div>' +
       heldPartsHtml_(t) + (minePts.length ? minePts.map(p => partRow(p)).join('') : '') +
+      (last.parts.length ? '<span class="label" style="margin-top:12px;display:block">Used last time · ' + esc(fmtDay(last.when)) + '</span>' + last.parts.map(p => { const q = parseQty_(p.quantity);
+        return '<div class="list-row"><div class="grow"><div class="name">' + esc(p.partName) + '</div><div class="sub">' + partSub_(p) + '</div></div><b>' + esc(qtyStr_(q.n, q.unit)) + '</b><button class="dr-add" aria-label="Add ' + esc(p.partName) + '" onclick="addLastPart_(' + jsArg(t.taskId) + ',' + jsArg(p.partId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add</button></div>'; }).join('') : '') +
       (otherPts.length ? '<span class="label" style="margin-top:12px;display:block">Also on this work order · ' + otherPts.length + '</span>' + otherPts.map(p => partRow(p, p.taskId ? taskNm(p.taskId) : 'No job')).join('') : '') +
     '</div>' +
     (notes.length ? '<div><span class="label">Notes</span>' + notes.map(n => '<div class="list-row"><div class="grow"><div class="name">' + esc(n.text || '') + '</div><div class="sub">' + esc(n.employee || '') + '</div></div></div>').join('') + '</div>' : '') +
@@ -3243,6 +3298,19 @@ function fitMoveBrief_(){
 }
 function closeMoveBrief_(){ const ov = document.getElementById('mvBrief'); if (ov){ ov.classList.remove('show'); ov.innerHTML = ''; } if (window.mvKeepTurn_ !== undefined) window.scTurn_ = window.mvKeepTurn_; }
 // Add a part from the review, then come back to it.
+// One tap on the finish screen: the same part and amount this boat took last time.
+function addLastPart_(taskId, partId){
+  const p = (DATA.parts || []).find(x => x.partId === partId);
+  if (!p) return;
+  requireUser(() => {
+    const now = partCatalog_().find(e => e.key === partKey_(p)) || p, q = parseQty_(p.quantity), tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
+    const body = { boatId: p.boatId, taskId, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', quantity: qtyStr_(q.n, q.unit), listPrice: now.listPrice || '', employee: currentUser || '', clientTempId: tempId };
+    DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
+    enqueueWithTemp_('addPart', body, tempId);
+    const top = sheetEl_.scrollTop; renderSheet_(); sheetEl_.scrollTop = top;
+    renderBoatProfile();
+  });
+}
 function reviewAddPart_(taskId){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null, ret: taskId }); }
 async function openFlagConfirm(task){
   if (!task) return;
@@ -3579,6 +3647,8 @@ async function togglePin_(noteId){
   try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
   catch(err){ n.pinned = now ? '' : 'yes'; renderSheet_(); renderBoatProfile(); say_('Could not change that pin: ' + (err && err.message ? err.message : err)); }
 }
+// Offered until the note is on an open job.
+function canMakeJob_(n){ const t = noteJob_(n.taskId); return clocksOn_() && String(n.noteId).indexOf('temp_') !== 0 && (!t || t.status === 'done'); }
 function openNotes(){ showSheet_('notes', {}); }
 function notesSheetHtml_(){
   const boatId = currentProfileBoatId;
@@ -3597,7 +3667,8 @@ function notesSheetHtml_(){
         '<button class="x-btn" aria-label="Delete note" onclick="deleteNoteBeta_('+jsArg(n.noteId)+')">'+ic_(I_.x, 14, 2.25)+'</button></div>' +
         '<ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
         (canPin ? '<button class="pad-task'+(task ? '' : ' none')+'" aria-label="'+(task ? 'Pinned to '+esc(task.name)+', change job' : 'Pin to job')+'" onclick="pickNoteJob_('+jsArg(n.noteId)+')">'+ic_(I_.pin, 12, 2.25)+'<span>'+(task ? esc(task.name) : 'Pin to job')+'</span></button>'
-          : task ? '<div class="pad-task">'+ic_(I_.pin, 12, 2.25)+'<span>'+esc(task.name)+'</span></div>' : '') + '</div>';
+          : task ? '<div class="pad-task">'+ic_(I_.pin, 12, 2.25)+'<span>'+esc(task.name)+'</span></div>' : '') +
+        (canMakeJob_(n) ? '<button class="pad-task" onclick="openNewTask('+jsArg(n.noteId)+')">'+ic_(I_.plus, 12, 2.5)+'<span>Needs work</span></button>' : '') + '</div>';
     }).join('') : '<div class="pad-empty">No notes yet.</div>';
   return sheetHead_('Notes · ' + notes.length) +
     '<div class="pad"><div class="pad-top"></div><div class="pad-body"><div class="pad-paper">'+pad+'</div></div></div>' +
@@ -3704,9 +3775,10 @@ function stockNote_(p){
 function partJobs_(boatId){ return (DATA.tasks || []).filter(t => t.boatId === boatId && t.status !== 'done' && !isMoveTask_(t)); }
 // The job finished here today, for the part that got forgotten. Before Code.gs has
 // clockRules it can't put a finished job's work order on a part.
+const doneHere_ = {}; // when Done was tapped on this phone: a paused job's finish time is older
 function justFinished_(boatId){
   const since = Date.now() - 12 * 3600000;
-  return (DATA.completedTasks || []).filter(t => t.boatId === boatId && !isMoveTask_(t) && Date.parse(t.completedAt) > since && (findTaskById(t.taskId) || t).status === 'done' && (DATA.clockRules || !t.workOrder))
+  return (DATA.completedTasks || []).filter(t => t.boatId === boatId && !isMoveTask_(t) && Math.max(Date.parse(t.completedAt), doneHere_[t.taskId] || 0) > since && (findTaskById(t.taskId) || t).status === 'done' && (DATA.clockRules || !t.workOrder))
     .sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)))[0] || null;
 }
 function partChoices_(boatId){ return partJobs_(boatId).concat(justFinished_(boatId) || []); }
@@ -4527,13 +4599,11 @@ async function openEditBoatProfile(boatId){
   const boat = boatById(boatId);
   if (!boat) return;
 
-  const v = await ask_('Boat details', '', 'Save', { model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] });
+  const v = await ask_('Boat details', '', 'Save', Object.assign({ model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] }, DATA.canEngine ? { engine: ['Engine', boat.engine] } : {}));
   if (!v) return;
-  const { model, boatName, loa } = v;
-
   try{
-    await postToSheet('updateBoat', { id: boat.boatId, model, boatName, loa });
-    Object.assign(boat, { model, boatName, loa });
+    await postToSheet('updateBoat', Object.assign({ id: boat.boatId }, v));
+    Object.assign(boat, v);
     renderBoatProfile();
   } catch(err){
     say_('Could not save those changes: ' + (err && err.message ? err.message : err));
@@ -5236,6 +5306,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612254700" defer></script>
+<script src="nm-lights.js?v=202612254800" defer></script>
 </body>
 </html>

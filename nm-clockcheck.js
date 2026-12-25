@@ -58,6 +58,7 @@
     return new Date(ms).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
   const when = ms => dayName(ms) + ' at ' + clock(ms);
+  const whenIn = ms => when(ms).replace(/^(Today|Yesterday)/, w => w.toLowerCase()); // inside a sentence
   function length(ms){
     const m = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(m / 60);
     return h ? h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min';
@@ -110,7 +111,7 @@
       open_ = out => { open_ = null; ov.remove(); resolve(out); };
       function first(){
         box.innerHTML = head(o.mine ? 'Still on ' + job + '?' : 'Is ' + o.who + ' still on ' + job + '?',
-          (o.mine ? 'Your' : o.who + '\u2019s') + ' clock has been running ' + length(Date.now() - start) + ', since ' + when(start).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) + '.') +
+          (o.mine ? 'Your' : o.who + '\u2019s') + ' clock has been running ' + length(Date.now() - start) + ', since ' + whenIn(start) + '.') +
           '<button type="button" class="nmck-btn main" data-a="now">' + esc(o.now || (o.mine ? 'I\u2019m still working' : 'Still working')) + '</button>' +
           '<button type="button" class="nmck-btn alt" data-a="earlier">' + esc(o.mine ? 'I stopped earlier' : o.who + ' stopped earlier') + '</button>' +
           '<button type="button" class="nmck-link" data-a="later">' + esc(o.later || 'Not sure, ask me later') + '</button>';
@@ -201,10 +202,77 @@
         if (save.disabled) return;
         const ms = mins() * 60000, end = o.endsAt ? Date.parse(o.endsAt) : Date.now();
         open_({ ms, startedAt: new Date(end - ms).toISOString(), at: new Date(end).toISOString(),
-          note: 'Time typed in at Done (' + (o.where || 'app') + '): ' + o.who + ' said it took ' + length(ms) + '. Nobody had started a clock.' });
+          note: 'Time typed in at Done (' + (o.where || 'app') + '): ' + o.who + ' said it took ' + length(ms) + '. ' + (o.ran ? 'The clock had only just been started.' : 'Nobody had started a clock.') });
       };
     });
   }
 
-  window.NMBClock = { LONG_MS, isLong, due, dueFor, openSeg, stillWorking, STRAY_MS, crew, waitingOn, ask, askLength, busy, close, when, length };
+  // When this person last stopped a clock before "before": { at, job }, or null.
+  function lastStop(data, who, before){
+    let best = null;
+    const see = (at, job) => { const x = Date.parse(at); if (x <= before && (!best || x > best.at)) best = { at: x, job }; };
+    ((data && data.timeSegments) || []).forEach(s => {
+      if (s.employee === who && s.endedAt) see(s.endedAt, (((data.tasks || []).find(t => t.taskId === s.taskId)) || {}).name || 'another job');
+    });
+    ((data && data.entries) || []).forEach(e => { if (e.employee === who && e.segEnd) see(e.segEnd, e.taskName || 'another job'); });
+    return best;
+  }
+  // "I started at 2:30", for a clock that was started late.
+  // o: { job, boat, who, mine, where, startedAt, after: lastStop() }. Gives null or { startedAt, note }.
+  function askStart(o){
+    if (open_) open_(null);
+    addCss();
+    const start = Date.parse(o.startedAt), ov = document.createElement('div');
+    ov.className = 'nmck';
+    ov.innerHTML = '<form class="nmck-box" role="alertdialog" aria-modal="true" aria-labelledby="nmckT" autocomplete="off"><h2 id="nmckT">When did ' + esc(o.mine ? 'you' : o.who) + ' start?</h2>' +
+      '<p>' + esc(o.job + (o.boat ? ' on ' + o.boat : '')) + '. Clock started ' + esc(whenIn(start)) + '.</p>' +
+      '<div class="nmck-days">' + [15, 30, 60, 120, 180].map(m => '<button type="button" class="nmck-day" data-m="' + m + '">' + length(m * 60000) + ' earlier</button>').join('') + '</div>' +
+      '<input type="time" aria-label="Time started">' +
+      '<div class="nmck-sum" role="status"></div>' +
+      '<button type="submit" class="nmck-btn main" disabled>Save</button>' +
+      '<button type="button" class="nmck-link" data-a="back">Back</button></form>';
+    document.body.appendChild(ov);
+    const form = ov.firstChild, input = form.querySelector('input'), sum = form.querySelector('.nmck-sum'), save = form.querySelector('[type=submit]');
+    let at = null;
+    return new Promise(resolve => {
+      open_ = out => { open_ = null; ov.remove(); resolve(out); };
+      const check = () => {
+        const bad = at != null && o.after && at < o.after.at;
+        save.disabled = at == null || bad;
+        sum.classList.toggle('bad', !!bad);
+        sum.textContent = at == null ? '' : bad ? (o.mine ? 'Your' : o.who + '\u2019s') + ' clock was on ' + o.after.job + ' until ' + clock(o.after.at) + '.'
+          : 'Adds ' + length(start - at) + (dayName(at) === dayName(start) ? '' : ', from ' + whenIn(at));
+      };
+      const two = n => String(n).padStart(2, '0');
+      form.querySelectorAll('.nmck-day').forEach(b => b.onclick = () => {
+        at = start - Number(b.dataset.m) * 60000;
+        const d = new Date(at); input.value = two(d.getHours()) + ':' + two(d.getMinutes());
+        form.querySelectorAll('.nmck-day').forEach(x => x.classList.toggle('on', x === b)); check();
+      });
+      // A time later in the day than the clock's own start means the day before.
+      input.oninput = () => {
+        form.querySelectorAll('.nmck-day').forEach(x => x.classList.remove('on'));
+        at = null;
+        if (input.value){
+          const [h, m] = input.value.split(':').map(Number), d = new Date(start); d.setHours(h, m, 0, 0);
+          if (d.getTime() >= start) d.setDate(d.getDate() - 1);
+          at = d.getTime();
+        }
+        check();
+      };
+      form.querySelector('[data-a=back]').onclick = () => open_(null);
+      form.onsubmit = e => {
+        e.preventDefault();
+        if (save.disabled) return;
+        open_({ startedAt: new Date(at).toISOString(), note: 'Start time typed in (' + (o.where || 'app') + '): ' + o.who + ' started ' + whenIn(at) + '. The clock was started ' + whenIn(start) + '.' });
+      };
+    });
+  }
+  // The moment this person last stopped on a job they've paused: Done on a paused job counts from then.
+  function pausedAt(data, taskId, who){
+    const mine = ((data && data.timeSegments) || []).filter(s => s.taskId === taskId && s.employee === who);
+    return mine.length && mine.every(s => s.endedAt) ? new Date(Math.max.apply(null, mine.map(s => Date.parse(s.endedAt)))).toISOString() : '';
+  }
+
+  window.NMBClock = { LONG_MS, isLong, due, dueFor, openSeg, stillWorking, STRAY_MS, crew, waitingOn, lastStop, pausedAt, ask, askLength, askStart, busy, close, when, length };
 })();
