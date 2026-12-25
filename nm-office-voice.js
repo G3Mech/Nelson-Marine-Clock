@@ -1,12 +1,15 @@
-// Spoken welcome on the Office page, only once the passcode is in and the data has loaded.
+// Spoken welcome on the Office page, only when this computer has the passcode.
 // Opening the page plays the welcome. If something is waiting on the office it plays the
 // "attention" line instead, and also plays that when something comes up later.
+// It plays right away, going by what was waiting when this computer last had the page
+// open, because loading the Sheet takes several seconds. The first time ever, it waits.
 // Each line then stays quiet for 6 hours, remembered on this computer.
 (function(){
   const COOLDOWN_MS = 6 * 3600000;
   const ACTIVE_MS = 10 * 60000;      // nobody at the computer for this long: hold it until they're back
   const LOAD_EVERY_MS = 5 * 60000;   // how often to look for newly finished jobs and estimates from other tabs
-  const KEY = 'nmbOfficeVoice_v2';   // { welcome: time last played, attention: time last played }. A new number plays them again everywhere.
+  const KEY = 'nmbOfficeVoice_v3';   // { welcome: time last played, attention: time last played }. A new number plays them again everywhere.
+  const WAITING_KEY = 'nmbOfficeWaiting_v1';   // '1' or '0': was anything waiting when last checked
   const sounds = { welcome: new Audio('welcome.mp3'), attention: new Audio('welcome-attention.mp3') };
   let activeAt = Date.now(), loadedAt = 0, held = '', playing = false;
 
@@ -28,20 +31,22 @@
   // Waiting on the office, from the same lists as the Today page: work with no
   // work order number, finished jobs to bill, stuck jobs and QuickBooks estimates.
   // "Check the time" and "On the clock now" never set it off.
+  function waiting(){
+    const L = todayLists_();
+    const yes = L.yard.length + L.ready.length + L.stuck.length + (DATA.qbPendingImports || []).length > 0;
+    try { localStorage.setItem(WAITING_KEY, yes ? '1' : '0'); } catch (e){}
+    return yes;
+  }
   async function actionNeeded(){
     if (!DATA.completedTasks || !DATA.qbPendingImports || Date.now() - loadedAt > LOAD_EVERY_MS){
       loadedAt = Date.now();
-      try {
-        await loadCompleted_();
-        DATA.qbPendingImports = (await run('adminGetPendingQBImports')) || [];
-        document.getElementById('qbBadge').textContent = DATA.qbPendingImports.length || '';
-      } catch (e){}   // offline: go by what is loaded
+      try { await Promise.all([loadCompleted_(), loadQb_()]); } catch (e){}   // offline: go by what is loaded
     }
-    const L = todayLists_();
-    return L.yard.length + L.ready.length + L.stuck.length + (DATA.qbPendingImports || []).length > 0;
+    return waiting();
   }
 
   async function checkAttention(){
+    if (DATA.completedTasks && DATA.qbPendingImports) waiting();   // keep the saved answer current
     if (held === 'attention' || !ready('attention') || loginVisible_() || document.hidden || Date.now() - activeAt > ACTIVE_MS) return;
     if (await actionNeeded()) play('attention');
   }
@@ -50,8 +55,13 @@
     document.addEventListener(ev, () => { activeAt = Date.now(); }, { passive: true, capture: true }));
   ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (held) play(held); }, true));
 
+  let last = '';
+  try { last = localStorage.getItem(WAITING_KEY) || ''; } catch (e){}
+  const early = !!ADMIN_KEY && !loginVisible_() && !!last;
+  if (early) play(last === '1' && ready('attention') ? 'attention' : 'welcome');
   initialLoadPromise.then(async () => {
-    if (ready('attention') && await actionNeeded()) play('attention'); else play('welcome');
+    const needed = await actionNeeded();
+    if (!early) play(needed && ready('attention') ? 'attention' : 'welcome');
     setInterval(checkAttention, 10000);
   });
 })();

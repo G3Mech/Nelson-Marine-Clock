@@ -574,10 +574,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253100">
-<script src="nm-squall.js?v=202612253100" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253100">
-<script src="tide-wind.js?v=202612253100" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253200">
+<script src="nm-squall.js?v=202612253200" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253200">
+<script src="tide-wind.js?v=202612253200" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1294,14 +1294,11 @@ function todayLists_(){
   });
   return { yard, ready, stuck, time, live };
 }
-let todayQbAt_ = 0;
 const todayAll_ = {};
 async function loadToday_(){
   try {
-    await loadCompleted_();
-    if (!DATA.qbPendingImports || Date.now() - todayQbAt_ > 300000){ const q = await run('adminGetPendingQBImports'); todayQbAt_ = Date.now(); DATA.qbPendingImports = q; }
+    await Promise.all([loadCompleted_(), loadQb_()]);
   } catch (e){ if (!DATA.completedTasks){ document.getElementById('todayWrap').innerHTML = '<div class="empty-note">Could not load. Press Refresh to try again.</div>'; return; } }
-  document.getElementById('qbBadge').textContent = (DATA.qbPendingImports || []).length || '';
   renderToday(); renderBoatPage();
 }
 function renderToday(){
@@ -1781,7 +1778,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612253100';
+const BUILD_VERSION = '202612253200';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -1922,10 +1919,33 @@ document.querySelectorAll('#subTabs button').forEach(btn => btn.addEventListener
 // no reason to pay for that extra sheet read on every single dashboard
 // open the way the rest of the data is. Refetched each time the tab is
 // opened, so it stays reasonably current without slowing down every tab.
+// Asks for something at the same time as the page's first load instead of after
+// it, then waits for that load, which replaces DATA. Asks again if the early try
+// failed, such as before the passcode was typed.
+async function besideFirstLoad_(op){
+  const early = ADMIN_KEY ? run(op).catch(() => null) : null;
+  await initialLoadPromise;
+  return (await early) || run(op);
+}
+let qbLoading_ = null, qbAt_ = 0;
+function loadQb_(){
+  if (!qbLoading_ && DATA.qbPendingImports && Date.now() - qbAt_ < 300000) return Promise.resolve();
+  if (!qbLoading_) qbLoading_ = (async () => {
+    try {
+      const rows = await besideFirstLoad_('adminGetPendingQBImports');
+      DATA.qbPendingImports = rows || [];
+      qbAt_ = Date.now();
+      document.getElementById('qbBadge').textContent = DATA.qbPendingImports.length || '';
+    } finally { qbLoading_ = null; }
+  })();
+  return qbLoading_;
+}
 let completedLoading_ = null;
 function loadCompleted_(){
   if (!completedLoading_) completedLoading_ = (async () => {
-    try { await initialLoadPromise; DATA.completedTasks = await run('adminGetCompletedTasks'); }
+    // Into a variable first: "DATA.x = await" would fill the DATA from before the
+    // wait, and a load in between replaces it.
+    try { const rows = await besideFirstLoad_('adminGetCompletedTasks'); DATA.completedTasks = rows; }
     finally { completedLoading_ = null; }
   })();
   return completedLoading_;
@@ -3289,7 +3309,7 @@ async function loadPhotosTab(){
 async function loadQBImportsTab(){
   if (!DATA.qbPendingImports) document.getElementById('qbImportsList').innerHTML = '<div class="loading">Loading…</div>';
   await initialLoadPromise;
-  DATA.qbPendingImports = await run('adminGetPendingQBImports');
+  const imports = await run('adminGetPendingQBImports'); DATA.qbPendingImports = imports;
   renderQBImportsTab();
 }
 function renderQBImportsTab(){
@@ -4595,9 +4615,10 @@ document.addEventListener('visibilitychange', () => {
 let initialLoadPromise = startAdmin_();
 // The page opens on Today. Chained after the first load, not inside it: loading
 // Today waits for that load and would otherwise wait on itself.
+loadCompleted_().catch(() => {}); loadQb_().catch(() => {});   // started now, so Today and the voice don't wait their turn
 initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612253100" defer></script>
-<script src="nm-office-voice.js?v=202612253100" defer></script>
+<script src="nm-lights.js?v=202612253200" defer></script>
+<script src="nm-office-voice.js?v=202612253200" defer></script>
 </body>
 </html>
