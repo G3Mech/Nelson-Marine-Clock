@@ -59,7 +59,7 @@
 
   /* top search */
   .topbar{ display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--white); position:sticky; top:var(--sbh, 33px); z-index:30; }
-  .search-wrap{ flex:1; position:relative; }
+  .search-wrap{ flex:1; min-width:0; position:relative; }
   .search-box{ display:flex; align-items:center; gap:8px; height:48px; padding:0 16px; border-radius:16px; background:var(--soft); border:1px solid var(--line); color:var(--muted); }
   .search-box input{ flex:1; min-width:0; border:0; background:transparent; font-size:15px; color:var(--text); outline:none; }
   .menu-btn{ width:48px; height:48px; border:0; background:transparent; color:var(--ink); display:flex; align-items:center; justify-content:center; border-radius:12px; }
@@ -81,22 +81,22 @@
   .hero.none{ height:112px; } .hero.none .hero-add{ margin-bottom:24px; }
   /* A clock at the bottom takes room, so the photo gives some up and the list stays in view. */
   .timing .hero{ height:112px; } .timing .hero.none{ height:24px; } .timing .hero.none .hero-add{ display:none; }
-  .timing .title-card{ padding:16px 20px; }
+  .timing .title-card{ padding:16px; }
   .hero img{ width:100%; height:100%; object-fit:cover; display:block; }
   .hero-add{ display:flex; flex-direction:column; align-items:center; gap:8px; border:0; background:transparent; color:var(--label); font-size:15px; font-weight:600; }
   .hero-edit{ position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(11,26,43,.7); color:var(--white); display:flex; align-items:center; justify-content:center; }
-  .title-card{ position:relative; margin:-24px 12px 0; background:var(--white); border-radius:20px; padding:24px; box-shadow:0 8px 24px rgba(22,54,92,.16); }
+  .title-card{ position:relative; margin:-24px 12px 0; background:var(--white); border-radius:20px; padding:24px 16px 16px; box-shadow:0 8px 24px rgba(22,54,92,.16); }
   .boat-name{ margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:28px; line-height:34px; font-weight:600; color:var(--ink); padding-right:40px; overflow-wrap:anywhere; }
   .boat-sub{ font-size:17px; font-weight:600; color:var(--ink); margin-top:8px; }
   .boat-owner{ font-size:17px; color:var(--muted); margin-top:4px; }
-  .pill-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .pill-row{ display:flex; align-items:center; gap:8px; margin-top:16px; } .pill-row .pill{ white-space:nowrap; } .pill-row .loc{ flex:none; } .pill-row .wo{ flex:0 1 auto; min-width:0; } .pill-row .wo > span{ overflow:hidden; text-overflow:ellipsis; }
   .pill{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border-radius:999px; font-size:15px; font-weight:600; border:0; }
   .pill.loc{ background:var(--panel); color:var(--white); }
   .pill.loc svg{ color:var(--brass); }
   .pill.loc.split{ height:48px; padding:0; gap:0; overflow:hidden; }
   .pill.loc.split button{ display:inline-flex; align-items:center; gap:8px; align-self:stretch; border:0; background:transparent; color:inherit; font:inherit; }
-  .pill.loc.split .loc-go{ padding:0 14px 0 16px; }
-  .pill.loc.split .loc-chg{ justify-content:center; width:56px; padding:0 4px 0 0; border-left:1px solid rgba(255,255,255,.3); }
+  .pill.loc.split .loc-go{ padding:0 10px 0 12px; }
+  .pill.loc.split .loc-chg{ justify-content:center; width:46px; padding:0 4px 0 0; border-left:1px solid rgba(255,255,255,.3); }
   .pill.loc.split button:active{ background:rgba(255,255,255,.14); }
   .pill.loc .caret{ width:8px; height:8px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); margin-left:4px; }
   .locico{ display:inline-block; width:18px; height:18px; flex:none; }
@@ -107,7 +107,9 @@
   .locico.away{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.2 24 24' fill='none' stroke='%23d9a441' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(0 -5) scale(1)' fill='%23d9a441' stroke='none'%3E%3Cpath d='M.6 10.6L6 9.4H23.4L22.2 16.8C22 17.9 21.4 18.4 20.4 18.4H8.6C4.9 17.6 2 14.6 .6 10.6z'/%3E%3Cpath d='M10 9.6l1.7-4h3.6l1.1 4z'/%3E%3C/g%3E%3Cpath stroke-width='2' d='M20.5 18.6H4M6.9 15.9L4 18.6l2.9 2.7'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .pill.wo{ background:var(--white); color:var(--panel); border:2px solid var(--panel); }
+  .pill.wo{ background:var(--white); color:var(--panel); border:2px solid var(--panel); height:48px; padding:0 12px; }
+  @media (max-width:380px){ .pill-row{ gap:6px; } .pill-row .pill{ font-size:14px; } .pill.loc.split .loc-go{ padding:0 8px; gap:6px; } .pill.wo{ padding:0 8px; } }
+  @media (max-width:340px){ .pill-row{ flex-wrap:wrap; } }
   .card-edit{ position:absolute; top:16px; right:16px; width:44px; height:44px; border-radius:50%; border:0; background:var(--soft); color:var(--muted); display:flex; align-items:center; justify-content:center; }
 
   /* sections */
@@ -562,7 +564,7 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   
   .sc-peek-on .hero:not(:has(img)){ display:none; } .sc-peek-on .hero{ height:88px; }
   .sc-peek-on .title-card{ margin:12px 12px 0; padding:14px 16px; }
-  .sc-peek-on .boat-name{ font-size:24px; line-height:28px; } .sc-peek-on .boat-sub, .sc-peek-on .boat-owner{ font-size:15px; margin-top:2px; } .sc-peek-on .pill-row{ margin-top:10px; }
+  .sc-peek-on .boat-name{ font-size:24px; line-height:28px; } .sc-peek-on .boat-sub, .sc-peek-on .boat-owner{ font-size:15px; margin-top:2px; } .sc-peek-on .pill-row{ margin-top:10px; flex-wrap:wrap; }
   .sc-peek-on .clock{ margin:0 8px 6px; padding:8px 10px; display:flex; align-items:center; gap:10px; border-radius:16px; }
   .sc-peek-on .clock-top{ flex:1; min-width:0; } .sc-peek-on .clock-label{ font-size:11px; } .sc-peek-on .clock-task{ font-size:13px; margin-top:2px; }
   .sc-peek-on .clock-time{ font-size:24px; line-height:28px; }
@@ -684,19 +686,20 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255700">
+<link rel="stylesheet" href="slip-chart.css?v=202612256000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255700"></script>
-<script src="nm-jobs.js?v=202612255700"></script>
-<script src="nm-battery.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255700">
-<script src="nm-photos.js?v=202612255700"></script>
-<script src="nm-newboat.js?v=202612255700"></script>
-<script src="nm-moves.js?v=202612255700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255700">
-<script src="nm-squall.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255700">
-<script src="tide-wind.js?v=202612255700" defer></script>
+<script src="nm-clockcheck.js?v=202612256000"></script>
+<script src="nm-jobs.js?v=202612256000"></script>
+<script src="nm-engine.js?v=202612256000"></script>
+<script src="nm-battery.js?v=202612256000" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612256000">
+<script src="nm-photos.js?v=202612256000"></script>
+<script src="nm-newboat.js?v=202612256000"></script>
+<script src="nm-moves.js?v=202612256000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612256000">
+<script src="nm-squall.js?v=202612256000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612256000">
+<script src="tide-wind.js?v=202612256000" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -951,7 +954,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612255700';
+const BUILD_VERSION = '202612256000';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2846,25 +2849,26 @@ function renderBoatProfile(){
   const hasName = !!(boat.boatName && boat.boatName.trim());
   const title = hasName ? boat.boatName : (boat.model || 'Boat');
   const sub = [hasName ? boat.model : '', boat.loa].filter(Boolean).join(' · ');
-  const woPill = (openTasks.length > 0 && boat.currentWorkOrder) ? 'WO ' + boat.currentWorkOrder : 'No active work order';
+  const woPill = (openTasks.length > 0 && boat.currentWorkOrder) ? 'WO ' + boat.currentWorkOrder : 'No work order';
 
   const taskRows = openTasks.map(taskRowBeta_).join('');
   const pinned = notes.filter(n => isPinned_(n));
   const latestNote = clocksOn_() ? null : notes[0];
   const shownDone = completed.slice(0, showAllCompleted_ ? completed.length : 5);
 
+  NMEngine.refresh();
   wrap.innerHTML =
     '<div class="pf-left">' + hero +
     '<div class="title-card">' +
       '<button class="card-edit" aria-label="Edit boat details" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')">'+ic_(I_.pencil, 18)+'</button>' +
       '<h1 class="boat-name">'+esc(title)+'</h1>' +
       (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
-      (boat.engine ? '<div class="boat-sub">'+esc(boat.engine)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
         '<span class="pill loc split"><button class="loc-go" aria-label="Show on the Slip chart, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'</button><button class="loc-chg" aria-label="Change location" onclick="openLocationSheet('+jsArg(boat.boatId)+')"><span class="caret"></span></button></span>' +
-        '<span class="pill wo">'+esc(woPill)+'</span>' +
+        '<span class="pill wo"><span>'+esc(woPill)+'</span></span>' +
       '</div>' +
+      NMEngine.row(boat, DATA.canEngine || boat.engine ? 'openEngine_(' + jsArg(boat.boatId) + ')' : '') +
     '</div></div><div class="pf-right">' +
     '<section class="section"><div class="section-head"><span class="label">To do · '+openTasks.length+'</span></div>' +
       (openTasks.length ? '<div>'+taskRows+'</div>' : '<div class="empty">Nothing open on this boat.</div>') +
@@ -4511,7 +4515,7 @@ async function openEditBoatProfile(boatId){
   const boat = boatById(boatId);
   if (!boat) return;
 
-  const v = await ask_('Boat details', '', 'Save', Object.assign({ model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] }, DATA.canEngine ? { engine: ['Engine', boat.engine] } : {}));
+  const v = await ask_('Boat details', '', 'Save', { model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] });
   if (!v) return;
   try{
     await postToSheet('updateBoat', Object.assign({ id: boat.boatId }, v));
@@ -4520,6 +4524,22 @@ async function openEditBoatProfile(boatId){
   } catch(err){
     say_('Could not save those changes: ' + (err && err.message ? err.message : err));
   }
+}
+
+function openEngine_(boatId){
+  NMEngine.open({
+    get: () => {
+      const boat = boatById(boatId), tasks = (DATA.tasks || []).concat(DATA.completedTasks || []).filter(t => t.boatId === boatId);
+      return boat ? { boat, canEdit: !!DATA.canEngine, full: !!DATA.canEngineProfile, tasks, used: (DATA.parts || []).filter(p => p.boatId === boatId), photos: (DATA.photos || []).filter(p => p.boatId === boatId) } : null;
+    },
+    changed: renderBoatProfile,
+    save: patch => postToSheet('updateBoat', Object.assign({ id: boatId }, patch)),
+    upload: async imageData => {
+      const res = await postToSheet('uploadPhoto', { boatId, taskId: '', imageData, mimeType: 'image/jpeg', employee: currentUser || '' });
+      if (!(DATA.photos || []).some(p => p.photoId === res.photoId)) (DATA.photos = DATA.photos || []).push({ photoId: res.photoId, boatId, taskId: '', url: res.url });
+      return res;
+    }
+  });
 }
 
 // ======================= on-the-fly location correction =======================
@@ -5210,6 +5230,6 @@ setTimeout(orderCatchUp_, 3000);
 // Keeps a copy of the pages so they open with no signal (sw.js).
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612255700" defer></script>
+<script src="nm-lights.js?v=202612256000" defer></script>
 </body>
 </html>

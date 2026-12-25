@@ -343,6 +343,10 @@
   .bp-head .pin{ background:var(--navy); font-size:13px; padding:5px 12px; }
   .bp-wo{ border:1px solid #9fbbd8; border-radius:16px; padding:4px 12px; font-size:13px; }
   .bp-head .btn{ background:none; color:#fff; border-color:#fff; margin:0; }
+  .bp-head .nme{ display:grid; grid-template-columns:auto minmax(0, 1fr); justify-items:start; gap:0 10px; padding:6px 14px 6px 10px; border-color:#9fbbd8; background:none; color:#fff; text-align:left; }
+  .bp-head .nme .nme-icon{ grid-row:1 / 3; grid-column:1; width:52px; height:43px; }
+  .bp-head .nme:active{ background:var(--navy); }
+  .bp-head .nme-label, .bp-head .nme-names{ grid-column:2; color:#fff; font-size:14px; } .bp-head .nme-label{ align-self:end; }
   .bp-cols{ display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
   .bp-tasks{ flex:1 1 480px; min-width:0; padding:18px; }
   .bp-hist{ flex:0 1 330px; min-width:0; padding:18px; }
@@ -574,13 +578,14 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612255700">
+<link rel="stylesheet" href="slip-chart.css?v=202612256000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-jobs.js?v=202612255700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255700">
-<script src="nm-squall.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255700">
-<script src="tide-wind.js?v=202612255700" defer></script>
+<script src="nm-jobs.js?v=202612256000"></script>
+<script src="nm-engine.js?v=202612256000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612256000">
+<script src="nm-squall.js?v=202612256000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612256000">
+<script src="tide-wind.js?v=202612256000" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1432,10 +1437,12 @@ function renderBoatPage(){
   if (!boat){ wrap.innerHTML = '<div class="empty-note">This boat is no longer in the list.</div>'; return; }
   const d = describeBoat(boat), cust = customerById(boat.customerId) || {};
   const tasks = boatTasksSorted_(boat.boatId);
-  const sub = [d.boatName ? d.model : '', d.loa, boat.engine, d.customerName, cust.phone].filter(Boolean).map(esc).join(' · ');
+  const sub = [d.boatName ? d.model : '', d.loa, d.customerName, cust.phone].filter(Boolean).map(esc).join(' · ');
   const photos = (DATA.photos || []).filter(p => p.boatId === boat.boatId && !p.taskId);
+  NMEngine.refresh();
   wrap.innerHTML =
     '<div class="bp-head"><div style="flex:1;min-width:220px;"><h2>' + esc(d.boatName || d.model || '—') + '</h2><div class="bp-sub">' + sub + '</div></div>' +
+      NMEngine.section(boat, DATA.canEngine || boat.engine ? 'engineForm_(' + jsArg(boat.boatId) + ')' : '') +
       pinHtml_(boatWhere_(boat.boatId)) +
       '<span class="bp-wo">' + (esc(boat.currentWorkOrder) || 'No work order') + '</span>' +
       '<button class="btn small" onclick="editBoat(' + jsArg(boat.boatId) + ')">Edit boat</button>' +
@@ -1793,7 +1800,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612255700';
+const BUILD_VERSION = '202612256000';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -4490,10 +4497,23 @@ function editBoat(id){
     { k: 'model', label: 'Make and model', value: b.model },
     { k: 'boatName', label: 'Boat name', value: b.boatName },
     { k: 'loa', label: 'Length (LOA)', value: b.loa }
-  ].concat(DATA.canEngine ? [{ k: 'engine', label: 'Engine', value: b.engine }] : []), async v => {
+  ], async v => {
     if (!v.model) return 'A boat needs a make and model.';
     const res = await run('adminUpdateBoat', Object.assign({ id }, v));
     return (res && res.error) || '';
+  });
+}
+function engineForm_(id){
+  NMEngine.open({
+    get: () => {
+      const boat = boatById(id), seen = {}, tasks = DATA.tasks.concat(DATA.completedTasks || []).filter(t => t.boatId === id && !seen[t.taskId] && (seen[t.taskId] = true));
+      return boat ? { boat, canEdit: !!DATA.canEngine, full: !!DATA.canEngineProfile, tasks, used: (DATA.parts || []).filter(p => p.boatId === id), photos: (DATA.photos || []).filter(p => p.boatId === id) } : null;
+    },
+    changed: renderBoatPage,
+    save: async patch => {
+      const res = await run('adminUpdateBoat', Object.assign({ id }, patch));
+      if (res && res.error) throw new Error(res.error);
+    }
   });
 }
 async function deleteBoat(id){
@@ -4633,7 +4653,7 @@ let initialLoadPromise = startAdmin_();
 loadCompleted_().catch(() => {}); loadQb_().catch(() => {});   // started now, so Today and the voice don't wait their turn
 initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612255700" defer></script>
-<script src="nm-office-voice.js?v=202612255700" defer></script>
+<script src="nm-lights.js?v=202612256000" defer></script>
+<script src="nm-office-voice.js?v=202612256000" defer></script>
 </body>
 </html>
