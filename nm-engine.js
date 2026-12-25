@@ -45,7 +45,7 @@ window.NMEngine = (function(){
     if (!open && !engines.length) return '';
     const names = engines.map(e => '<b>' + esc(e.name || 'Engine') + '</b>').join('');
     return '<button type="button" class="nme' + (engines.length ? '' : ' nme-none') + '"' + (open ? ' onclick="' + open + '"' : ' disabled') + ' aria-label="Engine page">' +
-      ICON + '<span class="nme-names">' + (names || '+ Engine') + '</span></button>';
+      '<span class="nme-label">' + (engines.length > 1 ? 'Engines' : 'Engine') + '</span>' + ICON + '<span class="nme-names">' + (names || '+ Add') + '</span></button>';
   }
 
   // The engine's own page. opts.get() returns what to show now (or null once the boat is gone):
@@ -213,11 +213,12 @@ window.NMEngine = (function(){
 
   const css = document.createElement('style');
   css.textContent =
-    '.nme{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:44px; margin:0; padding:4px; border:0; background:none; color:#16365c; font:inherit; text-align:center; cursor:pointer; }' +
-    '.nme:disabled{ cursor:default; opacity:1; }' +
-    '.nme .nme-icon{ flex:none; width:84px; height:70px; }' +
-    '.nme-names{ display:flex; flex-direction:column; max-width:100%; color:#0b1a2b; font-size:16px; line-height:1.3; overflow-wrap:anywhere; }' +
-    '.nme.nme-none{ color:#8ea0b8; } .nme-none .nme-names{ color:#1d5fa8; font-size:18px; font-weight:600; }' +
+    '.nme{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:44px; margin:0; padding:10px 12px; border:0; border-radius:14px; background:#16365c; color:#d9a441; font:inherit; text-align:center; cursor:pointer; }' +
+    '.nme:disabled{ cursor:default; opacity:1; } .nme:active:not(:disabled){ background:#0b1a2b; }' +
+    '.nme-label{ color:#fff; font-size:16px; font-weight:700; line-height:1.2; }' +
+    '.nme .nme-icon{ flex:none; width:78px; height:65px; }' +
+    '.nme-names{ display:flex; flex-direction:column; max-width:100%; color:#fff; font-size:15px; line-height:1.3; overflow-wrap:anywhere; } .nme-names b{ font-weight:600; }' +
+    '.nme-none .nme-names{ color:#d9a441; font-weight:700; }' +
     '.nme-page{ box-sizing:border-box; width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0 0 16px; border:0; background:#f2f5f9; color:#0b1a2b; font-family:Inter, system-ui, sans-serif; overflow:auto; }' +
     '.nme-page[open]{ display:flex; flex-direction:column; gap:16px; }' +
     '.nme-top{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px 10px 20px; background:#0b1a2b; border-bottom:4px solid #d9a441; color:#fff; font-size:24px; font-weight:700; }' +

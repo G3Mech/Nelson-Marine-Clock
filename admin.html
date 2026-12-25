@@ -343,8 +343,9 @@
   .bp-head .pin{ background:var(--navy); font-size:13px; padding:5px 12px; }
   .bp-wo{ border:1px solid #9fbbd8; border-radius:16px; padding:4px 12px; font-size:13px; }
   .bp-head .btn{ background:none; color:#fff; border-color:#fff; margin:0; }
-  .bp-head .nme{ flex-direction:row; gap:10px; color:#fff; text-align:left; padding:4px 8px; }
-  .bp-head .nme .nme-icon{ width:52px; height:43px; } .bp-head .nme-names{ color:#fff; font-size:14px; }
+  .bp-head .nme{ display:grid; grid-template-columns:auto minmax(0, 1fr); justify-items:start; gap:0 10px; padding:6px 14px 6px 10px; background:var(--navy); text-align:left; }
+  .bp-head .nme .nme-icon{ grid-row:1 / 3; grid-column:1; width:52px; height:43px; }
+  .bp-head .nme-label, .bp-head .nme-names{ grid-column:2; font-size:14px; } .bp-head .nme-label{ align-self:end; }
   .bp-cols{ display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
   .bp-tasks{ flex:1 1 480px; min-width:0; padding:18px; }
   .bp-hist{ flex:0 1 330px; min-width:0; padding:18px; }
