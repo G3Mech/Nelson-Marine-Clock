@@ -959,17 +959,17 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254300">
+<link rel="stylesheet" href="slip-chart.css?v=202612254400">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254300"></script>
-<script src="nm-battery.js?v=202612254300" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254300">
-<script src="nm-photos.js?v=202612254300"></script>
-<script src="nm-newboat.js?v=202612254300"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254300">
-<script src="nm-squall.js?v=202612254300" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254300">
-<script src="tide-wind.js?v=202612254300" defer></script>
+<script src="nm-clockcheck.js?v=202612254400"></script>
+<script src="nm-battery.js?v=202612254400" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254400">
+<script src="nm-photos.js?v=202612254400"></script>
+<script src="nm-newboat.js?v=202612254400"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254400">
+<script src="nm-squall.js?v=202612254400" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254400">
+<script src="tide-wind.js?v=202612254400" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1363,7 +1363,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612254300';
+const BUILD_VERSION = '202612254400';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2394,7 +2394,7 @@ function openNewBoat_(prefill){
   search.value = ''; search.blur();
   document.getElementById('searchSuggestions').classList.remove('show');
   renderWorkOrders();
-  requireEmployee(() => NMBoat.open({ data: DATA, who: currentEmployee, prefill, slipName: slipDisp_, onPick: openBoatProfile, onSave: (boat, body, more) => {
+  requireEmployee(() => NMBoat.open({ data: () => DATA, who: currentEmployee, prefill, slipName: slipDisp_, pickSlip: pickNewBoatSlip_, onPick: openBoatProfile, onSave: (boat, body, more) => {
     enqueue('addBoat', body);
     more.forEach(x => enqueue(x[0], x[1]));
     cacheData();
@@ -3933,7 +3933,7 @@ function moveScreenHtml_(t, boat, who, mine){
 // ---- Change a boat's location from the location pill (boat profile and Active cards) ----
 // Same choices as Mobile: a boat on land gets the land spots and "A slip"; a boat in the
 // water goes straight to the map. Saved through applyDest_, like a move on the Slip Chart.
-let locPick_ = null; // { boatId, sel, map }
+let locPick_ = null; // { boatId, sel, map }, or { name, done, sel, map } for a boat still being added
 function locPill_(boat){
   return '<button type="button" class="sb-pill loc tap" aria-label="Change location, now ' + esc(curLabel_(boat)) + '" onclick="openLocPick_(' + jsArg(boat.boatId) + ')">' +
     locLabel_(boat) + '<span class="caret" aria-hidden="true"></span></button>';
@@ -3943,21 +3943,28 @@ function openLocPick_(boatId){
   locPick_ = { boatId, sel: '', map: inWater_(boat) && boat.locType !== 'pad' && marinaPreset_() };
   mvZoomKeep_ = null; renderLocPick_(true);
 }
+// The New boat form's "A slip": the same map, but the spot goes back to the form.
+function pickNewBoatSlip_(name, key, done){
+  locPick_ = { boatId: '', name, done, sel: key, map: true };
+  mvZoomKeep_ = null; renderLocPick_(true);
+}
 function closeLocPick_(){
+  const done = locPick_ && locPick_.done;
   locPick_ = null;
+  if (done) done('');
   const ov = document.getElementById('locPickOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; }
 }
 function locPickMap_(){ locPick_.map = true; renderLocPick_(true); }
 function renderLocPick_(fresh){
-  const boat = boatById(locPick_.boatId); if (!boat){ closeLocPick_(); return; }
+  const adding = !!locPick_.done, boat = adding ? { boatId: '', boatName: locPick_.name } : boatById(locPick_.boatId); if (!boat){ closeLocPick_(); return; }
   let ov = document.getElementById('locPickOverlay');
   if (!ov){
     ov = document.createElement('div'); ov.id = 'locPickOverlay'; ov.className = 'overlay';
     ov.addEventListener('click', e => { if (e.target === ov) closeLocPick_(); });
     document.body.appendChild(ov);
   }
-  const id = boat.boatId, cur = slipForBoat(id), here = cur ? 'slip:' + cur.slipId : boat.locType || '';
-  const head = '<div class="sbp-head"><div><div class="sbp-title">Where is the boat?</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + ' &middot; now: ' + esc(curLabel_(boat)) + '</div></div><button class="bp-x" onclick="closeLocPick_()" aria-label="Close">&times;</button></div>';
+  const id = boat.boatId, cur = adding ? null : slipForBoat(id), here = cur ? 'slip:' + cur.slipId : boat.locType || '';
+  const head = '<div class="sbp-head"><div><div class="sbp-title">Where is the boat?</div><div class="sbp-sub">' + esc(boat.boatName || boat.model || 'Boat') + (adding ? '' : ' &middot; now: ' + esc(curLabel_(boat))) + '</div></div><button class="bp-x" onclick="closeLocPick_()" aria-label="Close">&times;</button></div>';
   const tile = (key, label, icon) => '<button class="locbtn' + (here === key ? ' on' : '') + '" onclick="saveLocPick_(' + jsArg(key) + ')"><i class="locico ' + icon + '"></i><span>' + esc(label) + (here === key ? '<small>Now</small>' : '') + '</span></button>';
   if (!locPick_.map){
     const opts = destOptions_(id);
@@ -3970,8 +3977,8 @@ function renderLocPick_(fresh){
   const chip = (key, label, icon) => '<button class="locbtn' + (locPick_.sel === key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(key) + ')"><i class="locico ' + icon + '"></i>' + label + '</button>';
   const old = fresh ? null : document.getElementById('lpMap'), at = old ? [old.scrollLeft, old.scrollTop] : null;
   ov.innerHTML = '<div class="sbp mv-wide">' + head + '<div class="sbp-body"><div class="dr-move" style="margin-top:0"><div class="mv-map" id="lpMap"><div class="slip-chart-canvas marina">' +
-    marinaHtml_({ me: id, sel: locPick_.sel, tgt: '' }) + '</div></div></div><div class="lp-bar">' + chip('stands', 'On stands', 'stand') + chip('trailer', 'Trailer', 'trailer') + chip('left', 'Left the yard', 'away') +
-    '<button class="sbp-save" ' + (locPick_.sel ? '' : 'disabled ') + 'onclick="saveLocPick_(locPick_.sel)">' + (locPick_.sel ? 'Move to ' + esc(destName_(locPick_.sel)) : 'Pick a spot') + '</button></div></div></div>';
+    marinaHtml_({ me: id, sel: locPick_.sel, tgt: '' }) + '</div></div></div><div class="lp-bar">' + (adding ? '' : chip('stands', 'On stands', 'stand') + chip('trailer', 'Trailer', 'trailer') + chip('left', 'Left the yard', 'away')) +
+    '<button class="sbp-save" ' + (locPick_.sel ? '' : 'disabled ') + 'onclick="saveLocPick_(locPick_.sel)">' + (locPick_.sel ? (adding ? 'Select ' : 'Move to ') + esc(destName_(locPick_.sel)) : 'Pick a spot') + '</button></div></div></div>';
   ov.style.display = 'flex';
   const c = document.getElementById('lpMap');
   fitMvMap_(c);
@@ -3980,6 +3987,7 @@ function renderLocPick_(fresh){
 }
 function saveLocPick_(key){
   if (!locPick_ || !key) return;
+  if (locPick_.done){ const done = locPick_.done; locPick_.done = null; closeLocPick_(); mmSnd_('drop'); done(key); return; }
   const boatId = locPick_.boatId, boat = boatById(boatId), cur = slipForBoat(boatId);
   if (!boat || key === (cur ? 'slip:' + cur.slipId : boat.locType || '')){ closeLocPick_(); return; }
   const done = applyDest_(boatId, key, err => alert('Could not update the location: ' + (err && err.message ? err.message : err)));
@@ -6021,6 +6029,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612254300" defer></script>
+<script src="nm-lights.js?v=202612254400" defer></script>
 </body>
 </html>

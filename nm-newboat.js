@@ -1,7 +1,10 @@
 /* Add a boat from Mobile and Shop.
  *
- * NMBoat.open({ data, who, prefill, slipName(slipId), onPick(boatId), onSave(boat, body, more) })
- *   Shows the form. onPick: they tapped a boat that's already on file.
+ * NMBoat.open({ data(), who, prefill, slipName(slipId), pickSlip(name, key, done), onPick(boatId), onSave(boat, body, more) })
+ *   Shows the form. data() returns the page's current data, which a refresh replaces.
+ *   pickSlip: open the page's slip chart with `key` marked, then call done(key), or
+ *   done('') if they backed out. A key is 'slip:<slipId>', or 'pad', 'liftwell1', ...
+ *   onPick: they tapped a boat that's already on file.
  *   onSave: the boat is already in `data`; the page queues `body` as 'addBoat',
  *   then each [action, body] in `more`.
  * NMBoat.apply(data, queue)  keeps boats the server doesn't have yet on a fresh
@@ -61,18 +64,9 @@
   const ownerMatches = (data, typed) => norm(typed).length < 3 ? [] : (data.customers || []).filter(c => ownerIs(typed, c.name)).slice(0, 3);
 
   const ZONES = [['liftwell1', 'L1'], ['liftwell2', 'L2'], ['sluice1', 'S1'], ['sluice2', 'S2'], ['sluice3', 'S3']];
-  // Empty, working slips, grouped by letter and in number order.
-  function freeSlips(data, slipName){
-    const out = (data.locations || []).filter(l => !l.boatId && !(l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder || '').trim())))
-      .map(l => ({ id: l.slipId, name: slipName(l.slipId) }))
-      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    const groups = {};
-    out.forEach(s => { const k = /^[A-Z]\d+$/.test(s.name) ? s.name[0] + ' slips' : 'Other'; (groups[k] = groups[k] || []).push(s); });
-    return Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b)).map(k => ({ title: k, slips: groups[k] }));
-  }
-  // The Pad, lift well and Sluethway spots hold one boat each.
+  // The Pad holds one boat.
   const zoneFree = (data, key) => !(data.boats || []).some(b => b.locType === key && !(data.locations || []).some(l => l.boatId === b.boatId));
-  const CSS = '.nbt-ov{position:fixed;inset:0;z-index:700;background:rgba(10,26,43,.55);display:flex;align-items:flex-end;justify-content:center}' +
+  const CSS = '.nbt-ov[hidden]{display:none!important}.nbt-ov{position:fixed;inset:0;z-index:700;background:rgba(10,26,43,.55);display:flex;align-items:flex-end;justify-content:center}' +
     '.nbt{width:100%;max-width:560px;max-height:94%;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#0b1a2b;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Inter,system-ui,sans-serif}' +
     '@media(min-width:700px){.nbt-ov{align-items:flex-start;padding-top:24px}.nbt{border-radius:20px;padding:20px 24px}}' +
     '.nbt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}' +
@@ -90,34 +84,24 @@
     '.nbt-chip{min-height:48px;padding:0 18px;border:2px solid #0b1a2b;border-radius:24px;background:#fff;color:#0b1a2b;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-chip.on{border-color:#d9a441;background:#fbf0d9}' +
     '.nbt-where{font-size:13px;font-weight:600;color:#5b6675;margin:12px 0 6px}' +
-    '.nbt-slips h3{margin:12px 0 6px;font-size:13px;font-weight:600;color:#5b6675}' +
-    '.nbt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}' +
     '.nbt-save{display:block;width:100%;min-height:60px;margin-top:20px;border:0;border-radius:14px;background:#d9a441;color:#2b1d00;font:600 18px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-save:disabled{opacity:.45;cursor:default}';
 
   let ov = null;
   function close(){ if (ov){ ov.remove(); ov = null; document.removeEventListener('keydown', onKey); } }
-  function onKey(e){ if (e.key === 'Escape') close(); }
+  function onKey(e){ if (e.key === 'Escape' && !ov.hidden) close(); }
 
   function open(opts){
     close();
     if (!document.getElementById('nbtCss')){
       const st = document.createElement('style'); st.id = 'nbtCss'; st.textContent = CSS; document.head.appendChild(st);
     }
-    const data = opts.data, pre = clean(opts.prefill);
+    const pre = clean(opts.prefill);
     const asModel = /\d/.test(pre); // "Sea Ray 240" is a model, "Salt Life" a name
     let place = '', slip = null; // a land spot, or { id, name }
-    const places = [['stands', 'On stands', true, 'stand'], ['trailer', 'Trailer', true, 'trailer'], ['pad', 'Pad', zoneFree(data, 'pad'), 'sling']];
-    const slips = freeSlips(data, opts.slipName);
-    // The Crane Well is a slip in the Sheet, but not an A, B or C one: it goes with the lift well.
-    const crane = (data.locations || []).find(l => opts.slipName(l.slipId) === 'Crane Well'), craneName = 'Crane Well';
-    let craneFree = false;
-    slips.forEach(g => { g.slips = g.slips.filter(s => { const is = s.name === craneName; if (is) craneFree = true; return !is; }); });
-    // A spot with a boat in it stays in the list, greyed out, so it doesn't look forgotten.
-    const spot = (attr, name, free, icon) => '<button type="button" class="locbtn' + (icon ? '' : ' compact') + '" ' + attr + ' data-name="' + esc(name) + '" aria-pressed="false"' + (free ? '>' : ' disabled>') + (icon ? '<i class="locico ' + icon + '"></i>' : '') + '<span>' + esc(name) + (free ? '' : '<small>Taken</small>') + '</span></button>';
-    const docks = slips.filter(g => g.slips.length), zones = from => ZONES.filter(z => z[0].indexOf(from) === 0).map(z => spot('data-place="' + z[0] + '"', z[1], zoneFree(data, z[0]))).join('');
-    const group = (title, html) => '<h3>' + esc(title) + '</h3><div class="nbt-grid">' + html + '</div>';
-    const more = group(crane ? 'Lift well and Crane Well' : 'Lift well', zones('liftwell') + (crane ? spot('data-slip="' + esc(crane.slipId) + '"', craneName, craneFree) : '')) + group('Sluethway', zones('sluice'));
+    const places = [['stands', 'On stands', true, 'stand'], ['trailer', 'Trailer', true, 'trailer'], ['pad', 'Pad', zoneFree(opts.data(), 'pad'), 'sling']];
+    // The Pad stays when there's a boat on it, greyed out, so it doesn't look forgotten.
+    const spot = p => '<button type="button" class="locbtn" data-place="' + p[0] + '" aria-pressed="false"' + (p[2] ? '>' : ' disabled>') + '<i class="locico ' + p[3] + '"></i><span>' + esc(p[1]) + (p[2] ? '' : '<small>Taken</small>') + '</span></button>';
     ov = document.createElement('div');
     ov.className = 'nbt-ov';
     ov.innerHTML = '<form class="nbt" role="dialog" aria-modal="true" aria-label="New boat" autocomplete="off">' +
@@ -128,9 +112,8 @@
       '<div class="nbt-boats"></div>' +
       '<label>Owner<input name="owner" maxlength="80" enterkeyhint="done" autocapitalize="words"></label>' +
       '<div class="nbt-owners"></div>' +
-      '<div class="nbt-where" id="nbtWhere">Location</div><div class="locgrid" role="group" aria-labelledby="nbtWhere">' + places.map(p => spot('data-place="' + p[0] + '"', p[1], p[2], p[3])).join('') +
-        (docks.length || more ? '<button type="button" class="locbtn nbt-aslip" aria-expanded="false"><i class="locico slip"></i><span>A slip\u2026</span></button>' : '') + '</div>' +
-      '<div class="nbt-slips" hidden>' + docks.map(g => group(g.title, g.slips.map(s => spot('data-slip="' + esc(s.id) + '"', s.name, true)).join(''))).join('') + more + '</div>' +
+      '<div class="nbt-where" id="nbtWhere">Location</div><div class="locgrid" role="group" aria-labelledby="nbtWhere">' + places.map(spot).join('') +
+        '<button type="button" class="locbtn nbt-aslip" aria-pressed="false"><i class="locico slip"></i><span>A slip\u2026</span></button></div>' +
       '<button type="submit" class="nbt-save">Add boat</button></form>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', onKey);
@@ -138,16 +121,16 @@
     const boatsBox = ov.querySelector('.nbt-boats'), ownersBox = ov.querySelector('.nbt-owners');
     const val = k => clean(f.namedItem(k).value);
 
-    const owned = id => (data.boats || []).filter(b => b.customerId === id && b.boatId !== 'b999');
+    const owned = id => (opts.data().boats || []).filter(b => b.customerId === id && b.boatId !== 'b999');
     const hit = b => {
-      const c = (data.customers || []).find(x => x.customerId === b.customerId);
+      const c = (opts.data().customers || []).find(x => x.customerId === b.customerId);
       return '<button type="button" class="nbt-hit" data-boat="' + esc(b.boatId) + '">' + esc(b.boatName || b.model || 'Boat') +
         '<small>' + [b.boatName ? b.model : '', b.loa, c && c.name].filter(Boolean).map(esc).join(' · ') + '</small></button>';
     };
     function look(){
-      const found = boatMatches(data, val('boatName'), val('model'));
+      const found = boatMatches(opts.data(), val('boatName'), val('model'));
       boatsBox.innerHTML = found.length ? '<div class="nbt-found"><h3>Already on file?</h3>' + found.map(hit).join('') + '</div>' : '';
-      const typed = val('owner'), who = ownerMatches(data, typed);
+      const typed = val('owner'), who = ownerMatches(opts.data(), typed);
       const theirs = [].concat(...who.map(c => owned(c.customerId))).filter(b => found.indexOf(b) === -1).slice(0, 4);
       const names = who.filter(c => c.name !== typed);
       ownersBox.innerHTML = (names.length ? '<div class="nbt-chips">' + names.map(c => '<button type="button" class="nbt-chip" data-owner="' + esc(c.name) + '">' + esc(c.name) + '</button>').join('') + '</div>' : '') +
@@ -157,14 +140,13 @@
       save.textContent = named && !placed ? 'Pick a location' : found.length || theirs.length ? 'Add as new boat' : 'Add boat';
     }
     form.addEventListener('input', look);
-    const slipList = ov.querySelector('.nbt-slips'), aSlip = ov.querySelector('.nbt-aslip');
+    const aSlip = ov.querySelector('.nbt-aslip');
     const mark = (x, on) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); };
-    const listSlips = show => { slipList.hidden = !show; if (aSlip) aSlip.setAttribute('aria-expanded', show); };
     function showPlace(){
       form.querySelectorAll('[data-place]').forEach(x => mark(x, x.dataset.place === place));
-      form.querySelectorAll('[data-slip]').forEach(x => mark(x, !!slip && x.dataset.slip === slip.id));
       const zone = ZONES.find(z => z[0] === place), name = slip ? slip.name : zone ? zone[1] : '';
-      if (aSlip){ aSlip.classList.toggle('on', !!name); aSlip.querySelector('span').textContent = slip && /^[A-Z]\d+$/.test(name) ? 'Slip ' + name : name || 'A slip\u2026'; }
+      mark(aSlip, !!name);
+      aSlip.querySelector('span').textContent = slip && /^[A-Z]\d+$/.test(name) ? 'Slip ' + name : name || 'A slip\u2026';
       look();
     }
     // Enter moves on; only the last box (or the button) adds the boat.
@@ -182,19 +164,22 @@
       else if (b.dataset.owner){ f.namedItem('owner').value = b.dataset.owner; look(); }
       else if (b.dataset.place){
         place = b.dataset.place; slip = null;
-        listSlips(false); showPlace();
+        showPlace();
       }
       else if (b === aSlip){
-        listSlips(slipList.hidden);
-        if (!slipList.hidden) slipList.scrollIntoView({ block: 'nearest' });
-      }
-      else if (b.dataset.slip){
-        slip = { id: b.dataset.slip, name: b.dataset.name }; place = '';
-        listSlips(false); showPlace();
+        const mine = ov; mine.hidden = true; // the form waits behind the chart
+        opts.pickSlip(val('boatName') || val('model') || 'New boat', slip ? 'slip:' + slip.id : place, key => {
+          mine.hidden = false;
+          if (!key) return;
+          const id = key.indexOf('slip:') === 0 ? key.slice(5) : '';
+          slip = id ? { id, name: opts.slipName(id) } : null; place = id ? '' : key;
+          showPlace();
+        });
       }
     });
     form.addEventListener('submit', e => {
       e.preventDefault();
+      const data = opts.data();
       const boatName = val('boatName'), model = val('model'), loa = val('loa'), owner = val('owner');
       if ((!boatName && !model) || (!place && !slip)) return;
       const known = owner && (data.customers || []).find(c => norm(c.name) === norm(owner));
