@@ -3,12 +3,13 @@
 // "attention" line instead, and also plays that when something comes up later.
 // It plays right away, going by what was waiting when this computer last had the page
 // open, because loading the Sheet takes several seconds. The first time ever, it waits.
-// Each line then stays quiet for 6 hours, remembered on this computer.
+// Every time the page is opened it says one of the two. While the page stays open, the
+// attention line is not said again for 6 hours, remembered on this computer.
 (function(){
   const COOLDOWN_MS = 6 * 3600000;
   const ACTIVE_MS = 10 * 60000;      // nobody at the computer for this long: hold it until they're back
   const LOAD_EVERY_MS = 5 * 60000;   // how often to look for newly finished jobs and estimates from other tabs
-  const KEY = 'nmbOfficeVoice_v3';   // { welcome: time last played, attention: time last played }. A new number plays them again everywhere.
+  const KEY = 'nmbOfficeVoice_v3';   // { attention: time last played, ... }. A new number forgets the wait everywhere.
   const WAITING_KEY = 'nmbOfficeWaiting_v1';   // '1' or '0': was anything waiting when last checked
   const sounds = { welcome: new Audio('welcome.mp3'), attention: new Audio('welcome-attention.mp3') };
   let activeAt = Date.now(), loadedAt = 0, held = '', playing = false;
@@ -17,12 +18,10 @@
   function ready(name){ return !(Date.now() - (played()[name] || 0) < COOLDOWN_MS); }
   function mark(name){
     const all = played(); all[name] = Date.now();
-    if (name === 'attention') all.welcome = all.attention;   // it's a welcome too, so not one after the other
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e){}
   }
   function play(name){
     if (playing) return;
-    if (!ready(name)){ held = ''; return; }
     playing = true;
     sounds[name].play().then(() => { held = ''; mark(name); }, () => { held = name; })   // blocked: wait for a click
       .then(() => { playing = false; });
@@ -58,10 +57,10 @@
   let last = '';
   try { last = localStorage.getItem(WAITING_KEY) || ''; } catch (e){}
   const early = !!ADMIN_KEY && !loginVisible_() && !!last;
-  if (early) play(last === '1' && ready('attention') ? 'attention' : 'welcome');
+  if (early) play(last === '1' ? 'attention' : 'welcome');
   initialLoadPromise.then(async () => {
     const needed = await actionNeeded();
-    if (!early) play(needed && ready('attention') ? 'attention' : 'welcome');
+    if (!early) play(needed ? 'attention' : 'welcome');
     setInterval(checkAttention, 10000);
   });
 })();
