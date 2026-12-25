@@ -7,13 +7,15 @@
   const isMove = t => !!(t && (t.moveType || isMoveName(t.name)));
 
   // Service work, in the order a job name lists it. also: other ways people write the same thing.
+  // verb: what it means with no verb picked, when that isn't Replace.
   const ITEMS = [
     { name: 'Oil', also: ['engine oil'] },
     { name: 'Oil filter', also: ['filter'] },
     { name: 'Gear oil', also: ['gear lube', 'lower unit oil'] },
     { name: 'Fuel filter' },
     { name: 'Fuel' },
-    { name: 'Antifreeze' }
+    { name: 'Antifreeze' },
+    { name: 'Fresh water system', also: ['freshwater system'], verb: 'Winterize' }
   ];
   const squash = s => String(s || '').toLowerCase().replace(/\b(change[ds]?|changing|the|new)\b/g, '').replace(/[^a-z0-9]+/g, '');
   const split = name => String(name || '').split(/,|&|\+|;|\band\b/i).map(squash).filter(Boolean);
@@ -28,7 +30,7 @@
   const MAKES = /^(yamaha|mercury|mercruiser|honda|suzuki|evinrude|johnson|tohatsu|volvo|yanmar|westerbeke|universal|perkins|cummins|caterpillar|racor|garmin|raymarine|lowrance|simrad|furuno|bennett|lenco|jabsco|rule|shurflo)$/i;
   const lower = s => /^[A-Z][a-z]+\b/.test(s) && !MAKES.test(s.match(/^[A-Za-z]+/)[0]) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
-  const VERBS = ['Replace', 'Repair', 'Install', 'Check'];
+  const VERBS = ['Replace', 'Repair', 'Install', 'Check', 'Winterize'];
   const VERB = new RegExp('^\\s*(' + VERBS.join('|') + ')\\b\\s*', 'i');
   const verbOf = name => { const m = String(name || '').match(VERB); return m ? upper(m[1].toLowerCase()) : ''; };
   // The service items a name is made of ("Replace oil and oil filter", "Oil change"), or null when there's anything else in it.
@@ -37,10 +39,11 @@
     // "Filter" on its own could be any filter.
     return got.length && got.every(Boolean) && (keys.indexOf('filter') === -1 || got.indexOf('Oil') !== -1) ? got : null;
   }
-  // "Replace oil, oil filter and antifreeze". Service items are replaced unless it says otherwise.
+  // "Replace oil, oil filter, and antifreeze". Service items are replaced unless it says otherwise.
+  const usual = names => { const v = ITEMS.filter(it => names.indexOf(it.name) !== -1).map(it => it.verb || 'Replace'); return v.every(x => x === v[0]) ? v[0] : 'Replace'; };
   function join(names, verb){
     const list = ITEMS.map(it => it.name).filter(n => names.indexOf(n) !== -1).map(lower);
-    return list.length ? (verb || 'Replace') + ' ' + (list.length < 2 ? list[0] : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]) : '';
+    return list.length ? (verb || usual(names)) + ' ' + (list.length < 3 ? list.join(' and ') : list.slice(0, -1).join(', ') + ', and ' + list[list.length - 1]) : '';
   }
 
   // The standard wording for a name someone typed.
@@ -73,7 +76,7 @@
     });
     return Object.keys(by).map(k => by[k]).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last));
   }
-  // Jobs done at least twice that aren't made of service items, like "Winterize fresh water system".
+  // Jobs done at least twice that aren't made of service items, like "Spring commissioning".
   const regulars = data => past(data).filter(j => j.done > 1 && !parts(j.name)).slice(0, 4).map(j => j.name);
   // Jobs that fit what's being typed: every word starts a word in the name.
   function suggest(data, typed, max){
@@ -93,7 +96,7 @@
     '.nmj button.nmj-move{display:inline-flex;align-items:center;gap:8px;border-color:#16365c;border-radius:12px;background:#16365c;color:#fff}' +
     '.nmj button.nmj-move.on{border-color:#d9a441;background:#d9a441;color:#2b1d00}.nmj-move.on .locico{filter:brightness(0)}' +
     '.nmj-hits{flex-direction:column;flex-wrap:nowrap}.nmj-hits button{border-radius:12px;padding:8px 16px;text-align:left}' +
-    '@media(max-width:560px){.nmj-verbs{display:grid;grid-template-columns:repeat(4,1fr)}.nmj .nmj-verbs button{padding:0 4px}.nmj button{font-size:15px;min-height:46px}}';
+    '@media(max-width:560px){.nmj button{font-size:15px;min-height:46px}.nmj-verbs{gap:4px}.nmj .nmj-verbs button{flex:1 1 auto;padding:0 3px;font-size:14px}}';
   // The buttons under a job name box. They write the name into the box, and light up to match what's in it.
   // o: { input, data(), moves: ['launch', 'haul', 'move'], pickSpot(done(name)), changed(name) }
   function picker(box, o){
@@ -103,11 +106,12 @@
     const MOVE = { launch: ['Launch', 'sling'], haul: ['Haul', 'sling'], move: ['Move', 'slip'] };
     box.className = 'nmj';
     box.innerHTML = '<div class="nmj-row nmj-hits"></div><div class="nmj-row nmj-verbs">' + VERBS.map(v => btn('verb', v)).join('') + '</div>' +
-      '<div class="nmj-row nmj-items">' + ITEMS.map(it => btn('item', it.name)).join('') + more.map(n => btn('job', n)).join('') + '</div>' +
-      '<div class="nmj-row">' + (o.moves || []).map(k => '<button type="button" class="nmj-move" data-move="' + k + '" aria-pressed="false"><i class="locico ' + MOVE[k][1] + '"></i>' + MOVE[k][0] + '</button>').join('') + '</div>';
+      '<div class="nmj-row nmj-items">' + ITEMS.map(it => btn('item', it.name)).join('') + '</div>' +
+      // Whole jobs, which Replace and the rest don't go in front of.
+      '<div class="nmj-row">' + more.map(n => btn('job', n)).join('') + (o.moves || []).map(k => '<button type="button" class="nmj-move" data-move="' + k + '" aria-pressed="false"><i class="locico ' + MOVE[k][1] + '"></i>' + MOVE[k][0] + '</button>').join('') + '</div>';
     const hits = box.querySelector('.nmj-hits');
     const light = () => {
-      const v = o.input.value, got = parts(v) || [], verb = verbOf(v) || (got.length ? 'Replace' : ''), move = isMoveName(v) ? v.trim().split(/\s/)[0].toLowerCase() : '';
+      const v = o.input.value, got = parts(v) || [], verb = verbOf(v) || (got.length ? usual(got) : ''), move = isMoveName(v) ? v.trim().split(/\s/)[0].toLowerCase() : '';
       box.querySelectorAll('button[aria-pressed]').forEach(b => {
         const d = b.dataset, on = d.item ? got.indexOf(d.item) !== -1 : d.job ? jobKey(d.job) === jobKey(v) : d.verb ? d.verb === verb : d.move === move;
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
@@ -125,9 +129,9 @@
       const v = o.input.value, d = b.dataset;
       if (d.hit) set(d.hit);
       else if (d.item){
-        const got = parts(v) || [], at = got.indexOf(d.item), verb = verbOf(v);
+        const got = parts(v) || [], at = got.indexOf(d.item), was = verbOf(v), own = got.length ? usual(got) : '';
         if (at === -1) got.push(d.item); else got.splice(at, 1);
-        set(join(got, verb) || (verb && verb !== 'Replace' ? verb + ' ' : ''));
+        set(join(got, was) || (was && was !== own ? was + ' ' : '')); // a verb they picked stays
       } else if (d.job) set(b.classList.contains('on') ? '' : d.job);
       else if (d.verb){
         // Goes in front of what's there, in place of another one of these. The keyboard stays down: it would cover the items.
