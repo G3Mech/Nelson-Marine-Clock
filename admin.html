@@ -574,10 +574,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253200">
-<script src="nm-squall.js?v=202612253200" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253200">
-<script src="tide-wind.js?v=202612253200" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253300">
+<script src="nm-squall.js?v=202612253300" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253300">
+<script src="tide-wind.js?v=202612253300" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1313,12 +1313,11 @@ function renderToday(){
     const all = todayAll_[id], shown = all ? rows : rows.slice(0, 6);
     return '<section class="card td-card"><h3>' + title + (rows.length ? ' <span class="tab-badge">' + rows.length + '</span>' : '') + '</h3>' +
       (rows.length ? shown.join('') : '<div class="td-none">' + none + '</div>') +
-      (rows.length > 6 ? '<button type="button" class="td-more" onclick="todayAll_.' + id + '=' + !all + ';renderToday()">' + (all ? 'Show fewer' : 'Show all ' + rows.length) + '</button>' : '') + (foot || '') + '</section>';
+      (rows.length > 6 ? '<button type="button" class="td-more" onclick="todayAll_.' + id + '=' + !all + ';renderToday()">' + (all ? 'Show fewer' : 'Show all ' + rows.length) + '</button>' : '') + '</section>';
   };
   const yard = L.yard.map(j => { const a = jsArg(j.boatId), min = jobMin_(j);
     return line(j.boatId, names_(j.done.concat(j.open)), [ownerOf_(j.boatId), j.done.length ? hrs_(min) + ' done' : '', j.open.length ? j.open.length + ' still open' : '', partsText(j)],
       (DATA.canBill && j.done.length ? btn('Already billed', 'markBilled_(' + a + ",\'\')") : '') + btn('Give it a WO #', DATA.canBill ? 'giveNumber_(' + a + ')' : 'createWoFromMissing(' + a + ')', true)); });
-  const oldFoot = DATA.canBill && L.yard.filter(j => j.done.length).length > 6 ? '<button type="button" class="td-more" style="margin-left:14px;" onclick="markAllBilled_()">All the finished ones are already billed</button>' : '';
   const ready = L.ready.map(j => { const est = j.done.reduce((n, t) => n + (Number(t.estimateMin) || 0), 0), min = jobMin_(j);
     return line(j.boatId, woLabel_(j.workOrder), [ownerOf_(j.boatId), names_(j.done), hrs_(min) + (est ? ' of ' + hrs_(est) + ' estimated' : ''), partsText(j)],
       btn('Check and bill', 'openBill_(' + jsArg(j.boatId) + ',' + jsArg(j.workOrder) + ')', true)); });
@@ -1328,7 +1327,7 @@ function renderToday(){
   const wrap = document.getElementById('todayWrap');
   wrap.className = '';
   wrap.innerHTML = '<div class="td-cards"><div class="td-col">' +
-    card('yard', 'New from the yard', yard, 'All of the crew\'s work has a work order number.', oldFoot) +
+    card('yard', 'New from the yard', yard, 'All of the crew\'s work has a work order number.') +
     card('ready', 'Ready to bill', ready, 'No finished work orders are waiting.') +
     (qb.length ? card('qb', 'Estimates from QuickBooks', qb.map(q => '<div class="td-line"><button type="button" class="txt" onclick="openEstimate_(' + jsArg(q.importId) + ')"><b>' + esc(q.rawCustomerName || '—') + '</b><span>Estimate ' + esc(q.qbNum || '—') + '</span></button>' + btn('Open', 'openEstimate_(' + jsArg(q.importId) + ')') + '</div>'), '') : '') +
     '</div><div class="td-col">' +
@@ -1369,18 +1368,6 @@ async function markBilled_(boatId, wo, undo){
   try { await setBilled_(boatId, wo, !undo); } catch (e){ alert('Not saved: ' + e.message); return; }
   await loadAll();
   if (activeTab_() === 'billing') await loadBillingData(); else await loadToday_();
-}
-async function markAllBilled_(){
-  const list = todayLists_().yard.filter(j => j.done.length);
-  if (!confirm('Mark the finished work on all ' + list.length + ' of these boats as billed? You can take any of them back from the boat\'s page.')) return;
-  const foot = document.querySelector('#todayWrap .td-more[onclick^="markAll"]');
-  let n = 0, err = '';
-  for (const j of list){
-    if (foot) foot.textContent = 'Saving ' + (n + 1) + ' of ' + list.length + '…';
-    try { await setBilled_(j.boatId, '', true); n++; } catch (e){ err = e.message; break; }
-  }
-  if (err) alert('Saved ' + n + ' of ' + list.length + ', then stopped: ' + err);
-  await loadAll(); await loadToday_();
 }
 // One search over boats, their owners and every work order number they've had.
 function renderFind_(){
@@ -1778,7 +1765,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612253200';
+const BUILD_VERSION = '202612253300';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -4618,7 +4605,7 @@ let initialLoadPromise = startAdmin_();
 loadCompleted_().catch(() => {}); loadQb_().catch(() => {});   // started now, so Today and the voice don't wait their turn
 initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612253200" defer></script>
-<script src="nm-office-voice.js?v=202612253200" defer></script>
+<script src="nm-lights.js?v=202612253300" defer></script>
+<script src="nm-office-voice.js?v=202612253300" defer></script>
 </body>
 </html>
