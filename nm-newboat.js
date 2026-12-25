@@ -66,14 +66,12 @@
     const out = (data.locations || []).filter(l => !l.boatId && !(l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder || '').trim())))
       .map(l => ({ id: l.slipId, name: slipName(l.slipId) }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    // The lift well and Sluethway spots hold one boat each too.
-    ZONES.forEach(z => { if (!(data.boats || []).some(b => b.locType === z[0])) out.push({ zone: z[0], name: z[1] }); });
     const groups = {};
-    out.forEach(s => { const k = !s.zone && /^[A-Z]\d+$/.test(s.name) ? s.name[0] + ' dock' : 'Other'; (groups[k] = groups[k] || []).push(s); });
+    out.forEach(s => { const k = /^[A-Z]\d+$/.test(s.name) ? s.name[0] + ' dock' : 'Other'; (groups[k] = groups[k] || []).push(s); });
     return Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b)).map(k => ({ title: k, slips: groups[k] }));
   }
-  // The Pad holds one boat.
-  const padFree = data => !(data.boats || []).some(b => b.locType === 'pad' && !(data.locations || []).some(l => l.boatId === b.boatId));
+  // The Pad, lift well and Sluethway spots hold one boat each.
+  const zoneFree = (data, key) => !(data.boats || []).some(b => b.locType === key && !(data.locations || []).some(l => l.boatId === b.boatId));
   const CSS = '.nbt-ov{position:fixed;inset:0;z-index:700;background:rgba(10,26,43,.55);display:flex;align-items:flex-end;justify-content:center}' +
     '.nbt{width:100%;max-width:560px;max-height:94%;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#0b1a2b;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Inter,system-ui,sans-serif}' +
     '@media(min-width:700px){.nbt-ov{align-items:flex-start;padding-top:24px}.nbt{border-radius:20px;padding:20px 24px}}' +
@@ -91,6 +89,7 @@
     '.nbt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}' +
     '.nbt-chip{min-height:48px;padding:0 18px;border:2px solid #0b1a2b;border-radius:24px;background:#fff;color:#0b1a2b;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}' +
     '.nbt-chip.on{border-color:#d9a441;background:#fbf0d9}' +
+    '.nbt-chip small{display:block;font-size:12px;font-weight:400;line-height:1}.nbt-chip:disabled{border-color:#d5dbe3;background:#f4f6f8;color:#6b7686;cursor:default}' +
     '.nbt-where{font-size:13px;font-weight:600;color:#5b6675;margin-top:12px}' +
     '.nbt-slips h3{margin:12px 0 6px;font-size:13px;font-weight:600;color:#5b6675}' +
     '.nbt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}' +
@@ -111,8 +110,15 @@
     const data = opts.data, pre = clean(opts.prefill);
     const asModel = /\d/.test(pre); // "Sea Ray 240" is a model, "Salt Life" a name
     let place = '', slip = null; // a land spot, or { id, name }
-    const places = [['stands', 'On stands'], ['trailer', 'Trailer']].concat(padFree(data) ? [['pad', 'Pad']] : []);
+    const places = [['stands', 'On stands', true], ['trailer', 'Trailer', true]].concat([['pad', 'Pad']].concat(ZONES).map(z => [z[0], z[1], zoneFree(data, z[0])]));
     const slips = freeSlips(data, opts.slipName);
+    // The Crane Well is a slip in the Sheet, but nobody would look for it under a dock.
+    const crane = (data.locations || []).find(l => opts.slipName(l.slipId) === 'Crane Well'), craneName = 'Crane Well';
+    let craneFree = false;
+    slips.forEach(g => { g.slips = g.slips.filter(s => { const is = s.name === craneName; if (is) craneFree = true; return !is; }); });
+    const docks = slips.filter(g => g.slips.length);
+    // A spot with a boat in it stays in the list, greyed out, so it doesn't look forgotten.
+    const spot = (attr, name, free) => '<button type="button" class="nbt-chip" ' + attr + ' data-name="' + esc(name) + '" aria-pressed="false"' + (free ? '>' : ' disabled>') + esc(name) + (free ? '' : '<small>Taken</small>') + '</button>';
     ov = document.createElement('div');
     ov.className = 'nbt-ov';
     ov.innerHTML = '<form class="nbt" role="dialog" aria-modal="true" aria-label="New boat" autocomplete="off">' +
@@ -123,9 +129,10 @@
       '<div class="nbt-boats"></div>' +
       '<label>Owner<input name="owner" maxlength="80" enterkeyhint="done" autocapitalize="words"></label>' +
       '<div class="nbt-owners"></div>' +
-      '<div class="nbt-where" id="nbtWhere">Location</div><div class="nbt-chips" role="group" aria-labelledby="nbtWhere">' + places.map(p => '<button type="button" class="nbt-chip" data-place="' + p[0] + '" aria-pressed="false">' + p[1] + '</button>').join('') +
-        (slips.length ? '<button type="button" class="nbt-chip nbt-aslip" aria-expanded="false">A slip\u2026</button>' : '') + '</div>' +
-      '<div class="nbt-slips" hidden>' + slips.map(g => '<h3>' + esc(g.title) + '</h3><div class="nbt-grid">' + g.slips.map(s => '<button type="button" class="nbt-chip" ' + (s.zone ? 'data-place="' + esc(s.zone) : 'data-slip="' + esc(s.id)) + '" data-name="' + esc(s.name) + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>').join('') + '</div>' +
+      '<div class="nbt-where" id="nbtWhere">Location</div><div class="nbt-chips" role="group" aria-labelledby="nbtWhere">' + places.map(p => spot('data-place="' + p[0] + '"', p[1], p[2])).join('') +
+        (crane ? spot('data-slip="' + esc(crane.slipId) + '"', craneName, craneFree) : '') +
+        (docks.length ? '<button type="button" class="nbt-chip nbt-aslip" aria-expanded="false">A slip\u2026</button>' : '') + '</div>' +
+      '<div class="nbt-slips" hidden>' + docks.map(g => '<h3>' + esc(g.title) + '</h3><div class="nbt-grid">' + g.slips.map(s => '<button type="button" class="nbt-chip" data-slip="' + esc(s.id) + '" data-name="' + esc(s.name) + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>').join('') + '</div>' +
       '<button type="submit" class="nbt-save">Add boat</button></form>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', onKey);
@@ -158,8 +165,8 @@
     function showPlace(){
       form.querySelectorAll('[data-place]').forEach(x => mark(x, x.dataset.place === place));
       form.querySelectorAll('[data-slip]').forEach(x => mark(x, !!slip && x.dataset.slip === slip.id));
-      const zone = ZONES.find(z => z[0] === place), name = slip ? slip.name : zone ? zone[1] : '';
-      if (aSlip){ aSlip.classList.toggle('on', !!name); aSlip.textContent = slip && /^[A-Z]\d+$/.test(name) ? 'Slip ' + name : name || 'A slip\u2026'; }
+      const dock = slip && slip.name !== craneName ? slip.name : '';
+      if (aSlip){ aSlip.classList.toggle('on', !!dock); aSlip.textContent = dock ? 'Slip ' + dock.replace(/^Slip /, '') : 'A slip\u2026'; }
       look();
     }
     // Enter moves on; only the last box (or the button) adds the boat.
