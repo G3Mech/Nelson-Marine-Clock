@@ -231,6 +231,8 @@
   .btn.quiet{ border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; height:56px; }
   .btn.danger{ border:1px solid var(--line); background:var(--white); color:var(--stop); font-size:15px; height:56px; }
   .btn:disabled{ opacity:.5; }
+  .common-jobs{ display:flex; flex-direction:column; gap:8px; }
+  .common-jobs .chip{ height:auto; min-height:44px; padding:8px 16px; border-radius:12px; justify-content:flex-start; text-align:left; }
   .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{ height:44px; min-width:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
   .chip.on{ border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
@@ -242,6 +244,8 @@
 
   .stepper{ display:flex; align-items:center; gap:4px; flex-shrink:0; }
   .step{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--white); color:var(--panel); display:flex; align-items:center; justify-content:center; }
+  .step-in{ width:64px; height:44px; box-sizing:border-box; padding:0 4px; text-align:center; font:600 16px Inter,system-ui,sans-serif; color:var(--ink); background:var(--white); border:1px solid var(--line); border-radius:12px; }
+  .step-unit{ font-size:15px; color:var(--muted); }
   .step-val{ min-width:48px; text-align:center; font-size:15px; font-weight:600; color:var(--ink); }
   .step-val small{ font-size:15px; font-weight:400; color:var(--muted); }
 
@@ -399,6 +403,7 @@
   .dn-ov{ position:fixed; inset:0; z-index:90; background:rgba(11,26,43,.55); display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; overscroll-behavior:contain; }
   .dn-ov.show{ display:flex; }
   .sheet.dr-sheet{ gap:16px; padding-bottom:0; }
+  .dr-early{ align-self:flex-end; margin:-12px 0; }
   .dr-sheet .dr-time > b{ font-size:36px; }
   .dr-sheet .dr-av{ width:40px; height:40px; font-size:18px; }
   .dr-sheet .boxed{ padding:12px 16px; }
@@ -438,6 +443,7 @@
   @keyframes drPop{ 0%{ transform:scale(.6); } 60%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
   .dn-name{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:600; color:var(--nav); text-align:center; margin:0; }
   .dn-sub{ font-size:16px; color:#5b6675; text-align:center; margin:4px 0 8px; }
+  .dn-wait{ align-self:stretch; box-sizing:border-box; padding:10px 12px; margin:0 0 16px; border:2px solid var(--brass); border-radius:12px; background:var(--brass-tint); font-size:16px; font-weight:600; text-align:center; color:var(--ink); }
   .dn-state{ font-size:16px; font-weight:600; text-align:center; color:var(--brass-dark); margin:0 0 24px; min-height:24px; }
   .dn-card{ background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(22,54,92,.08); }
   .dn-lab{ font-size:16px; color:#5b6675; }
@@ -673,17 +679,18 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254700">
+<link rel="stylesheet" href="slip-chart.css?v=202612255000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254700"></script>
-<script src="nm-battery.js?v=202612254700" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254700">
-<script src="nm-photos.js?v=202612254700"></script>
-<script src="nm-newboat.js?v=202612254700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254700">
-<script src="nm-squall.js?v=202612254700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254700">
-<script src="tide-wind.js?v=202612254700" defer></script>
+<script src="nm-clockcheck.js?v=202612255000"></script>
+<script src="nm-jobs.js?v=202612255000"></script>
+<script src="nm-battery.js?v=202612255000" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255000">
+<script src="nm-photos.js?v=202612255000"></script>
+<script src="nm-newboat.js?v=202612255000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255000">
+<script src="nm-squall.js?v=202612255000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255000">
+<script src="tide-wind.js?v=202612255000" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -938,7 +945,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612254700';
+const BUILD_VERSION = '202612255000';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1015,10 +1022,10 @@ let pendingStatusOverride = {};
 // our own copy in place until the server's data agrees.
 const pendingDone_ = {}, pendingReopen_ = {};
 const PENDING_MOVE_MS = 3 * 60 * 1000;
-function markDoneLocal_(task, totalMs){
+function markDoneLocal_(task, totalMs, at){
   delete pendingReopen_[task.taskId];
   const row = { taskId: task.taskId, boatId: task.boatId, name: task.name, status: 'done', note: task.note || '', billMode: task.billMode || 'timed',
-    priority: task.priority, workOrder: task.workOrder || '', source: task.source || '', completedAt: new Date().toISOString(),
+    priority: task.priority, workOrder: task.workOrder || '', source: task.source || '', completedAt: at || new Date().toISOString(),
     accumulatedMs: totalMs, '': String(totalMs), employee: currentUser || '' };
   DATA.completedTasks = (DATA.completedTasks || []).filter(x => x.taskId !== task.taskId);
   DATA.completedTasks.push(row);
@@ -1041,6 +1048,18 @@ function reconcilePendingMoves_(json){
     json.completedTasks = json.completedTasks.filter(x => x.taskId !== id);
     json.tasks = (json.tasks || []).filter(x => x.taskId !== id);
     json.tasks.push(Object.assign({}, p.row));
+  });
+}
+// Once every waiting tap is saved, a refresh asked for after that has the truth, even
+// where it differs (someone else may have started or stopped the job since).
+function tapsSaved_(){
+  if (loadQueue().length) return;
+  Object.keys(pendingStatusOverride).forEach(id => { const o = pendingStatusOverride[id]; if (!o._savedAt) o._savedAt = Date.now(); });
+}
+function settleOverrides_(askedAt){
+  Object.keys(pendingStatusOverride).forEach(id => {
+    const at = pendingStatusOverride[id]._savedAt;
+    if (at && askedAt > at){ delete pendingStatusOverride[id]; delete pendingDone_[id]; delete pendingReopen_[id]; }
   });
 }
 function setPendingOverride_(taskId, override){
@@ -1116,9 +1135,10 @@ function saveCurrentUser(name){
 // and open tasks still open with no signal.
 function cacheData(){
   if (IN_SHOP_) return; // Shop keeps its own copy
-  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA)); netLog_.cache = 'full'; return; } catch(e){}
+  const DATA_ = waitingPhotos_.length ? Object.assign({}, DATA, { photos: (DATA.photos || []).filter(p => !p.waiting) }) : DATA; // those are kept elsewhere
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(DATA_)); netLog_.cache = 'full'; return; } catch(e){}
   try{
-    const slim = Object.assign({}, DATA, { entries: [], completedTasks: [], slimCache: true });
+    const slim = Object.assign({}, DATA_, { entries: [], completedTasks: [], slimCache: true });
     localStorage.removeItem(CACHE_KEY);
     localStorage.setItem(CACHE_KEY, JSON.stringify(slim)); netLog_.cache = 'slim';
   } catch(e){ netLog_.cache = 'failed: ' + ((e && e.name) || 'error'); }
@@ -1161,7 +1181,7 @@ async function postToSheet(action, body){
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(Object.assign({ action }, body, { key: getCrewKey() }))
-    }, 40000);
+    }, action === 'uploadPhoto' ? 120000 : 40000);
   } catch(networkErr){
     const e = new Error(networkErr.message || 'Network error'); e.isNetworkError = true; throw e;
   }
@@ -1237,6 +1257,7 @@ async function flushQueue(){
         if (item.action === 'addTask' && item.tempId && result && result.id){
           reconcileTempTaskId(item.tempId, result.id);
         }
+        if (item.action === 'addBoatNote' && result) noteSaved_(item.tempId, result.noteId);
         // Only clear the override for a 'done' transition, and only once
         // this exact call's own status still matches what's held -- same
         // fix as board.html, for the same reason: 'done' is the one case
@@ -1253,6 +1274,7 @@ async function flushQueue(){
           delete pendingStatusOverride[item.body.taskId];
         }
         const remaining = loadQueue(); remaining.shift(); saveQueue(remaining);
+        tapsSaved_();
       } catch(err){
         if (err.isAuthError) break;
         if (err.isNetworkError){ isOnline = false; updateConnBadge(); break; }
@@ -1271,6 +1293,7 @@ async function flushQueue(){
           notifyActionFailed_(item);
         }
         const remaining2 = loadQueue(); remaining2.shift(); saveQueue(remaining2);
+        tapsSaved_();
       }
     }
   } finally { flushing = false; updateConnBadge(); }
@@ -1281,7 +1304,7 @@ async function flushQueue(){
 // to tap something else. 30s is deliberately slower than the 15s data
 // refresh -- this is a fallback path for an uncommon case, not the
 // primary sync mechanism.
-function sendWaiting_(){ flushQueue(); if (!IN_SHOP_) flushMoves_(); }
+function sendWaiting_(){ flushQueue(); if (!IN_SHOP_){ flushMoves_(); flushPhotos_(); } }
 setInterval(sendWaiting_, 30000);
 // Surfaces a DEFINITELY-rejected action (Drive storage full, a
 // permission error, any other genuine server-side rejection -- as
@@ -1298,8 +1321,12 @@ function notifyActionFailed_(item){
   if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) renderBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
+    saveQueue(loadQueue().filter(q => !(q.action === 'updateBoatNote' && q.body.taskId === item.tempId)));
   } else if (item.action === 'addPart' && item.tempId){
     DATA.parts = (DATA.parts || []).filter(p => p.partId !== item.tempId);
+  } else if (item.action === 'addBoatNote'){
+    DATA.boatNotes = (DATA.boatNotes || []).filter(n => n.noteId !== item.tempId);
+    say_('The Sheet didn\'t take this note: ' + item.body.text);
   } else if (item.action === 'releaseParts'){
     (item.body.orderIds || []).forEach(id => { delete releasedParts_[id]; });
   } else if (item.body && item.body.taskId){
@@ -1321,10 +1348,13 @@ function reconcileTempTaskId(tempId, realId){
   const q = loadQueue();
   q.forEach(item => { if (item.body && item.body.taskId === tempId) item.body.taskId = realId; });
   saveQueue(q);
+  if (DATA) [DATA.boatNotes, DATA.photos, DATA.timeSegments].forEach(list => (list || []).forEach(x => { if (x.taskId === tempId) x.taskId = realId; }));
+  waitingPhotos_.forEach(w => { if (w.taskId === tempId){ w.taskId = realId; photoStore_('readwrite', s => s.put(w)).catch(() => {}); } });
+  setTimeout(flushPhotos_, 0);
   if (currentProfileBoatId) renderBoatProfile();
 }
 function updateConnBadge(){
-  const q = loadQueue().concat(loadMoves_());
+  const q = loadQueue().concat(loadMoves_(), waitingPhotos_);
   // "Online" means the server really answered (not just that the phone has
   // signal), and a slow save in the queue never holds the label back.
   const live = !!netLog_.okAt;
@@ -1628,6 +1658,8 @@ function applyQueuedClocks_(d){
         const t = (d.tasks || []).find(x => x.taskId === b.taskId);
         d.timeSegments.push({ segmentId: 'local-' + at, taskId: b.taskId, boatId: t ? t.boatId : '', employee: b.employee, startedAt: at, endedAt: '', ms: '' });
       }
+    } else if (item.action === 'startedEarlier'){
+      d.timeSegments.forEach(s => { if (s.taskId === b.taskId && s.employee === b.employee && !s.endedAt) s.startedAt = b.startedAt; });
     } else if (item.action === 'clockOut' && b.taskId && b.employee){
       const at = b.at || new Date().toISOString();
       d.timeSegments.forEach(s => {
@@ -1640,7 +1672,7 @@ function applyQueuedClocks_(d){
   // Make each touched task's own row agree with its segments, so a running
   // clock still shows as running (status / who / since).
   const touched = {};
-  loadQueue().forEach(item => { if ((item.action === 'clockIn' || item.action === 'clockOut') && item.body && item.body.taskId) touched[item.body.taskId] = true; });
+  loadQueue().forEach(item => { if (['clockIn', 'clockOut', 'startedEarlier'].indexOf(item.action) !== -1 && item.body && item.body.taskId) touched[item.body.taskId] = true; });
   (d.tasks || []).forEach(t => {
     if (!touched[t.taskId] || t.status === 'done') return;
     const open = d.timeSegments.filter(g => g.taskId === t.taskId && !g.endedAt);
@@ -1662,16 +1694,17 @@ function refreshData(){
   return refreshing_;
 }
 async function refreshData_(){
-  const wasOnline = isOnline;
+  const wasOnline = isOnline, askedAt = Date.now();
   try{
     const json = await fetchAllData();
     if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); clockCheck_(); return; }
     DATA_VER_ = json.version || '';
+    settleOverrides_(askedAt);
     json.tasks = mergeFetchedTasks(json.tasks);
     NMBoat.apply(json, loadQueue());
     applyPendingLocs_(json); applyQueuedParts_(json);
     reconcilePendingMoves_(json);
-    applyQueuedClocks_(json);
+    applyQueuedClocks_(json); applyWaiting_(json, askedAt);
     DATA = json;
     cacheData();
     isOnline = true; netLog_.okAt = Date.now();
@@ -1682,7 +1715,7 @@ async function refreshData_(){
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     // Keep what's already on screen: it holds this phone's own waiting
     // clock taps, which the saved copy from the last good refresh doesn't.
-    if (!DATA){ const cached = loadCachedData(); if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; } }
+    if (!DATA){ const cached = loadCachedData(); if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); applyWaiting_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
@@ -1928,7 +1961,7 @@ function renderSearchRows_(){
     }
     renderSuggestionRows(active, 'Active Work Orders', b => {
       const loc = slipForBoat(b.boatId);
-      return (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order');
+      return (loc ? slipLabel_(loc.slipId) : nmLocName_(b)) + (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order');
     }, mineHtml);
     return;
   }
@@ -1948,7 +1981,7 @@ function renderSearchRows_(){
     const cust = customerById(b.customerId);
     const loc = slipForBoat(b.boatId);
     const hasOpenWork = boatIdsWithOpenTasks.has(b.boatId);
-    return (cust ? cust.name : '—') + ' · ' + (loc ? ('Slip ' + (loc.slipId.match(/\d+/) || ['?'])[0]) : nmLocName_(b)) + (!hasOpenWork ? ' · No active work order' : (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order'));
+    return (cust ? cust.name : '—') + ' · ' + (loc ? slipLabel_(loc.slipId) : nmLocName_(b)) + (!hasOpenWork ? ' · No active work order' : (b.currentWorkOrder ? ' · WO ' + b.currentWorkOrder : ' · No work order'));
   });
 }
 document.getElementById('boatSearch').addEventListener('input', renderSearchSuggestions);
@@ -2116,7 +2149,116 @@ function setFlag(task, flagged){
 }
 
 
-// ======================= photo upload (from index.html) =======================
+// ======================= notes and photos with no signal =======================
+// Notes wait in the same queue as clock taps. Photos are too big for that, so they wait
+// in the phone's own database, apart from the taps so a slow photo never holds up a clock.
+// Until a refresh has them, both are laid over the Sheet's data so they stay on screen.
+let waitingPhotos_ = [];   // { id, opId, boatId, taskId, dataUrl, employee, at, hero }
+const savedLately_ = [];   // { list, row, at }: saved, but maybe not in the next refresh yet
+function photoStore_(mode, fn){
+  return new Promise((res, rej) => {
+    const o = indexedDB.open('nmbWaitingPhotos_v1', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('photos', { keyPath: 'id' });
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => {
+      const db = o.result, tx = db.transaction('photos', mode), r = fn(tx.objectStore('photos'));
+      tx.oncomplete = () => { db.close(); res(r.result); };
+      tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+    };
+  });
+}
+function photoRow_(w){ return { photoId: w.id, boatId: w.boatId, taskId: w.taskId || '', url: w.dataUrl, employee: w.employee, uploadedAt: w.at, waiting: true }; }
+function applyWaiting_(d, askedAt){
+  const lay = (list, key, row) => { d[list] = d[list] || []; if (!d[list].some(x => x[key] === row[key])) d[list].push(row); };
+  loadQueue().forEach(q => {
+    if (q.action === 'addBoatNote') lay('boatNotes', 'noteId', { noteId: q.tempId, boatId: q.body.boatId, text: q.body.text, employee: q.body.employee, loggedAt: q.tapAt, taskId: q.body.taskId || '', pinned: q.body.pinned ? 'yes' : '' });
+  });
+  loadQueue().forEach(q => {
+    const n = q.action === 'updateBoatNote' && (d.boatNotes || []).find(x => x.noteId === q.body.noteId);
+    if (n) n.taskId = q.body.taskId;
+  });
+  waitingPhotos_.forEach(w => {
+    lay('photos', 'photoId', photoRow_(w));
+    if (w.hero){ const b = (d.boats || []).find(x => x.boatId === w.boatId); if (b) b.thumbnailPhotoId = w.id; }
+  });
+  for (let i = savedLately_.length - 1; i >= 0; i--){
+    const s = savedLately_[i];
+    if (askedAt > s.at) savedLately_.splice(i, 1);
+    else lay(s.list, s.list === 'photos' ? 'photoId' : 'noteId', s.row);
+  }
+}
+function noteSaved_(tempId, noteId){
+  const n = ((DATA && DATA.boatNotes) || []).find(x => x.noteId === tempId);
+  if (!n) return;
+  n.noteId = noteId;
+  savedLately_.push({ list: 'boatNotes', row: n, at: Date.now() });
+  if (currentSheet_ && currentSheet_.kind === 'notes' && !(document.activeElement && document.activeElement.id === 'noteInput')) renderSheet_();
+}
+async function loadWaitingPhotos_(){
+  try{ waitingPhotos_ = await photoStore_('readonly', s => s.getAll()); } catch(e){ console.warn('Could not read the photos kept on this phone:', e); }
+  if (!waitingPhotos_.length) return;
+  if (DATA){ applyWaiting_(DATA); renderBoatProfile(); }
+  updateConnBadge();
+  flushPhotos_();
+}
+async function keepPhoto_(w){
+  waitingPhotos_.push(w);
+  DATA.photos = DATA.photos || [];
+  DATA.photos.push(photoRow_(w));
+  if (w.hero){ const b = boatById(w.boatId); if (b) b.thumbnailPhotoId = w.id; }
+  try{ await photoStore_('readwrite', s => s.put(w)); }
+  catch(e){ w.unkept = true; console.warn('Could not keep a photo on this phone:', e); }
+}
+function dropPhoto_(w){
+  waitingPhotos_ = waitingPhotos_.filter(x => x !== w);
+  photoStore_('readwrite', s => s.delete(w.id)).catch(() => {});
+  updateConnBadge();
+}
+let photosBusy_ = false;
+async function flushPhotos_(){
+  if (photosBusy_ || !navigator.onLine) return;
+  photosBusy_ = true;
+  try{
+    const tried = [];
+    for (let w; (w = waitingPhotos_.find(x => tried.indexOf(x) === -1)); ){
+      tried.push(w);
+      if (String(w.taskId).indexOf('temp_') === 0){
+        if (loadQueue().some(q => q.tempId === w.taskId)) continue; // its job has to be saved first
+        w.taskId = '';
+      }
+      let res;
+      try{
+        res = await postToSheet('uploadPhoto', { opId: w.opId, tapAt: w.at, boatId: w.boatId, taskId: w.taskId || '', imageData: w.dataUrl.split(',')[1], mimeType: 'image/jpeg', employee: w.employee });
+      } catch(err){
+        // The Sheet takes so many photos an hour; the rest go up later.
+        if (!err.isServerError || /too many photos/i.test(err.message)){
+          if (w.unkept && !w.told){ w.told = true; say_('That photo hasn\'t been sent yet, and this phone couldn\'t keep a copy. Leave Inlet open until you have signal.'); }
+          break;
+        }
+        dropPhoto_(w);
+        DATA.photos = (DATA.photos || []).filter(p => p.photoId !== w.id);
+        renderBoatProfile();
+        say_('Could not save a photo: ' + err.message);
+        continue;
+      }
+      const deleted = waitingPhotos_.indexOf(w) === -1;
+      dropPhoto_(w);
+      if (deleted){ postToSheet('deletePhoto', { photoId: res.photoId }).catch(() => {}); continue; }
+      const p = (DATA.photos || []).find(x => x.photoId === w.id) || photoRow_(w), boat = boatById(w.boatId);
+      Object.assign(p, { photoId: res.photoId, url: res.url }); delete p.waiting;
+      savedLately_.push({ list: 'photos', row: p, at: Date.now() });
+      if (boat && boat.thumbnailPhotoId === w.id) boat.thumbnailPhotoId = res.photoId;
+      if (w.hero) enqueue('updateBoat', { id: w.boatId, thumbnailPhotoId: res.photoId });
+      photosChanged_();
+    }
+  } finally { photosBusy_ = false; }
+}
+function photosChanged_(){
+  renderBoatProfile();
+  if (currentSheet_ && currentSheet_.kind === 'photos') renderSheet_();
+  NMPhotos.refresh();
+}
+
 // ======================= photo upload =======================
 function compressImage(file, maxDim, quality){
   return new Promise((resolve, reject) => {
@@ -2140,24 +2282,6 @@ function compressImage(file, maxDim, quality){
     reader.readAsDataURL(file);
   });
 }
-async function uploadPhoto(file, boatId, taskId){
-  try{
-    const dataUrl = await compressImage(file, 1600, 0.72);
-    const base64 = dataUrl.split(',')[1];
-    return await postToSheet('uploadPhoto', { boatId, taskId: taskId || '', imageData: base64, mimeType: 'image/jpeg', employee: currentUser || '' });
-  } catch(err){
-    say_('Photo upload failed: ' + err.message);
-    return null;
-  }
-}
-async function uploadPhotoBatch(files, boatId, taskId, progressCb, onSuccessCb){
-  for (let i = 0; i < files.length; i++){
-    if (progressCb) progressCb(i + 1, files.length);
-    const result = await uploadPhoto(files[i], boatId, taskId);
-    if (result && result.ok && onSuccessCb) onSuccessCb(result);
-  }
-}
-
 // ======================= icons =======================
 function ic_(path, size, sw){
   return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
@@ -2312,23 +2436,48 @@ function clockInLocal_(t){
     namesOn_(t).forEach(n => DATA.timeSegments.push({ taskId: t.taskId, employee: n, startedAt: t.activeSince, endedAt: '' }));
   }
   if (!openSegs_(t.taskId).some(s => s.employee === currentUser)) DATA.timeSegments.push({ taskId: t.taskId, employee: currentUser, startedAt: at, endedAt: '' });
+  t.doneRequested = doneBy_(t).filter(n => n !== currentUser).join(',');
   syncTaskFromSegs_(t);
   enqueue('clockIn', { taskId: t.taskId, employee: currentUser, at });
   playStartSound();
 }
-// stop: { at, note } when they told us they stopped earlier than now.
+// The clock was started late: move its start back (startedEarlier_ in Code.gs).
+function startEarlierLocal_(t, a){
+  const s = NMBClock.openSeg(DATA, t.taskId, currentUser);
+  if (!s) return;
+  s.startedAt = a.startedAt;
+  syncTaskFromSegs_(t);
+  enqueue('startedEarlier', { taskId: t.taskId, employee: currentUser, startedAt: a.startedAt, note: a.note });
+}
+function canStartEarlier_(t){ return DATA.clockRules >= 3 && isTimed_(t) && isMine_(t) && !!NMBClock.openSeg(DATA, t.taskId, currentUser); }
+function askStartEarlier_(taskId){
+  const t = findTaskById(taskId), s = t && NMBClock.openSeg(DATA, taskId, currentUser), boat = t && boatById(t.boatId);
+  if (!s) return;
+  NMBClock.askStart({ job: t.name, boat: boat ? (boat.boatName || boat.model || '') : '', who: currentUser, mine: true, where: 'Mobile', startedAt: s.startedAt,
+    after: NMBClock.lastStop(DATA, currentUser, Date.parse(s.startedAt)) }).then(a => {
+    const now = findTaskById(taskId);
+    if (!a || !now) return;
+    startEarlierLocal_(now, a);
+    renderBoatProfile(); if (currentSheet_) renderSheet_();
+  });
+}
+function doneBy_(t){ return String(t.doneRequested || '').split(',').map(x => x.trim()).filter(Boolean); }
+// stop: { at, note } when they told us they stopped earlier than now, with startedAt
+// too when nobody had started a clock and they typed in how long it took.
 function clockOutLocal_(t, done, stop){
   const at = stop ? stop.at : new Date().toISOString();
   window.lastClockOutAt_ = at;
+  if (stop && stop.startedAt) DATA.timeSegments.push({ taskId: t.taskId, employee: currentUser, startedAt: stop.startedAt, endedAt: '' });
   closeMySeg_(t, at);
   const othersOpen = openSegs_(t.taskId).length;
-  if (done) t.doneRequested = 'yes';
-  if (!othersOpen && (done || t.doneRequested)){
+  t.doneRequested = doneBy_(t).filter(n => n !== currentUser).concat(done ? currentUser : []).join(',');
+  // Same rule as the Sheet: it closes once everyone who worked on it has tapped Done.
+  if (done && !othersOpen && !NMBClock.waitingOn(DATA, t, currentUser).length){
     t.status = 'done'; t.activeSince = ''; t.activeEmployee = '';
     setPendingOverride_(t.taskId, { status: 'done', activeSince: '', accumulatedMs: Number(t.accumulatedMs) || 0, activeEmployee: '' });
-    markDoneLocal_(t, liveMs(t));
+    markDoneLocal_(t, liveMs(t), at);
   } else syncTaskFromSegs_(t);
-  enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done, note: stop ? stop.note : undefined });
+  enqueue('clockOut', { taskId: t.taskId, employee: currentUser, at, done: !!done, note: stop ? stop.note : undefined, startedAt: stop ? stop.startedAt : undefined });
   if (done) playDoneSound(); else playPauseSound();
   return othersOpen;
 }
@@ -2385,7 +2534,7 @@ function linkTaskForBoat_(boatId){
 async function joinTask_(taskId){
   const t = findTaskById(taskId);
   if (!t) return;
-  if (!clocksOn_() && !await ask_('Take over the clock?', t.activeEmployee + ' is already timing this.', 'Take over')) return;
+  if (!clocksOn_() && t.status === 'active' && !await ask_('Take over the clock?', t.activeEmployee + ' is already timing this.', 'Take over')) return;
   startTaskBeta(taskId);
 }
 function startTaskBeta(taskId){
@@ -2420,7 +2569,8 @@ function startTaskBeta(taskId){
 function pauseTaskBeta(taskId){
   const task = findTaskById(taskId);
   if (!task) return;
-  if (clocksOn_() && isMine_(task)){
+  if (clocksOn_() && !isMine_(task)){ closeSheet_(); renderBoatProfile(); return; } // only your own clock
+  if (clocksOn_()){
     const long = longSeg_(taskId);
     if (long){
       askStop_(long, { now: 'I stopped just now', later: 'Cancel' }).then(a => {
@@ -2434,20 +2584,39 @@ function pauseTaskBeta(taskId){
   pauseTask(task);
   closeSheet_();
 }
-function finishTaskBeta(taskId, stop){
+// Your own Done: you're on it, you worked on it, or nobody has.
+function canFinish_(t){
+  if (!clocksOn_() || !isTimed_(t) || isMine_(t)) return true;
+  if (NMBClock.crew(DATA, t)[currentUser]) return true;
+  return t.status !== 'active' && !NMBClock.waitingOn(DATA, t, currentUser).length;
+}
+// typed: the answer to "How long did it take?", for a job nobody started.
+function finishTaskBeta(taskId, stop, typed){
   const task = findTaskById(taskId);
   if (!task) return;
+  if (!canFinish_(task)){ closeSheet_(); renderBoatProfile(); return; }
   let movedTo = '';
   if (isMoveTask_(task)){
     const s = currentSheet_ && currentSheet_.kind === 'confirmDone' && currentSheet_.taskId === taskId ? currentSheet_ : null;
     if (!s){ openConfirmDone(taskId); return; }
     if (!s.dest){ s.need = true; renderSheet_(); mmSnd_('no'); const m = document.getElementById('drMv'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   }
-  const long = !stop && clocksOn_() && isTimed_(task) && isMine_(task) && longSeg_(taskId);
+  const long = !stop && !typed && clocksOn_() && isTimed_(task) && isMine_(task) && longSeg_(taskId);
   if (long){
     askStop_(long, { now: 'I finished just now', later: 'Cancel' }).then(a => { if (a) finishTaskBeta(taskId, a.at ? a : undefined); });
     return;
   }
+  const mine_ = isMine_(task);
+  if (!typed && clocksOn_() && isTimed_(task) && !isMoveTask_(task) && liveMs(task) < NMBClock.STRAY_MS && (mine_ ? canStartEarlier_(task) : DATA.clockRules && task.status !== 'active')){
+    const boat = boatById(task.boatId), on = mine_ ? null : myRunningTask_(), seg = on && NMBClock.openSeg(DATA, on.taskId, currentUser);
+    NMBClock.askLength({ job: task.name, boat: boat ? (boat.boatName || boat.model || '') : '', who: currentUser, where: 'Mobile', ran: mine_, endsAt: seg ? seg.startedAt : '' })
+      .then(a => { if (a) finishTaskBeta(taskId, a.startedAt && !mine_ ? a : undefined, a); });
+    return;
+  }
+  if (typed && typed.startedAt && mine_) startEarlierLocal_(task, typed);
+  // Done on a job you'd already paused: it was finished when you stopped.
+  const paused = !stop && !mine_ && clocksOn_() && isTimed_(task) ? NMBClock.pausedAt(DATA, taskId, currentUser) : '';
+  if (paused) stop = { at: paused };
   if (isMoveTask_(task)){
     movedTo = moveBoatTo_(task.boatId, currentSheet_.dest);
   }
@@ -2456,15 +2625,16 @@ function finishTaskBeta(taskId, stop){
   const un_ = (currentSheet_ && currentSheet_.kind === 'confirmDone' && currentSheet_.unused) || {};
   const unused_ = heldFor_(taskId).map(o => o.orderId).filter(id => un_[id]);
   if (unused_.length){ enqueue('releaseParts', { taskId, orderIds: unused_ }); unused_.forEach(id => { releasedParts_[id] = true; }); }
-  if (clocksOn_() && isTimed_(task) && isMine_(task)){
-    const mine = personMs_(task.taskId, currentUser);
+  if (clocksOn_() && isTimed_(task) && (stop || NMBClock.crew(DATA, task)[currentUser] || isMine_(task))){
     clockOutLocal_(task, true, stop);
-    const snap = { at: window.lastClockOutAt_, mine: personMs_(task.taskId, currentUser), crew: [] };
+    const snap = { at: window.lastClockOutAt_, paused: !!paused, mine: personMs_(task.taskId, currentUser), crew: [] };
     const names = []; (DATA.timeSegments || []).forEach(g => { if (g.taskId === task.taskId && g.employee && names.indexOf(g.employee) < 0) names.push(g.employee); });
     names.sort((a, b) => (a === currentUser ? -1 : b === currentUser ? 1 : 0)).forEach(n => {
       const running = openSegs_(task.taskId).some(g => g.employee === n);
-      snap.crew.push({ name: n, me: n === currentUser, ms: personMs_(task.taskId, n), state: n === currentUser || task.status === 'done' ? 'done' : running ? 'running' : 'paused' });
+      snap.crew.push({ name: n, me: n === currentUser, ms: personMs_(task.taskId, n), state: n === currentUser || task.status === 'done' || doneBy_(task).indexOf(n) !== -1 ? 'done' : running ? 'running' : 'paused' });
     });
+    snap.waiting = task.status === 'done' ? [] : NMBClock.waitingOn(DATA, task, currentUser);
+    doneHere_[taskId] = Date.now();
     closeSheet_(); renderBoatProfile();
     openDoneScreen_(task, snap);
     return;
@@ -2515,6 +2685,7 @@ function openDoneScreen_(t, snap){
     '<h1 class="dn-name">' + esc(t.name) + '</h1>' +
     '<p class="dn-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + '</p>' +
     '<p class="dn-state" id="dnState" role="status">Saving…</p>' +
+    (snap.waiting.length ? '<div class="dn-wait">Job stays open for ' + snap.waiting.map(esc).join(', ') + '</div>' : '') +
     '<div class="dn-card"><div class="dn-lab">Your time</div><div class="dn-time">' + fmtElapsed(snap.mine) + '</div>' +
     (snap.crew.length > 1 || est > 0 ? '<div class="dn-hr"></div>' : '') +
     (snap.crew.length > 1 ? doneRowsHtml_(t, snap) : '') +
@@ -2523,7 +2694,7 @@ function openDoneScreen_(t, snap){
     (next ? '<div class="dn-next-l">NEXT ON THIS BOAT</div><div class="dn-next"><b>' + esc(next.name) + '</b><span>' + (Number(next.estimateMin) > 0 ? 'est ' + esc(fmtEstimate_(next.estimateMin)) : 'No estimate') + '</span></div>' : '') +
     '<button class="dn-back" onclick="closeDoneScreen_()">Back to boat</button></div>';
   el.classList.add('show'); el.scrollTop = 0; const dw = el.querySelector('.dn-wrap'); if (dw) dw.scrollTop = 0;
-  verifyDone_(t.taskId, currentUser, snap.at);
+  verifyDone_(t.taskId, currentUser, snap.at, snap.paused);
 }
 function closeDoneScreen_(){
   if (doneVerify_) doneVerify_.stop = true;
@@ -2531,14 +2702,17 @@ function closeDoneScreen_(){
   document.getElementById('doneOv').classList.remove('show');
   try { if (currentProfileBoatId) renderBoatProfile(); } catch (_) {}
 }
-function segSaved_(d, taskId, who, atMs){
+// paused: that stop was on file already, so it proves nothing about this Done.
+function segSaved_(d, taskId, who, atMs, paused){
   const near = (v) => { const x = Date.parse(v); return !isNaN(x) && Math.abs(x - atMs) < 3000; };
-  if ((d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
+  if (!paused && (d.timeSegments || []).some(g => g.taskId === taskId && g.employee === who && g.endedAt && near(g.endedAt))) return true;
   if ((d.entries || []).some(e => e.taskId === taskId && e.employee === who && e.segEnd && near(e.segEnd))) return true;
+  // a paused job has no clock to stop: the Sheet only notes who tapped Done
+  if ((d.tasks || []).some(t => t.taskId === taskId && doneBy_(t).indexOf(who) !== -1)) return true;
   // finished tasks leave Active Tasks, so their segments vanish from getAll
   return (d.completedTasks || []).some(c => c.taskId === taskId);
 }
-async function verifyDone_(taskId, who, at){
+async function verifyDone_(taskId, who, at, paused){
   const job = doneVerify_ = { stop: false };
   const atMs = Date.parse(at), t0 = Date.now();
   const mark = () => document.getElementById('dnMark'), state = () => document.getElementById('dnState');
@@ -2548,7 +2722,7 @@ async function verifyDone_(taskId, who, at){
     try {
       const d = await fetchAllData(true);
       if (job.stop) return;
-      if (segSaved_(d, taskId, who, atMs)){
+      if (segSaved_(d, taskId, who, atMs, paused)){
         if (mark()) mark().classList.add('ok');
         if (state()) state().textContent = 'Saved';
         try { playDoneSound(); } catch (_) {}
@@ -2688,6 +2862,7 @@ function renderBoatProfile(){
       '<button class="card-edit" aria-label="Edit boat details" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')">'+ic_(I_.pencil, 18)+'</button>' +
       '<h1 class="boat-name">'+esc(title)+'</h1>' +
       (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
+      (boat.engine ? '<div class="boat-sub">'+esc(boat.engine)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
         '<span class="pill loc split"><button class="loc-go" aria-label="Show on the Slip chart, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'</button><button class="loc-chg" aria-label="Change location" onclick="openLocationSheet('+jsArg(boat.boatId)+')"><span class="caret"></span></button></span>' +
@@ -2749,15 +2924,17 @@ function taskRowBeta_(t){
     subParts.push('<span class="task-sub">Check off when finished</span>');
   } else if (t.status === 'paused'){
     dot = 'paused';
-    subParts.push('<span class="task-sub">Paused · '+fmtShortTime(ms)+' so far</span>');
-    right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Resume</button>';
+    const wait = doneBy_(t).indexOf(currentUser) !== -1 ? NMBClock.waitingOn(DATA, t, currentUser) : [];
+    subParts.push('<span class="task-sub">'+(wait.length ? 'Open for '+esc(wait.join(', ')) : 'Paused')+' · '+fmtShortTime(ms)+' so far</span>');
+    right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Resume</button>' +
+      (doneBy_(t).indexOf(currentUser) === -1 && canFinish_(t) ? '<button class="row-btn brass" onclick="openConfirmDone('+id+')">Done</button>' : '');
   } else {
     if (ms > 0) subParts.push('<span class="task-sub">'+fmtShortTime(ms)+' so far</span>');
     right = '<button class="row-btn" onclick="startTaskBeta('+id+')">Start</button>';
   }
   if (Number(t.estimateMin) > 0 && subParts.length < 2) subParts.push('<span class="task-sub">est ' + esc(fmtEstimate_(t.estimateMin)) + '</span>');
   const tn = latestTaskNote_(t.taskId);
-  const noteTag = tn ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
+  const noteTag = tn && noteLines_(tn.text)[0] !== t.name ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
   return '<div class="task-row"><span class="task-dot '+dot+'"></span>' +
     '<button class="task-main" onclick="openTaskActions('+id+')"><div class="task-name">'+esc(t.name)+'</div>'+subParts.join('')+noteTag+'</button>' +
     right + '</div>';
@@ -2812,14 +2989,22 @@ function tickTimers(){
 }
 
 // ======================= task sheets =======================
-function openNewTask(){
+// noteId: a note saying what's wrong becomes the job, and stays pinned to it.
+function openNewTask(noteId){
   if (!currentProfileBoatId) return;
-  showSheet_('newTask', { name: '' });
+  const n = noteId && (DATA.boatNotes || []).find(x => x.noteId === noteId);
+  showSheet_('newTask', { name: n ? (noteLines_(n.text)[0] || '').slice(0, 120) : '', noteId: n ? noteId : '' });
+}
+function pickCommonJob_(name){ currentSheet_.name = name; document.getElementById('newTaskName').value = name; }
+function commonJobsHtml_(){
+  const list = currentSheet_.noteId ? [] : NMBJobs.common(DATA, currentProfileBoatId);
+  return list.length ? '<div class="common-jobs">' + list.map(n => '<button class="chip" onclick="pickCommonJob_('+jsArg(n)+')">'+esc(n)+'</button>').join('') + '</div>' : '';
 }
 function newTaskSheetHtml_(){
   return sheetHead_('New task') +
     '<div class="field"><span class="label">What\'s the job</span>' +
       '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" data-autofocus autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
+    commonJobsHtml_() +
     (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row">' +
       [30, 60, 120, 240].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
     '</div></div>' : '') +
@@ -2838,6 +3023,8 @@ function addTaskBeta(andStart){
   DATA.tasks.push({ taskId: tempId, boatId, name, status: 'pending', note: '', order: existing.length + 1, billMode: 'timed', priority: 2, workOrder: boat ? boat.currentWorkOrder : '', source: 'mobile', accumulatedMs: 0, estimateMin: estimateMin || '', createdBy: currentUser || '' });
   noteCreated_(tempId, currentUser);
   enqueueWithTemp_('addTask', Object.assign({ boatId, name, billMode: 'timed', employee: currentUser || '' }, estimateMin ? { estimateMin } : {}), tempId);
+  const note = currentSheet_ && currentSheet_.noteId && (DATA.boatNotes || []).find(n => n.noteId === currentSheet_.noteId);
+  if (note){ note.taskId = tempId; enqueue('updateBoatNote', { noteId: note.noteId, taskId: tempId }); }
   closeSheet_();
   if (andStart) startTaskBeta(tempId); else renderBoatProfile();
 }
@@ -2851,12 +3038,16 @@ function taskActionsSheetHtml_(){
   if (t.status === 'flagged'){
     btns.push('<button class="btn navy" onclick="setFlag(findTaskById('+id+'), false);closeSheet_()">Unflag</button>');
   } else {
-    if (t.status === 'active') btns.push('<div class="btn-grid"><button class="btn secondary" onclick="pauseTaskBeta('+id+')">Pause</button><button class="btn primary" onclick="openConfirmDone('+id+')">Done</button></div>');
-    else if (isTimed_(t)) btns.push('<div class="btn-grid"><button class="btn secondary" onclick="startTaskBeta('+id+')">'+(t.status === 'paused' ? 'Resume' : 'Start')+'</button><button class="btn primary" onclick="openConfirmDone('+id+')">Done</button></div>');
+    const running = t.status === 'active', mine = isMine_(t) || (running && !clocksOn_());
+    const first = mine ? '<button class="btn secondary" onclick="pauseTaskBeta('+id+')">Pause</button>'
+      : '<button class="btn '+(canFinish_(t) ? 'secondary' : 'primary')+'" onclick="joinTask_('+id+')">'+(running ? 'Join' : t.status === 'paused' ? 'Resume' : 'Start')+'</button>';
+    if (running || isTimed_(t)) btns.push(canFinish_(t) ? '<div class="btn-grid">'+first+'<button class="btn primary" onclick="openConfirmDone('+id+')">Done</button></div>' : first);
     else btns.push('<button class="btn primary" onclick="finishTaskBeta('+id+')">Done</button>');
+    if (canStartEarlier_(t)) btns.push('<button class="btn quiet" onclick="askStartEarlier_('+id+')">I started earlier</button>');
     if (t.status !== 'active') btns.push('<button class="btn quiet" onclick="closeSheet_();openFlagConfirm(findTaskById('+id+'))">'+ic_(I_.flag, 18)+'Flag: can\'t finish</button>');
   }
-  if (t.source === 'mobile') btns.push('<button class="btn danger" onclick="closeSheet_();deleteTaskHandler('+id+')">'+ic_(I_.trash, 18)+'Delete task</button>');
+  // With time on it, only the office can delete it (Code.gs checks too).
+  if (t.source === 'mobile' && t.status !== 'active' && ms < NMBClock.STRAY_MS) btns.push('<button class="btn danger" onclick="closeSheet_();deleteTaskHandler('+id+')">'+ic_(I_.trash, 18)+'Delete task</button>');
   const statusLine = t.status === 'active' ? 'Timing · ' + (t.activeEmployee || '') : t.status === 'paused' ? 'Paused' : t.status === 'flagged' ? 'Flagged' : 'Not started';
   return sheetHead_(esc(t.name)) +
     (isTimed_(t) ? '<div class="summary"><div class="muted">'+esc(statusLine)+'</div><div class="summary-time" data-task="'+esc(t.taskId)+'">'+fmtElapsed(ms)+'</div></div>' : '') +
@@ -2915,7 +3106,8 @@ function confirmDoneSheetHtml_(){
   const partRow = (p, label) => { const q = parseQty_(p.quantity); return '<div class="list-row"><div class="grow"><div class="name">' + esc(p.partName) + '</div><div class="sub">' + [partSub_(p), label ? esc(label) : ''].filter(Boolean).join(' · ') + '</div></div><b>' + (p.quantity ? esc(qtyStr_(q.n, q.unit)) : '') + '</b></div>'; };
   const minePts = all.filter(p => p.taskId === t.taskId);
   const openIds = (DATA.tasks || []).filter(x => x.boatId === t.boatId && x.status !== 'done').map(x => x.taskId);
-  const otherPts = all.filter(p => p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
+  const last = NMBJobs.lastParts(DATA, t);
+  const otherPts = all.filter(p => !last.ids[p.partId] && p.boatId === t.boatId && p.taskId !== t.taskId && (!p.taskId || openIds.indexOf(p.taskId) !== -1));
   const taskNm = id => { const x = (DATA.tasks || []).find(y => y.taskId === id); return x ? x.name : ''; };
   const notes = (DATA.boatNotes || []).filter(n => n.taskId === t.taskId).sort((x, y) => (y.loggedAt || '').localeCompare(x.loggedAt || '')).slice(0, 3);
   const s = currentSheet_;
@@ -2929,10 +3121,13 @@ function confirmDoneSheetHtml_(){
   return sheetHead_('Review and finish') +
     '<div class="dr-sub1">' + esc(t.name) + (boat ? ' · ' + esc(boat.boatName || boat.model || '') : '') + '</div>' +
     '<div class="dr-time"><span class="dr-who"><span class="dr-av">' + esc(String(who || '?').charAt(0).toUpperCase()) + '</span><span><small>Logged time</small>' + esc(who || '') + '</span></span><b>' + fmtElapsed(mine) + '</b></div>' +
+    (canStartEarlier_(t) ? '<button class="link-btn dr-early" onclick="askStartEarlier_(' + jsArg(t.taskId) + ')">I started earlier</button>' : '') +
     crewHtml +
     (isMoveTask_(t) ? drMoveHtml_(t) : '') +
     '<div class="boxed"><div class="dr-ph"><span class="label">Parts · ' + (minePts.length + heldFor_(t.taskId).length) + '</span><button class="dr-add" onclick="reviewAddPart_(' + jsArg(t.taskId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add part</button></div>' +
       heldPartsHtml_(t) + (minePts.length ? minePts.map(p => partRow(p)).join('') : '') +
+      (last.parts.length ? '<span class="label" style="margin-top:12px;display:block">Used last time · ' + esc(fmtDay(last.when)) + '</span>' + last.parts.map(p => { const q = parseQty_(p.quantity);
+        return '<div class="list-row"><div class="grow"><div class="name">' + esc(p.partName) + '</div><div class="sub">' + partSub_(p) + '</div></div><b>' + esc(qtyStr_(q.n, q.unit)) + '</b><button class="dr-add" aria-label="Add ' + esc(p.partName) + '" onclick="addLastPart_(' + jsArg(t.taskId) + ',' + jsArg(p.partId) + ')">' + ic_(I_.plus, 16, 2.5) + 'Add</button></div>'; }).join('') : '') +
       (otherPts.length ? '<span class="label" style="margin-top:12px;display:block">Also on this work order · ' + otherPts.length + '</span>' + otherPts.map(p => partRow(p, p.taskId ? taskNm(p.taskId) : 'No job')).join('') : '') +
     '</div>' +
     (notes.length ? '<div><span class="label">Notes</span>' + notes.map(n => '<div class="list-row"><div class="grow"><div class="name">' + esc(n.text || '') + '</div><div class="sub">' + esc(n.employee || '') + '</div></div></div>').join('') + '</div>' : '') +
@@ -3108,6 +3303,19 @@ function fitMoveBrief_(){
 }
 function closeMoveBrief_(){ const ov = document.getElementById('mvBrief'); if (ov){ ov.classList.remove('show'); ov.innerHTML = ''; } if (window.mvKeepTurn_ !== undefined) window.scTurn_ = window.mvKeepTurn_; }
 // Add a part from the review, then come back to it.
+// One tap on the finish screen: the same part and amount this boat took last time.
+function addLastPart_(taskId, partId){
+  const p = (DATA.parts || []).find(x => x.partId === partId);
+  if (!p) return;
+  requireUser(() => {
+    const now = partCatalog_().find(e => e.key === partKey_(p)) || p, q = parseQty_(p.quantity), tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
+    const body = { boatId: p.boatId, taskId, partName: p.partName, partNumber: p.partNumber || '', supplier: p.supplier || '', quantity: qtyStr_(q.n, q.unit), listPrice: now.listPrice || '', employee: currentUser || '', clientTempId: tempId };
+    DATA.parts.push(Object.assign({ partId: tempId, loggedAt: new Date().toISOString() }, body));
+    enqueueWithTemp_('addPart', body, tempId);
+    const top = sheetEl_.scrollTop; renderSheet_(); sheetEl_.scrollTop = top;
+    renderBoatProfile();
+  });
+}
 function reviewAddPart_(taskId){ showSheet_('parts', { view: 'main', query: '', picked: null, draft: null, ret: taskId }); }
 async function openFlagConfirm(task){
   if (!task) return;
@@ -3281,7 +3489,6 @@ function photosSheetHtml_(){
   const count = (DATA.photos || []).filter(p => p.boatId === boatId).length;
   const linkTask = linkTaskForBoat_(boatId);
   const target = linkTask ? photoTarget_ : 'boat';
-  const uploading = currentSheet_.uploading;
   return sheetHead_('Photos · ' + count) +
     NMPhotos.listHtml(boatId) +
     '<div class="photo-actions">' +
@@ -3289,18 +3496,14 @@ function photosSheetHtml_(){
       '<button class="chip'+(target === 'task' ? ' on' : '')+'" onclick="photoTarget_=\'task\';renderSheet_()">'+ic_(I_.clock, 16, 2.25)+'<span>'+esc(linkTask.name)+'</span></button>' +
       '<button class="chip boat'+(target === 'boat' ? ' on' : '')+'" onclick="photoTarget_=\'boat\';renderSheet_()">'+ic_(I_.pin, 16, 2.25)+'Boat</button>' +
     '</div></div>' : '') +
-    '<div class="btn-grid"><button class="btn secondary" '+(uploading ? 'disabled' : '')+' onclick="pickPhotos_(\'gallery\')">'+ic_(I_.gallery, 22)+'Gallery</button>' +
-      '<button class="btn primary" '+(uploading ? 'disabled' : '')+' onclick="pickPhotos_(\'camera\')">'+ic_(I_.camera, 22)+(uploading ? esc(uploading) : 'Camera')+'</button></div></div>';
+    '<div class="btn-grid"><button class="btn secondary" onclick="pickPhotos_(\'gallery\')">'+ic_(I_.gallery, 22)+'Gallery</button>' +
+      '<button class="btn primary" onclick="pickPhotos_(\'camera\')">'+ic_(I_.camera, 22)+'Camera</button></div></div>';
 }
 let photoUploadContext = null;
 function pickPhotos_(source){
   const boatId = currentProfileBoatId;
   const linkTask = linkTaskForBoat_(boatId);
-  const taskId = (linkTask && photoTarget_ === 'task' && String(linkTask.taskId).indexOf('temp_') !== 0) ? linkTask.taskId : null;
-  photoUploadContext = { boatId, taskId, onProgress: (n, total) => {
-      if (currentSheet_ && currentSheet_.kind === 'photos'){ currentSheet_.uploading = total > 1 ? ('Uploading ' + n + ' of ' + total) : 'Uploading…'; renderSheet_(); }
-    },
-    onDone: () => { if (currentSheet_ && currentSheet_.kind === 'photos'){ currentSheet_.uploading = null; renderSheet_(); } renderBoatProfile(); } };
+  photoUploadContext = { boatId, taskId: linkTask && photoTarget_ === 'task' ? linkTask.taskId : '' };
   document.getElementById(source === 'camera' ? 'cameraInput' : 'galleryInput').click();
 }
 // Boat (hero) photo: choose camera or gallery first.
@@ -3312,27 +3515,24 @@ function photoSourceSheetHtml_(){
 }
 function pickThumb_(source){
   const boatId = currentProfileBoatId;
-  photoUploadContext = { boatId, taskId: null, single: true,
-    onEach: async (result) => {
-      const boat = boatById(boatId);
-      if (boat) boat.thumbnailPhotoId = result.photoId;
-      try{ await postToSheet('updateBoat', { id: boatId, thumbnailPhotoId: result.photoId }); }
-      catch(err){ console.warn('Could not save the new boat photo:', err); }
-    },
-    onDone: () => renderBoatProfile() };
+  photoUploadContext = { boatId, taskId: '', hero: true };
   closeSheet_();
   document.getElementById(source === 'camera' ? 'cameraInput' : 'galleryInput').click();
 }
-function handleChosenFiles(fileList){
+async function handleChosenFiles(fileList){
   let files = Array.from(fileList || []);
   const ctx = photoUploadContext; photoUploadContext = null;
   if (!ctx || files.length === 0) return;
-  if (ctx.single) files = files.slice(0, 1);
-  uploadPhotoBatch(files, ctx.boatId, ctx.taskId, ctx.onProgress, (result) => {
-    DATA.photos = DATA.photos || [];
-    DATA.photos.push({ boatId: ctx.boatId, taskId: ctx.taskId || '', url: result.url, photoId: result.photoId, employee: currentUser || '', uploadedAt: new Date().toISOString() });
-    if (ctx.onEach) ctx.onEach(result);
-  }).then(() => { if (ctx.onDone) ctx.onDone(); });
+  if (ctx.hero) files = files.slice(0, 1);
+  for (const file of files){
+    let dataUrl;
+    try{ dataUrl = await compressImage(file, 1600, 0.72); }
+    catch(err){ say_(err.message); continue; }
+    const id = 'temp_ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await keepPhoto_({ id, opId: 'op' + id, boatId: ctx.boatId, taskId: ctx.taskId, dataUrl, employee: currentUser || '', at: new Date().toISOString(), hero: !!ctx.hero });
+    photosChanged_(); updateConnBadge();
+    flushPhotos_();
+  }
 }
 document.getElementById('cameraInput').addEventListener('change', (e) => { handleChosenFiles(e.target.files); e.target.value = ''; });
 document.getElementById('galleryInput').addEventListener('change', (e) => { handleChosenFiles(e.target.files); e.target.value = ''; });
@@ -3351,20 +3551,23 @@ NMPhotos.init({
   setBoatPhoto: async p => {
     const boat = boatById(p.boatId);
     if (!boat) return;
-    const before = boat.thumbnailPhotoId;
+    const before = boat.thumbnailPhotoId, w = waitingPhotos_.find(x => x.id === p.photoId);
     boat.thumbnailPhotoId = p.photoId;
     renderBoatProfile(); if (currentSheet_) renderSheet_(); NMPhotos.refresh();
+    if (w){ w.hero = true; photoStore_('readwrite', s => s.put(w)).catch(() => {}); return; } // set once the photo itself is saved
     try{ await postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: p.photoId }); }
     catch(err){ boat.thumbnailPhotoId = before; renderBoatProfile(); NMPhotos.refresh(); say_('Could not save the boat photo: ' + (err && err.message ? err.message : err)); }
   },
   remove: async p => {
+    const w = waitingPhotos_.find(x => x.id === p.photoId);
     try{
-      await postToSheet('deletePhoto', { photoId: p.photoId });
+      if (w) dropPhoto_(w); else await postToSheet('deletePhoto', { photoId: p.photoId });
+      savedLately_.splice(0, savedLately_.length, ...savedLately_.filter(s => s.row.photoId !== p.photoId));
       DATA.photos = (DATA.photos || []).filter(x => x.photoId !== p.photoId);
       const boat = boatById(p.boatId);
       if (boat && boat.thumbnailPhotoId === p.photoId){
         boat.thumbnailPhotoId = '';
-        postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: '' }).catch(()=>{});
+        if (!w) postToSheet('updateBoat', { id: p.boatId, thumbnailPhotoId: '' }).catch(()=>{});
       }
     } catch(err){
       say_('Could not delete that photo: ' + (err && err.message ? err.message : err));
@@ -3397,7 +3600,7 @@ function noteJob_(taskId){
 function newNoteJobId_(boatId){
   if (currentSheet_ && currentSheet_.jobId !== undefined) return currentSheet_.jobId;
   const t = linkTaskForBoat_(boatId);
-  return t && String(t.taskId).indexOf('temp_') !== 0 ? t.taskId : '';
+  return t ? t.taskId : '';
 }
 function pickNoteJob_(target){ currentSheet_.pick = target; renderSheet_(); sheetEl_.scrollTop = 0; }
 function chooseNoteJob_(taskId){
@@ -3449,6 +3652,8 @@ async function togglePin_(noteId){
   try{ await postToSheet('updateBoatNote', { noteId, pinned: now }); }
   catch(err){ n.pinned = now ? '' : 'yes'; renderSheet_(); renderBoatProfile(); say_('Could not change that pin: ' + (err && err.message ? err.message : err)); }
 }
+// Offered until the note is on an open job.
+function canMakeJob_(n){ const t = noteJob_(n.taskId); return clocksOn_() && String(n.noteId).indexOf('temp_') !== 0 && (!t || t.status === 'done'); }
 function openNotes(){ showSheet_('notes', {}); }
 function notesSheetHtml_(){
   const boatId = currentProfileBoatId;
@@ -3467,7 +3672,8 @@ function notesSheetHtml_(){
         '<button class="x-btn" aria-label="Delete note" onclick="deleteNoteBeta_('+jsArg(n.noteId)+')">'+ic_(I_.x, 14, 2.25)+'</button></div>' +
         '<ul>'+noteLines_(n.text).map(l => '<li>'+esc(l)+'</li>').join('')+'</ul>' +
         (canPin ? '<button class="pad-task'+(task ? '' : ' none')+'" aria-label="'+(task ? 'Pinned to '+esc(task.name)+', change job' : 'Pin to job')+'" onclick="pickNoteJob_('+jsArg(n.noteId)+')">'+ic_(I_.pin, 12, 2.25)+'<span>'+(task ? esc(task.name) : 'Pin to job')+'</span></button>'
-          : task ? '<div class="pad-task">'+ic_(I_.pin, 12, 2.25)+'<span>'+esc(task.name)+'</span></div>' : '') + '</div>';
+          : task ? '<div class="pad-task">'+ic_(I_.pin, 12, 2.25)+'<span>'+esc(task.name)+'</span></div>' : '') +
+        (canMakeJob_(n) ? '<button class="pad-task" onclick="openNewTask('+jsArg(n.noteId)+')">'+ic_(I_.plus, 12, 2.5)+'<span>Needs work</span></button>' : '') + '</div>';
     }).join('') : '<div class="pad-empty">No notes yet.</div>';
   return sheetHead_('Notes · ' + notes.length) +
     '<div class="pad"><div class="pad-top"></div><div class="pad-body"><div class="pad-paper">'+pad+'</div></div></div>' +
@@ -3476,32 +3682,20 @@ function notesSheetHtml_(){
       (clocksOn_() ? noteOptionsHtml_() : '') + '</div>' +
     '<button class="btn navy" id="noteSaveBtn" onclick="addNoteBeta_()">Add note</button>';
 }
-let noteSaving_ = false;
-async function addNoteBeta_(){
-  if (noteSaving_) return;
+function addNoteBeta_(){
   const input = document.getElementById('noteInput');
   const text = input ? input.value.trim() : '';
   if (!text){ if (input) input.focus(); return; }
-  requireUser(async () => {
-    noteSaving_ = true;
+  requireUser(() => {
     const boatId = currentProfileBoatId;
-    const tempId = 'temp_' + Date.now();
+    const tempId = 'temp_' + Date.now() + Math.floor(Math.random() * 1000);
     DATA.boatNotes = DATA.boatNotes || [];
     const taskId = clocksOn_() ? newNoteJobId_(boatId) : '';
     const pinned = !!(clocksOn_() && currentSheet_ && currentSheet_.pin);
     DATA.boatNotes.push({ noteId: tempId, boatId, text, employee: currentUser || '', loggedAt: new Date().toISOString(), taskId, pinned: pinned ? 'yes' : '' });
     if (currentSheet_){ currentSheet_.draft = ''; currentSheet_.pin = false; currentSheet_.jobId = undefined; }
     renderSheet_(); renderBoatProfile();
-    try{
-      const res = await postToSheet('addBoatNote', Object.assign({ boatId, text, employee: currentUser || '' }, taskId ? { taskId } : {}, pinned ? { pinned: true } : {}));
-      const note = DATA.boatNotes.find(n => n.noteId === tempId);
-      if (note && res && res.noteId) note.noteId = res.noteId;
-    } catch(err){
-      DATA.boatNotes = DATA.boatNotes.filter(n => n.noteId !== tempId);
-      if (currentSheet_ && currentSheet_.kind === 'notes') currentSheet_.draft = text;
-      say_('Could not save that note: ' + (err && err.message ? err.message : err));
-      renderSheet_(); renderBoatProfile();
-    } finally { noteSaving_ = false; }
+    enqueueWithTemp_('addBoatNote', Object.assign({ boatId, text, employee: currentUser || '' }, taskId ? { taskId } : {}, pinned ? { pinned: true } : {}), tempId);
   });
 }
 async function deleteNoteBeta_(noteId){
@@ -3509,7 +3703,12 @@ async function deleteNoteBeta_(noteId){
   const before = DATA.boatNotes || [];
   DATA.boatNotes = before.filter(n => n.noteId !== noteId);
   renderSheet_(); renderBoatProfile();
-  if (String(noteId).indexOf('temp_') === 0) return;
+  savedLately_.splice(0, savedLately_.length, ...savedLately_.filter(s => s.row.noteId !== noteId));
+  if (String(noteId).indexOf('temp_') === 0){
+    // Not sent yet: take it out of the queue. The first one may be on its way right now, so that one stays.
+    saveQueue(loadQueue().filter((q, i) => q.tempId !== noteId || (i === 0 && flushing)));
+    return;
+  }
   try{ await postToSheet('deleteBoatNote', { noteId }); }
   catch(err){ DATA.boatNotes = before; renderSheet_(); renderBoatProfile(); say_('Could not delete that note: ' + (err && err.message ? err.message : err)); }
 }
@@ -3522,6 +3721,10 @@ function parseQty_(q){
   const unit = m[2].toLowerCase();
   return { n: Number(m[1]) || 1, unit: UNITS_.indexOf(unit) !== -1 ? unit : '' };
 }
+// A typed amount, like 6.7. 0 when it isn't one yet.
+function typedQty_(v){ const n = Number(String(v).trim().replace(',', '.')); return n > 0 && n < 100000 ? Math.round(n * 100) / 100 : 0; }
+function stepQty_(n, delta){ const x = Math.round(((Number(n) || 0) + delta) * 100) / 100; return x > 0 ? x : n; }
+function qtyInput_(n, js){ return '<input class="step-in" type="text" inputmode="decimal" aria-label="Quantity" maxlength="7" value="'+esc(String(n || ''))+'" onfocus="this.select()" oninput="'+js+'">'; }
 function qtyStr_(n, unit){ return unit ? (n + ' ' + unit) : String(n); }
 // One part = one part number; with no number, name + supplier.
 function partKey_(p){
@@ -3575,15 +3778,24 @@ function stockNote_(p){
 // ---- which job a part being added is for ----
 // The job being finished or timed is filled in. Otherwise it's asked, for every part.
 function partJobs_(boatId){ return (DATA.tasks || []).filter(t => t.boatId === boatId && t.status !== 'done' && !isMoveTask_(t)); }
+// The job finished here today, for the part that got forgotten. Before Code.gs has
+// clockRules it can't put a finished job's work order on a part.
+const doneHere_ = {}; // when Done was tapped on this phone: a paused job's finish time is older
+function justFinished_(boatId){
+  const since = Date.now() - 12 * 3600000;
+  return (DATA.completedTasks || []).filter(t => t.boatId === boatId && !isMoveTask_(t) && Math.max(Date.parse(t.completedAt), doneHere_[t.taskId] || 0) > since && (findTaskById(t.taskId) || t).status === 'done' && (DATA.clockRules || !t.workOrder))
+    .sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)))[0] || null;
+}
+function partChoices_(boatId){ return partJobs_(boatId).concat(justFinished_(boatId) || []); }
 function partFor_(){
   const s = currentSheet_ || {}, boatId = currentProfileBoatId;
-  if (s.forJob !== undefined) return { set: true, task: s.forJob ? findTaskById(s.forJob) || null : null };
+  if (s.forJob !== undefined) return { set: true, task: noteJob_(s.forJob) };
   const ret = s.ret ? findTaskById(s.ret) : null, t = ret && ret.boatId === boatId ? ret : linkTaskForBoat_(boatId);
   if (t && !isMoveTask_(t)) return { set: true, task: t };
-  return { set: !partJobs_(boatId).length, task: null };
+  return { set: !partJobs_(boatId).length, task: justFinished_(boatId) };
 }
 function partForHtml_(){
-  if (!partJobs_(currentProfileBoatId).length) return '';
+  if (!partChoices_(currentProfileBoatId).length) return '';
   const f = partFor_();
   return '<button class="for-btn' + (f.set ? '' : ' empty') + '" onclick="pickPartFor_()"><span>' + (!f.set ? 'What is it for?' : f.task ? esc(f.task.name) : 'No job, just this boat') + '</span>' + (f.set ? '<b>Change</b>' : '') + '</button>';
 }
@@ -3595,14 +3807,14 @@ function jobPickRow_(id, name, tag, on, fn){
   return '<button class="job-pick'+(on ? ' on' : '')+(id ? '' : ' nojob')+'" aria-pressed="'+on+'" onclick="'+fn+'('+jsArg(id)+')"><span class="nm">'+esc(name)+'</span>' +
     (tag ? '<span class="tag'+(tag === 'Timing' ? ' run' : '')+'">'+esc(tag)+'</span>' : '')+(on ? ic_(I_.check, 24, 2.5) : '')+'</button>';
 }
-function jobTag_(t){ return { active: 'Timing', paused: 'Paused', flagged: 'Flagged' }[t.status] || ''; }
+function jobTag_(t){ return { active: 'Timing', paused: 'Paused', flagged: 'Flagged', done: 'Done' }[t.status] || ''; }
 // Jobs already under way come first.
 function jobsUnderWayFirst_(list){ const n = t => ({ active: 0, paused: 1 }[t.status] ?? 2); return list.slice().sort((a, b) => n(a) - n(b)); }
 function partForPickerHtml_(){
   const f = partFor_(), cur = f.set ? (f.task ? f.task.taskId : '') : null;
   const e = currentSheet_.pending || (currentSheet_.view === 'new' ? currentSheet_.draft : partCatalog_().find(x => x.key === currentSheet_.picked)) || {};
   return sheetHead_('What is it for?', { back: 'partForBack_()' }) + '<div class="job-picks">' + (e.partName ? '<div class="for-part">'+esc(e.partName)+'</div>' : '') +
-    jobsUnderWayFirst_(partJobs_(currentProfileBoatId)).map(t => jobPickRow_(t.taskId, t.name, jobTag_(t), t.taskId === cur, 'setPartFor_')).join('') +
+    jobsUnderWayFirst_(partChoices_(currentProfileBoatId)).map(t => jobPickRow_(t.taskId, t.name, jobTag_(t), t.taskId === cur, 'setPartFor_')).join('') +
     jobPickRow_('', 'No job, just this boat', '', cur === '', 'setPartFor_') + '</div>';
 }
 // Picked after tapping Add: go ahead and add it.
@@ -3763,7 +3975,7 @@ function partRowEditable_(p){
   const id = jsArg(p.partId);
   return '<div class="list-row"><div class="grow"><div class="name">'+esc(p.partName)+'</div><div class="sub">'+[partSub_(p), esc(p.employee)].filter(Boolean).join(' · ')+'</div>'+partJobBtn_(p)+'</div>' +
     '<div class="stepper"><button class="step" aria-label="Less" onclick="bumpPart_('+id+', -1)">'+ic_(I_.minus, 18, 2.5)+'</button>' +
-    '<span class="step-val">'+esc(String(q.n))+' <small>'+esc(q.unit)+'</small></span>' +
+    qtyInput_(q.n, 'typePart_('+id+', this)') + (q.unit ? '<span class="step-unit">'+esc(q.unit)+'</span>' : '') +
     '<button class="step" aria-label="More" onclick="bumpPart_('+id+', 1)">'+ic_(I_.plus, 18, 2.5)+'</button></div>' +
     '<button class="x-btn" aria-label="Remove part" onclick="removePart_('+id+')">'+ic_(I_.x, 16, 2.25)+'</button></div>';
 }
@@ -3771,12 +3983,19 @@ const partSaveTimers_ = {};
 function bumpPart_(partId, delta){
   const p = (DATA.parts || []).find(x => x.partId === partId);
   if (!p) return;
-  const q = parseQty_(p.quantity);
-  const n = Math.max(1, q.n + delta);
+  setPartQty_(p, stepQty_(parseQty_(p.quantity).n, delta));
+  renderSheet_();
+}
+// Typed in the row: saved as they type, and left alone while it's empty.
+function typePart_(partId, el){
+  const p = (DATA.parts || []).find(x => x.partId === partId), n = typedQty_(el.value);
+  if (p && n) setPartQty_(p, n);
+}
+function setPartQty_(p, n){
+  const q = parseQty_(p.quantity), partId = p.partId;
   if (n === q.n) return;
   p.quantity = qtyStr_(n, q.unit);
-  if (IN_SHOP_) shopSavedAt_ = Date.now() + 1500; // sent once they stop tapping
-  renderSheet_();
+  if (IN_SHOP_) shopSavedAt_ = Date.now() + 1500; // sent once they stop
   if (String(partId).indexOf('temp_') === 0){
     // Not sent yet: change the queued add instead of sending an update.
     const queue = loadQueue();
@@ -3829,7 +4048,7 @@ function logPart_(fields){
 function addPartFrom_(partId){
   const p = (DATA.parts || []).find(x => x.partId === partId);
   if (!p) return;
-  logPart_({ partName: p.partName, partNumber: p.partNumber, supplier: p.supplier, quantity: p.quantity || '1', listPrice: p.listPrice, barcode: p.barcode });
+  logPart_({ partName: p.partName, partNumber: p.partNumber, supplier: p.supplier, quantity: qtyStr_(1, parseQty_(p.quantity).unit), listPrice: p.listPrice, barcode: p.barcode });
 }
 function partResultsHtml_(){
   const s = currentSheet_;
@@ -3855,7 +4074,7 @@ function partResultsHtml_(){
 function draftQtyHtml_(d){
   return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">' +
     '<div class="stepper"><button class="step" aria-label="Less" onclick="bumpDraft_(-1)">'+ic_(I_.minus, 18, 2.5)+'</button>' +
-    '<span class="step-val">'+esc(String(d.n))+'</span>' +
+    qtyInput_(d.n, 'currentSheet_.draft.n=typedQty_(this.value)') +
     '<button class="step" aria-label="More" onclick="bumpDraft_(1)">'+ic_(I_.plus, 18, 2.5)+'</button></div>' +
     '<div class="chip-row">'+UNITS_.map(u => '<button class="chip unit-chip'+(d.unit === u ? ' on' : '')+'" onclick="setDraftUnit_('+jsArg(u)+')">'+u+'</button>').join('')+'</div></div>';
 }
@@ -3867,15 +4086,14 @@ function partsSearchHtml_(){
 function pickPart_(key){
   const e = partCatalog_().find(x => x.key === key);
   if (!e) return;
-  const q = parseQty_(e.quantity);
   currentSheet_.picked = key;
-  currentSheet_.draft = { n: q.n, unit: q.unit };
+  currentSheet_.draft = { n: 1, unit: parseQty_(e.quantity).unit };
   const list = document.getElementById('partResults');
   if (list) list.innerHTML = partResultsHtml_();
 }
 function bumpDraft_(delta){
   const d = currentSheet_.draft; if (!d) return;
-  d.n = Math.max(1, d.n + delta);
+  d.n = stepQty_(d.n, delta);
   if (currentSheet_.view === 'new') renderSheet_();
   else { const list = document.getElementById('partResults'); if (list) list.innerHTML = partResultsHtml_(); }
 }
@@ -3885,10 +4103,11 @@ function setDraftUnit_(u){
   if (currentSheet_.view === 'new') renderSheet_();
   else { const list = document.getElementById('partResults'); if (list) list.innerHTML = partResultsHtml_(); }
 }
+function qtyMissing_(d){ if (d.n > 0) return false; const el = sheetEl_.querySelector('.step-in'); if (el) el.focus(); return true; }
 function addPicked_(){
   const e = partCatalog_().find(x => x.key === currentSheet_.picked);
   const d = currentSheet_.draft;
-  if (!e || !d) return;
+  if (!e || !d || qtyMissing_(d)) return;
   logPart_({ partName: e.partName, partNumber: e.partNumber, supplier: e.supplier, quantity: qtyStr_(d.n, d.unit), listPrice: e.listPrice, barcode: currentSheet_.barcode || e.barcode });
 }
 function openNewPart_(){
@@ -3914,7 +4133,7 @@ function partsNewHtml_(){
       sups.map(s => '<button class="chip'+(d.supplier === s ? ' on' : '')+'" onclick="currentSheet_.draft.supplier='+jsArg(s)+';renderSheet_()">'+esc(s)+'</button>').join('') +
       '<button class="chip'+(isOther ? ' on' : '')+'" onclick="currentSheet_.draft.supplier=\'__other\';renderSheet_()">Other</button></div>' +
       (isOther ? '<input class="input" id="npOther" value="'+esc(d.otherSupplier)+'" placeholder="Supplier name" data-autofocus oninput="currentSheet_.draft.otherSupplier=this.value">' : '') + '</div>' +
-    (partJobs_(currentProfileBoatId).length ? '<div class="field"><span class="label">Job</span>'+partForHtml_()+'</div>' : '') +
+    (partChoices_(currentProfileBoatId).length ? '<div class="field"><span class="label">Job</span>'+partForHtml_()+'</div>' : '') +
     '<div class="field"><span class="label">Quantity</span>'+draftQtyHtml_(d)+'</div>' +
     '<div class="field"><span class="label">Price each (optional)</span><input class="input" id="npPrice" inputmode="decimal" value="'+esc(d.listPrice)+'" placeholder="$" oninput="currentSheet_.draft.listPrice=this.value"></div>' +
     '<div class="btn-grid" style="grid-template-columns:1fr 2fr"><button class="btn secondary" onclick="currentSheet_.view=\'main\';currentSheet_.barcode=currentSheet_.scanned=\'\';renderSheet_()">Cancel</button>' +
@@ -3924,6 +4143,7 @@ function saveNewPart_(){
   const d = currentSheet_.draft;
   const name = String(d.partName || '').trim();
   if (!name){ const el = document.getElementById('npName'); if (el) el.focus(); return; }
+  if (qtyMissing_(d)) return;
   const supplier = d.supplier === '__other' ? String(d.otherSupplier || '').trim() : (d.supplier || '');
   logPart_({ partName: name, partNumber: String(d.partNumber || '').trim(), supplier, quantity: qtyStr_(d.n, d.unit), listPrice: String(d.listPrice || '').replace(/[^\d.]/g, '') });
 }
@@ -4340,7 +4560,7 @@ if (IN_SHOP_){
 // A part goes down as used by whoever is timing that job, if it's just one person.
 function shopWho_(t){
   const on = t && t.status === 'active' ? String(t.activeEmployee || '').split(',').map(x => x.trim()).filter(Boolean) : [];
-  return on.length === 1 ? on[0] : currentUser || '';
+  return on.length === 1 ? on[0] : (t && t.status === 'done' && t.employee) || currentUser || '';
 }
 function shopShow_(boatId, data, askedAt, who, online){
   const d = JSON.parse(JSON.stringify(data)), other = boatId !== currentProfileBoatId;
@@ -4384,13 +4604,11 @@ async function openEditBoatProfile(boatId){
   const boat = boatById(boatId);
   if (!boat) return;
 
-  const v = await ask_('Boat details', '', 'Save', { model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] });
+  const v = await ask_('Boat details', '', 'Save', Object.assign({ model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] }, DATA.canEngine ? { engine: ['Engine', boat.engine] } : {}));
   if (!v) return;
-  const { model, boatName, loa } = v;
-
   try{
-    await postToSheet('updateBoat', { id: boat.boatId, model, boatName, loa });
-    Object.assign(boat, { model, boatName, loa });
+    await postToSheet('updateBoat', Object.assign({ id: boat.boatId }, v));
+    Object.assign(boat, v);
     renderBoatProfile();
   } catch(err){
     say_('Could not save those changes: ' + (err && err.message ? err.message : err));
@@ -4530,6 +4748,7 @@ function boot(){
   if (window.NMB_DEMO) document.getElementById('betaTag').textContent = 'DEMO · not saved';
   loadSharedState();
   renderBoatProfile();
+  loadWaitingPhotos_();
   const cached = loadCachedData();
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   // Ask the server and start the timers first, so a drawing problem with
@@ -4634,6 +4853,7 @@ function slipDisp_(slipId){
   if (marinaPreset_()) for (const pr of MM_PIERS_) for (const k of pr.labels) if (pr.base + k === n) return MM_NAMES_[pr.pier + k] || (pr.pier + k);
   return 'Slip ' + n;
 }
+function slipLabel_(slipId){ const n = slipDisp_(slipId); return /^[A-Z]\d+$/.test(n) ? 'Slip ' + n : n; }
 function slipNum_(l){ return (String(l.slipId).match(/\d+/) || ['?'])[0]; }
 // ---------------- Slip Chart screen (opened from the menu) ----------------
 let scPrevBoat_ = null;
@@ -5093,6 +5313,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612254700" defer></script>
+<script src="nm-lights.js?v=202612255000" defer></script>
 </body>
 </html>
