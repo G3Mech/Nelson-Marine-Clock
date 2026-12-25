@@ -574,10 +574,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612252900">
-<script src="nm-squall.js?v=202612252900" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612252900">
-<script src="tide-wind.js?v=202612252900" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253000">
+<script src="nm-squall.js?v=202612253000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253000">
+<script src="tide-wind.js?v=202612253000" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -627,7 +627,7 @@
 <nav class="sub-tabs" id="subTabs" aria-label="Pages in this section" hidden>
   <button data-tab="boats" data-sec="work">In work</button>
   <button data-tab="billing" data-sec="work">Billing</button>
-  <button data-tab="assign" data-sec="work">New work order</button>
+  <button data-tab="assign" data-sec="work">Add New Work Order</button>
   <button data-tab="qbimports" data-sec="work">QuickBooks inbox <span class="tab-badge" id="qbBadge"></span></button>
   <button data-tab="customers" data-sec="people">Boats &amp; customers</button>
   <button data-tab="photos" data-sec="people">Photos</button>
@@ -647,7 +647,7 @@
 
 <!-- NEW WORK ORDER -->
 <div class="panel" id="panel-assign">
-  <h2>New work order</h2>
+  <h2>Add New Work Order</h2>
   <p class="subtext">Pick the customer and boat, enter the work order number, then list the tasks in the order the techs should do them.</p>
   <div class="wo-grid">
   <div class="card wo-left">
@@ -720,7 +720,7 @@
 <!-- QUICKBOOKS IMPORTS -->
 <div class="panel" id="panel-qbimports">
   <h2>QuickBooks inbox</h2>
-  <p class="subtext" style="font-weight:600;color:var(--navy);font-size:15px;margin-top:-2px;">Temporary until QuickBooks is phased out. Try &ldquo;New Work Order&rdquo; to post work to the app manually. (It takes less than 5 minutes!)</p>
+  <p class="subtext" style="font-weight:600;color:var(--navy);font-size:15px;margin-top:-2px;">Temporary until QuickBooks is phased out. Try &ldquo;Add New Work Order&rdquo; to post work to the app manually. (It takes less than 5 minutes!)</p>
   <p class="subtext">Click an estimate to open it. Edit to fix the name or tasks. Post Work Order to pick the boat and slip and send it to the techs. Delete to remove it from this list.</p>
   <div id="qbImportDetail"></div>
   <div id="qbImportsList" class="loading">Loading…</div>
@@ -831,7 +831,7 @@
   <div class="page-head">
     <h2>Boats in work</h2>
     <input type="text" id="boatsSearch" data-nodirty placeholder="Search boat, customer or work order" oninput="renderBoats()" autocomplete="off">
-    <button class="btn primary" style="margin:0;" onclick="showTab('assign')">+ New work order</button>
+    <button class="btn primary" style="margin:0;" onclick="showTab('assign')">Add New Work Order</button>
   </div>
   <div class="chips" id="boatsChips"></div>
   <div id="boatsWrap" class="loading">Loading…</div>
@@ -1781,7 +1781,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612252900';
+const BUILD_VERSION = '202612253000';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -3461,7 +3461,7 @@ function renderQBPost(){
         '<ul>' + tasks.map(t => '<li>' + escapeHtml(t.name) + (t.keepId ? ' <span style="color:var(--slate);">— unfinished, stays on ' + escapeHtml(t.wo || 'no WO yet') + '</span>' : '') + '</li>').join('') + '</ul>' +
         '<button class="btn primary big" id="qbPostBtn" onclick="postQBImport()"' + (st.posting ? ' disabled' : '') + '>' + (st.posting ? 'Posting…' : 'Post Work Order') + '</button>' +
         '<button class="btn" style="width:100%;margin-top:8px;" onclick="previewQBImport('+jsArg(st.importId)+')">Cancel</button>' +
-        '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need to add a move or haul, or change the order? Open in New work order</a></p>' +
+        '<p style="text-align:center;margin-top:10px;"><a href="#" onclick="useQBImport('+jsArg(st.importId)+'); return false;">Need to add a move or haul, or change the order? Open in Add New Work Order</a></p>' +
       '</div>' +
     '</div>';
 }
@@ -4597,7 +4597,7 @@ let initialLoadPromise = startAdmin_();
 // Today waits for that load and would otherwise wait on itself.
 initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612252900" defer></script>
-<script src="nm-office-voice.js?v=202612252900" defer></script>
+<script src="nm-lights.js?v=202612253000" defer></script>
+<script src="nm-office-voice.js?v=202612253000" defer></script>
 </body>
 </html>
