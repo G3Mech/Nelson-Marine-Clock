@@ -982,19 +982,19 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255100">
+<link rel="stylesheet" href="slip-chart.css?v=202612255200">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255100"></script>
-<script src="nm-jobs.js?v=202612255100"></script>
-<script src="nm-battery.js?v=202612255100" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255100">
-<script src="nm-photos.js?v=202612255100"></script>
-<script src="nm-newboat.js?v=202612255100"></script>
-<script src="nm-moves.js?v=202612255100"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255100">
-<script src="nm-squall.js?v=202612255100" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255100">
-<script src="tide-wind.js?v=202612255100" defer></script>
+<script src="nm-clockcheck.js?v=202612255200"></script>
+<script src="nm-jobs.js?v=202612255200"></script>
+<script src="nm-battery.js?v=202612255200" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255200">
+<script src="nm-photos.js?v=202612255200"></script>
+<script src="nm-newboat.js?v=202612255200"></script>
+<script src="nm-moves.js?v=202612255200"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255200">
+<script src="nm-squall.js?v=202612255200" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255200">
+<script src="tide-wind.js?v=202612255200" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1390,7 +1390,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612255100';
+const BUILD_VERSION = '202612255200';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -3125,7 +3125,7 @@ const MM_DECOR_ = [
   { cls: 'mm-dock', label: 'Dock 2', row: 1, col: 3, w: 12, h: 1 }, { cls: 'mm-dock v', label: 'Dock 3', row: 2, col: 14, w: 1, h: 16 },
   { cls: 'mm-dock v to-edge', label: 'Dock 1', row: 1, col: 2, w: 1, h: 5 }, { cls: 'mm-lbl channel v', label: 'Channel', row: 1, col: 1, w: 1, h: 8 },
   { cls: 'mm-dock thin top', label: '4', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-dock thin bottom', label: '5', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track top', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-track bottom', label: '', row: 18, col: 12, w: 4, h: 1 }, { cls: 'mm-lbl well', secs: ['liftwell2', 'liftwell1'], label: 'Lift well', row: 18, col: 12, w: 4, h: 1 },
-  { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad', row: 18, col: 16, w: 4, h: 1 },
+  { cls: 'mm-lbl pad', secs: ['pad'], label: 'Pad / Lift', row: 18, col: 16, w: 4, h: 1 },
   { cls: 'mm-dock v', label: 'Dock 6', row: 19, col: 13, w: 1, h: 4 },
   { cls: 'mm-dock', label: 'Dock 7', row: 23, col: 11, w: 10, h: 1 }, { cls: 'mm-lbl sluice', secs: ['sluice3', 'sluice2', 'sluice1'], label: 'Sluethway', row: 24, col: 11, w: 10, h: 2 }, { cls: 'mm-dock', label: 'Dock 8', row: 26, col: 13, w: 8, h: 1 },
   { cls: 'mm-dock half', label: '9', row: 27, col: 15, w: 1, h: 1 }, { cls: 'mm-dock', label: 'Dock 10', row: 28, col: 13, w: 6, h: 1 },
@@ -3135,7 +3135,7 @@ const MM_DECOR_ = [
 ];
 function marinaPreset_(){ return !(DATA.pierLayout || []).length; }
 const MM_ROWS_ = 50;
-const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' };
+const LOC_CAP_ = { liftwell1: 1, liftwell2: 1, sluice1: 1, sluice2: 1, sluice3: 1, pad: 1 }, LOC_NAME_ = { liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad / Lift' };
 function nmLocName_(boat){ const t = String((boat && boat.locType) || ''); return ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard' }[t]) || LOC_NAME_[t] || 'No location yet'; }
 // Out of Order slips (set by the office): X'd out on the chart and nobody can put a boat in them.
 function slipOOO_(l){ return !!l && (l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder == null ? '' : l.outOfOrder).trim())); }
@@ -3869,7 +3869,7 @@ function moveTarget_(t){
   let best = null;
   (DATA.locations || []).forEach(l => { const n = slipDisp_(l.slipId); if (hit(n) && (!best || n.length > best.n.length)) best = { key: 'slip:' + l.slipId, n }; });
   Object.keys(LOC_NAME_).forEach(k => { if (hit(LOC_NAME_[k]) && (!best || LOC_NAME_[k].length > best.n.length)) best = { key: k, n: LOC_NAME_[k] }; });
-  if (!best && /\bslings?\b/i.test(name)) best = { key: 'pad', n: LOC_NAME_.pad };
+  if (!best && /\b(slings?|pad)\b/i.test(name)) best = { key: 'pad', n: LOC_NAME_.pad };
   // Hauls and launches go through the lift well: L1 unless the task names somewhere else.
   if (!best && /^(haul|launch)$/.test(moveKind_(t))) best = { key: 'liftwell1', n: 'L1' };
   return best;
@@ -3890,7 +3890,7 @@ function moveBlock_(t){
   if (kind === 'move' && !inWater_(boat) && tgt && tgt.key !== 'stands' && tgt.key !== 'trailer' && tgt.key !== 'pad') return nm(boat) + ' is on land. It has to be launched first.';
   // The Pad holds one boat (in the slings, or on a trailer). While another boat is on it, the lift can't haul or launch.
   const pad = other('pad'), atPad = boat.locType === 'pad' && !slipForBoat(boat.boatId);
-  if (pad && (kind !== 'move' || (tgt && tgt.key === 'pad'))) return nm(pad) + ' is on the Pad. It has to be moved off first.';
+  if (pad && (kind !== 'move' || (tgt && tgt.key === 'pad'))) return nm(pad) + ' is on the Pad / Lift. It has to be moved off first.';
   // A haul into the slings comes in through the lift well like any haul.
   if (tgt && (tgt.key === 'liftwell1' || (tgt.key === 'pad' && kind === 'haul')) && !atL1 && !atPad){
     if (l1) return 'L1 is full. ' + nm(l1) + ' has to be moved out first.';
@@ -3912,7 +3912,7 @@ function showMoveBlock_(msg){
 }
 function curLabel_(boat){
   const cur = boat && slipForBoat(boat.boatId);
-  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'No location yet');
+  return cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad / Lift' }[String((boat && boat.locType) || '')] || 'No location yet');
 }
 // Shown when a move task starts: where the boat is, where it is going, and an arrow between them.
 function openMoveBrief_(t){
@@ -4037,14 +4037,14 @@ function moveScreenHtml_(t, boat, who, mine){
   const r = doneRev_, me = t.boatId, cur = slipForBoat(me);
   mvFromPad_ = moveKind_(t) === 'launch' && !inWater_(boatById(me));
   const tgtD = moveTarget_(t);
-  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad' }[String((boat && boat.locType) || '')] || 'No location yet');
+  const here = cur ? slipDisp_(cur.slipId) : ({ stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', liftwell1: 'L1', liftwell2: 'L2', sluice1: 'S1', sluice2: 'S2', sluice3: 'S3', pad: 'Pad / Lift' }[String((boat && boat.locType) || '')] || 'No location yet');
   const slips = (DATA.locations || []).slice().sort((a, b) => (parseInt(slipNum_(a), 10) || 0) - (parseInt(slipNum_(b), 10) || 0));
   const tile = (key, label, icon, sub, off) => '<button class="locbtn' + (r.dest === key ? ' on' : '') + '"' + (off ? ' disabled' : ' onclick="pickDest_(' + jsArg(key) + ')"') + '><i class="locico ' + icon + '"></i><span>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
   const slipTiles = slips.map(l => { const o = l.boatId && l.boatId !== me ? boatById(l.boatId) : null; return tile('slip:' + l.slipId, slipDisp_(l.slipId), 'slip', o ? (o.boatName || o.model || 'Taken') : (l.boatId === me ? 'Current' : ''), !!o); }).join('');
   return '<div class="sbp' + (marinaPreset_() ? ' mv-wide' : '') + '"><div class="sbp-head"><div><div class="sbp-title">Confirm boat location</div><div class="sbp-sub">' + esc(boat ? (boat.boatName || boat.model || '') : '') + ' &middot; ' + esc(t.name) + ' &middot; was: ' + esc(here) + '</div></div><button class="bp-x" onclick="closeDoneReview_()" aria-label="Close">&times;</button></div>' +
     '<div class="sbp-body"><div class="dr-move' + (r.need && !r.dest ? ' need' : '') + '" style="margin-top:0">' +
     (marinaPreset_() ? '<div class="mv-now"><div class="mv-chip now"><small>NOW</small><b>' + esc(here) + '</b></div>' + (tgtD ? '<div class="mv-arrow">&rarr;</div><div class="mv-chip go"><small>MOVE TO</small><b>' + esc(tgtD.n) + '</b></div>' : '') + '</div><div class="mv-map" id="mvMap"><div class="slip-chart-canvas marina">' + marinaHtml_({ me: me, sel: r.dest, tgt: tgtD ? tgtD.key : '' }) + '</div></div>' : (slips.length ? '<div class="mv-h">Slips</div><div class="mv-grid">' + slipTiles + '</div>' : '')) +
-    '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand') + tile('trailer', 'Trailer', 'trailer') + (padTaken => tile('pad', 'Pad', 'sling', padTaken ? 'Taken' : '', padTaken))(zoneBoats_('pad').some(b => b.boatId !== me)) + tile('left', 'Left the yard', 'away') + '</div></div>' +
+    '<div class="mv-h">On land</div><div class="mv-grid">' + tile('stands', 'On stands', 'stand') + tile('trailer', 'Trailer', 'trailer') + (padTaken => tile('pad', 'Pad / Lift', 'sling', padTaken ? 'Taken' : '', padTaken))(zoneBoats_('pad').some(b => b.boatId !== me)) + tile('left', 'Left the yard', 'away') + '</div></div>' +
     '<div class="mv-time">' + esc(who || '') + (who ? ' &middot; ' : '') + fmtElapsed(mine) + '</div>' +
     '<div class="sbp-actions" style="margin-top:16px"><button class="sbp-cancel" onclick="closeDoneReview_()">Back</button><button class="sbp-save" onclick="sbDoneConfirm_()">Done</button></div></div></div>';
 }
@@ -4091,7 +4091,7 @@ function renderLocPick_(fresh){
     // The custom pier layout has no preset map, so its slips are listed as buttons.
     const slips = marinaPreset_() ? '<button class="locbtn" onclick="locPickMap_()"><i class="locico slip"></i>A slip&hellip;</button>' : opts.filter(o => o.type === 'slip').map(o => tile(o.key, o.label, 'slip')).join('');
     ov.innerHTML = '<div class="sbp" style="max-width:520px">' + head + '<div class="sbp-body"><div class="mv-grid lp-grid">' +
-      tile('stands', 'On stands', 'stand') + tile('trailer', 'Trailer', 'trailer') + (opts.some(o => o.key === 'pad') ? tile('pad', 'Pad', 'sling') : '') + tile('left', 'Left the yard', 'away') + slips + '</div></div></div>';
+      tile('stands', 'On stands', 'stand') + tile('trailer', 'Trailer', 'trailer') + (opts.some(o => o.key === 'pad') ? tile('pad', 'Pad / Lift', 'sling') : '') + slips + tile('left', 'Left the yard', 'away') + '</div></div></div>';
     ov.style.display = 'flex'; return;
   }
   const chip = (key, label, icon) => '<button class="locbtn' + (locPick_.sel === key ? ' on' : '') + '" onclick="pickDest_(' + jsArg(key) + ')"><i class="locico ' + icon + '"></i>' + label + '</button>';
@@ -4310,7 +4310,7 @@ function sbReopen(taskId){
 }
 
 // ---- board cards ----
-function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s){ const n = slipDisp_(s.slipId); return '<i class="locico ' + (n === 'Crane Well' ? 'hook' : 'slip') + '"></i>' + n; } const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; if (t === 'pad') return '<i class="locico sling"></i>Pad'; if (t === 'left') return '<i class="locico away"></i>Left the yard'; if (LOC_NAME_[t]) return '<i class="locico slip"></i>' + LOC_NAME_[t]; return '<i class="locico yard"></i>No location yet'; }
+function locLabel_(boat){ const s = slipForBoat(boat.boatId); if (s){ const n = slipDisp_(s.slipId); return '<i class="locico ' + (n === 'Crane Well' ? 'hook' : 'slip') + '"></i>' + n; } const t = String(boat.locType || '').toLowerCase(); if (t === 'stands') return '<i class="locico stand"></i>On stands'; if (t === 'trailer') return '<i class="locico trailer"></i>Trailer'; if (t === 'pad') return '<i class="locico sling"></i>Pad / Lift'; if (t === 'left') return '<i class="locico away"></i>Left the yard'; if (LOC_NAME_[t]) return '<i class="locico slip"></i>' + LOC_NAME_[t]; return '<i class="locico yard"></i>No location yet'; }
 function sbTaskRow_(t){
   const id = jsArg(t.taskId);
   const people = t.status === 'active' ? namesOn_(t) : [];
@@ -6191,6 +6191,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612255100" defer></script>
+<script src="nm-lights.js?v=202612255200" defer></script>
 </body>
 </html>

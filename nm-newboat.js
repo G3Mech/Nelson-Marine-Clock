@@ -120,7 +120,7 @@
     const pre = clean(opts.prefill);
     const asModel = /\d/.test(pre); // "Sea Ray 240" is a model, "Salt Life" a name
     let place = '', slip = null; // a land spot, or { id, name }
-    const places = [['stands', 'On stands', true, 'stand'], ['trailer', 'Trailer', true, 'trailer'], ['pad', 'Pad', zoneFree(opts.data(), 'pad'), 'sling']];
+    const places = [['stands', 'On stands', true, 'stand'], ['trailer', 'Trailer', true, 'trailer'], ['pad', 'Pad / Lift', zoneFree(opts.data(), 'pad'), 'sling']];
     // The Pad stays when there's a boat on it, greyed out, so it doesn't look forgotten.
     const spot = p => '<button type="button" class="locbtn" data-place="' + p[0] + '" aria-pressed="false"' + (p[2] ? '>' : ' disabled>') + '<i class="locico ' + p[3] + '"></i><span>' + esc(p[1]) + (p[2] ? '' : '<small>Taken</small>') + '</span></button>';
     ov = document.createElement('div');
