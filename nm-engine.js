@@ -74,12 +74,17 @@ window.NMEngine = (function(){
       '<span class="nme-label">' + (engines.length > 1 ? 'Engines' : 'Engine') + '</span>' + ICON + '<span class="nme-names">' + (names || '+ Add') + '</span></button>';
   }
 
-  // The same as a wide card's contents (Shop): the icon, then each engine with what a mechanic asks for first.
-  function summary(boat){
-    const engines = list(boat);
-    const one = e => '<div><b>' + esc(e.name || 'Engine') + '</b>' + (e.serial ? '<span>S/N ' + esc(e.serial) + '</span>' : '') +
-      (e.hours ? '<span>' + esc(num(e.hours) + ' hrs' + (e.hoursAt ? ' · ' + day(e.hoursAt, true) : '')) + '</span>' : '') + '</div>';
-    return { count: engines.length, html: '<div class="nme-sum">' + ICON + engines.map(one).join('') + '</div>' };
+  // What a wide card shows (Shop): the icon, the name and what a mechanic asks for first.
+  // Two or three engines share the width, so each gets less.
+  function summary(boat, tasks){
+    const engines = list(boat), e = engines[0], hrs = x => x.hours ? num(x.hours) + ' hrs' : '';
+    if (engines.length > 1) return { count: engines.length, html: '<div class="nme-sum">' + ICON + engines.map(x => '<div class="nme-each"><b>' + esc(x.name || 'Engine') + '</b>' +
+      [x.serial ? 'S/N ' + x.serial : '', hrs(x), [x.oil, x.oilQty].filter(Boolean).join(', ')].filter(Boolean).map(t => '<span>' + esc(t) + '</span>').join('') + '</div>').join('') + '</div>' };
+    if (!e) return { count: 0, html: '' };
+    const oil = lastDone(e, tasks || [], true).find(x => x.what === 'Oil change');
+    const more = [['Last oil change', oil ? day(oil.date) : ''], ['Oil', [e.oil, e.oilQty].filter(Boolean).join(', ')], ['Year', e.year], ['Fuel', e.fuel], ['Cooling', e.cooling], ['Transmission', e.gearbox]].filter(x => x[1]).slice(0, 2);
+    const facts = [['Serial number', e.serial || '—'], ['Total Service Hours', hrs(e) || '—']].concat(more);
+    return { count: 1, html: '<div class="nme-sum">' + ICON + '<div class="nme-main"><b>' + esc(e.name || 'Engine') + '</b><dl>' + facts.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></div></div>' };
   }
 
   // ---------- the engine's page ----------
@@ -181,7 +186,7 @@ window.NMEngine = (function(){
     const parts = e.parts.map((p, i) => row(esc(p.what || p.number), p.what && p.number ? '<span class="nme-sn">' + esc(p.number) + '</span>' : '', more ? xBtn('unpart', i, p.what || p.number) : '')).join('');
     const pics = e.photos.map(id => (v.photos || []).find(p => p.photoId === id)).filter(Boolean);
     const photos = pics.map(p => '<button type="button" class="nme-photo" data-do="photo" data-id="' + esc(p.photoId) + '"><img src="' + esc(thumb(p.url, 400)) + '" alt="Engine photo"></button>').join('');
-    const html = '<div class="nme-top"><span>Engine · ' + esc(v.boat.boatName || v.boat.model || '') + '</span>' +
+    const html = '<div class="nme-top"><span>Engine Profile · ' + esc(v.boat.boatName || v.boat.model || '') + '</span>' +
         (more && engines.length < MAX ? '<button type="button" class="nme-new" data-do="new">+ Engine</button>' : '') + '<button type="button" class="nme-close" data-do="close" aria-label="Close">&times;</button></div>' +
       (engines.length > 1 ? '<div class="nme-tabs">' + engines.map((x, i) => '<button type="button" data-do="tab" data-n="' + i + '"' + (i === at ? ' class="on" aria-current="true"' : '') + '>' + esc(x.name || 'Engine ' + (i + 1)) + '</button>').join('') + '</div>' : '') +
       '<div class="nme-cols' + (v.full ? '' : ' two') + '">' +
@@ -408,9 +413,11 @@ window.NMEngine = (function(){
   .nme-none .nme-names{ color:#1d5fa8; font-weight:700; }
 
   /* Sizes in %, not vw and vh: Office is zoomed, and those would run off its screen. */
-  .nme-sum{ display:flex; align-items:center; gap:14px; color:#16365c; } .nme-sum .nme-icon{ flex:none; width:84px; height:70px; }
-  .nme-sum div{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; } .nme-sum b{ display:block; color:#0b1a2b; font-size:19px; line-height:1.25; } .nme-sum span{ display:block; color:#5b6b80; font-size:16px; line-height:1.35; }
-  .nme-sum div:nth-of-type(n+2) b, .nme-sum div:has(+ div) b{ font-size:16px; } .nme-sum div:nth-of-type(n+2) span, .nme-sum div:has(+ div) span{ font-size:14px; }
+  .nme-sum{ display:flex; align-items:center; gap:18px; color:#16365c; } .nme-sum .nme-icon{ flex:none; width:114px; height:95px; }
+  .nme-main, .nme-each{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; } .nme-main > b{ display:block; color:#0b1a2b; font-size:23px; line-height:1.2; }
+  .nme-sum dl{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 12px; margin:8px 0 0; } .nme-sum dt{ color:#5b6b80; font-size:13px; font-weight:600; } .nme-sum dd{ margin:0; color:#0b1a2b; font-size:17px; font-weight:600; line-height:1.25; }
+  .nme-each b{ display:block; color:#0b1a2b; font-size:18px; line-height:1.25; } .nme-each span{ display:block; color:#5b6b80; font-size:15px; line-height:1.4; }
+  @media (min-width:901px) and (max-width:1150px){ .nme-sum{ gap:12px; } .nme-sum .nme-icon{ width:72px; height:60px; } .nme-main > b{ font-size:19px; } .nme-sum dl{ gap:4px 8px; margin-top:4px; } .nme-sum dt{ font-size:12px; } .nme-sum dd{ font-size:14px; } .nme-each b{ font-size:15px; } .nme-each span{ font-size:13px; } }
   .nme-page, .nme-view{ box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0 0 16px; border:0; background:#f2f5f9; color:#0b1a2b; font-family:${F}; overflow:auto; }
   .nme-page[open], .nme-view[open]{ display:flex; flex-direction:column; gap:16px; }
   .nme-top{ flex:none; display:flex; align-items:center; gap:12px; padding:10px 16px 10px 20px; background:#0b1a2b; border-bottom:4px solid #d9a441; color:#fff; font-size:24px; font-weight:700; }

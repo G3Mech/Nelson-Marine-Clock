@@ -900,7 +900,8 @@
   .bp-list .sb-task{ min-width:0; overflow-wrap:anywhere; }
   .bp-none{ padding:16px 0; color:var(--muted); font-size:16px; }
   #bpTasksBox, #bpEngine, #bpPhotos, #bpDone{ background:#fff; height:auto; }
-  .bp-engbody{ padding:10px 16px; } .bp-engbody[onclick]{ cursor:pointer; } .bp-engbody .bp-none{ padding:6px 0; }
+  #bpEngine .bp-open{ min-width:120px; min-height:46px; font-size:19px; }
+  .bp-engbody{ padding:12px 16px; } .bp-engbody[onclick]{ cursor:pointer; } .bp-engbody .bp-none{ padding:6px 0; }
   #profileContent .bp-reopen{ flex:none; width:80px; padding:0; height:44px; margin:0; border:2px solid var(--brass); background:var(--brass-tint); font-size:15px; }
   .bp-photos{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; padding:10px; }
   .bp-photos .bp-none{ grid-column:1 / -1; padding:6px 4px; }
@@ -4650,8 +4651,8 @@ renderBoatProfile = function(){
           (pinned.concat(notes.filter(n => !isPinned_(n))).map(noteCard).join('') || '<div class="bp-pad-empty">No notes yet.</div>') +
         '</div></div>');
   put('bpPhotos', sbPhotoBox_(boat, photos, linkId));
-  const engine = NMEngine.summary(boat), goEngine = 'sbEngine_(' + bid + ')';
-  put('bpEngine', head(engine.count > 1 ? 'Engines' : 'Engine', engine.count ? '<button class="bp-all" onclick="' + goEngine + '">Open</button>' : DATA.canEngine ? '<button class="bp-addnote" onclick="' + goEngine + '">+ Add engine</button>' : '') +
+  const engine = NMEngine.summary(boat, open.concat(done)), goEngine = 'sbEngine_(' + bid + ')';
+  put('bpEngine', head(engine.count > 1 ? 'Engine Profiles' : 'Engine Profile', engine.count ? '<button class="bp-addnote bp-open" onclick="' + goEngine + '">Open</button>' : DATA.canEngine ? '<button class="bp-addnote" onclick="' + goEngine + '">+ Add engine</button>' : '') +
     (engine.count ? '<div class="bp-engbody" onclick="' + goEngine + '">' + engine.html + '</div>' : '<div class="bp-engbody"><div class="bp-none">No engine yet.</div></div>'));
   put('bpDone', head('Completed · ' + done.length) + '<div class="bp-list" id="bpDoneList">' + (doneRows || '<div class="bp-none">Nothing completed yet.</div>') + '</div>');
   Object.keys(at).forEach(id => { const e = document.getElementById(id); if (e) e[spots[id]] = at[id]; });
