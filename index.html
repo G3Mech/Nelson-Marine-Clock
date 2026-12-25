@@ -668,17 +668,17 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254500">
+<link rel="stylesheet" href="slip-chart.css?v=202612254600">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254500"></script>
-<script src="nm-battery.js?v=202612254500" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254500">
-<script src="nm-photos.js?v=202612254500"></script>
-<script src="nm-newboat.js?v=202612254500"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254500">
-<script src="nm-squall.js?v=202612254500" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254500">
-<script src="tide-wind.js?v=202612254500" defer></script>
+<script src="nm-clockcheck.js?v=202612254600"></script>
+<script src="nm-battery.js?v=202612254600" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254600">
+<script src="nm-photos.js?v=202612254600"></script>
+<script src="nm-newboat.js?v=202612254600"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254600">
+<script src="nm-squall.js?v=202612254600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254600">
+<script src="tide-wind.js?v=202612254600" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -933,7 +933,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612254500';
+const BUILD_VERSION = '202612254600';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1880,7 +1880,7 @@ function renderSearchSuggestions(){
 function canAddBoat_(){ return !!(DATA && DATA.canAddBoat); }
 function openNewBoat_(prefill){
   document.getElementById('boatSearch').blur();
-  document.getElementById('searchSuggestions').classList.remove('show');
+  closeSearchList_();
   requireUser(() => NMBoat.open({ data: () => DATA, who: currentUser, prefill, slipName: slipDisp_, pickSlip: pickNewBoatSlip_, onPick: openBoatProfile, onSave: (boat, body, more) => {
     enqueue('addBoat', body);
     more.forEach(x => enqueue(x[0], x[1]));
@@ -1953,13 +1953,16 @@ document.getElementById('boatSearch').addEventListener('input', renderSearchSugg
 // search bar stays visible all the time instead of being swapped out for
 // a separate "back to search" view.
 document.getElementById('boatSearch').addEventListener('focus', renderSearchSuggestions);
-// Tapping away closes it -- delayed slightly so a tap on a suggestion
-// item (which blurs the input first) has time to register its own click
-// before the dropdown disappears out from under it, same reasoning as
-// the notes Save button elsewhere on this page.
-document.getElementById('boatSearch').addEventListener('blur', () => {
-  setTimeout(() => { document.getElementById('searchSuggestions').classList.remove('show'); }, 150);
-});
+// Tapping away closes it at once and empties it, so no row is left behind to
+// take a tap meant for something else. A tap on the list itself keeps the
+// search box focused, so it's still there when the click lands.
+function closeSearchList_(){
+  const box = document.getElementById('searchSuggestions');
+  box.classList.remove('show');
+  box.innerHTML = '';
+}
+document.getElementById('searchSuggestions').addEventListener('mousedown', e => e.preventDefault());
+document.getElementById('boatSearch').addEventListener('blur', closeSearchList_);
 
 // iPhone bug (WebKit 297779): after the keyboard closes, the page can be drawn in
 // one place while taps land in another, so a tap on the boat's location hits the
@@ -1993,7 +1996,7 @@ function openBoatProfile(boatId){
   saveSearchProfileBoatId(boatId);
   document.getElementById('boatSearch').value = '';
   document.getElementById('boatSearch').blur();
-  document.getElementById('searchSuggestions').classList.remove('show');
+  closeSearchList_();
   renderBoatProfile();
 }
 
@@ -5083,6 +5086,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612254500" defer></script>
+<script src="nm-lights.js?v=202612254600" defer></script>
 </body>
 </html>
