@@ -89,6 +89,8 @@
   .boat-name{ margin:0; font-family:"Space Grotesk", Inter, sans-serif; font-size:28px; line-height:34px; font-weight:600; color:var(--ink); padding-right:40px; overflow-wrap:anywhere; }
   .boat-sub{ font-size:17px; font-weight:600; color:var(--ink); margin-top:8px; }
   .boat-owner{ font-size:17px; color:var(--muted); margin-top:4px; }
+  .title-card > .nme{ width:100%; margin-top:14px; padding-top:12px; border-top:2px solid #dbe2ea; }
+  .title-card > .nme.nme-none{ padding-top:4px; margin-top:10px; }
   .pill-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
   .pill{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border-radius:999px; font-size:15px; font-weight:600; border:0; }
   .pill.loc{ background:var(--panel); color:var(--white); }
@@ -684,19 +686,20 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255700">
+<link rel="stylesheet" href="slip-chart.css?v=202612255800">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255700"></script>
-<script src="nm-jobs.js?v=202612255700"></script>
-<script src="nm-battery.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255700">
-<script src="nm-photos.js?v=202612255700"></script>
-<script src="nm-newboat.js?v=202612255700"></script>
-<script src="nm-moves.js?v=202612255700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255700">
-<script src="nm-squall.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255700">
-<script src="tide-wind.js?v=202612255700" defer></script>
+<script src="nm-clockcheck.js?v=202612255800"></script>
+<script src="nm-jobs.js?v=202612255800"></script>
+<script src="nm-engine.js?v=202612255800"></script>
+<script src="nm-battery.js?v=202612255800" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255800">
+<script src="nm-photos.js?v=202612255800"></script>
+<script src="nm-newboat.js?v=202612255800"></script>
+<script src="nm-moves.js?v=202612255800"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255800">
+<script src="nm-squall.js?v=202612255800" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255800">
+<script src="tide-wind.js?v=202612255800" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -951,7 +954,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612255700';
+const BUILD_VERSION = '202612255800';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2859,12 +2862,12 @@ function renderBoatProfile(){
       '<button class="card-edit" aria-label="Edit boat details" onclick="openEditBoatProfile('+jsArg(boat.boatId)+')">'+ic_(I_.pencil, 18)+'</button>' +
       '<h1 class="boat-name">'+esc(title)+'</h1>' +
       (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
-      (boat.engine ? '<div class="boat-sub">'+esc(boat.engine)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
         '<span class="pill loc split"><button class="loc-go" aria-label="Show on the Slip chart, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'</button><button class="loc-chg" aria-label="Change location" onclick="openLocationSheet('+jsArg(boat.boatId)+')"><span class="caret"></span></button></span>' +
         '<span class="pill wo">'+esc(woPill)+'</span>' +
       '</div>' +
+      NMEngine.section(boat, DATA.canEngine ? 'openEngine_(' + jsArg(boat.boatId) + ')' : '') +
     '</div></div><div class="pf-right">' +
     '<section class="section"><div class="section-head"><span class="label">To do · '+openTasks.length+'</span></div>' +
       (openTasks.length ? '<div>'+taskRows+'</div>' : '<div class="empty">Nothing open on this boat.</div>') +
@@ -4511,7 +4514,7 @@ async function openEditBoatProfile(boatId){
   const boat = boatById(boatId);
   if (!boat) return;
 
-  const v = await ask_('Boat details', '', 'Save', Object.assign({ model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] }, DATA.canEngine ? { engine: ['Engine', boat.engine] } : {}));
+  const v = await ask_('Boat details', '', 'Save', { model: ['Model', boat.model], boatName: ['Name', boat.boatName], loa: ['Length', boat.loa] });
   if (!v) return;
   try{
     await postToSheet('updateBoat', Object.assign({ id: boat.boatId }, v));
@@ -4520,6 +4523,17 @@ async function openEditBoatProfile(boatId){
   } catch(err){
     say_('Could not save those changes: ' + (err && err.message ? err.message : err));
   }
+}
+
+function openEngine_(boatId){
+  const boat = boatById(boatId); if (!boat) return;
+  NMEngine.edit(boat, { title: boat.boatName || boat.model || '', full: !!DATA.canEngineInfo, save: async patch => {
+    const now = boatById(boatId); if (!now) return;
+    const before = { engine: now.engine, engineInfo: now.engineInfo };
+    Object.assign(now, NMEngine.local(patch)); renderBoatProfile();
+    try{ await postToSheet('updateBoat', Object.assign({ id: boatId }, patch)); }
+    catch(err){ const b = boatById(boatId); if (b) Object.assign(b, before); renderBoatProfile(); throw err; }
+  } });
 }
 
 // ======================= on-the-fly location correction =======================
@@ -5210,6 +5224,6 @@ setTimeout(orderCatchUp_, 3000);
 // Keeps a copy of the pages so they open with no signal (sw.js).
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612255700" defer></script>
+<script src="nm-lights.js?v=202612255800" defer></script>
 </body>
 </html>

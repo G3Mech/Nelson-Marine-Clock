@@ -892,7 +892,18 @@
   /* Every part of the boat page is the same box: navy header with its button, list under it. */
   .bp-card{ position:relative; margin:-24px 12px 0; padding:14px 18px 16px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(22,54,92,.18); }
   #profileContent .bp-card .bp-name{ margin:0; font-size:40px; line-height:1.1; overflow-wrap:anywhere; }
-  .bp-engine{ display:block; min-height:40px; padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:18px; font-weight:600; text-align:left; cursor:pointer; } .bp-engine.none{ color:var(--blue); }
+  /* Model, owner and location on the left; the engine section on the right. */
+  .bp-split{ display:flex; align-items:stretch; gap:16px; }
+  .bp-who{ flex:1 1 0; min-width:0; }
+  .bp-split > .nme{ flex:0 0 44%; padding:2px 0 0 16px; border-left:2px solid var(--line); }
+  .bp-split > .nme.nme-none{ padding-top:0; }
+  .bp-split .sb-pill{ white-space:nowrap; }
+  /* A small screen: tighter type, so the photo keeps its room. */
+  @media (min-width:901px) and (max-width:1150px){
+    #profileContent .bp-card .bp-name{ font-size:32px; }
+    .bp-split{ gap:10px; } .bp-split > .nme{ flex-basis:48%; padding-left:10px; gap:4px; }
+    .bp-split .nme-one{ font-size:12.5px; } .bp-split .nme-one b{ font-size:14.5px; } .bp-split .nme-one + .nme-one{ padding-top:4px; }
+  }
   .bp-list{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:0 16px; background:#fff; }
   #profileContent .bp-list .sb-row{ min-height:64px; padding:6px 0; box-sizing:border-box; } .bp-list .sb-row:last-child{ border-bottom:0; }
   #profileContent .bp-list .sb-act{ width:88px; min-width:0; min-height:44px; padding:0; font-size:16px; }
@@ -984,19 +995,20 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255700">
+<link rel="stylesheet" href="slip-chart.css?v=202612255800">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255700"></script>
-<script src="nm-jobs.js?v=202612255700"></script>
-<script src="nm-battery.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255700">
-<script src="nm-photos.js?v=202612255700"></script>
-<script src="nm-newboat.js?v=202612255700"></script>
-<script src="nm-moves.js?v=202612255700"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255700">
-<script src="nm-squall.js?v=202612255700" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255700">
-<script src="tide-wind.js?v=202612255700" defer></script>
+<script src="nm-clockcheck.js?v=202612255800"></script>
+<script src="nm-jobs.js?v=202612255800"></script>
+<script src="nm-engine.js?v=202612255800"></script>
+<script src="nm-battery.js?v=202612255800" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255800">
+<script src="nm-photos.js?v=202612255800"></script>
+<script src="nm-newboat.js?v=202612255800"></script>
+<script src="nm-moves.js?v=202612255800"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255800">
+<script src="nm-squall.js?v=202612255800" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255800">
+<script src="tide-wind.js?v=202612255800" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1392,7 +1404,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612255700';
+const BUILD_VERSION = '202612255800';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -4635,10 +4647,11 @@ renderBoatProfile = function(){
   put('bpLeft',
       (hero ? '<img class="bp-photo" src="' + esc(NMPhotos.size(hero.url, 1000)) + '" alt="" onclick="NMPhotos.open(' + jsArg(hero.photoId) + ')">' : '<div class="bp-photo" onclick="openBoatPhotoSlot(' + bid + ')">Boat photo</div>') +
       '<div class="bp-card"><div class="bp-name">' + esc(boat.boatName || boat.model || '—') + '</div>' +
+      '<div class="bp-split"><div class="bp-who">' +
       '<div class="sb-sub" style="font-size:18px">' + [boat.boatName ? esc(boat.model) : '', esc(boat.loa)].filter(Boolean).join(' · ') + '</div>' +
-      (boat.engine || DATA.canEngine ? '<button class="bp-engine' + (boat.engine ? '' : ' none') + '"' + (DATA.canEngine ? ' aria-label="Engine, change" onclick="sbEngine_(' + bid + ')"' : ' disabled') + '>' + (boat.engine ? esc(boat.engine) : '+ Engine') + '</button>' : '') +
       '<div style="font-size:18px">' + (cust ? esc(cust.name) : '') + '</div>' +
       '<div class="sb-pills">' + locPill_(boat) + (boat.currentWorkOrder ? '<span class="sb-pill">WO ' + esc(boat.currentWorkOrder) + '</span>' : '') + '</div>' +
+      '</div>' + NMEngine.section(boat, DATA.canEngine ? 'sbEngine_(' + bid + ')' : '') + '</div>' +
       '</div>');
   const head = (title, btn) => '<div class="bp-pad-top"><span>' + title + '</span>' + (btn || '') + '</div>';
   put('bpTasksBox', head('Tasks · ' + open.length, '<button class="bp-addnote" onclick="openAddTask(' + bid + ', ' + jsArg((cust ? cust.name : '—') + ' — ' + (boat.model || '')) + ')">+ Add task</button>') +
@@ -4670,20 +4683,13 @@ function bpFrame_(){
 }
 function sbEngine_(boatId){
   const boat = boatById(boatId); if (!boat) return;
-  let ov = document.getElementById('sbEngineOverlay');
-  if (!ov){ ov = document.createElement('div'); ov.id = 'sbEngineOverlay'; ov.className = 'overlay'; document.body.appendChild(ov); }
-  ov.innerHTML = '<form class="sheet" autocomplete="off"><h3>Engine</h3><p>' + esc(boat.boatName || boat.model || '') + '</p><input type="text" maxlength="60" aria-label="Engine" placeholder="e.g. Yamaha F150" value="' + esc(boat.engine || '') + '">' +
-    '<div class="btn-row"><button type="button" class="btn-secondary">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form>';
-  const form = ov.firstChild, input = form.querySelector('input'), close = () => { ov.style.display = 'none'; };
-  form.querySelector('.btn-secondary').onclick = close;
-  form.onsubmit = async e => {
-    e.preventDefault(); close();
-    const before = boat.engine || '', engine = input.value.trim(); if (engine === before) return;
-    boat.engine = engine; renderBoatProfile();
-    try{ await postToSheet('updateBoat', { id: boatId, engine }); }
-    catch(err){ const now = boatById(boatId); if (now) now.engine = before; renderBoatProfile(); alert('Could not save the engine: ' + (err && err.message ? err.message : err)); }
-  };
-  ov.style.display = 'flex'; input.focus();
+  NMEngine.edit(boat, { title: boat.boatName || boat.model || '', full: !!DATA.canEngineInfo, save: async patch => {
+    const now = boatById(boatId); if (!now) return;
+    const before = { engine: now.engine, engineInfo: now.engineInfo };
+    Object.assign(now, NMEngine.local(patch)); renderBoatProfile();
+    try{ await postToSheet('updateBoat', Object.assign({ id: boatId }, patch)); }
+    catch(err){ const b = boatById(boatId); if (b) Object.assign(b, before); renderBoatProfile(); throw err; }
+  } });
 }
 function sbNewNote_(){
   sbNoteDraft_ = ''; sbNotePin_ = false; renderBoatProfile();
@@ -6201,6 +6207,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612255700" defer></script>
+<script src="nm-lights.js?v=202612255800" defer></script>
 </body>
 </html>
