@@ -5,10 +5,10 @@
 (function(){
   const COOLDOWN_MS = 6 * 3600000;
   const ACTIVE_MS = 10 * 60000;      // nobody at the computer for this long: hold it until they're back
-  const QB_EVERY_MS = 5 * 60000;     // how often to look for new QuickBooks imports from other tabs
-  const KEY = 'nmbOfficeVoice_v1';   // { welcome: time last played, attention: time last played }
+  const LOAD_EVERY_MS = 5 * 60000;   // how often to look for newly finished jobs and estimates from other tabs
+  const KEY = 'nmbOfficeVoice_v2';   // { welcome: time last played, attention: time last played }. A new number plays them again everywhere.
   const sounds = { welcome: new Audio('welcome.mp3'), attention: new Audio('welcome-attention.mp3') };
-  let activeAt = Date.now(), qbAt = 0, qbWaiting = 0, held = '', playing = false;
+  let activeAt = Date.now(), loadedAt = 0, held = '', playing = false;
 
   function played(){ try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e){ return {}; } }
   function ready(name){ return !(Date.now() - (played()[name] || 0) < COOLDOWN_MS); }
@@ -25,17 +25,20 @@
       .then(() => { playing = false; });
   }
 
-  // Waiting on the office: QuickBooks imports to go through, and jobs the crew flagged as can't complete.
+  // Waiting on the office, from the same lists as the Today page: work with no
+  // work order number, finished jobs to bill, stuck jobs and QuickBooks estimates.
+  // "Check the time" and "On the clock now" never set it off.
   async function actionNeeded(){
-    if (activeTab_() === 'qbimports' && DATA.qbPendingImports) qbWaiting = DATA.qbPendingImports.length;
-    else if (Date.now() - qbAt > QB_EVERY_MS){
-      qbAt = Date.now();
+    if (!DATA.completedTasks || !DATA.qbPendingImports || Date.now() - loadedAt > LOAD_EVERY_MS){
+      loadedAt = Date.now();
       try {
-        qbWaiting = ((await run('adminGetPendingQBImports')) || []).length;
-        document.getElementById('qbBadge').textContent = qbWaiting ? String(qbWaiting) : '';
-      } catch (e){}
+        await loadCompleted_();
+        DATA.qbPendingImports = (await run('adminGetPendingQBImports')) || [];
+        document.getElementById('qbBadge').textContent = DATA.qbPendingImports.length || '';
+      } catch (e){}   // offline: go by what is loaded
     }
-    return qbWaiting > 0 || (DATA.tasks || []).some(t => t.status === 'flagged' && t.boatId !== 'b999');
+    const L = todayLists_();
+    return L.yard.length + L.ready.length + L.stuck.length + (DATA.qbPendingImports || []).length > 0;
   }
 
   async function checkAttention(){
