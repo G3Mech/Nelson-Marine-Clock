@@ -93,7 +93,12 @@
   .pill{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border-radius:999px; font-size:15px; font-weight:600; border:0; }
   .pill.loc{ background:var(--panel); color:var(--white); }
   .pill.loc svg{ color:var(--brass); }
-  .pill.loc .caret{ width:6px; height:6px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); margin-left:4px; }
+  .pill.loc.split{ height:48px; padding:0; gap:0; overflow:hidden; }
+  .pill.loc.split button{ display:inline-flex; align-items:center; gap:8px; align-self:stretch; border:0; background:transparent; color:inherit; font:inherit; }
+  .pill.loc.split .loc-go{ padding:0 14px 0 16px; }
+  .pill.loc.split .loc-chg{ justify-content:center; width:56px; padding:0 4px 0 0; border-left:1px solid rgba(255,255,255,.3); }
+  .pill.loc.split button:active{ background:rgba(255,255,255,.14); }
+  .pill.loc .caret{ width:8px; height:8px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); margin-left:4px; }
   .locico{ display:inline-block; width:18px; height:18px; flex:none; }
   .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c2.1 2.2 3 4.7 3 7.7v4.3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4.3c0-3 .9-5.5 3-7.7z'/%3E%3Cpath d='M3 4v16.5h18V4'/%3E%3C/svg%3E") center / contain no-repeat; }
   .locico.hook{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M3 10.5L12.5 1' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 12L19.5 0.5' stroke='black' stroke-width='1.8'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='%23d9a441' d='M7.5 1.5h9L20 4.5l-3 7H7l-3-7z'/%3E%3Cpath d='M12 11V13A4.4 4.4 0 1 0 16.4 17.4V16' fill='none' stroke='%23d9a441' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -678,19 +683,19 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612254800">
+<link rel="stylesheet" href="slip-chart.css?v=202612255100">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612254800"></script>
-<script src="nm-jobs.js?v=202612254800"></script>
-<script src="nm-battery.js?v=202612254800" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612254800">
-<script src="nm-photos.js?v=202612254800"></script>
-<script src="nm-newboat.js?v=202612254800"></script>
-<script src="nm-moves.js?v=202612254800"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612254800">
-<script src="nm-squall.js?v=202612254800" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612254800">
-<script src="tide-wind.js?v=202612254800" defer></script>
+<script src="nm-clockcheck.js?v=202612255100"></script>
+<script src="nm-jobs.js?v=202612255100"></script>
+<script src="nm-battery.js?v=202612255100" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255100">
+<script src="nm-photos.js?v=202612255100"></script>
+<script src="nm-newboat.js?v=202612255100"></script>
+<script src="nm-moves.js?v=202612255100"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255100">
+<script src="nm-squall.js?v=202612255100" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255100">
+<script src="tide-wind.js?v=202612255100" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -945,7 +950,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612254800';
+const BUILD_VERSION = '202612255100';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2853,7 +2858,7 @@ function renderBoatProfile(){
       (boat.engine ? '<div class="boat-sub">'+esc(boat.engine)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
-        '<button class="pill loc" aria-label="Change location, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'<span class="caret" aria-hidden="true"></span></button>' +
+        '<span class="pill loc split"><button class="loc-go" aria-label="Show on the Slip chart, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'</button><button class="loc-chg" aria-label="Change location" onclick="openLocationSheet('+jsArg(boat.boatId)+')"><span class="caret"></span></button></span>' +
         '<span class="pill wo">'+esc(woPill)+'</span>' +
       '</div>' +
     '</div></div><div class="pf-right">' +
@@ -4767,6 +4772,8 @@ function scLand_(type){ return (DATA.boats || []).filter(b => b.locType === type
 function scUnassigned_(){ return (DATA.boats || []).filter(b => !slipForBoat(b.boatId) && !(['stands', 'trailer', 'left'].includes(b.locType) || LOC_CAP_[b.locType]) && (DATA.tasks || []).some(t => t.boatId === b.boatId && t.status !== 'done')); }
 function openSlipChart_(pickBoatId){
   window.scPick_ = (typeof pickBoatId === 'string' && pickBoatId) ? { me: pickBoatId, sel: '' } : null;
+  // From the boat pop-up over the Slip chart, the map would open behind it: drop the pop-up and stay on this boat.
+  if (window.scPick_ && document.body.classList.contains('sc-peek-on')){ document.body.classList.remove('sc-peek-on'); scPrevBoat_ = null; }
   menuOverlay.classList.remove('show');
   let ov = document.getElementById('scOverlay');
   if (!ov){
@@ -4815,11 +4822,11 @@ function pickNewBoatSlip_(name, key, done){
   renderSlipChart_(false);
   if (key) nmCenterOn_(document.getElementById('scVp'), '.mm-slip.sel, .mm-sec.sel');
 }
+// The location's name shows the boat on the chart, blinking. A boat with no
+// spot on the chart gets the list of places, the same as the arrow.
 function openSlipPicker_(boatId){
-  if (!scInWater_(boatId)){ openLocationSheet(boatId); return; }
-  // From the boat pop-up over the Slip chart, the map would open behind it: drop the pop-up and stay on this boat.
-  if (document.body.classList.contains('sc-peek-on')){ document.body.classList.remove('sc-peek-on'); scPrevBoat_ = null; }
-  openSlipChart_(boatId);
+  const b = (DATA.boats || []).find(x => x.boatId === boatId);
+  if (scInWater_(boatId) || (b && b.locType === 'pad')) openSlipChart_(boatId); else openLocationSheet(boatId);
 }
 function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
@@ -5190,6 +5197,6 @@ setTimeout(orderCatchUp_, 3000);
 // Keeps a copy of the pages so they open with no signal (sw.js).
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612254800" defer></script>
+<script src="nm-lights.js?v=202612255100" defer></script>
 </body>
 </html>
