@@ -967,15 +967,15 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612253900"></script>
-<script src="nm-battery.js?v=202612253900" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612253900">
-<script src="nm-photos.js?v=202612253900"></script>
-<script src="nm-newboat.js?v=202612253900"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253900">
-<script src="nm-squall.js?v=202612253900" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253900">
-<script src="tide-wind.js?v=202612253900" defer></script>
+<script src="nm-clockcheck.js?v=202612254000"></script>
+<script src="nm-battery.js?v=202612254000" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612254000">
+<script src="nm-photos.js?v=202612254000"></script>
+<script src="nm-newboat.js?v=202612254000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612254000">
+<script src="nm-squall.js?v=202612254000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612254000">
+<script src="tide-wind.js?v=202612254000" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1369,7 +1369,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612253900';
+const BUILD_VERSION = '202612254000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -2400,8 +2400,9 @@ function openNewBoat_(prefill){
   search.value = ''; search.blur();
   document.getElementById('searchSuggestions').classList.remove('show');
   renderWorkOrders();
-  requireEmployee(() => NMBoat.open({ data: DATA, who: currentEmployee, prefill, slipName: slipDisp_, onPick: openBoatProfile, onSave: (boat, body) => {
+  requireEmployee(() => NMBoat.open({ data: DATA, who: currentEmployee, prefill, slipName: slipDisp_, onPick: openBoatProfile, onSave: (boat, body, more) => {
     enqueue('addBoat', body);
+    more.forEach(x => enqueue(x[0], x[1]));
     cacheData();
     render();
     openBoatProfile(boat.boatId);
@@ -6026,6 +6027,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612253900" defer></script>
+<script src="nm-lights.js?v=202612254000" defer></script>
 </body>
 </html>
