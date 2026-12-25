@@ -574,10 +574,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253500">
-<script src="nm-squall.js?v=202612253500" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253500">
-<script src="tide-wind.js?v=202612253500" defer></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253600">
+<script src="nm-squall.js?v=202612253600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253600">
+<script src="tide-wind.js?v=202612253600" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1292,7 +1292,9 @@ function todayLists_(){
     if (min >= HL_LONG_MIN) time.push({ t, entry: e.taskId, why: hrs_(min) + ' on one job, finished ' + fmtWhen_(t.completedAt) });
     else if (!e.employee || e.employee === 'Unknown') time.push({ t, entry: e.taskId, why: hrs_(min) + ' with nobody\'s name on it' });
   });
-  return { yard, ready, stuck, time, live };
+  // Boats the crew added from a phone or the shop tablet, until someone here checks them.
+  const added = DATA.boats.filter(b => b.addedAt && !b.checkedAt && !hideTest_(b.boatId)).sort((a, b) => String(b.addedAt).localeCompare(String(a.addedAt)));
+  return { added, yard, ready, stuck, time, live };
 }
 const todayAll_ = {};
 async function loadToday_(){
@@ -1304,7 +1306,7 @@ async function loadToday_(){
 function renderToday(){
   if (!DATA.completedTasks) return;
   const L = todayLists_(), qb = DATA.qbPendingImports || [];
-  document.getElementById('todayBadge').textContent = (L.yard.length + L.ready.length + L.stuck.length + L.time.length + qb.length) || '';
+  document.getElementById('todayBadge').textContent = (L.added.length + L.yard.length + L.ready.length + L.stuck.length + L.time.length + qb.length) || '';
   if (activeTab_() !== 'today') return;
   const line = (boatId, what, sub, btns) => '<div class="td-line"><button type="button" class="txt" onclick="openBoat(' + jsArg(boatId) + ')"><b>' + esc(boatTitle_(boatId)) + ' · ' + esc(what) + '</b><span>' + sub.filter(Boolean).map(esc).join(' · ') + '</span></button>' + (btns || '') + '</div>';
   const btn = (label, js, main) => '<button class="btn small' + (main ? ' primary' : '') + '" onclick="' + js + '">' + label + '</button>';
@@ -1324,9 +1326,12 @@ function renderToday(){
   const stuck = L.stuck.map(t => { const n = (DATA.boatNotes || []).filter(x => x.taskId === t.taskId).pop(), ph = (DATA.photos || []).filter(p => p.taskId === t.taskId).length;
     return line(t.boatId, t.name, [ownerOf_(t.boatId), t.note || (n ? (n.employee ? n.employee + ': ' : '') + n.text : 'No reason written down'), ph ? ph + (ph === 1 ? ' photo' : ' photos') : ''], btn('Open', 'openBoat(' + jsArg(t.boatId) + ')')); });
   const time = L.time.map(x => line(x.t.boatId, x.t.name, [x.why], x.entry ? btn('Fix the time', 'editEntry(' + jsArg(x.entry) + ')') : btn('Open', 'openBoat(' + jsArg(x.t.boatId) + ')')));
+  const added = L.added.map(b => { const d = describeBoat(b), owner = customerById(b.customerId);
+    return line(b.boatId, owner ? owner.name : 'No owner', [d.boatName ? d.model : '', d.loa, (b.addedBy ? b.addedBy + ', ' : '') + fmtWhen_(b.addedAt)], btn('Check details', 'checkBoat_(' + jsArg(b.boatId) + ')', true)); });
   const wrap = document.getElementById('todayWrap');
   wrap.className = '';
   wrap.innerHTML = '<div class="td-cards"><div class="td-col">' +
+    (added.length ? card('added', 'Boats added by the crew', added, '') : '') +
     card('yard', 'New from the yard', yard, 'All of the crew\'s work has a work order number.') +
     card('ready', 'Ready to bill', ready, 'No finished work orders are waiting.') +
     (qb.length ? card('qb', 'Estimates from QuickBooks', qb.map(q => '<div class="td-line"><button type="button" class="txt" onclick="openEstimate_(' + jsArg(q.importId) + ')"><b>' + esc(q.rawCustomerName || '—') + '</b><span>Estimate ' + esc(q.qbNum || '—') + '</span></button>' + btn('Open', 'openEstimate_(' + jsArg(q.importId) + ')') + '</div>'), '') : '') +
@@ -1341,6 +1346,24 @@ async function openBill_(boatId, wo){
   showTab('billing');
   await loadCompleted_();
   renderBillingDetail(boatId, wo);
+}
+// A boat added from the yard: fill in what's missing, and it leaves the list.
+function checkBoat_(boatId){
+  const b = boatById(boatId); if (!b) return;
+  const owner = customerById(b.customerId);
+  let list = document.getElementById('ownerNames');
+  if (!list){ list = document.createElement('datalist'); list.id = 'ownerNames'; document.body.appendChild(list); }
+  list.innerHTML = DATA.customers.map(c => '<option value="' + escapeAttr(c.name) + '"></option>').join('');
+  formBox_('Check this boat', [
+    { k: 'owner', label: 'Owner', value: owner ? owner.name : '', attrs: ' list="ownerNames" maxlength="80" autocomplete="off"', hint: 'Pick a customer, or type a new name.' },
+    { k: 'boatName', label: 'Boat name', value: b.boatName, attrs: ' maxlength="60" autocomplete="off"' },
+    { k: 'model', label: 'Make / model', value: b.model, attrs: ' maxlength="60" autocomplete="off"' },
+    { k: 'loa', label: 'Length', value: b.loa, attrs: ' maxlength="12" autocomplete="off"' }
+  ], async v => {
+    if (!v.boatName && !v.model) return 'The boat needs a name or a model.';
+    const res = await run('adminCheckBoat', { id: boatId, owner: v.owner, boatName: v.boatName, model: v.model, loa: v.loa });
+    return res && res.error ? res.error : '';
+  });
 }
 function giveNumber_(boatId){
   formBox_('Work order number for ' + boatTitle_(boatId), [
@@ -1765,7 +1788,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612253500';
+const BUILD_VERSION = '202612253600';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -4605,7 +4628,7 @@ let initialLoadPromise = startAdmin_();
 loadCompleted_().catch(() => {}); loadQb_().catch(() => {});   // started now, so Today and the voice don't wait their turn
 initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612253500" defer></script>
-<script src="nm-office-voice.js?v=202612253500" defer></script>
+<script src="nm-lights.js?v=202612253600" defer></script>
+<script src="nm-office-voice.js?v=202612253600" defer></script>
 </body>
 </html>

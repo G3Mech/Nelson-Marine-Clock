@@ -147,6 +147,9 @@
   .more-btn{ border:0; background:none; color:var(--blue); font-size:13px; font-weight:600; padding:12px 0; }
 
   .start-empty{ padding:48px 24px; text-align:center; color:var(--muted); }
+  .add-boat-btn{ display:inline-flex; align-items:center; gap:8px; min-height:56px; margin-top:24px; padding:0 24px; border:0; border-radius:14px; background:#d9a441; color:#2b1d00; font:600 17px Inter, sans-serif; cursor:pointer; }
+  .suggestion-item.add-boat{ display:flex; align-items:center; gap:10px; min-height:56px; box-sizing:border-box; color:#1d5fa8; }
+  .suggestion-item.add-boat .s-main{ color:#1d5fa8; font-weight:600; }
   .start-empty h2{ font-family:"Space Grotesk", Inter, sans-serif; font-size:20px; color:var(--ink); margin:16px 0 8px; font-weight:600; }
 
   /* bottom dock: clock panel + tab bar */
@@ -670,14 +673,15 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612253500"></script>
-<script src="nm-battery.js?v=202612253500" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612253500">
-<script src="nm-photos.js?v=202612253500"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253500">
-<script src="nm-squall.js?v=202612253500" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253500">
-<script src="tide-wind.js?v=202612253500" defer></script>
+<script src="nm-clockcheck.js?v=202612253600"></script>
+<script src="nm-battery.js?v=202612253600" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612253600">
+<script src="nm-photos.js?v=202612253600"></script>
+<script src="nm-newboat.js?v=202612253600"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253600">
+<script src="nm-squall.js?v=202612253600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253600">
+<script src="tide-wind.js?v=202612253600" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -932,7 +936,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612253500';
+const BUILD_VERSION = '202612253600';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1289,6 +1293,7 @@ setInterval(sendWaiting_, 30000);
 // storage filled up, every write silently failed, and buttons
 // appeared to do nothing.
 function notifyActionFailed_(item){
+  if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) renderBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
   } else if (item.action === 'addPart' && item.tempId){
@@ -1661,6 +1666,7 @@ async function refreshData_(){
     if (json.unchanged){ isOnline = true; netLog_.okAt = Date.now(); updateConnBadge(); if (!wasOnline) sendWaiting_(); clockCheck_(); return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
+    NMBoat.apply(json, loadQueue());
     applyPendingLocs_(json); applyQueuedParts_(json);
     reconcilePendingMoves_(json);
     applyQueuedClocks_(json);
@@ -1674,7 +1680,7 @@ async function refreshData_(){
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     // Keep what's already on screen: it holds this phone's own waiting
     // clock taps, which the saved copy from the last good refresh doesn't.
-    if (!DATA){ const cached = loadCachedData(); if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; } }
+    if (!DATA){ const cached = loadCachedData(); if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
@@ -1867,6 +1873,25 @@ function myTaskRowsHtml_(){
   }).join('');
 }
 function renderSearchSuggestions(){
+  renderSearchRows_();
+  if (!canAddBoat_()) return;
+  const box = document.getElementById('searchSuggestions');
+  box.insertAdjacentHTML('beforeend', '<div class="suggestion-item add-boat">' + ic_(I_.plus, 20, 2.5) + '<div class="s-main">New boat</div></div>');
+  box.querySelector('.add-boat').addEventListener('click', () => openNewBoat_(document.getElementById('boatSearch').value));
+}
+// The button shows once Code.gs can take a new boat.
+function canAddBoat_(){ return !!(DATA && DATA.canAddBoat); }
+function openNewBoat_(prefill){
+  document.getElementById('boatSearch').blur();
+  document.getElementById('searchSuggestions').classList.remove('show');
+  requireUser(() => NMBoat.open({ data: DATA, who: currentUser, prefill, onPick: openBoatProfile, onSave: (boat, body) => {
+    enqueue('addBoat', body);
+    cacheData();
+    openBoatProfile(boat.boatId);
+    openNewTask();
+  } }));
+}
+function renderSearchRows_(){
   const term = document.getElementById('boatSearch').value.trim().toLowerCase();
   const box = document.getElementById('searchSuggestions');
   // currentWorkOrder on a boat is a label stamped on at assignment time
@@ -2594,7 +2619,8 @@ function renderBoatProfile(){
   const wrap = document.getElementById('profileContent');
   document.getElementById('whoLabel').textContent = currentUser ? '· ' + currentUser : '';
   if (!DATA || !currentProfileBoatId){
-    wrap.innerHTML = '<div class="start-empty">' + ic_(I_.search, 40, 1.75) + '<h2>Find a boat</h2><div>Search by boat, customer, or work order.</div></div>';
+    wrap.innerHTML = '<div class="start-empty">' + ic_(I_.search, 40, 1.75) + '<h2>Find a boat</h2><div>Search by boat, customer, or work order.</div>' +
+      (canAddBoat_() ? '<button class="add-boat-btn" onclick="openNewBoat_(\'\')">' + ic_(I_.plus, 20, 2.5) + 'New boat</button>' : '') + '</div>';
     renderDock_(null);
     return;
   }
@@ -4478,7 +4504,7 @@ function boot(){
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   // Ask the server and start the timers first, so a drawing problem with
   // the saved copy can never stop the page from connecting.
-  if (cached){ applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; }
+  if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; }
   refreshData().then(() => {
     try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); }
     // The names arrive with the data: fill in the picker if it's already up.
@@ -5021,6 +5047,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612253500" defer></script>
+<script src="nm-lights.js?v=202612253600" defer></script>
 </body>
 </html>

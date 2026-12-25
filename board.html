@@ -731,6 +731,8 @@
   .wo-completed .sb-card.wip .sb-head, .wo-completed .sb-card.wip .sb-row{ border-bottom-color:var(--line); }
   .wo-completed .sb-card.wip .sb-pill:not(.loc){ background:var(--tint); border-color:#9fb6cf; color:var(--navy); }
   .wo-completed .sb-card.wip .sb-pill.inprog{ background:#c2492b; border-color:#c2492b; color:#fff; font-weight:800; }
+  .sub-newboat{ margin-left:auto; min-height:48px; padding:0 20px; border:0; border-radius:12px; background:#d9a441; color:#2b1d00; font:600 16px Inter, sans-serif; cursor:pointer; }
+  .search-suggestion-item.add-boat .s-main{ color:#1d5fa8 !important; }
   .sub-seasons{ display:none; gap:8px; margin-left:8px; flex-wrap:wrap; }
   .sub-sep{ width:1px; align-self:stretch; background:var(--line); margin:4px 4px; }
   .sub-chip{ border:2px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 14px; min-height:36px; font-size:14px; font-weight:600; cursor:pointer; }
@@ -963,14 +965,15 @@
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612253500"></script>
-<script src="nm-battery.js?v=202612253500" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612253500">
-<script src="nm-photos.js?v=202612253500"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253500">
-<script src="nm-squall.js?v=202612253500" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253500">
-<script src="tide-wind.js?v=202612253500" defer></script>
+<script src="nm-clockcheck.js?v=202612253600"></script>
+<script src="nm-battery.js?v=202612253600" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612253600">
+<script src="nm-photos.js?v=202612253600"></script>
+<script src="nm-newboat.js?v=202612253600"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253600">
+<script src="nm-squall.js?v=202612253600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253600">
+<script src="tide-wind.js?v=202612253600" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1017,6 +1020,7 @@
   <button class="sub-tab-btn" id="subDoneBtn" onclick="setShopView('completed')">Completed <span class="count" id="subDoneCount">0</span></button>
   </div>
   <div class="sub-seasons" id="shopSeasons"></div>
+  <button class="sub-newboat" id="shopNewBoat" style="display:none" onclick="openNewBoat_('')">+ New boat</button>
 </div>
 
 <div class="body" id="mainView">
@@ -1363,7 +1367,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612253500';
+const BUILD_VERSION = '202612253600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1668,6 +1672,7 @@ setInterval(flushQueue, 30000);
 // storage filled up, every write silently failed, and buttons
 // appeared to do nothing.
 function notifyActionFailed_(item){
+  if (item.action === 'addBoat'){ NMBoat.drop(item.body.boatId, DATA); if (currentProfileBoatId === item.body.boatId) closeBoatProfile(); }
   if (item.action === 'addTask' && item.tempId){
     DATA.tasks = (DATA.tasks || []).filter(t => t.taskId !== item.tempId);
     ptJobId_(item.tempId, ''); // parts picked for it are still ordered, as stock
@@ -2379,6 +2384,27 @@ function renderSearchSuggestions(){
   box.querySelectorAll('.search-suggestion-item[data-boat]').forEach(el => {
     el.addEventListener('click', () => openBoatProfile(el.dataset.boat));
   });
+  if (canAddBoat_()){
+    box.insertAdjacentHTML('beforeend', '<div class="search-suggestion-item add-boat"><div class="s-main">+ New boat</div></div>');
+    box.querySelector('.add-boat').addEventListener('click', () => openNewBoat_(document.getElementById('boardSearch').value));
+  }
+}
+
+// ======================= new boat =======================
+// The button shows once Code.gs can take a new boat. Not while Test is on.
+function canAddBoat_(){ return !!(DATA && DATA.canAddBoat) && !testView_; }
+function openNewBoat_(prefill){
+  const search = document.getElementById('boardSearch');
+  search.value = ''; search.blur();
+  document.getElementById('searchSuggestions').classList.remove('show');
+  renderWorkOrders();
+  requireEmployee(() => NMBoat.open({ data: DATA, who: currentEmployee, prefill, onPick: openBoatProfile, onSave: (boat, body) => {
+    enqueue('addBoat', body);
+    cacheData();
+    render();
+    openBoatProfile(boat.boatId);
+    openAddTask(boat.boatId, (body.owner || '—') + ' — ' + (boat.model || boat.boatName));
+  } }));
 }
 
 // ======================= boat profile page =======================
@@ -3443,6 +3469,7 @@ async function refreshData_(){
     if (json.unchanged){ lastFetchOk = true; lastFetchAt = Date.now(); updateStatusBar(); if (!wasOk){ flushQueue(); partsFrameTell_(); } return; }
     DATA_VER_ = json.version || '';
     json.tasks = mergeFetchedTasks(json.tasks);
+    NMBoat.apply(json, loadQueue());
     applyPendingLocs_(json);
     keepClocks_(json, held, askedAt);
     DATA = json; dataAskedAt_ = askedAt;
@@ -3508,7 +3535,7 @@ function boot(){
   loadLocalState();
   if (currentEmployee) whoamiName.textContent = currentEmployee;
   const cached = IN_MOBILE_ ? mobileData_() : loadCachedData();
-  if (cached){ DATA = mergeCachedWithOverrides(cached); render(); }
+  if (cached){ NMBoat.apply(cached, loadQueue()); DATA = mergeCachedWithOverrides(cached); render(); }
   refreshData();
   setInterval(refreshData, REFRESH_MS);
   setInterval(() => { tickTimers(); updateStatusBar(); }, 1000);
@@ -4625,7 +4652,10 @@ function setShopView(v){
   document.getElementById('subDoneBtn').classList.toggle('on', v === 'completed');
   if (DATA) renderWorkOrders();
 }
-function syncShopSubBar_(){ document.getElementById('shopSubBar').style.display = (activeTab === 'workorders' || !activeTab) ? 'flex' : 'none'; }
+function syncShopSubBar_(){
+  document.getElementById('shopSubBar').style.display = (activeTab === 'workorders' || !activeTab) ? 'flex' : 'none';
+  document.getElementById('shopNewBoat').style.display = canAddBoat_() ? '' : 'none';
+}
 const showTabBase_ = showTab;
 showTab = function(name){ showTabBase_(name); syncShopSubBar_(); };
 const renderBaseSub_ = render;
@@ -5994,6 +6024,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612253500" defer></script>
+<script src="nm-lights.js?v=202612253600" defer></script>
 </body>
 </html>
