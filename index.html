@@ -87,7 +87,13 @@
   .pill{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border-radius:999px; font-size:15px; font-weight:600; border:0; }
   .pill.loc{ background:var(--panel); color:var(--white); }
   .pill.loc svg{ color:var(--brass); }
-  .pill.loc .chg{ margin-left:8px; padding-left:8px; border-left:1px solid rgba(255,255,255,.3); color:var(--brass); font-weight:700; }
+  .pill.loc .caret{ width:6px; height:6px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); margin-left:4px; }
+  .locico{ display:inline-block; width:18px; height:18px; flex:none; }
+  .locico.slip{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c2.1 2.2 3 4.7 3 7.7v4.3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4.3c0-3 .9-5.5 3-7.7z'/%3E%3Cpath d='M3 4v16.5h18V4'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.hook{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M3 10.5L12.5 1' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 12L19.5 0.5' stroke='black' stroke-width='1.8'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='%23d9a441' d='M7.5 1.5h9L20 4.5l-3 7H7l-3-7z'/%3E%3Cpath d='M12 11V13A4.4 4.4 0 1 0 16.4 17.4V16' fill='none' stroke='%23d9a441' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.stand{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12'/%3E%3Cpath d='M12 4v6'/%3E%3Cpath d='M12 10L6 21'/%3E%3Cpath d='M12 10l6 11'/%3E%3Cpath d='M4 21h4'/%3E%3Cpath d='M16 21h4'/%3E%3Cpath d='M9 15.5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.trailer{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9l5-1h15.5l-3 5H7z'/%3E%3Cpath d='M10 8l3-2.5h3l1.5 2.5'/%3E%3Cpath d='M1 16.5h22'/%3E%3Cpath d='M3 16.5l5 2h10l4-2'/%3E%3Ccircle cx='15' cy='20' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .locico.yard{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
   .pill.wo{ background:var(--white); color:var(--panel); border:2px solid var(--panel); }
   .card-edit{ position:absolute; top:16px; right:16px; width:44px; height:44px; border-radius:50%; border:0; background:var(--soft); color:var(--muted); display:flex; align-items:center; justify-content:center; }
 
@@ -652,9 +658,8 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-name{ font-size:17px; font-weight:700; color:var(--ink); }
   .yw-meta{ font-size:14px; color:var(--muted); margin-top:2px; }
   .yw-now{ display:inline-flex; align-items:center; gap:6px; margin:8px 0 12px; padding:6px 12px; border-radius:999px; background:var(--panel); color:#fff; font-size:14px; font-weight:600; }
-  .yw-now svg{ color:var(--brass); }
   .yw-now.warn{ background:var(--brass); color:var(--brass-ink); }
-  .yw-now.warn svg{ color:var(--brass-ink); }
+  .yw-now.warn .locico{ filter:brightness(0); }
   .yw-btns{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
   .yw-b{ min-height:56px; border-radius:14px; border:2px solid var(--line); background:#fff; color:var(--ink); font-size:16px; font-weight:700; }
   .yw-b:active{ background:var(--brass-tint); }
@@ -665,14 +670,14 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
 </style>
 <link rel="stylesheet" href="slip-chart.css?v=202612221000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612253300"></script>
-<script src="nm-battery.js?v=202612253300" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612253300">
-<script src="nm-photos.js?v=202612253300"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612253300">
-<script src="nm-squall.js?v=202612253300" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612253300">
-<script src="tide-wind.js?v=202612253300" defer></script>
+<script src="nm-clockcheck.js?v=202612253500"></script>
+<script src="nm-battery.js?v=202612253500" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612253500">
+<script src="nm-photos.js?v=202612253500"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612253500">
+<script src="nm-squall.js?v=202612253500" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612253500">
+<script src="tide-wind.js?v=202612253500" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -927,7 +932,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612253300';
+const BUILD_VERSION = '202612253500';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -2629,7 +2634,7 @@ function renderBoatProfile(){
       (sub ? '<div class="boat-sub">'+esc(sub)+'</div>' : '') +
       '<div class="boat-owner">'+(cust ? esc(cust.name) : '—')+'</div>' +
       '<div class="pill-row">' +
-        '<button class="pill loc" aria-label="Change location, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+ic_(I_.mapPin, 16)+esc(locLabel)+'<span class="chg">Change</span></button>' +
+        '<button class="pill loc" aria-label="Change location, now '+esc(locLabel)+'" onclick="openSlipPicker_('+jsArg(boat.boatId)+')">'+'<i class="locico '+locIcon_(loc ? locLabel : boat.locType)+'"></i>'+esc(locLabel)+'<span class="caret" aria-hidden="true"></span></button>' +
         '<span class="pill wo">'+esc(woPill)+'</span>' +
       '</div>' +
     '</div></div><div class="pf-right">' +
@@ -3091,6 +3096,9 @@ async function reopenTask_(taskId){
   toast_(ic_(I_.check, 20, 2.5) + '<span>' + esc(t.name) + ' is back on the list</span>');
 }
 
+// Same place icons as Shop and Office. Takes a slip's name or the boat's locType.
+function locIcon_(t){ return !t ? 'yard' : t === 'Crane Well' ? 'hook' : t === 'stands' || t === 'pad' ? 'stand' : t === 'trailer' ? 'trailer' : t === 'left' ? 'yard' : 'slip'; }
+
 // ======================= location =======================
 function openLocationSheet(boatId){ locationPickerBoatId = boatId; showSheet_('location', { boatId }); }
 function locationSheetHtml_(){
@@ -3153,7 +3161,7 @@ function ywRender_(){
     const c = customerById(b.customerId), hasName = !!(b.boatName && b.boatName.trim());
     return '<div class="yw-card' + (ywTouched_.has(b.boatId) ? ' set' : '') + '"><div class="yw-name">' + esc(hasName ? b.boatName : (b.model || 'Boat')) + '</div>' +
       '<div class="yw-meta">' + esc([hasName ? b.model : '', c ? c.name : ''].filter(Boolean).join(' · ')) + '</div>' +
-      '<div class="yw-now' + (!loc && (!t || short) ? ' warn' : '') + '">' + ic_(I_.mapPin, 16) + esc(short ? 'Pad · short-term, where does it go?' : label) + '</div>' +
+      '<div class="yw-now' + (!loc && (!t || short) ? ' warn' : '') + '">' + '<i class="locico ' + locIcon_(loc ? label : t) + '"></i>' + esc(short ? 'Pad · short-term, where does it go?' : label) + '</div>' +
       '<div class="yw-btns">' + btn('stands', 'Stands') + btn('trailer', 'Trailer') + '<button class="yw-b' + (loc ? ' on' : '') + '" onclick="ywSlip(' + id + ')">' + (loc ? esc(label) : 'Slip&hellip;') + '</button></div>' +
       '<button class="yw-left' + (!loc && t === 'left' ? ' on' : '') + '" onclick="ywSet(' + id + ',\'left\')">Left the yard</button></div>';
   }).join('');
@@ -5013,6 +5021,6 @@ boot();
 setTimeout(orderCatchUp_, 3000);
 
 </script>
-<script src="nm-lights.js?v=202612253300" defer></script>
+<script src="nm-lights.js?v=202612253500" defer></script>
 </body>
 </html>
