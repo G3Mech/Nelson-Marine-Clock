@@ -802,6 +802,7 @@
   .tc-older .caret{ width:8px; height:8px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-3px) rotate(45deg); margin-right:4px; } .tc-older .caret.up{ transform:translateY(2px) rotate(225deg); }
   #newTaskOverlay .sheet{ max-width:680px; max-height:92vh; }
   #newTaskEst{ display:grid; grid-template-columns:repeat(5, 1fr); flex:1; margin:0; } #newTaskEst .sbp-chip{ padding:0; white-space:nowrap; }
+  #newTaskOverlay button{ font-family:Inter, system-ui, sans-serif; }
   #newTaskOverlay .btn-row button{ min-height:52px; font-size:17px; }
   #whoamiOverlay{ z-index:610 !important; } /* over New task, which waits for the name */
   .undo-bar{ position:fixed; right:16px; bottom:24px; transform:translateY(20px); display:flex; align-items:center; gap:20px; background:var(--nav); color:#fff; padding:10px 10px 10px 24px; border-radius:16px; font-size:17px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:900; box-shadow:0 8px 32px rgba(11,26,43,.4); }
@@ -983,19 +984,19 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255500">
+<link rel="stylesheet" href="slip-chart.css?v=202612255600">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255500"></script>
-<script src="nm-jobs.js?v=202612255500"></script>
-<script src="nm-battery.js?v=202612255500" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255500">
-<script src="nm-photos.js?v=202612255500"></script>
-<script src="nm-newboat.js?v=202612255500"></script>
-<script src="nm-moves.js?v=202612255500"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255500">
-<script src="nm-squall.js?v=202612255500" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255500">
-<script src="tide-wind.js?v=202612255500" defer></script>
+<script src="nm-clockcheck.js?v=202612255600"></script>
+<script src="nm-jobs.js?v=202612255600"></script>
+<script src="nm-battery.js?v=202612255600" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255600">
+<script src="nm-photos.js?v=202612255600"></script>
+<script src="nm-newboat.js?v=202612255600"></script>
+<script src="nm-moves.js?v=202612255600"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255600">
+<script src="nm-squall.js?v=202612255600" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255600">
+<script src="tide-wind.js?v=202612255600" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1391,7 +1392,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612255500';
+const BUILD_VERSION = '202612255600';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1959,8 +1960,8 @@ function openAddTask(boatId, custBoatLabel, draft, who){
   document.querySelectorAll('#newTaskEst .sbp-chip').forEach(b => b.classList.remove('on'));
   document.getElementById('newTaskOverlay').style.display = 'flex';
 }
-// A boat in the water can be hauled or moved, one on land launched.
-function jobMoves_(boat){ return inWater_(boat) ? ['haul', 'move'] : boat.locType ? ['launch'] : ['launch', 'haul', 'move']; }
+// A boat in the water can be hauled or moved, one on land launched, and its haul can be put on the list too.
+function jobMoves_(boat){ return inWater_(boat) ? ['haul', 'move'] : boat.locType ? ['launch', 'haul'] : ['launch', 'haul', 'move']; }
 document.getElementById('newTaskEst').addEventListener('click', e => { const b = e.target.closest('.sbp-chip'); if (!b) return; const was = b.classList.contains('on'); document.querySelectorAll('#newTaskEst .sbp-chip').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); });
 document.getElementById('newTaskInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('newTaskAddBtn').click(); });
 document.getElementById('newTaskCancelBtn').addEventListener('click', () => document.getElementById('newTaskOverlay').style.display = 'none');
@@ -6200,6 +6201,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612255500" defer></script>
+<script src="nm-lights.js?v=202612255600" defer></script>
 </body>
 </html>
