@@ -61,13 +61,13 @@
   const ownerMatches = (data, typed) => norm(typed).length < 3 ? [] : (data.customers || []).filter(c => ownerIs(typed, c.name)).slice(0, 3);
 
   const ZONES = [['liftwell1', 'L1'], ['liftwell2', 'L2'], ['sluice1', 'S1'], ['sluice2', 'S2'], ['sluice3', 'S3']];
-  // Empty, working slips, grouped by the letter of the dock and in number order.
+  // Empty, working slips, grouped by letter and in number order.
   function freeSlips(data, slipName){
     const out = (data.locations || []).filter(l => !l.boatId && !(l.outOfOrder === true || /^(true|yes|1)$/i.test(String(l.outOfOrder || '').trim())))
       .map(l => ({ id: l.slipId, name: slipName(l.slipId) }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     const groups = {};
-    out.forEach(s => { const k = /^[A-Z]\d+$/.test(s.name) ? s.name[0] + ' dock' : 'Other'; (groups[k] = groups[k] || []).push(s); });
+    out.forEach(s => { const k = /^[A-Z]\d+$/.test(s.name) ? s.name[0] + ' slips' : 'Other'; (groups[k] = groups[k] || []).push(s); });
     return Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b)).map(k => ({ title: k, slips: groups[k] }));
   }
   // The Pad, lift well and Sluethway spots hold one boat each.
@@ -110,15 +110,17 @@
     const data = opts.data, pre = clean(opts.prefill);
     const asModel = /\d/.test(pre); // "Sea Ray 240" is a model, "Salt Life" a name
     let place = '', slip = null; // a land spot, or { id, name }
-    const places = [['stands', 'On stands', true], ['trailer', 'Trailer', true]].concat([['pad', 'Pad']].concat(ZONES).map(z => [z[0], z[1], zoneFree(data, z[0])]));
+    const places = [['stands', 'On stands', true], ['trailer', 'Trailer', true]].concat([['pad', 'Pad', zoneFree(data, 'pad')]]);
     const slips = freeSlips(data, opts.slipName);
-    // The Crane Well is a slip in the Sheet, but nobody would look for it under a dock.
+    // The Crane Well is a slip in the Sheet, but not an A, B or C one: it goes with the lift well.
     const crane = (data.locations || []).find(l => opts.slipName(l.slipId) === 'Crane Well'), craneName = 'Crane Well';
     let craneFree = false;
     slips.forEach(g => { g.slips = g.slips.filter(s => { const is = s.name === craneName; if (is) craneFree = true; return !is; }); });
-    const docks = slips.filter(g => g.slips.length);
     // A spot with a boat in it stays in the list, greyed out, so it doesn't look forgotten.
     const spot = (attr, name, free) => '<button type="button" class="nbt-chip" ' + attr + ' data-name="' + esc(name) + '" aria-pressed="false"' + (free ? '>' : ' disabled>') + esc(name) + (free ? '' : '<small>Taken</small>') + '</button>';
+    const docks = slips.filter(g => g.slips.length), zones = from => ZONES.filter(z => z[0].indexOf(from) === 0).map(z => spot('data-place="' + z[0] + '"', z[1], zoneFree(data, z[0]))).join('');
+    const group = (title, html) => '<h3>' + esc(title) + '</h3><div class="nbt-grid">' + html + '</div>';
+    const more = group(crane ? 'Lift well and Crane Well' : 'Lift well', zones('liftwell') + (crane ? spot('data-slip="' + esc(crane.slipId) + '"', craneName, craneFree) : '')) + group('Sluethway', zones('sluice'));
     ov = document.createElement('div');
     ov.className = 'nbt-ov';
     ov.innerHTML = '<form class="nbt" role="dialog" aria-modal="true" aria-label="New boat" autocomplete="off">' +
@@ -130,9 +132,8 @@
       '<label>Owner<input name="owner" maxlength="80" enterkeyhint="done" autocapitalize="words"></label>' +
       '<div class="nbt-owners"></div>' +
       '<div class="nbt-where" id="nbtWhere">Location</div><div class="nbt-chips" role="group" aria-labelledby="nbtWhere">' + places.map(p => spot('data-place="' + p[0] + '"', p[1], p[2])).join('') +
-        (crane ? spot('data-slip="' + esc(crane.slipId) + '"', craneName, craneFree) : '') +
-        (docks.length ? '<button type="button" class="nbt-chip nbt-aslip" aria-expanded="false">A slip\u2026</button>' : '') + '</div>' +
-      '<div class="nbt-slips" hidden>' + docks.map(g => '<h3>' + esc(g.title) + '</h3><div class="nbt-grid">' + g.slips.map(s => '<button type="button" class="nbt-chip" data-slip="' + esc(s.id) + '" data-name="' + esc(s.name) + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>').join('') + '</div>' +
+        (docks.length || more ? '<button type="button" class="nbt-chip nbt-aslip" aria-expanded="false">A slip\u2026</button>' : '') + '</div>' +
+      '<div class="nbt-slips" hidden>' + docks.map(g => group(g.title, g.slips.map(s => spot('data-slip="' + esc(s.id) + '"', s.name, true)).join(''))).join('') + more + '</div>' +
       '<button type="submit" class="nbt-save">Add boat</button></form>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', onKey);
@@ -165,8 +166,8 @@
     function showPlace(){
       form.querySelectorAll('[data-place]').forEach(x => mark(x, x.dataset.place === place));
       form.querySelectorAll('[data-slip]').forEach(x => mark(x, !!slip && x.dataset.slip === slip.id));
-      const dock = slip && slip.name !== craneName ? slip.name : '';
-      if (aSlip){ aSlip.classList.toggle('on', !!dock); aSlip.textContent = dock ? 'Slip ' + dock.replace(/^Slip /, '') : 'A slip\u2026'; }
+      const zone = ZONES.find(z => z[0] === place), name = slip ? slip.name : zone ? zone[1] : '';
+      if (aSlip){ aSlip.classList.toggle('on', !!name); aSlip.textContent = slip && /^[A-Z]\d+$/.test(name) ? 'Slip ' + name : name || 'A slip\u2026'; }
       look();
     }
     // Enter moves on; only the last box (or the button) adds the boat.
