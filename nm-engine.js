@@ -74,6 +74,14 @@ window.NMEngine = (function(){
       '<span class="nme-label">' + (engines.length > 1 ? 'Engines' : 'Engine') + '</span>' + ICON + '<span class="nme-names">' + (names || '+ Add') + '</span></button>';
   }
 
+  // The same as a wide card's contents (Shop): the icon, then each engine with what a mechanic asks for first.
+  function summary(boat){
+    const engines = list(boat);
+    const one = e => '<div><b>' + esc(e.name || 'Engine') + '</b>' + (e.serial ? '<span>S/N ' + esc(e.serial) + '</span>' : '') +
+      (e.hours ? '<span>' + esc(num(e.hours) + ' hrs' + (e.hoursAt ? ' · ' + day(e.hoursAt, true) : '')) + '</span>' : '') + '</div>';
+    return { count: engines.length, html: '<div class="nme-sum">' + ICON + engines.map(one).join('') + '</div>' };
+  }
+
   // ---------- the engine's page ----------
   // Jobs that are engine work, by the words in their names.
   const WORK = /\b(engines?|motor|oil|fuel|impeller|antifreeze|coolant|belts?|spark ?plugs?|raw water|exhaust|alternator|starter|injectors?|thermostat|lower unit|outdrive|transmission|winteri[sz]e)\b/i;
@@ -400,6 +408,9 @@ window.NMEngine = (function(){
   .nme-none .nme-names{ color:#1d5fa8; font-weight:700; }
 
   /* Sizes in %, not vw and vh: Office is zoomed, and those would run off its screen. */
+  .nme-sum{ display:flex; align-items:center; gap:14px; color:#16365c; } .nme-sum .nme-icon{ flex:none; width:84px; height:70px; }
+  .nme-sum div{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; } .nme-sum b{ display:block; color:#0b1a2b; font-size:19px; line-height:1.25; } .nme-sum span{ display:block; color:#5b6b80; font-size:16px; line-height:1.35; }
+  .nme-sum div:nth-of-type(n+2) b, .nme-sum div:has(+ div) b{ font-size:16px; } .nme-sum div:nth-of-type(n+2) span, .nme-sum div:has(+ div) span{ font-size:14px; }
   .nme-page, .nme-view{ box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0 0 16px; border:0; background:#f2f5f9; color:#0b1a2b; font-family:${F}; overflow:auto; }
   .nme-page[open], .nme-view[open]{ display:flex; flex-direction:column; gap:16px; }
   .nme-top{ flex:none; display:flex; align-items:center; gap:12px; padding:10px 16px 10px 20px; background:#0b1a2b; border-bottom:4px solid #d9a441; color:#fff; font-size:24px; font-weight:700; }
@@ -462,5 +473,5 @@ window.NMEngine = (function(){
   .nme-cancel{ border:2px solid #16365c; background:#fff; color:#16365c; } .nme-save{ border:2px solid #d9a441; background:#d9a441; color:#2b1d00; }`;
   document.head.appendChild(css);
 
-  return { section, open, refresh };
+  return { section, summary, open, refresh };
 })();
