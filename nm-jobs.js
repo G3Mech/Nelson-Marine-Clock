@@ -37,10 +37,10 @@
     // "Filter" on its own could be any filter.
     return got.length && got.every(Boolean) && (keys.indexOf('filter') === -1 || got.indexOf('Oil') !== -1) ? got : null;
   }
-  // "Replace oil, oil filter and antifreeze". Service items are replaced unless it says otherwise.
+  // "Replace oil, oil filter, and antifreeze". Service items are replaced unless it says otherwise.
   function join(names, verb){
     const list = ITEMS.map(it => it.name).filter(n => names.indexOf(n) !== -1).map(lower);
-    return list.length ? (verb || 'Replace') + ' ' + (list.length < 2 ? list[0] : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]) : '';
+    return list.length ? (verb || 'Replace') + ' ' + (list.length < 3 ? list.join(' and ') : list.slice(0, -1).join(', ') + ', and ' + list[list.length - 1]) : '';
   }
 
   // The standard wording for a name someone typed.
@@ -103,8 +103,9 @@
     const MOVE = { launch: ['Launch', 'sling'], haul: ['Haul', 'sling'], move: ['Move', 'slip'] };
     box.className = 'nmj';
     box.innerHTML = '<div class="nmj-row nmj-hits"></div><div class="nmj-row nmj-verbs">' + VERBS.map(v => btn('verb', v)).join('') + '</div>' +
-      '<div class="nmj-row nmj-items">' + ITEMS.map(it => btn('item', it.name)).join('') + more.map(n => btn('job', n)).join('') + '</div>' +
-      '<div class="nmj-row">' + (o.moves || []).map(k => '<button type="button" class="nmj-move" data-move="' + k + '" aria-pressed="false"><i class="locico ' + MOVE[k][1] + '"></i>' + MOVE[k][0] + '</button>').join('') + '</div>';
+      '<div class="nmj-row nmj-items">' + ITEMS.map(it => btn('item', it.name)).join('') + '</div>' +
+      // Whole jobs, which Replace and the rest don't go in front of.
+      '<div class="nmj-row">' + more.map(n => btn('job', n)).join('') + (o.moves || []).map(k => '<button type="button" class="nmj-move" data-move="' + k + '" aria-pressed="false"><i class="locico ' + MOVE[k][1] + '"></i>' + MOVE[k][0] + '</button>').join('') + '</div>';
     const hits = box.querySelector('.nmj-hits');
     const light = () => {
       const v = o.input.value, got = parts(v) || [], verb = verbOf(v) || (got.length ? 'Replace' : ''), move = isMoveName(v) ? v.trim().split(/\s/)[0].toLowerCase() : '';
