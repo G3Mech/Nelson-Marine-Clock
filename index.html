@@ -685,19 +685,19 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255300">
+<link rel="stylesheet" href="slip-chart.css?v=202612255400">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255300"></script>
-<script src="nm-jobs.js?v=202612255300"></script>
-<script src="nm-battery.js?v=202612255300" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255300">
-<script src="nm-photos.js?v=202612255300"></script>
-<script src="nm-newboat.js?v=202612255300"></script>
-<script src="nm-moves.js?v=202612255300"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255300">
-<script src="nm-squall.js?v=202612255300" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255300">
-<script src="tide-wind.js?v=202612255300" defer></script>
+<script src="nm-clockcheck.js?v=202612255400"></script>
+<script src="nm-jobs.js?v=202612255400"></script>
+<script src="nm-battery.js?v=202612255400" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255400">
+<script src="nm-photos.js?v=202612255400"></script>
+<script src="nm-newboat.js?v=202612255400"></script>
+<script src="nm-moves.js?v=202612255400"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255400">
+<script src="nm-squall.js?v=202612255400" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255400">
+<script src="tide-wind.js?v=202612255400" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -952,7 +952,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612255300';
+const BUILD_VERSION = '202612255400';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -5199,6 +5199,6 @@ setTimeout(orderCatchUp_, 3000);
 // Keeps a copy of the pages so they open with no signal (sw.js).
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612255300" defer></script>
+<script src="nm-lights.js?v=202612255400" defer></script>
 </body>
 </html>
