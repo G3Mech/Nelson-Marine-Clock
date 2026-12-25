@@ -9,6 +9,8 @@
  *   then each [action, body] in `more`.
  * NMBoat.apply(data, queue)  keeps boats the server doesn't have yet on a fresh
  *   (or saved) copy of the data.
+ * NMBoat.find(data, typed, more)  the boats that fit a search, best first, however it's spelled:
+ *   "oday" finds O'DAY, "hunter marley" finds the Hunter named MARLEY. more(boat): extra words.
  * NMBoat.drop(boatId, data)  takes back a boat the server refused.
  */
 (function(){
@@ -62,6 +64,25 @@
     }).slice(0, 4);
   }
   const ownerMatches = (data, typed) => norm(typed).length < 3 ? [] : (data.customers || []).filter(c => ownerIs(typed, c.name)).slice(0, 3);
+
+  function find(data, typed, more){
+    const q = String(typed || '').trim().toLowerCase(), all = norm(q), want = words(q);
+    if (!all) return q ? [] : (data.boats || []).slice();
+    const owner = {};
+    (data.customers || []).forEach(c => { owner[c.customerId] = c.name; });
+    const rows = (data.boats || []).map(b => {
+      const text = [owner[b.customerId], b.model, b.boatName, b.currentWorkOrder].concat(more ? more(b) : []).filter(Boolean);
+      const run = text.map(norm), have = words(text.join(' '));
+      const rank = text.join(' ').toLowerCase().indexOf(q) !== -1 ? 0 : run.some(r => r.indexOf(all) !== -1) ? 1
+        // Single letters have to start a word, or they'd fit nearly everything.
+        : want.every(w => w.length < 2 ? have.some(h => h.indexOf(w) === 0) : run.some(r => r.indexOf(w) !== -1)) ? 2
+        : want.every(w => have.some(h => h.indexOf(w) === 0 || (w.length >= 5 && apart(w, h) <= 1))) ? 3 : 9;
+      return { b, rank };
+    }).filter(x => x.rank < 9);
+    // A guess at a typo only shows when nothing fits as typed.
+    const best = rows.some(x => x.rank < 3) ? rows.filter(x => x.rank < 3) : rows;
+    return best.sort((a, b) => a.rank - b.rank).map(x => x.b);
+  }
 
   const ZONES = [['liftwell1', 'L1'], ['liftwell2', 'L2'], ['sluice1', 'S1'], ['sluice2', 'S2'], ['sluice3', 'S3']];
   // The Pad holds one boat.
@@ -228,5 +249,5 @@
     if (data && data.boats) data.boats = data.boats.filter(b => b.boatId !== boatId);
   }
 
-  window.NMBoat = { open, apply, drop };
+  window.NMBoat = { open, find, apply, drop };
 })();

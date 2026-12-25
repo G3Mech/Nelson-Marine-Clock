@@ -70,12 +70,18 @@
   .suggestion-item:active{ background:var(--soft); }
   .suggestion-item.mine{ display:flex; align-items:center; gap:12px; }
   .suggestion-item.mine > div{ min-width:0; }
+  .suggestion-item.older{ display:flex; align-items:center; justify-content:space-between; color:var(--muted); }
+  .suggestion-item.older .caret{ width:8px; height:8px; border:solid var(--muted); border-width:0 2px 2px 0; transform:translateY(-3px) rotate(45deg); margin-right:4px; } .suggestion-item.older .caret.up{ transform:translateY(2px) rotate(225deg); }
   .s-main{ font-weight:600; color:var(--ink); }
   .s-sub{ font-size:13px; color:var(--muted); margin-top:4px; }
 
   /* boat header */
   .pf-left, .pf-right{ display:contents; }
   .hero{ height:240px; background:var(--panel); position:relative; display:flex; align-items:center; justify-content:center; color:var(--label); font-size:13px; overflow:hidden; }
+  .hero.none{ height:112px; } .hero.none .hero-add{ margin-bottom:24px; }
+  /* A clock at the bottom takes room, so the photo gives some up and the list stays in view. */
+  .timing .hero{ height:112px; } .timing .hero.none{ height:24px; } .timing .hero.none .hero-add{ display:none; }
+  .timing .title-card{ padding:16px 20px; }
   .hero img{ width:100%; height:100%; object-fit:cover; display:block; }
   .hero-add{ display:flex; flex-direction:column; align-items:center; gap:8px; border:0; background:transparent; color:var(--label); font-size:15px; font-weight:600; }
   .hero-edit{ position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(11,26,43,.7); color:var(--white); display:flex; align-items:center; justify-content:center; }
@@ -231,8 +237,6 @@
   .btn.quiet{ border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; height:56px; }
   .btn.danger{ border:1px solid var(--line); background:var(--white); color:var(--stop); font-size:15px; height:56px; }
   .btn:disabled{ opacity:.5; }
-  .common-jobs{ display:flex; flex-direction:column; gap:8px; }
-  .common-jobs .chip{ height:auto; min-height:44px; padding:8px 16px; border-radius:12px; justify-content:flex-start; text-align:left; }
   .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{ height:44px; min-width:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--white); color:var(--text); font-size:15px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
   .chip.on{ border:2px solid var(--brass); background:var(--brass-tint); color:var(--brass-ink); }
@@ -679,18 +683,19 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612255000">
+<link rel="stylesheet" href="slip-chart.css?v=202612255100">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612255000"></script>
-<script src="nm-jobs.js?v=202612255000"></script>
-<script src="nm-battery.js?v=202612255000" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612255000">
-<script src="nm-photos.js?v=202612255000"></script>
-<script src="nm-newboat.js?v=202612255000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612255000">
-<script src="nm-squall.js?v=202612255000" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612255000">
-<script src="tide-wind.js?v=202612255000" defer></script>
+<script src="nm-clockcheck.js?v=202612255100"></script>
+<script src="nm-jobs.js?v=202612255100"></script>
+<script src="nm-battery.js?v=202612255100" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612255100">
+<script src="nm-photos.js?v=202612255100"></script>
+<script src="nm-newboat.js?v=202612255100"></script>
+<script src="nm-moves.js?v=202612255100"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612255100">
+<script src="nm-squall.js?v=202612255100" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612255100">
+<script src="tide-wind.js?v=202612255100" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -945,7 +950,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612255000';
+const BUILD_VERSION = '202612255100';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1304,7 +1309,7 @@ async function flushQueue(){
 // to tap something else. 30s is deliberately slower than the 15s data
 // refresh -- this is a fallback path for an uncommon case, not the
 // primary sync mechanism.
-function sendWaiting_(){ flushQueue(); if (!IN_SHOP_){ flushMoves_(); flushPhotos_(); } }
+function sendWaiting_(){ flushQueue(); if (!IN_SHOP_){ moves_.flush(); flushPhotos_(); } }
 setInterval(sendWaiting_, 30000);
 // Surfaces a DEFINITELY-rejected action (Drive storage full, a
 // permission error, any other genuine server-side rejection -- as
@@ -1354,7 +1359,7 @@ function reconcileTempTaskId(tempId, realId){
   if (currentProfileBoatId) renderBoatProfile();
 }
 function updateConnBadge(){
-  const q = loadQueue().concat(loadMoves_(), waitingPhotos_);
+  const q = loadQueue().concat(moves_.list(), waitingPhotos_);
   // "Online" means the server really answered (not just that the phone has
   // signal), and a slow save in the queue never holds the label back.
   const live = !!netLog_.okAt;
@@ -1543,37 +1548,18 @@ function mmSnd_(kind){ sfx_(kind); }
 
 // ======================= fetching =======================
 
-// ---- boat moves made on this page: shown at once, kept until the server agrees ----
-// A refresh that left for the server before a move was saved would put the boat
-// back where it was for a while. So each move made here is laid over every fetch
-// until the move is saved and the fetched data shows it (2 minute cap).
-const PENDING_LOC_ = {};
-function locTypeOf_(key){ return key === 'none' ? '' : key; }   // 'none' = back to having no location (Undo)
-function notePendingLoc_(boatId, key){ if (boatId && key) PENDING_LOC_[boatId] = { key: String(key), at: Date.now(), saving: true }; }
-function savedPendingLoc_(boatId){ const p = PENDING_LOC_[boatId]; if (p) p.saving = false; }
-function dropPendingLoc_(boatId){ delete PENDING_LOC_[boatId]; }
-function applyPendingLocs_(json){
-  if (!json) return;
-  const locs = json.locations || [], boats = json.boats || [];
-  // Moves still waiting to be sent keep showing, however long that takes.
-  loadMoves_().forEach(m => {
-    if (m.placed) return;
-    const p = PENDING_LOC_[m.boatId];
-    if (p && !p.queued && p.key !== m.key && p.at > Date.parse(m.at)) return;   // set again since, another way
-    PENDING_LOC_[m.boatId] = { key: m.key, at: Date.now(), saving: true, queued: true };
-  });
-  Object.keys(PENDING_LOC_).forEach(boatId => {
-    const p = PENDING_LOC_[boatId];
-    if (Date.now() - p.at > 120000){ delete PENDING_LOC_[boatId]; return; }
-    const isSlip = p.key.indexOf('slip:') === 0, slipId = isSlip ? p.key.slice(5) : '';
-    const boat = boats.find(b => b.boatId === boatId), cur = locs.find(l => l.boatId === boatId);
-    const shown = isSlip ? !!(cur && cur.slipId === slipId) : (!cur && !!boat && String(boat.locType || '') === locTypeOf_(p.key));
-    if (shown && !p.saving){ delete PENDING_LOC_[boatId]; return; }
-    locs.forEach(l => { if (l.boatId === boatId) l.boatId = ''; });
-    if (isSlip){ const l = locs.find(x => x.slipId === slipId); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
-    else if (boat) boat.locType = locTypeOf_(p.key);
-  });
-}
+// ---- boat moves made on this page (nm-moves.js) ----
+const moves_ = NMBMoves.create({ key: 'nelsonMarineBoatMoves_v1', data: () => DATA, post: postToSheet, fresh: freshData_, keep: keep_, holdMs: HOLD_LIMIT_MS,
+  online: () => isOnline && !IN_SHOP_, onOffline: () => { isOnline = false; },
+  onChange: () => updateConnBadge(), onPlaced: () => refreshData().then(() => { if (window.ywOpen_) ywRender_(); }),
+  onRevert: (boatId, why) => {
+    DATA_VER_ = '';
+    const strip = document.getElementById('staleStrip'), b = boatById(boatId);
+    document.getElementById('staleStripText').textContent = ((b && (b.boatName || b.model)) || 'Boat') + ': ' + why;
+    strip.classList.add('show'); clearTimeout(moves_.hide); moves_.hide = setTimeout(() => strip.classList.remove('show'), 8000);
+    if (window.scDone_ && window.scDone_.boatId === boatId){ window.scDone_ = null; scRedraw_(); }
+    refreshData().then(() => { if (window.ywOpen_) ywRender_(); });
+  } });
 // The server's data version this page last loaded. Sent back as since= so an
 // unchanged poll is answered in a few bytes with no sheet reads (cachedData_ in Code.gs).
 let DATA_VER_ = '';
@@ -1702,7 +1688,7 @@ async function refreshData_(){
     settleOverrides_(askedAt);
     json.tasks = mergeFetchedTasks(json.tasks);
     NMBoat.apply(json, loadQueue());
-    applyPendingLocs_(json); applyQueuedParts_(json);
+    moves_.apply(json); applyQueuedParts_(json);
     reconcilePendingMoves_(json);
     applyQueuedClocks_(json); applyWaiting_(json, askedAt);
     DATA = json;
@@ -1715,7 +1701,7 @@ async function refreshData_(){
     if (!netLog_.err || Date.now() - netLog_.errAt > 2000){ netLog_.err = (e && e.message) || String(e); netLog_.errAt = Date.now(); }
     // Keep what's already on screen: it holds this phone's own waiting
     // clock taps, which the saved copy from the last good refresh doesn't.
-    if (!DATA){ const cached = loadCachedData(); if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); applyWaiting_(cached); DATA = cached; } }
+    if (!DATA){ const cached = loadCachedData(); if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); moves_.apply(cached); applyQueuedParts_(cached); applyWaiting_(cached); DATA = cached; } }
     isOnline = false;
   }
   updateConnBadge();
@@ -1891,9 +1877,17 @@ function myTasks_(){
   }).filter(x => x && boatById(x.t.boatId)).sort((a, b) => b.rank - a.rank || b.last - a.last);
 }
 function myTaskRowsHtml_(){
-  const mine = myTasks_();
+  const mine = myTasks_(), old = mine.filter(x => x.rank === 1 && Date.now() - x.last > OLD_PAUSE_MS);
   if (!mine.length) return '';
-  return '<div class="suggestion-section-label">Your tasks</div>' + mine.map(x => {
+  const now = mine.filter(x => old.indexOf(x) === -1);
+  return (now.length ? '<div class="suggestion-section-label">Your tasks</div>' + myTaskRows_(now) : '') +
+    (old.length ? '<div class="suggestion-item older" role="button" aria-expanded="' + oldPausesOpen_ + '"><div class="s-main">Paused a while · ' + old.length + '</div><span class="caret' + (oldPausesOpen_ ? ' up' : '') + '" aria-hidden="true"></span></div>' + (oldPausesOpen_ ? myTaskRows_(old) : '') : '');
+}
+// Jobs left paused longer than this wait in a short list of their own.
+const OLD_PAUSE_MS = 3 * 86400000;
+let oldPausesOpen_ = false;
+function myTaskRows_(list){
+  return list.map(x => {
     const t = x.t, b = boatById(t.boatId);
     let dot = '', state = 'Not started';
     if (x.rank === 2){ dot = 'running'; state = 'Timing'; }
@@ -1909,6 +1903,8 @@ function myTaskRowsHtml_(){
 }
 function renderSearchSuggestions(){
   renderSearchRows_();
+  const older = document.querySelector('#searchSuggestions .older');
+  if (older) older.addEventListener('click', () => { oldPausesOpen_ = !oldPausesOpen_; renderSearchSuggestions(); });
   if (!canAddBoat_()) return;
   const box = document.getElementById('searchSuggestions');
   box.insertAdjacentHTML('beforeend', '<div class="suggestion-item add-boat">' + ic_(I_.plus, 20, 2.5) + '<div class="s-main">New boat</div></div>');
@@ -1928,7 +1924,7 @@ function openNewBoat_(prefill){
   } }));
 }
 function renderSearchRows_(){
-  const term = document.getElementById('boatSearch').value.trim().toLowerCase();
+  const term = document.getElementById('boatSearch').value.trim();
   const box = document.getElementById('searchSuggestions');
   // currentWorkOrder on a boat is a label stamped on at assignment time
   // -- it's only ever cleared by the explicit "delete this work order"
@@ -1966,11 +1962,7 @@ function renderSearchRows_(){
     return;
   }
 
-  const matches = DATA.boats.filter(b => {
-    const cust = customerById(b.customerId);
-    const haystack = [cust ? cust.name : '', b.model, b.boatName, b.currentWorkOrder, b.boatId].filter(Boolean).join(' ').toLowerCase();
-    return haystack.indexOf(term) !== -1;
-  }).slice(0, 12);
+  const matches = NMBoat.find(DATA, term, b => [b.boatId]).slice(0, 12);
 
   if (matches.length === 0){
     box.innerHTML = '<div class="suggestion-item"><div class="s-main">No boats match "'+esc(term)+'"</div></div>';
@@ -2744,7 +2736,7 @@ const sheetEl_ = document.getElementById('sheet'), orderEl_ = document.getElemen
 function showSheet_(kind, state){
   currentSheet_ = Object.assign({ kind }, state || {});
   sheetEl_.classList.toggle('full', kind === 'notes');
-  sheetEl_.classList.toggle('dr-sheet', kind === 'confirmDone');
+  sheetEl_.classList.toggle('dr-sheet', kind === 'confirmDone' || kind === 'newTask');
   renderSheet_();
   // A soft "whoosh up" when a pop-up opens (not when one pop-up swaps for another).
   if (!sheetOverlay_.classList.contains('show')) sfx_('open');
@@ -2812,6 +2804,7 @@ function renderSheet_(){
   // The job list only takes the height it needs, so it sits by the thumb.
   sheetEl_.classList.toggle('tall', k === 'parts' && !currentSheet_.pickFor && !currentSheet_.jobFor);
   sheetEl_.innerHTML = html;
+  if (k === 'newTask') mountJobPicker_();
   scanCamera_(); // on while the scanner is looking, off for everything else
   const focusEl = sheetEl_.querySelector('[data-autofocus]');
   if (focusEl) setTimeout(() => focusEl.focus(), 60);
@@ -2844,7 +2837,7 @@ function renderBoatProfile(){
   const thumb = boat.thumbnailPhotoId ? (DATA.photos || []).find(p => p.photoId === boat.thumbnailPhotoId) : null;
   const hero = thumb
     ? '<div class="hero"><img src="'+esc(NMPhotos.size(thumb.url, 1000))+'" alt="Boat photo" onclick="NMPhotos.open('+jsArg(thumb.photoId)+')"><button class="hero-edit" aria-label="Change boat photo" onclick="openPhotoSource('+jsArg('thumb')+')">'+ic_(I_.pencil, 18)+'</button></div>'
-    : '<div class="hero"><button class="hero-add" onclick="openPhotoSource('+jsArg('thumb')+')">'+ic_(I_.camera, 28, 1.75)+'Add boat photo</button></div>';
+    : '<div class="hero none"><button class="hero-add" onclick="openPhotoSource('+jsArg('thumb')+')">'+ic_(I_.camera, 28, 1.75)+'Add boat photo</button></div>';
 
   const hasName = !!(boat.boatName && boat.boatName.trim());
   const title = hasName ? boat.boatName : (boat.model || 'Boat');
@@ -2934,7 +2927,7 @@ function taskRowBeta_(t){
   }
   if (Number(t.estimateMin) > 0 && subParts.length < 2) subParts.push('<span class="task-sub">est ' + esc(fmtEstimate_(t.estimateMin)) + '</span>');
   const tn = latestTaskNote_(t.taskId);
-  const noteTag = tn && noteLines_(tn.text)[0] !== t.name ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
+  const noteTag = tn && (noteLines_(tn.text)[0] || '').toLowerCase() !== t.name.toLowerCase() ? '<span class="task-note">'+ic_(I_.notes, 12, 2.25)+'<span>'+esc(noteLines_(tn.text)[0] || '')+'</span><span class="by">· '+esc(tn.employee || '')+'</span></span>' : '';
   return '<div class="task-row"><span class="task-dot '+dot+'"></span>' +
     '<button class="task-main" onclick="openTaskActions('+id+')"><div class="task-name">'+esc(t.name)+'</div>'+subParts.join('')+noteTag+'</button>' +
     right + '</div>';
@@ -2944,6 +2937,7 @@ function renderDock_(boat){
   const panel = document.getElementById('clockPanel');
   const bar = document.getElementById('tabbar');
   const mine = myRunningTask_();
+  document.getElementById('profileContent').classList.toggle('timing', !!mine);
   if (mine){
     const mineBoat = boatById(mine.boatId);
     const elsewhere = boat && mine.boatId !== boat.boatId;
@@ -2995,25 +2989,31 @@ function openNewTask(noteId){
   const n = noteId && (DATA.boatNotes || []).find(x => x.noteId === noteId);
   showSheet_('newTask', { name: n ? (noteLines_(n.text)[0] || '').slice(0, 120) : '', noteId: n ? noteId : '' });
 }
-function pickCommonJob_(name){ currentSheet_.name = name; document.getElementById('newTaskName').value = name; }
-function commonJobsHtml_(){
-  const list = currentSheet_.noteId ? [] : NMBJobs.common(DATA, currentProfileBoatId);
-  return list.length ? '<div class="common-jobs">' + list.map(n => '<button class="chip" onclick="pickCommonJob_('+jsArg(n)+')">'+esc(n)+'</button>').join('') + '</div>' : '';
+// The job buttons under the name (nm-jobs.js). A note already says what the job is.
+function mountJobPicker_(){
+  const box = document.getElementById('newTaskPick'), s = currentSheet_, boat = boatById(currentProfileBoatId); if (!box || !boat) return;
+  NMBJobs.picker(box, { input: document.getElementById('newTaskName'), data: () => DATA, moves: jobMoves_(boat), changed: v => { s.name = v; }, pickSpot: () => {
+    const back = name => showSheet_('newTask', Object.assign({}, s, { name })), from = curLabel_(boat);
+    closeSheet_();
+    pickNewBoatSlip_(boat.boatName || boat.model || 'Boat', '', key => back(key ? 'Move ' + (from === 'No location yet' ? '' : 'from ' + from + ' ') + 'to ' + scDestName_(key) : s.name));
+  } });
 }
+// A boat in the water can be hauled or moved, one on land launched.
+function jobMoves_(boat){ return inWater_(boat) ? ['haul', 'move'] : boat.locType ? ['launch'] : ['launch', 'haul', 'move']; }
 function newTaskSheetHtml_(){
   return sheetHead_('New task') +
     '<div class="field"><span class="label">What\'s the job</span>' +
-      '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" data-autofocus autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
-    commonJobsHtml_() +
+      '<input class="input" id="newTaskName" type="text" placeholder="e.g. Replace bilge pump" autocomplete="off" enterkeyhint="done" value="'+esc(currentSheet_.name || '')+'" oninput="currentSheet_.name=this.value"></div>' +
+    (currentSheet_.noteId ? '' : '<div id="newTaskPick"></div>') +
     (clocksOn_() ? '<div class="field"><span class="label">Estimate</span><div class="chip-row">' +
       [30, 60, 120, 240].map(m => '<button class="chip'+(currentSheet_.est === m ? ' on' : '')+'" onclick="currentSheet_.est=(currentSheet_.est==='+m+'?0:'+m+');renderSheet_()">'+fmtEstimate_(m)+'</button>').join('') +
     '</div></div>' : '') +
-    '<div class="btn-grid"><button class="btn secondary" onclick="addTaskBeta(false)">Add</button>' +
+    '<div class="btn-grid dr-foot"><button class="btn secondary" onclick="addTaskBeta(false)">Add</button>' +
       '<button class="btn primary" onclick="addTaskBeta(true)">Add &amp; start</button></div>';
 }
 function addTaskBeta(andStart){
   const input = document.getElementById('newTaskName');
-  const name = input ? input.value.trim() : '';
+  const name = input ? NMBJobs.std(input.value, DATA) : '';
   if (!name){ if (input) input.focus(); return; }
   const boatId = currentProfileBoatId;
   const tempId = 'temp_' + Date.now();
@@ -3160,31 +3160,7 @@ function drChart_(){
   if (window.scPick_){ window.scPick_.tgt = tg ? tg.key : ''; window.scPick_.verb = 'Select'; window.scPick_.onPick = k => { showSheet_('confirmDone', { taskId }); drPick_(k); }; window.scPick_.onCancel = () => showSheet_('confirmDone', { taskId }); renderSlipChart_(false); }
 }
 // Puts the boat where the tech said and tells the Sheet (and the location log).
-// Moves are kept on the phone (their own list, apart from the clock taps, so a slow
-// move never holds up a clock) and sent one at a time in the order they were made, so a
-// quick Undo or a boat going into a slip that was just emptied can't reach the Sheet
-// before the move it depends on. They survive a dead spot, a reload or the app closing.
-const MOVES_KEY = 'nelsonMarineBoatMoves_v1';
-function loadMoves_(){ try{ return JSON.parse(localStorage.getItem(MOVES_KEY) || '[]'); } catch(e){ return []; } }
-function patchMove_(id, change){ keep_(MOVES_KEY, loadMoves_().map(m => m.id === id ? Object.assign(m, change) : m)); }
-function placeOf_(d, boatId){
-  const l = (d.locations || []).find(x => x.boatId === boatId), b = (d.boats || []).find(x => x.boatId === boatId);
-  return l ? 'slip:' + l.slipId : (b && b.locType) || 'none';
-}
-const movePlacedAt_ = {};   // boatId -> when this page last put it somewhere
-function moveBoatTo_(boatId, key){
-  const boat = boatById(boatId), cur = slipForBoat(boatId), isSlip = key.indexOf('slip:') === 0;
-  const m = { id: 'mv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), boatId, key, where: scDestName_(key),
-    wasAt: placeOf_(DATA, boatId), hadLoc: (boat && boat.locType) || '', employee: currentUser || '', at: new Date().toISOString() };
-  if (cur) cur.boatId = '';
-  if (isSlip){ const l = (DATA.locations || []).find(x => x.slipId === key.slice(5)); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
-  else if (boat) boat.locType = locTypeOf_(key);
-  notePendingLoc_(boatId, key);
-  keep_(MOVES_KEY, loadMoves_().concat(m));
-  updateConnBadge();
-  flushMoves_();
-  return m.where;
-}
+function moveBoatTo_(boatId, key){ return moves_.move(boatId, key, scDestName_(key), currentUser); }
 // What the Sheet says right now, for a move that may be out of date.
 async function freshData_(){
   let res, d = null;
@@ -3194,75 +3170,6 @@ async function freshData_(){
   if (d && d.authRequired){ crewKeyRejected_(); const e = new Error('passcode'); e.isAuthError = true; throw e; }
   if (!d || !d.boats || !d.locations){ const e = new Error('The marina system gave an unreadable answer'); e.isGarbled = true; throw e; }
   return d;
-}
-// Writes one move. False if someone else has moved the boat since: theirs stands.
-async function placeMove_(m){
-  const isSlip = m.key.indexOf('slip:') === 0, locType = locTypeOf_(m.key);
-  let cur = m.wasAt, curLoc = m.hadLoc;
-  // Just tapped: send it straight away. Waited or half sent: look first, because the
-  // boat may already be there (lost reply) or somewhere newer (another device).
-  const waited = Date.now() - Date.parse(m.at) > 20000 && !(Date.now() - (movePlacedAt_[m.boatId] || 0) < 60000);
-  if (m.started || waited){
-    const d = await freshData_(), b = d.boats.find(x => x.boatId === m.boatId);
-    if (!b) throw new Error('that boat is no longer in the system');
-    cur = placeOf_(d, m.boatId); curLoc = b.locType || '';
-    // Half sent: out of its old slip but not yet written to the new spot.
-    const between = m.started && m.wasAt.indexOf('slip:') === 0 && cur === (m.hadLoc || 'none');
-    if (cur !== m.key && cur !== m.wasAt && !between) return false;
-  }
-  patchMove_(m.id, { started: true });
-  const from = cur.indexOf('slip:') === 0 ? cur.slice(5) : '';
-  if (isSlip){
-    if (cur !== m.key) await postToSheet(from ? 'moveBoat' : 'placeBoatInSlip', from ? { fromLocationId: from, toLocationId: m.key.slice(5) } : { boatId: m.boatId, toLocationId: m.key.slice(5) });
-    if (curLoc) await postToSheet('updateBoat', { id: m.boatId, locType: '' });
-  } else {
-    if (from) await postToSheet('clearSlip', { locationId: from });
-    if (from || curLoc !== locType) await postToSheet('updateBoat', { id: m.boatId, locType });
-  }
-  return true;
-}
-let movesBusy_ = false;
-async function flushMoves_(){
-  if (movesBusy_ || !isOnline) return;
-  movesBusy_ = true;
-  try{
-    let m;
-    while ((m = loadMoves_()[0])){
-      const later = () => loadMoves_().some(x => x.boatId === m.boatId && x.id !== m.id);
-      const drop = all => keep_(MOVES_KEY, loadMoves_().filter(x => all ? x.boatId !== m.boatId : x.id !== m.id));
-      // Back to what the Sheet has, on this screen too.
-      const revert = why => {
-        drop(true); dropPendingLoc_(m.boatId); DATA_VER_ = '';
-        const strip = document.getElementById('staleStrip'), b = boatById(m.boatId);
-        document.getElementById('staleStripText').textContent = ((b && (b.boatName || b.model)) || 'Boat') + ': ' + why;
-        strip.classList.add('show'); clearTimeout(flushMoves_.hide_); flushMoves_.hide_ = setTimeout(() => strip.classList.remove('show'), 8000);
-        if (window.scDone_ && window.scDone_.boatId === m.boatId){ window.scDone_ = null; scRedraw_(); }
-        refreshData();
-      };
-      try{
-        if (!m.placed){
-          if (!await placeMove_(m)){ revert('moved by someone else since, so their spot was kept.'); continue; }
-          patchMove_(m.id, { placed: true }); movePlacedAt_[m.boatId] = Date.now();
-          if (!later()) savedPendingLoc_(m.boatId);
-          refreshData();
-        }
-        // wasAt goes along so the Office history can tell when a boat was simply put back.
-        const isSlip = m.key.indexOf('slip:') === 0;
-        try{ await postToSheet('logBoatLocation', { opId: m.id, boatId: m.boatId, where: m.where, type: (isSlip ? 'slip' : locTypeOf_(m.key)) + '@' + m.wasAt, slipId: isSlip ? m.key.slice(5) : '', employee: m.employee, at: m.at }); }
-        catch(err){ if (!err.isServerError) throw err; }
-        drop();
-      } catch(err){
-        if (err.isAuthError) break;
-        if (err.isNetworkError){ isOnline = false; break; }
-        if (err.isTransientError || err.isGarbled){
-          if (!m.heldSince){ patchMove_(m.id, { heldSince: Date.now() }); break; }
-          if (Date.now() - m.heldSince < HOLD_LIMIT_MS) break;
-        }
-        if (m.placed || (loadMoves_()[0] || {}).placed) drop();   // the boat is right; only its history line is missing
-        else revert('could not save where it is (' + (err.message || err) + '). Please set it again.');
-      }
-    }
-  } finally { movesBusy_ = false; updateConnBadge(); }
 }
 // "Can't start yet" (lift well rules) and the Dockside Briefing shown when a move starts.
 function showMoveBlock_(msg){
@@ -3376,23 +3283,11 @@ function locationSheetHtml_(){
   return sheetHead_('Where is the boat?') + '<div class="locgrid">' + opt('stands', 'On stands') + opt('trailer', 'Trailer') + (padFree || cur === 'pad' ? opt('pad', 'Pad') : '') + opt('left', 'Left the yard') +
     '<button class="locbtn" onclick="closeSheet_();openSlipChart_(' + jsArg(boatId) + ')"><i class="locico slip"></i>A slip&hellip;</button>' + '</div>';
 }
-async function setLandLocation_(boatId, key, quiet){
+function setLandLocation_(boatId, key, quiet){
   if (!quiet) closeSheet_();
-  const boat = (DATA.boats || []).find(x => x.boatId === boatId); if (!boat) return;
-  const cur = slipForBoat(boatId), names = { stands: 'On stands', trailer: 'Trailer', left: 'Left the yard', pad: 'Pad' };
-  const wasAt = cur ? 'slip:' + cur.slipId : boat.locType || 'none';
-  if (cur) cur.boatId = '';
-  boat.locType = key;
-  notePendingLoc_(boatId, key);
+  if (!boatById(boatId)) return;
+  moveBoatTo_(boatId, key);
   if (currentProfileBoatId === boatId) renderBoatProfile();
-  try {
-    if (cur) await postToSheet('clearSlip', { locationId: cur.slipId });
-    await postToSheet('updateBoat', { id: boatId, locType: key });
-    savedPendingLoc_(boatId);
-    try { await postToSheet('logBoatLocation', { boatId, where: names[key], type: key + '@' + wasAt, slipId: '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
-    await refreshData();
-    if (window.ywOpen_) ywRender_();
-  } catch (err){ dropPendingLoc_(boatId); if (window.ywOpen_) ywRender_(); say_('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 
 // ======================= yard walk =======================
@@ -3401,12 +3296,11 @@ async function setLandLocation_(boatId, key, quiet){
 // the slings are short-term only, so boats left there are flagged, not offered as a spot.
 window.ywOpen_ = false; let ywTab_ = 'need', ywQ_ = ''; const ywTouched_ = new Set();
 function ywBoats_(){
-  const q = ywQ_.trim().toLowerCase();
-  return (DATA.boats || []).filter(b => {
+  const q = ywQ_.trim();
+  return (q ? NMBoat.find(DATA, q, b => [b.boatId]) : DATA.boats || []).filter(b => {
     if (b.boatId === 'b999') return false;
     const loc = slipForBoat(b.boatId);
-    if (q){ const c = customerById(b.customerId); return [c ? c.name : '', b.model, b.boatName, b.boatId, b.currentWorkOrder].filter(Boolean).join(' ').toLowerCase().includes(q); }
-    if (ywTab_ === 'all') return true;
+    if (q || ywTab_ === 'all') return true;
     return ywTouched_.has(b.boatId) || (!loc && (!b.locType || b.locType === 'pad'));
   }).sort((a, b) => String(a.boatName || a.model || '').localeCompare(String(b.boatName || b.model || '')));
 }
@@ -4753,7 +4647,7 @@ function boot(){
   trace_('page opened · saved copy: ' + (cached && cached.boats ? cached.boats.length + ' boats' + (cached.slimCache ? ' (slim)' : '') : 'none'));
   // Ask the server and start the timers first, so a drawing problem with
   // the saved copy can never stop the page from connecting.
-  if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); applyPendingLocs_(cached); applyQueuedParts_(cached); DATA = cached; }
+  if (cached){ NMBoat.apply(cached, loadQueue()); applyQueuedClocks_(cached); moves_.apply(cached); applyQueuedParts_(cached); DATA = cached; }
   refreshData().then(() => {
     try { restoreSearchProfileIfAny(true); renderBoatProfile(); } catch (e){ trace_('draw error: ' + e.message); }
     // The names arrive with the data: fill in the picker if it's already up.
@@ -4934,26 +4828,14 @@ function openSlipPicker_(boatId){
   const b = (DATA.boats || []).find(x => x.boatId === boatId);
   if (scInWater_(boatId) || (b && b.locType === 'pad')) openSlipChart_(boatId); else openLocationSheet(boatId);
 }
-async function scPickConfirm_(){
+function scPickConfirm_(){
   const pk = window.scPick_; if (!pk || !pk.sel) return;
   if (pk.onPick){ const f = pk.onPick, k = pk.sel; pk.onCancel = null; closeSlipChart_(); f(k); return; }
   mmSnd_('drop');
-  const boatId = pk.me, key = pk.sel, boat = (DATA.boats || []).find(b => b.boatId === boatId), cur = slipForBoat(boatId);
-  const hadLoc = boat && boat.locType, whereName = scDestName_(key);
-  const wasAt = cur ? 'slip:' + cur.slipId : hadLoc || 'none';
+  const boatId = pk.me, key = pk.sel;
   closeSlipChart_();
-  if (cur) cur.boatId = '';
-  if (key.indexOf('slip:') === 0){ const id = key.slice(5), l = (DATA.locations || []).find(x => x.slipId === id); if (l) l.boatId = boatId; if (boat) boat.locType = ''; }
-  else if (boat) boat.locType = key;
-  notePendingLoc_(boatId, key);
+  moveBoatTo_(boatId, key);
   if (currentProfileBoatId === boatId) renderBoatProfile();
-  try {
-    if (key.indexOf('slip:') === 0){ const id = key.slice(5); await postToSheet(cur ? 'moveBoat' : 'placeBoatInSlip', cur ? { fromLocationId: cur.slipId, toLocationId: id } : { boatId, toLocationId: id }); if (hadLoc) await postToSheet('updateBoat', { id: boatId, locType: '' }); }
-    else { if (cur) await postToSheet('clearSlip', { locationId: cur.slipId }); await postToSheet('updateBoat', { id: boatId, locType: key }); }
-    savedPendingLoc_(boatId);
-    try { await postToSheet('logBoatLocation', { boatId, where: whereName, type: (key.indexOf('slip:') === 0 ? 'slip' : key) + '@' + wasAt, slipId: key.indexOf('slip:') === 0 ? key.slice(5) : '', employee: (typeof currentUser !== 'undefined' ? currentUser : ''), at: new Date().toISOString() }); } catch (_) {}
-    await refreshData(); if (currentProfileBoatId === boatId) renderBoatProfile();
-  } catch (err){ dropPendingLoc_(boatId); refreshData(); say_('Could not update the location: ' + (err && err.message ? err.message : err)); }
 }
 function closeSlipChart_(){ const oc = window.scPick_ && window.scPick_.onCancel; if (oc) setTimeout(oc, 0); window.scPick_ = null; const cf0 = document.getElementById('scConfirm'); if (cf0) cf0.remove(); const pv = document.getElementById('scOverlay'); if (pv) pv.classList.remove('pick'); scFillClose_(); closePeek_(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} const ov = document.getElementById('scOverlay'); if (ov) ov.classList.remove('show'); }
 function renderSlipChart_(first){
@@ -5164,7 +5046,7 @@ setTimeout(function demoYard_(){
 (function(){ const n = document.getElementById('menuWhoName'), av = document.getElementById('menuAvatar'); if (!n || !av) return; const sync = () => { const t = (n.textContent || '').trim(); av.textContent = t && t !== '—' ? t.charAt(0).toUpperCase() : '?'; }; new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true }); sync(); })();
 
 // ---- move tasks (copied from board.html) ----
-function isMoveTask_(t){ return !!(t && (t.moveType || /^\s*(launch|haul|move)/i.test(t.name || ''))); }
+function isMoveTask_(t){ return NMBJobs.isMove(t); }
 function moveTarget_(t){
   const full = String((t && t.name) || ''), tm = full.match(/\bto\b(?![\s\S]*\bto\b)([\s\S]*)$/i), name = tm ? tm[1] : full, esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const hit = n => new RegExp('(^|[^A-Za-z0-9])' + esc2(n) + '([^A-Za-z0-9]|$)', 'i').test(name);
@@ -5312,7 +5194,9 @@ function drawMvArrow_(c){
 boot();
 setTimeout(orderCatchUp_, 3000);
 
+// Keeps a copy of the pages so they open with no signal (sw.js).
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612255000" defer></script>
+<script src="nm-lights.js?v=202612255100" defer></script>
 </body>
 </html>
