@@ -986,20 +986,21 @@
   /* phones: no room for the Beta pill next to the title and a long status */
   @media (max-width:440px){ .parts-only .brand .beta-pill{ display:none; } .pt-tabs{ gap:4px; } .pt-tabs button{ flex:1 1 auto; gap:6px; padding:4px 6px; font-size:14px; white-space:nowrap; } }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612256100">
+<link rel="stylesheet" href="slip-chart.css?v=202612260000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612256100"></script>
-<script src="nm-jobs.js?v=202612256100"></script>
-<script src="nm-engine.js?v=202612256100"></script>
-<script src="nm-battery.js?v=202612256100" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612256100">
-<script src="nm-photos.js?v=202612256100"></script>
-<script src="nm-newboat.js?v=202612256100"></script>
-<script src="nm-moves.js?v=202612256100"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612256100">
-<script src="nm-squall.js?v=202612256100" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612256100">
-<script src="tide-wind.js?v=202612256100" defer></script>
+<script src="nm-time.js?v=202612260000"></script>
+<script src="nm-clockcheck.js?v=202612260000"></script>
+<script src="nm-jobs.js?v=202612260000"></script>
+<script src="nm-engine.js?v=202612260000"></script>
+<script src="nm-battery.js?v=202612260000" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612260000">
+<script src="nm-photos.js?v=202612260000"></script>
+<script src="nm-newboat.js?v=202612260000"></script>
+<script src="nm-moves.js?v=202612260000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612260000">
+<script src="nm-squall.js?v=202612260000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612260000">
+<script src="tide-wind.js?v=202612260000" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge=".header-right .status" data-queue="nelsonMarineBoardQueue_v1" data-cache="nelsonMarineBoardCache_v1" data-retry="refreshData"></script>
 </head>
@@ -1395,7 +1396,7 @@ if (!getCrewKey()) showCrewLogin_(false);
 // Stamped by hand each time this file is shipped -- must match
 // version.json's "build" value at ship time. See checkForStaleBuild_
 // below for why this exists.
-const BUILD_VERSION = '202612256100';
+const BUILD_VERSION = '202612260000';
 const REFRESH_MS = 5000;   // cheap: an unchanged poll is a few bytes (since= version check)
 
 let DATA = null;
@@ -1541,7 +1542,7 @@ function enqueue(action, body, tempId, holdMs){
   const q = loadQueue();
   // Their next tap settles the Pause before it: no more Undo, so no more waiting.
   if (action === 'clockIn' || action === 'clockOut'){ undoGone_(body.employee); q.forEach(x => { if (x.body.employee === body.employee) delete x.holdTill; }); }
-  q.push(Object.assign({ action, body, tapAt: new Date().toISOString() }, tempId ? { tempId } : {}, holdMs ? { holdTill: Date.now() + holdMs } : {}));
+  q.push(Object.assign({ action, body, tapAt: NMTime.iso() }, tempId ? { tempId } : {}, holdMs ? { holdTill: Date.now() + holdMs } : {}));
   saveQueue(q);
   flushQueue();
 }
@@ -1785,7 +1786,7 @@ function workOrderSortKey(wo){ const n = parseFloat(String(wo).replace(/[^0-9.]/
 function liveMs(task){
   const accumulated = Number(task.accumulatedMs) || 0;
   const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
-  return accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+  return accumulated + (openSince ? Math.max(0, NMTime.now() - openSince) : 0);
 }
 function fmtElapsed(ms){
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -1827,7 +1828,7 @@ function touchActivity(){
 
 function startTask(task){
   requireEmployee(() => {
-    const now = new Date().toISOString();
+    const now = NMTime.iso();
     task.status = 'active';
     task.activeSince = now;
     task.activeEmployee = currentEmployee || '';
@@ -1857,13 +1858,13 @@ function startTask(task){
 // request, so this device's own display and what the server ends up
 // recording never disagree about which instant this segment ended.
 function closeOpenSegment_(task, asOfMs){
-  const asOf = asOfMs || Date.now();
+  const asOf = asOfMs || NMTime.now();
   const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
   const prior = Number(task.accumulatedMs) || 0;
   return openSince ? prior + Math.max(0, asOf - openSince) : prior;
 }
 function pauseTask(task){
-  const pausedAtMs = Date.now();
+  const pausedAtMs = NMTime.now();
   const newAccumulated = closeOpenSegment_(task, pausedAtMs);
   task.status = 'paused';
   task.activeSince = '';
@@ -1889,7 +1890,7 @@ function openCompleteConfirm(task){
   document.getElementById('confirmOverlay').style.display = 'flex';
 }
 function completeTimedTask(task){
-  const completedAtMs = Date.now();
+  const completedAtMs = NMTime.now();
   const finalAccumulated = closeOpenSegment_(task, completedAtMs);
   // Completing (and pausing) never require signing in -- only Start does.
   // Since the billed duration below is the server's own running total
@@ -1925,7 +1926,7 @@ function openFlagConfirm(task){
   document.getElementById('flagConfirmOverlay').style.display = 'flex';
 }
 function setFlag(task, flagged){
-  const flaggedAtMs = Date.now();
+  const flaggedAtMs = NMTime.now();
   if (flagged){
     task._preFlagStatus = task.status;
     // Flagging is only ever offered on a pending/paused task in this UI
@@ -3542,6 +3543,7 @@ async function refreshData_(){
   try{
     const json = JSON.parse(await fetchText_(crewUrl_('getAll') + (DATA_VER_ && DATA ? '&since=' + encodeURIComponent(DATA_VER_) : '')));
     if (json.authRequired) crewKeyRejected_();
+    NMTime.sync(json.serverNow, askedAt);
     if (json.error) throw new Error(json.error);
     if (json.unchanged){ lastFetchOk = true; lastFetchAt = Date.now(); updateStatusBar(); if (!wasOk){ flushQueue(); partsFrameTell_(); } return; }
     DATA_VER_ = json.version || '';
@@ -3573,7 +3575,7 @@ const CLOCK_HOLD_ = {}; // taskId -> when it was last tapped
 function holdClocks_(ids){ ids.forEach(id => { CLOCK_HOLD_[id] = Date.now(); }); }
 // Jobs whose tap is still waiting to be saved right now.
 function heldClocks_(){
-  const last = loadQueue().reduce((m, q) => ['clockIn', 'clockOut', 'startedEarlier', 'resetTestTimers'].indexOf(q.action) === -1 ? m : Math.max(m, Date.parse(q.tapAt) || 0), 0);
+  const last = loadQueue().reduce((m, q) => ['clockIn', 'clockOut', 'startedEarlier', 'resetTestTimers'].indexOf(q.action) === -1 ? m : Math.max(m, (Date.parse(q.tapAt) - NMTime.offset()) || 0), 0); // tapAt back in this device's own time, like CLOCK_HOLD_
   return Object.keys(CLOCK_HOLD_).filter(id => CLOCK_HOLD_[id] <= last);
 }
 function keepClocks_(json, held, askedAt){
@@ -3631,13 +3633,13 @@ function openSegs_(taskId){ return clocksOn_() ? DATA.timeSegments.filter(s => s
 function personMs_(taskId, who){
   if (!clocksOn_()) return 0;
   return DATA.timeSegments.filter(s => s.taskId === taskId && s.employee === who).reduce((sum, s) =>
-    sum + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
+    sum + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, NMTime.now() - new Date(s.startedAt).getTime())), 0);
 }
 const liveMsClassic_ = liveMs;
 liveMs = function(task){
   const open = openSegs_(task.taskId);
   if (!open.length) return liveMsClassic_(task);
-  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, Date.now() - new Date(s.startedAt).getTime()), 0);
+  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, NMTime.now() - new Date(s.startedAt).getTime()), 0);
 };
 function completedMs_(t){ return Number(t.accumulatedMs) || Number(t['']) || 0; }
 function isTimed_(t){ return true; } // every job is timed; no check-off-only tasks
@@ -3672,7 +3674,7 @@ function closeSegFor_(t, who, atIso){
   if (!openSegs_(t.taskId).length && personOn_(t, who)){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
 }
 function clockIn_(t, who){
-  const at = new Date().toISOString(), touched = [t.taskId];
+  const at = NMTime.iso(), touched = [t.taskId];
   t.doneRequested = String(t.doneRequested || '').split(',').map(x => x.trim()).filter(x => x && x !== who).join(',');
   (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && personOn_(o, who)){ closeSegFor_(o, who, at); syncTaskFromSegs_(o); touched.push(o.taskId); } });
   if (t.status === 'active' && t.activeSince && !openSegs_(t.taskId).length){
@@ -3687,7 +3689,7 @@ function clockIn_(t, who){
 }
 // stop: { at, note } when they told us they stopped earlier than now.
 function clockOut_(t, who, done, stop, holdMs){
-  const at = stop ? stop.at : new Date().toISOString();
+  const at = stop ? stop.at : NMTime.iso();
   window.lastClockOutAt_ = at;
   if (stop && stop.startedAt) DATA.timeSegments.push({ taskId: t.taskId, boatId: t.boatId, employee: who, startedAt: stop.startedAt, endedAt: '' });
   closeSegFor_(t, who, at);
@@ -3757,7 +3759,7 @@ function renderLongStrip_(){
   const long = clocksOn_() ? DATA.timeSegments.filter(s => { const t = findTaskById(s.taskId); return NMBClock.due(s) && t && t.status !== 'done' && inView_(t.boatId); }) : [];
   const html = long.length ? '<span>Still on the clock:</span>' + long.map(s => {
     const t = findTaskById(s.taskId), boat = boatById(t.boatId), name = boat ? (boat.boatName || boat.model || '') : '';
-    return '<button type="button" onclick="sbStillOn(' + jsArg(s.taskId) + ',' + jsArg(s.employee) + ')">' + esc(s.employee) + ' · ' + esc(name || t.name) + ' · ' + Math.floor((Date.now() - Date.parse(s.startedAt)) / 3600000) + ' h</button>';
+    return '<button type="button" onclick="sbStillOn(' + jsArg(s.taskId) + ',' + jsArg(s.employee) + ')">' + esc(s.employee) + ' · ' + esc(name || t.name) + ' · ' + Math.floor((NMTime.now() - Date.parse(s.startedAt)) / 3600000) + ' h</button>';
   }).join('') : '';
   if (el.dataset.h !== html){
     el.dataset.h = html; el.innerHTML = html; el.classList.toggle('show', !!html);
@@ -3797,7 +3799,7 @@ function sbPause(taskId, who){
       return;
     }
     // Under a minute doesn't count as work, so it goes at once: nothing worth an Undo.
-    const seg = NMBClock.openSeg(DATA, taskId, who), hold = seg && Date.now() - Date.parse(seg.startedAt) >= NMBClock.STRAY_MS;
+    const seg = NMBClock.openSeg(DATA, taskId, who), hold = seg && NMTime.now() - Date.parse(seg.startedAt) >= NMBClock.STRAY_MS;
     clockOut_(t, who, false, null, hold ? UNDO_MS : 0); render();
     if (hold) undoOffer_(who, window.lastClockOutAt_);
     return;
@@ -4195,7 +4197,7 @@ function renderDoneReview_(){
   const crew = {};
   if (clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => {
     const c = crew[s.employee] || (crew[s.employee] = { ms: 0, open: false });
-    if (s.endedAt) c.ms += Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0; else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(s.startedAt).getTime()); }
+    if (s.endedAt) c.ms += Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0; else { c.open = true; c.ms += Math.max(0, NMTime.now() - new Date(s.startedAt).getTime()); }
   });
   const prior = Number(t.accumulatedMs) || 0;
   const names = Object.keys(crew);
@@ -4249,7 +4251,7 @@ function sbDoneConfirm_(){
   clearInterval(doneRevTimer_);
   const t = findTaskById(r.taskId), boat = t ? boatById(t.boatId) : null;
   const crew = {};
-  if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, (r.stop && s.employee === r.who ? Date.parse(r.stop.at) : Date.now()) - new Date(s.startedAt).getTime())); });
+  if (t && clocksOn_()) DATA.timeSegments.filter(s => s.taskId === t.taskId).forEach(s => { crew[s.employee] = (crew[s.employee] || 0) + (s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) || 0) : Math.max(0, (r.stop && s.employee === r.who ? Date.parse(r.stop.at) : NMTime.now()) - new Date(s.startedAt).getTime())); });
   const sum = { name: t ? t.name : '', boat: boat ? (boat.boatName || boat.model || '') : '', mine: r.who && crew[r.who] != null ? crew[r.who] : (t ? liveMs(t) : 0), rows: Object.keys(crew).map(n => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(n) + '</span><span style="font-variant-numeric:tabular-nums">' + fmtElapsed(crew[n]) + '</span></div>').join('') };
   const destLabel = (t && isMoveTask_(t) && r.dest) ? applyDest_(t.boatId, r.dest) : '';
   // Parts that were held for this job but not used stay in stock. Sent before the
@@ -4459,7 +4461,7 @@ renderRunning = function(){
   const liveTasks = {}; cards.forEach(c => { if (c.running) liveTasks[c.t.taskId] = 1; });
   cards.forEach(c => { const g = groups.find(x => x.t.taskId === c.t.taskId); if (g) g.items.push(c); else groups.push({ running: c.running, t: c.t, items: [c] }); });
   // Paused days ago: in a short list of their own, so the jobs of the day stay in view.
-  const old = groups.filter(g => g.items.every(c => !c.running && !(Date.now() - Date.parse(c.stopped) < 3 * 86400000)));
+  const old = groups.filter(g => g.items.every(c => !c.running && !(NMTime.now() - Date.parse(c.stopped) < 3 * 86400000)));
   const now = groups.filter(g => old.indexOf(g) === -1);
   const html_ = list => list.map(g => g.items.length > 1
     ? '<div class="tc-group-h"><span>' + esc(g.t.name) + '</span></div><div class="tc-group" data-task="' + esc(g.t.taskId) + '">' + g.items.map(cardHtml_).join('') + '</div>'
@@ -6205,6 +6207,6 @@ boot();
 // Orders record who placed them. On a phone, that's whoever is signed in to Mobile.
 if (PARTS_ONLY_){ try{ currentEmployee = JSON.parse(localStorage.getItem('nelsonMarineClockState_v2') || '{}').currentUser || currentEmployee; } catch(e){} }
 </script>
-<script src="nm-lights.js?v=202612256100" defer></script>
+<script src="nm-lights.js?v=202612260000" defer></script>
 </body>
 </html>
