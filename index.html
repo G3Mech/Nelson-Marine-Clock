@@ -686,20 +686,21 @@ body.sc-peek-on::before{ content:''; position:fixed; inset:0; z-index:99; backgr
   .yw-left.on{ color:var(--brass-dark); }
   .yw-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:16px; }
 </style>
-<link rel="stylesheet" href="slip-chart.css?v=202612256100">
+<link rel="stylesheet" href="slip-chart.css?v=202612260000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-clockcheck.js?v=202612256100"></script>
-<script src="nm-jobs.js?v=202612256100"></script>
-<script src="nm-engine.js?v=202612256100"></script>
-<script src="nm-battery.js?v=202612256100" defer></script>
-<link rel="stylesheet" href="nm-photos.css?v=202612256100">
-<script src="nm-photos.js?v=202612256100"></script>
-<script src="nm-newboat.js?v=202612256100"></script>
-<script src="nm-moves.js?v=202612256100"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612256100">
-<script src="nm-squall.js?v=202612256100" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612256100">
-<script src="tide-wind.js?v=202612256100" defer></script>
+<script src="nm-time.js?v=202612260000"></script>
+<script src="nm-clockcheck.js?v=202612260000"></script>
+<script src="nm-jobs.js?v=202612260000"></script>
+<script src="nm-engine.js?v=202612260000"></script>
+<script src="nm-battery.js?v=202612260000" defer></script>
+<link rel="stylesheet" href="nm-photos.css?v=202612260000">
+<script src="nm-photos.js?v=202612260000"></script>
+<script src="nm-newboat.js?v=202612260000"></script>
+<script src="nm-moves.js?v=202612260000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202612260000">
+<script src="nm-squall.js?v=202612260000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202612260000">
+<script src="tide-wind.js?v=202612260000" defer></script>
 <style>
   .nmv{ z-index:130; } /* under ask_ (140) */
   .photo-actions{ position:sticky; bottom:calc(-32px - env(safe-area-inset-bottom)); z-index:2; margin:0 -24px calc(-32px - env(safe-area-inset-bottom)); padding:12px 24px calc(24px + env(safe-area-inset-bottom)); background:var(--white); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:12px; }
@@ -954,7 +955,7 @@ else if (!getCrewKey()) showCrewLogin_(false);
 // while left open, and puts an impossible-to-miss banner up if what's
 // running is behind -- instead of a mechanic silently working for hours
 // against logic that was already fixed.
-const BUILD_VERSION = '202612256100';
+const BUILD_VERSION = '202612260000';
 
 // This page's local storage keys -- kept under their original
 // "nelsonMarineClock..." names even though this page is now Mobile Mode
@@ -1165,7 +1166,7 @@ function keep_(key, v){
 function saveQueue(q){ keep_(QUEUE_KEY, q); }
 function enqueue(action, body){
   const q = loadQueue();
-  q.push({ action, body, tapAt: new Date().toISOString() });
+  q.push({ action, body, tapAt: NMTime.iso() });
   saveQueue(q);
   flushQueue();
 }
@@ -1575,6 +1576,7 @@ async function getAllOnce_(signal){
   netLog_.getMs = Date.now() - t0; netLog_.kb = Math.round(txt.length / 1024);
   trace_('getAll data in: ' + netLog_.kb + ' KB, ' + (netLog_.getMs / 1000).toFixed(1) + ' s total');
   const json = JSON.parse(txt);
+  NMTime.sync(json.serverNow, t0);
   if (json.authRequired) crewKeyRejected_();
   if (json.error) throw new Error(json.error);
   return json;
@@ -1735,7 +1737,7 @@ function findTaskById(taskId){ return DATA.tasks.find(t => t.taskId === taskId);
 function liveMs(task){
   const accumulated = Number(task.accumulatedMs) || 0;
   const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
-  const base = accumulated + (openSince ? Math.max(0, Date.now() - openSince) : 0);
+  const base = accumulated + (openSince ? Math.max(0, NMTime.now() - openSince) : 0);
   // With per-person clocks the segments are the record. If the task's own
   // running total is behind them (stale copy, or several people working),
   // trust the segments: everyone's closed time plus every open clock.
@@ -1744,7 +1746,7 @@ function liveMs(task){
     DATA.timeSegments.forEach(s => {
       if (s.taskId !== task.taskId) return;
       any = true;
-      segs += s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt) - new Date(s.startedAt))) : Math.max(0, Date.now() - new Date(s.startedAt).getTime());
+      segs += s.endedAt ? (Number(s.ms) || Math.max(0, new Date(s.endedAt) - new Date(s.startedAt))) : Math.max(0, NMTime.now() - new Date(s.startedAt).getTime());
     });
     if (any && segs > base) return segs;
   }
@@ -1882,7 +1884,7 @@ function myTasks_(){
   }).filter(x => x && boatById(x.t.boatId)).sort((a, b) => b.rank - a.rank || b.last - a.last);
 }
 function myTaskRowsHtml_(){
-  const mine = myTasks_(), old = mine.filter(x => x.rank === 1 && Date.now() - x.last > OLD_PAUSE_MS);
+  const mine = myTasks_(), old = mine.filter(x => x.rank === 1 && NMTime.now() - x.last > OLD_PAUSE_MS);
   if (!mine.length) return '';
   const now = mine.filter(x => old.indexOf(x) === -1);
   return (now.length ? '<div class="suggestion-section-label">Your tasks</div>' + myTaskRows_(now) : '') +
@@ -2038,7 +2040,7 @@ function openBoatProfile(boatId){
 // ======================= task actions =======================
 function startTask(task){
   requireUser(() => {
-    const now = new Date().toISOString();
+    const now = NMTime.iso();
     task.status = 'active';
     task.activeSince = now;
     task.activeEmployee = currentUser || '';
@@ -2065,13 +2067,13 @@ function startTask(task){
 // so the client's own display and what the server ends up recording
 // never disagree about which instant this segment actually ended.
 function closeOpenSegment_(task, asOfMs){
-  const asOf = asOfMs || Date.now();
+  const asOf = asOfMs || NMTime.now();
   const openSince = (task.status === 'active' && task.activeSince) ? new Date(task.activeSince).getTime() : null;
   const prior = Number(task.accumulatedMs) || 0;
   return openSince ? prior + Math.max(0, asOf - openSince) : prior;
 }
 function pauseTask(task){
-  const pausedAtMs = Date.now();
+  const pausedAtMs = NMTime.now();
   const newAccumulated = closeOpenSegment_(task, pausedAtMs);
   task.status = 'paused';
   task.activeSince = '';
@@ -2098,7 +2100,7 @@ function openCompleteConfirm(task){
   document.getElementById('confirmOverlay').style.display = 'flex';
 }
 function completeTimedTask(task){
-  const completedAtMs = Date.now();
+  const completedAtMs = NMTime.now();
   const finalAccumulated = closeOpenSegment_(task, completedAtMs);
   // Whoever's signed in on THIS device when Complete is pressed gets
   // credited -- there's no "whoever started it" to track anymore since
@@ -2129,7 +2131,7 @@ function openFlagConfirm(task){
   document.getElementById('flagConfirmOverlay').style.display = 'flex';
 }
 function setFlag(task, flagged){
-  const flaggedAtMs = Date.now();
+  const flaggedAtMs = NMTime.now();
   if (flagged){
     task._preFlagStatus = task.status;
     task.accumulatedMs = closeOpenSegment_(task, flaggedAtMs);
@@ -2393,14 +2395,14 @@ function openSegs_(taskId){ return clocksOn_() ? DATA.timeSegments.filter(s => s
 function personMs_(taskId, who){
   if (!clocksOn_()) return 0;
   return DATA.timeSegments.filter(s => s.taskId === taskId && s.employee === who).reduce((sum, s) =>
-    sum + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, Date.now() - new Date(s.startedAt).getTime())), 0);
+    sum + (s.endedAt ? (Number(s.ms) || 0) : Math.max(0, NMTime.now() - new Date(s.startedAt).getTime())), 0);
 }
 // Task total: closed time plus every open clock.
 const liveMsClassic_ = liveMs;
 liveMs = function(task){
   const open = openSegs_(task.taskId);
   if (!open.length) return liveMsClassic_(task);
-  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, Date.now() - new Date(s.startedAt).getTime()), 0);
+  return (Number(task.accumulatedMs) || 0) + open.reduce((sum, s) => sum + Math.max(0, NMTime.now() - new Date(s.startedAt).getTime()), 0);
 };
 function syncTaskFromSegs_(t){
   const open = openSegs_(t.taskId);
@@ -2427,7 +2429,7 @@ function closeMySeg_(t, atIso){
   if (!openSegs_(t.taskId).length && isMine_(t)){ t.status = 'paused'; t.activeSince = ''; t.activeEmployee = ''; }
 }
 function clockInLocal_(t){
-  const at = new Date().toISOString();
+  const at = NMTime.iso();
   (DATA.tasks || []).forEach(o => { if (o.taskId !== t.taskId && isMine_(o)){ closeMySeg_(o, at); syncTaskFromSegs_(o); } });
   // A legacy single-clock run by someone else: give it a segment locally
   // too, matching what the server does.
@@ -2464,7 +2466,7 @@ function doneBy_(t){ return String(t.doneRequested || '').split(',').map(x => x.
 // stop: { at, note } when they told us they stopped earlier than now, with startedAt
 // too when nobody had started a clock and they typed in how long it took.
 function clockOutLocal_(t, done, stop){
-  const at = stop ? stop.at : new Date().toISOString();
+  const at = stop ? stop.at : NMTime.iso();
   window.lastClockOutAt_ = at;
   if (stop && stop.startedAt) DATA.timeSegments.push({ taskId: t.taskId, employee: currentUser, startedAt: stop.startedAt, endedAt: '' });
   closeMySeg_(t, at);
@@ -3096,7 +3098,7 @@ function confirmDoneSheetHtml_(){
   if (clocksOn_()) DATA.timeSegments.filter(g => g.taskId === t.taskId).forEach(g => {
     const c = crew[g.employee] || (crew[g.employee] = { ms: 0, open: false });
     if (g.endedAt) c.ms += Number(g.ms) || Math.max(0, new Date(g.endedAt).getTime() - new Date(g.startedAt).getTime()) || 0;
-    else { c.open = true; c.ms += Math.max(0, Date.now() - new Date(g.startedAt).getTime()); }
+    else { c.open = true; c.ms += Math.max(0, NMTime.now() - new Date(g.startedAt).getTime()); }
   });
   const names = Object.keys(crew).sort((x, y) => (x === who ? -1 : y === who ? 1 : 0));
   const mine = names.length && crew[who] ? crew[who].ms : liveMs(t);
@@ -3693,7 +3695,7 @@ function partJobs_(boatId){ return (DATA.tasks || []).filter(t => t.boatId === b
 // clockRules it can't put a finished job's work order on a part.
 const doneHere_ = {}; // when Done was tapped on this phone: a paused job's finish time is older
 function justFinished_(boatId){
-  const since = Date.now() - 12 * 3600000;
+  const since = NMTime.now() - 12 * 3600000;
   return (DATA.completedTasks || []).filter(t => t.boatId === boatId && !isMoveTask_(t) && Math.max(Date.parse(t.completedAt), doneHere_[t.taskId] || 0) > since && (findTaskById(t.taskId) || t).status === 'done' && (DATA.clockRules || !t.workOrder))
     .sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)))[0] || null;
 }
@@ -4434,7 +4436,7 @@ function scanReceive_(here){
 // never gets matched back to the temp id. The beta tags it first.
 function enqueueWithTemp_(action, body, tempId){
   const q = loadQueue();
-  q.push({ action, body, tempId, tapAt: new Date().toISOString() });
+  q.push({ action, body, tempId, tapAt: NMTime.iso() });
   saveQueue(q);
   flushQueue();
 }
@@ -5230,6 +5232,6 @@ setTimeout(orderCatchUp_, 3000);
 // Keeps a copy of the pages so they open with no signal (sw.js).
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
-<script src="nm-lights.js?v=202612256100" defer></script>
+<script src="nm-lights.js?v=202612260000" defer></script>
 </body>
 </html>
