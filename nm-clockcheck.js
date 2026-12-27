@@ -10,14 +10,14 @@
   function id_(seg){ return seg.taskId + '|' + seg.employee + '|' + Date.parse(seg.startedAt); }
   function answers_(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; } }
   function stillWorking(seg){
-    const all = answers_(), now = Date.now();
+    const all = answers_(), now = NMTime.now();
     Object.keys(all).forEach(k => { if (now - all[k] > AGAIN_MS) delete all[k]; });
     all[id_(seg)] = now;
     try{ localStorage.setItem(KEY, JSON.stringify(all)); } catch(e){}
   }
-  function isLong(seg){ return !!seg && !seg.endedAt && Date.now() - Date.parse(seg.startedAt) >= LONG_MS; }
+  function isLong(seg){ return !!seg && !seg.endedAt && NMTime.now() - Date.parse(seg.startedAt) >= LONG_MS; }
   // Long, and not just answered "still working".
-  function due(seg){ return isLong(seg) && !(Date.now() - (answers_()[id_(seg)] || 0) < AGAIN_MS); }
+  function due(seg){ return isLong(seg) && !(NMTime.now() - (answers_()[id_(seg)] || 0) < AGAIN_MS); }
   function openSeg(data, taskId, who){
     return ((data && data.timeSegments) || []).find(s => s.taskId === taskId && s.employee === who && !s.endedAt) || null;
   }
@@ -36,7 +36,7 @@
       const c = by[s.employee] || (by[s.employee] = { ms: 0, open: false, done: tapped.indexOf(s.employee) !== -1, last: '' });
       const from = Date.parse(s.startedAt);
       if (s.endedAt) c.ms += Number(s.ms) || Math.max(0, Date.parse(s.endedAt) - from) || 0;
-      else { c.open = true; c.ms += Math.max(0, Date.now() - from); }
+      else { c.open = true; c.ms += Math.max(0, NMTime.now() - from); }
       if (String(s.startedAt) >= c.last){ c.last = String(s.startedAt); c.finished = !!s.finished; }
     });
     Object.keys(by).forEach(n => { const c = by[n]; c.done = !c.open && (c.done || c.finished); });
@@ -52,7 +52,7 @@
   const day0 = ms => new Date(ms).setHours(0, 0, 0, 0);
   const clock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   function dayName(ms){
-    const days = Math.round((day0(Date.now()) - day0(ms)) / 86400000);
+    const days = Math.round((day0(NMTime.now()) - day0(ms)) / 86400000);
     if (days === 0) return 'Today';
     if (days === 1) return 'Yesterday';
     return new Date(ms).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -111,7 +111,7 @@
       open_ = out => { open_ = null; ov.remove(); resolve(out); };
       function first(){
         box.innerHTML = head(o.mine ? 'Still on ' + job + '?' : 'Is ' + o.who + ' still on ' + job + '?',
-          (o.mine ? 'Your' : o.who + '\u2019s') + ' clock has been running ' + length(Date.now() - start) + ', since ' + whenIn(start) + '.') +
+          (o.mine ? 'Your' : o.who + '\u2019s') + ' clock has been running ' + length(NMTime.now() - start) + ', since ' + whenIn(start) + '.') +
           '<button type="button" class="nmck-btn main" data-a="now">' + esc(o.now || (o.mine ? 'I\u2019m still working' : 'Still working')) + '</button>' +
           '<button type="button" class="nmck-btn alt" data-a="earlier">' + esc(o.mine ? 'I stopped earlier' : o.who + ' stopped earlier') + '</button>' +
           '<button type="button" class="nmck-link" data-a="later">' + esc(o.later || 'Not sure, ask me later') + '</button>';
@@ -121,7 +121,7 @@
       }
       function second(){
         const days = [];
-        for (let d = new Date(day0(start)); d.getTime() <= day0(Date.now()); d.setDate(d.getDate() + 1)) days.push(d.getTime());
+        for (let d = new Date(day0(start)); d.getTime() <= day0(NMTime.now()); d.setDate(d.getDate() + 1)) days.push(d.getTime());
         const shown = days.length > 8 ? [days[0]].concat(days.slice(-7)) : days;
         let day = shown.length === 1 ? shown[0] : null;
         box.innerHTML = head('When did ' + you + ' stop?', job + '. Started ' + when(start) + '.') +
@@ -141,7 +141,7 @@
           const t = picked();
           let bad = '';
           if (t != null && t <= start) bad = 'That is before the clock started (' + when(start) + ').';
-          else if (t != null && t > Date.now()) bad = 'That time hasn\u2019t happened yet.';
+          else if (t != null && t > NMTime.now()) bad = 'That time hasn\u2019t happened yet.';
           sum.textContent = t == null ? '' : bad || length(t - start) + ' on this job';
           sum.classList.toggle('bad', !!bad);
           save.disabled = t == null || !!bad;
@@ -155,7 +155,7 @@
         input.oninput = input.onchange = check;
         save.onclick = () => {
           const t = check(); if (t == null) return;
-          const at = new Date(t).toISOString(), asked = new Date();
+          const at = new Date(t).toISOString(), asked = new Date(NMTime.now());
           // Goes in the Event Log beside the stop, so the office can see it was
           // typed in later and what the clock said before.
           const stamp = ms => new Date(ms).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -200,7 +200,7 @@
       form.onsubmit = e => {
         e.preventDefault();
         if (save.disabled) return;
-        const ms = mins() * 60000, end = o.endsAt ? Date.parse(o.endsAt) : Date.now();
+        const ms = mins() * 60000, end = o.endsAt ? Date.parse(o.endsAt) : NMTime.now();
         open_({ ms, startedAt: new Date(end - ms).toISOString(), at: new Date(end).toISOString(),
           note: 'Time typed in at Done (' + (o.where || 'app') + '): ' + o.who + ' said it took ' + length(ms) + '. ' + (o.ran ? 'The clock had only just been started.' : 'Nobody had started a clock.') });
       };
