@@ -19,7 +19,7 @@ window.NMEngine = (function(){
   // What the Edit pop-up asks for. Code.gs keeps the same keys (ENGINE_FIELDS_).
   // [key, label, longest, example or choices]
   const GROUPS = [
-    ['', [['name', 'Make and model', 60, 'e.g. Yamaha F150'], ['serial', 'Serial number', 40], ['hours', 'Total Service Hours', 8]]],
+    ['', [['name', 'Make and model', 60, 'e.g. Yamaha F150'], ['serial', 'Serial number', 40], ['hours', 'Engine hours', 8]]],
     ['Basics', [['year', 'Year', 4], ['fuel', 'Fuel', 0, ['Gas', 'Diesel']], ['cooling', 'Cooling', 0, ['Raw water', 'Freshwater']]]],
     ['Fluids', [['oil', 'Oil type', 40], ['oilQty', 'Oil amount', 20], ['coolant', 'Coolant', 40], ['gearOil', 'Gear oil', 40]]],
     ['Transmission and prop', [['gearbox', 'Transmission', 60], ['ratio', 'Ratio', 20], ['shaft', 'Shaft', 30], ['prop', 'Prop', 40]]],
@@ -85,14 +85,14 @@ window.NMEngine = (function(){
 
   // What a wide card shows (Shop): the icon, the name and what a mechanic asks for first.
   // Two or three engines share the width, so each gets less.
-  function summary(boat, tasks){
+  function summary(boat, tasks, entries){
     const engines = list(boat), e = engines[0], hrs = x => x.hours ? num(x.hours) + ' hrs' : '';
     if (engines.length > 1) return { count: engines.length, html: '<div class="nme-sum">' + ICON + engines.map(x => '<div class="nme-each"><b>' + esc(x.name || 'Engine') + '</b>' +
       [x.serial ? 'S/N ' + x.serial : '', hrs(x), [x.oil, x.oilQty].filter(Boolean).join(', ')].filter(Boolean).map(t => '<span>' + esc(t) + '</span>').join('') + '</div>').join('') + '</div>' };
     if (!e) return { count: 0, html: '' };
     const oil = lastDone(e, tasks || [], true).find(x => x.what === 'Oil change');
-    const more = [['Last oil change', oil ? day(oil.date) : ''], ['Oil', [e.oil, e.oilQty].filter(Boolean).join(', ')], ['Year', e.year], ['Fuel', e.fuel], ['Cooling', e.cooling], ['Transmission', e.gearbox]].filter(x => x[1]).slice(0, 2);
-    const facts = [['Serial number', e.serial || '—'], ['Total Service Hours', hrs(e) || '—']].concat(more);
+    const more = [['Last oil change', oil ? day(oil.date) : ''], ['Oil', [e.oil, e.oilQty].filter(Boolean).join(', ')], ['Year', e.year], ['Fuel', e.fuel], ['Cooling', e.cooling], ['Transmission', e.gearbox]].filter(x => x[1]).slice(0, 1);
+    const facts = [['Serial number', e.serial || '—'], ['Engine hours', e.hours ? num(e.hours) : '—'], ['Total Service Hours', hrsOf(crewTime(tasks || [], entries).total)]].concat(more);
     return { count: 1, html: '<div class="nme-sum">' + ICON + '<div class="nme-main"><b>' + esc(e.name || 'Engine') + '</b><dl>' + facts.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></div></div>' };
   }
 
@@ -100,6 +100,19 @@ window.NMEngine = (function(){
   // Jobs that are engine work, by the words in their names.
   const WORK = /\b(engines?|motor|oil|fuel|impeller|antifreeze|coolant|belts?|spark ?plugs?|raw water|exhaust|alternator|starter|injectors?|thermostat|lower unit|outdrive|transmission|winteri[sz]e)\b/i;
   const NOT_WORK = /fresh ?water|holding|head\b|bottom/i;
+  const isWork = name => WORK.test(name || '') && !NOT_WORK.test(name || '');
+  // The crew's own time on the boat's engine jobs, in minutes: Recorded Times for finished jobs (so the
+  // Office's corrections count), and what's on the clock so far for open ones, as of their last pause.
+  function crewTime(tasks, entries){
+    const by = {}, job = {};
+    tasks.forEach(t => { job[t.taskId] = t; if (t.status !== 'done' && isWork(t.name)) by[t.taskId] = (Number(t.accumulatedMs) || 0) / 60000; });
+    (entries || []).forEach(x => {
+      const t = job[x.taskId]; // a reopened job is already counted above
+      if ((!t || t.status === 'done') && isWork(t ? t.name : x.taskName)) by[x.taskId] = (by[x.taskId] || 0) + (Number(x.durationMin) || 0);
+    });
+    return { by, total: Object.values(by).reduce((n, m) => n + m, 0) };
+  }
+  const hrsOf = min => (min > 0 && min < 6 ? 'Under 0.1' : (Math.round(min / 6) / 10).toLocaleString('en-US')) + (Math.round(min / 6) === 10 ? ' hr' : ' hrs');
   // Service that comes round again, and how a finished job's name shows it was done.
   const SERVICE = [
     ['Oil change', n => /\boil\b/.test(n.replace(/gear oil|lower unit oil|oil (filter|leak|pan|cooler|pressure|sender|pump)/g, ''))],
@@ -111,7 +124,7 @@ window.NMEngine = (function(){
   let page = null, at = 0, opts = null, drawn = '';
 
   // o.get(): what to show now, or null once the boat is gone: { boat, tasks (all of the boat's jobs), used (parts
-  // logged on it), photos, canEdit, full (this Code.gs keeps more than the name) }. o.save(patch): sends it, a promise.
+  // logged on it), photos, entries (Recorded Times for this boat), canEdit, full (this Code.gs keeps more than the name) }. o.save(patch): sends it, a promise.
   // o.changed(): redraw the page underneath. o.upload(jpeg as base64), when photos can be added here: a promise of { photoId }.
   function open(o){
     opts = o; at = 0;
@@ -170,13 +183,13 @@ window.NMEngine = (function(){
   const thumb = (url, w) => /drive\.google\.com\/thumbnail/.test(url || '') ? url.replace(/([?&]sz=)w\d+/, '$1w' + w) : url;
   const link = u => { const x = /^https?:\/\//i.test(u) ? u : 'https://' + u; try{ return new URL(x).href; }catch(e){ return ''; } };
 
-  function details(e, full){
+  function details(e, full, crew){
     if (!full) return '';
     const fact = (label, value) => value ? '<div class="nme-fact"><span>' + label + '</span><b>' + esc(value) + '</b></div>' : '';
     const hours = e.hours ? num(e.hours) + (e.hoursAt ? ' · ' + day(e.hoursAt, true) : '') : '';
     return GROUPS.map(([title, fields]) => {
       const body = fields.map(([k, label]) => k === 'name' ? '' : k === 'manual' ? (e.manual && link(e.manual) ? '<a class="nme-manual" href="' + esc(link(e.manual)) + '" target="_blank" rel="noopener">Open the manual</a>' : '')
-        : k === 'hours' ? fact(label, hours) : k === 'oilQty' && e.oil ? '' : k === 'oil' && e.oil ? fact('Oil', [e.oil, e.oilQty].filter(Boolean).join(', ')) : fact(label, e[k])).join('');
+        : k === 'hours' ? fact(label, hours) + crew : k === 'oilQty' && e.oil ? '' : k === 'oil' && e.oil ? fact('Oil', [e.oil, e.oilQty].filter(Boolean).join(', ')) : fact(label, e[k])).join('');
       return body && title && title !== 'Manual' ? '<h4>' + title + '</h4>' + body : body;
     }).join('');
   }
@@ -189,9 +202,10 @@ window.NMEngine = (function(){
       const ago = x.hours && e.hours && Number(e.hours) >= Number(x.hours) ? num(Number(e.hours) - Number(x.hours)) + ' hrs ago' : '';
       return row(esc(x.what), '<span>' + esc([day(x.date), x.hours ? num(x.hours) + ' hrs' : '', ago].filter(Boolean).join(' · ')) + '</span>', more && x.n != null ? xBtn('unservice', x.n, x.what) : '');
     }).join('');
-    const work = tasks.filter(t => WORK.test(t.name || '') && !NOT_WORK.test(t.name || ''))
+    const time = crewTime(tasks, v.entries);
+    const work = tasks.filter(t => isWork(t.name))
       .sort((a, b) => (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0) || String(b.completedAt || '').localeCompare(String(a.completedAt || '')));
-    const jobs = work.map(t => row(esc(t.name), '<span>' + esc(t.status === 'done' ? day(t.completedAt) || 'Done' : 'Open') + '</span>')).join('');
+    const jobs = work.map(t => row(esc(t.name), '<span>' + esc((t.status === 'done' ? day(t.completedAt) || 'Done' : 'Open') + (time.by[t.taskId] ? ' · ' + hrsOf(time.by[t.taskId]) : '')) + '</span>')).join('');
     const parts = e.parts.map((p, i) => row(esc(p.what || p.number), p.what && p.number ? '<span class="nme-sn">' + esc(p.number) + '</span>' : '', more ? xBtn('unpart', i, p.what || p.number) : '')).join('');
     const pics = e.photos.map(id => (v.photos || []).find(p => p.photoId === id)).filter(Boolean);
     const photos = pics.map(p => '<button type="button" class="nme-photo" data-do="photo" data-id="' + esc(p.photoId) + '"><img src="' + esc(thumb(p.url, 400)) + '" alt="Engine photo"></button>').join('');
@@ -199,7 +213,9 @@ window.NMEngine = (function(){
         (more && engines.length < MAX ? '<button type="button" class="nme-new" data-do="new">+ Engine</button>' : '') + '<button type="button" class="nme-close" data-do="close" aria-label="Close">&times;</button></div>' +
       (engines.length > 1 ? '<div class="nme-tabs">' + engines.map((x, i) => '<button type="button" data-do="tab" data-n="' + i + '"' + (i === at ? ' class="on" aria-current="true"' : '') + '>' + esc(x.name || 'Engine ' + (i + 1)) + '</button>').join('') + '</div>' : '') +
       '<div class="nme-cols' + (v.full ? '' : ' two') + '">' +
-        '<div class="nme-col">' + box('grow', 'Details', can ? btn('edit', 'Edit') : '', '<div class="nme-about">' + ICON + '<h2>' + esc(e.name || 'Engine') + '</h2></div>' + details(e, v.full)) + '</div>' +
+        '<div class="nme-col">' + box('grow', 'Details', can ? btn('edit', 'Edit') : '', '<div class="nme-about">' + ICON + '<h2>' + esc(e.name || 'Engine') + '</h2></div>' + details(e, v.full,
+          // Jobs don't say which engine they were for.
+          '<div class="nme-fact"><span>Total Service Hours' + (engines.length > 1 ? ', all engines' : '') + '</span><b>' + hrsOf(time.total) + '</b></div>')) + '</div>' +
         '<div class="nme-col">' +
           (v.full ? box('grow', 'Last serviced', more ? btn('service', '+ Log service') : '', last || none('Nothing logged yet.')) : '') +
           box('grow', 'Engine work · ' + work.length, '', jobs || none('None yet.')) + '</div>' +
@@ -350,7 +366,7 @@ window.NMEngine = (function(){
     const d = dialog('<h3>Log service</h3><p>' + engineName(i) + '</p><div class="nme-chips">' +
       SERVICE.map(([w]) => '<button type="button" aria-pressed="' + t.picked.includes(w) + '">' + w + '</button>').join('') + '</div>' +
       input('other', 'Something else', t.other, ' maxlength="60"') +
-      '<div class="nme-grid">' + input('date', 'Date', t.date, ' type="date" required') + input('hours', 'Total Service Hours', t.hours, ' maxlength="8" inputmode="decimal"') + '</div>', problem);
+      '<div class="nme-grid">' + input('date', 'Date', t.date, ' type="date" required') + input('hours', 'Engine hours', t.hours, ' maxlength="8" inputmode="decimal"') + '</div>', problem);
     d.querySelector('.nme-chips').onclick = ev => { const b = ev.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
     d.querySelector('form').onsubmit = async ev => {
       ev.preventDefault();
