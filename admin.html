@@ -578,14 +578,14 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="slip-chart.css?v=202612270000">
+<link rel="stylesheet" href="slip-chart.css?v=202701020000">
 <script src="slip-chart.js?v=202612221000"></script>
-<script src="nm-jobs.js?v=202612270000"></script>
-<script src="nm-engine.js?v=202612270000"></script>
-<link rel="stylesheet" href="nm-squall.css?v=202612270000">
-<script src="nm-squall.js?v=202612270000" defer></script>
-<link rel="stylesheet" href="tide-wind.css?v=202612270000">
-<script src="tide-wind.js?v=202612270000" defer></script>
+<script src="nm-jobs.js?v=202701020000"></script>
+<script src="nm-engine.js?v=202701020000"></script>
+<link rel="stylesheet" href="nm-squall.css?v=202701020000">
+<script src="nm-squall.js?v=202701020000" defer></script>
+<link rel="stylesheet" href="tide-wind.css?v=202701020000">
+<script src="tide-wind.js?v=202701020000" defer></script>
 <link rel="stylesheet" href="nm-conn.css?v=202612210400">
 <script src="nm-conn.js?v=202612210400" data-badge="#connStatus" data-retry="refreshNow_" data-theme="brass"></script>
 </head>
@@ -1803,7 +1803,7 @@ function esc(s){
 function jsArg(s){ return esc(JSON.stringify(String(s == null ? '' : s))); }
 // Stamped at ship time -- must match version.json's "build". See
 // checkForStaleBuild_ below (same mechanism as the technician pages).
-const BUILD_VERSION = '202612270000';
+const BUILD_VERSION = '202701020000';
 
 // ======================= passcode =======================
 // Kept in localStorage so it survives closing the browser. Every access is
@@ -3906,8 +3906,8 @@ function renderBillingDetailInner(boatId, workOrder){
       '<td>'+(isTimed ? (mins/60).toFixed(2)+' hrs' : '—')+'</td></tr>';
   }).join('');
 
-  // Parts logged against this same boat + work order -- list price is
-  // entered fresh each time a part gets logged (it changes day to day,
+  // Parts logged against this same boat + work order -- the price is
+  // what the yard pays, entered fresh each time a part gets logged (it changes day to day,
   // so nothing here is looked up from a catalog), multiplied by whatever
   // quantity was logged for that line.
   const parts = (DATA.parts || []).filter(p => p.boatId === boatId && String(p.workOrder) === String(workOrder));
@@ -3938,10 +3938,10 @@ function renderBillingDetailInner(boatId, workOrder){
       '</tbody></table>' +
       '<div class="billing-total">Total billable hours: '+totalHours.toFixed(2)+'</div>' +
       '<h3 style="margin-top:18px;">Parts</h3>' +
-      '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>List Price</th><th>Total</th></tr></thead><tbody>' +
+      '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>Our cost</th><th>Total</th></tr></thead><tbody>' +
       (partsRows || '<tr><td colspan="4">No parts logged for this work order.</td></tr>') +
       '</tbody></table>' +
-      '<div class="billing-total">Parts total: $'+partsTotal.toFixed(2)+(unpriced_(parts) ? '<div style="color:var(--danger);font-size:13px;">Leaves out '+unpriced_(parts)+' with no price</div>' : '')+'</div>' +
+      '<div class="billing-total">Parts total at our cost: $'+partsTotal.toFixed(2)+(unpriced_(parts) ? '<div style="color:var(--danger);font-size:13px;">Leaves out '+unpriced_(parts)+' with no price</div>' : '')+'</div>' +
       quoteHtml_(workOrder) +
       (DATA.canBill ? (billedAt_(boatId, workOrder) ? '<div class="b-contact">Billed '+esc(fmtWhen_(billedAt_(boatId, workOrder)))+(completed.every(isBilled_) ? '' : '. Finished since then: '+esc(completed.filter(t => !isBilled_(t)).map(t => t.name).join(', ')))+'</div>' : '') : '') +
       (DATA.canBill && (!billedAt_(boatId, workOrder) || !completed.every(isBilled_)) ? '<button class="btn navy" style="margin-right:8px;" onclick="markBilled_('+jsArg(boatId)+','+jsArg(String(workOrder))+')">Mark billed</button>' : '') +
@@ -4026,7 +4026,7 @@ function renderMissingWoDetail(boatId){
       (rows || '<tr><td colspan="3">Nothing here.</td></tr>') +
       '</tbody></table>' +
       '<div class="billing-total">Total hours so far: '+totalHours.toFixed(2)+'</div>' +
-      (parts.length ? '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>List Price</th></tr></thead><tbody>' + parts.map(p =>
+      (parts.length ? '<table class="billing-table"><thead><tr><th>Part</th><th>Qty</th><th>Our cost</th></tr></thead><tbody>' + parts.map(p =>
         '<tr><td>'+esc(p.partName)+(p.partNumber ? ' <span class="b-part-num">('+esc(p.partNumber)+')</span>' : '')+'</td><td>'+(esc(p.quantity) || 1)+'</td><td>'+(Number(p.listPrice) > 0 ? '$'+Number(p.listPrice).toFixed(2) : 'No price')+'</td></tr>').join('') + '</tbody></table>' : '') +
       '<div style="margin-top:10px;"><button class="btn primary" onclick="'+(DATA.canBill ? 'giveNumber_(' : 'createWoFromMissing(')+jsArg(boatId)+')">Give it a WO #</button>'+(DATA.canBill ? ' <button class="btn" onclick="markBilled_('+jsArg(boatId)+',\'\')">Already billed</button>' : '')+'</div>' +
     '</div>';
@@ -4173,10 +4173,10 @@ async function copyBillingSummary(boatId, workOrder){
     '',
     'Total billable hours: ' + totalHours.toFixed(2),
     '',
-    'Parts:',
+    'Parts (at our cost):',
     partLines.length ? partLines.join('\n') : '  - None logged',
     '',
-    'Parts total: $' + partsTotal.toFixed(2) + (unpriced_(parts) ? ' (leaves out ' + unpriced_(parts) + ' with no price)' : ''),
+    'Parts total at our cost: $' + partsTotal.toFixed(2) + (unpriced_(parts) ? ' (leaves out ' + unpriced_(parts) + ' with no price)' : ''),
     openOnWo_(boatId, workOrder).length ? 'Not finished yet: ' + openOnWo_(boatId, workOrder).map(t => t.name).join(', ') : '',
     dropped.length ? 'Taken off unfinished: ' + dropped.join(', ') : ''
   ].filter(Boolean).join('\n');
@@ -4656,7 +4656,7 @@ let initialLoadPromise = startAdmin_();
 loadCompleted_().catch(() => {}); loadQb_().catch(() => {});   // started now, so Today and the voice don't wait their turn
 initialLoadPromise.then(() => loadToday_());
 </script>
-<script src="nm-lights.js?v=202612270000" defer></script>
-<script src="nm-office-voice.js?v=202612270000" defer></script>
+<script src="nm-lights.js?v=202701020000" defer></script>
+<script src="nm-office-voice.js?v=202701020000" defer></script>
 </body>
 </html>
