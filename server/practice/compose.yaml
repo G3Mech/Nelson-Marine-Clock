@@ -1,0 +1,47 @@
+# The practice copy of Inlet. It has its own database and its own photos.
+# The only thing it shares with the real records is the folder of copied photos, which it can only read.
+name: inlet-practice
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+    mem_limit: 300m
+    environment:
+      POSTGRES_USER: practice
+      POSTGRES_DB: practice
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run install.sh first}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U practice"]
+      interval: 5s
+      retries: 20
+  app:
+    build:
+      context: app
+      dockerfile: server/practice/Dockerfile
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    mem_limit: 300m
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-8090}:8080"   # only Caddy, on this same computer, can reach it
+    environment:
+      DATABASE_URL: postgres://practice:${DB_PASSWORD}@db:5432/practice
+    volumes:
+      - photos:/photos
+      - real_photos:/old-photos:ro
+    logging:
+      options:
+        max-size: 5m
+        max-file: "3"
+volumes:
+  db:
+  photos:
+  real_photos:
+    external: true
+    name: databasin_photos
