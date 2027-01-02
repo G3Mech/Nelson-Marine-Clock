@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inlet phones</title><link rel="icon" type="image/svg+xml" href="inlet-icon.svg">
+<style>
+  :root{ color-scheme:only light } body{ margin:0; background:#f3f5f8; color:#14283c; font:16px/1.45 system-ui,sans-serif } main{ max-width:760px; margin:0 auto; padding:28px 16px 60px }
+  h1{ font-size:24px; margin:0 0 4px } h2{ font-size:18px; margin:32px 0 4px } p{ margin:0 0 12px; color:#4a5b6c }
+  .row{ display:flex; gap:12px; align-items:center; background:#fff; border:1px solid #d8dfe7; border-radius:10px; padding:12px 14px; margin:8px 0 } .row div{ flex:1; min-width:0; overflow-wrap:anywhere } .row small{ display:block; color:#4a5b6c }
+  button{ min-height:44px; padding:0 16px; border:1px solid #14385c; border-radius:9px; background:#fff; color:#14385c; font:600 15px system-ui,sans-serif; cursor:pointer } button.sure{ background:#b3261e; border-color:#b3261e; color:#fff } a{ color:#14538c }
+</style></head><body><main>
+<h1>Phones and computers</h1><p>Everything signed in to Inlet. Turning one off signs it out the next time it has signal. Anyone who knows the passcode can sign in again, so change that too if a phone is lost.</p>
+<div id="phones">Loading…</div>
+<h2>Kept for the office</h2><p>Changes a phone sent that could not be used, such as a tap on a job that was already deleted. Nothing is thrown out.</p><div id="kept"></div>
+</main><script>
+const call = (op, ...args) => fetch('/api', { method: 'POST', body: JSON.stringify({ action: 'admin', key: 'this-device', op, args }) }).then(r => r.json());
+const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const WHAT = { clockIn: 'Start', clockOut: 'Pause or Done', startedEarlier: 'Started earlier', addTask: 'New job', updateTask: 'Job change', deleteTask: 'Delete job', addPart: 'Part used', addBoatNote: 'Note', uploadPhoto: 'Photo', moveBoat: 'Boat move', placeBoatInSlip: 'Boat move', clearSlip: 'Boat move', logBoatLocation: 'Boat move' };
+function row(title, small, button, act){
+  const r = document.createElement('div'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('button');
+  r.className = 'row'; d.textContent = title; s.textContent = small; d.append(s); b.textContent = button; r.append(d, b);
+  b.onclick = () => { if (button === 'Turn off' && !b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = 'Tap again'; setTimeout(() => { b.classList.remove('sure'); b.textContent = button; }, 4000); return; } b.disabled = true; act().then(load); };
+  return r;
+}
+async function load(){
+  const P = document.getElementById('phones'), K = document.getElementById('kept'); let j;
+  try{ j = await call('phones'); }catch(e){ P.textContent = 'Could not reach the server.'; return; }
+  if (!j.ok){ P.innerHTML = '<a href="admin.html">Sign in on the Office page</a>, then come back here.'; K.textContent = ''; return; }
+  P.replaceChildren(...j.result.phones.map(p => row((p.last_person ? p.last_person + ', ' : '') + p.kind, (p.role === 'office' ? 'Office. ' : '') + 'Last used ' + when(p.seen_at) + ', signed in ' + when(p.made_at), 'Turn off', () => call('phoneOff', p.id))));
+  K.replaceChildren(...j.result.kept.map(k => row((WHAT[k.action] || k.action) + (k.person ? ', ' + k.person : ''), when(k.body.at || k.body.tapAt || k.at) + '. ' + k.error + (k.body.name || k.body.text || k.body.partName ? ' (' + (k.body.name || k.body.text || k.body.partName) + ')' : ''), 'Done with it', () => call('keptDone', k.id))));
+  if (!j.result.kept.length) K.textContent = 'Nothing waiting.';
+}
+load();
+</script></body></html>

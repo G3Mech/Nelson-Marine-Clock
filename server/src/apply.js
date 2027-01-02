@@ -366,6 +366,12 @@ const office = {
 // What the Sheet can make more of than the server without it meaning anything.
 const LOOSE = new Set(['evt', 'seg']);
 
+// Keeps every change as it was asked for. Customers' contact details are left out.
+async function audit(x, line, sent, body) {
+  const isOffice = line.who === 'office', kept = JSON.parse(JSON.stringify(sent)), hide = o => { if (o && typeof o === 'object') for (const k of ['phone', 'phoneType', 'email', 'address']) if (k in o) o[k] = '(changed)'; return o; };
+  await x.q('insert into audit_event (at, who, employee_id, action, entity_id, op_id, detail) values ($1, $2, $3, $4, $5, $6, $7)', [x.at, line.who, isOffice ? null : await x.emp(sent.employee), line.action,
+    str(body.taskId || body.boatId || body.id || (isOffice && typeof sent[0] === 'string' ? sent[0] : isOffice && sent[0] ? sent[0].taskId || sent[0].boatId || sent[0].id : '')), line.opId || null, JSON.stringify(Array.isArray(kept) ? kept.map(hide) : hide(kept))]);
+}
 // Makes one change, in its own transaction. Returns what didn't fit, if anything.
 async function applyLine(client, line) {
   const x = new Base(client, line), isOffice = line.who === 'office', fn = (isOffice ? office : crew)[line.action];
@@ -383,13 +389,11 @@ async function applyLine(client, line) {
       for (const [k, left] of Object.entries(x.ids)) if (!LOOSE.has(k)) for (const id of left) if (!(line.action === 'addBoat')) x.problem('the Sheet made a row the server did not', line.action, id);
     }
     if (line.opId && !isOffice) await x.q('insert into op_seen (op_id, seq, at) values ($1, $2, $3) on conflict do nothing', [line.opId, line.seq, x.at]);
-    const kept = JSON.parse(line.sent || '{}'), hide = o => { if (o && typeof o === 'object') for (const k of ['phone', 'phoneType', 'email', 'address']) if (k in o) o[k] = '(changed)'; return o; };
-    await x.q('insert into audit_event (at, who, employee_id, action, entity_id, op_id, detail) values ($1, $2, $3, $4, $5, $6, $7)', [x.at, line.who, isOffice ? null : await x.emp(sent.employee), line.action,
-      str(body.taskId || body.boatId || body.id || (isOffice && typeof sent[0] === 'string' ? sent[0] : isOffice && sent[0] ? sent[0].taskId || sent[0].boatId || sent[0].id : '')), line.opId || null, JSON.stringify(Array.isArray(kept) ? kept.map(hide) : hide(kept))]);
+    await audit(x, line, sent, body);
     for (const p of x.problems) await x.q('insert into sync_problem (seq, kind, detail, entity_id) values ($1, $2, $3, $4)', [line.seq, p.kind, p.detail, p.entity]);
     await x.q("insert into sync_state values ('seq', $1) on conflict (key) do update set value = excluded.value", [String(line.seq)]);
     await client.query('commit');
   } catch (err) { await client.query('rollback'); throw err; }
   return x.problems;
 }
-module.exports = { applyLine, crew, office, engineList, saveEngines, saveEstimateLines, setOwner, randomUUID, int };
+module.exports = { applyLine, audit, crew, office, engineList, saveEngines, saveEstimateLines, setOwner, randomUUID, int };
