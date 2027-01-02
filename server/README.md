@@ -40,6 +40,7 @@ Inlet running entirely on nmb-server, to try before the crew moves off the Sheet
 - It starts from a copy of the Databasin records, without customers' phone numbers, emails or addresses. The real ones are only read.
 - It serves the same page files as the live app. `src/pages.js` points each copy at this server as it is handed out, and stops if a page would still reach Google.
 - Every page has an orange PRACTICE border. Yard Wi-Fi only, at https://inlet.nelsonmarinebasin.com
+- The install asks for the crew and office passcodes already in use, so nobody learns a new one. They are kept scrambled, only on the server. The live app's passcodes never change.
 - A phone types the passcode once and gets a hidden key of its own. `/phones` (Office passcode) lists them, turns one off, and shows changes that could not be used.
 - A phone keeps a waiting tap for as long as it takes, and anything refused is kept in `refused`.
 - `~/inlet-practice/practice` takes `status`, `passcode crew`, `passcode office`, `fresh` (copy the records again), `stop`, `start`, `logs`.

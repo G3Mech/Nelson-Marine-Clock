@@ -18,9 +18,18 @@ copy() {
   if [ -s "$tmp/keys.sql" ]; then sql -o /dev/null < "$tmp/keys.sql"; fi
   $DOCKER compose --progress quiet run --rm -T app node src/web.js prepare
 }
+# Asks for the passcode to use. It is typed on this computer only, and kept scrambled. This never changes the live app's passcodes.
+passcode() {
+  local one two
+  while :; do
+    read -rsp "Type the $1 passcode you use now (it won't show; or just press Enter to have one made): " one </dev/tty; echo
+    if [ -n "$one" ]; then read -rsp "Type it again: " two </dev/tty; echo; [ "$one" = "$two" ] || { echo "Those didn't match."; continue; }; fi
+    printf '%s' "$one" | $DOCKER compose exec -T app node src/web.js passcode "$1" && return
+  done
+}
 case "${1:-status}" in
   status) exec $DOCKER compose exec -T app node src/web.js status;;
-  passcode) exec $DOCKER compose exec -T app node src/web.js passcode "${2:-crew}";;
+  passcode) passcode "${2:-crew}";;
   copy) copy;;
   fresh) read -rp "This throws away all the practice work and copies today's records again. Type yes: " ok </dev/tty; [ "$ok" = yes ] || exit 1; copy; $DOCKER compose --progress quiet up -d; echo "Done.";;
   stop) $DOCKER compose stop;;

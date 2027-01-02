@@ -2,7 +2,7 @@
 // Inlet, served from here: the pages, the answers they ask for, and the changes they send.
 //   node src/web.js               run
 //   node src/web.js prepare       get a fresh copy of the records ready to practice on
-//   node src/web.js passcode crew|office     make a new passcode and show it
+//   node src/web.js passcode crew|office     save the passcode typed, or make a new one and show it
 //   node src/web.js status
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), { randomBytes } = require('crypto');
 const { Pool } = require('pg');
@@ -186,7 +186,12 @@ async function main() {
   if (cmd !== 'run') {
     try {
       if (cmd === 'prepare') await prepare(db);
-      else if (cmd === 'passcode' && /^(crew|office)$/.test(process.argv[3])) { if (process.argv[4] !== 'if-none' || !(await db.query('select 1 from passcode where role = $1', [process.argv[3]])).rows[0]) console.log(`Practice ${process.argv[3]} passcode: ${await access.setPasscode(db, process.argv[3])}`); }
+      else if (cmd === 'passcode' && /^(crew|office)$/.test(process.argv[3])) {
+        // The passcode comes in on standard input, so it never shows in the list of running programs.
+        const role = process.argv[3];
+        if (process.argv[4] === 'missing') console.log((await db.query('select 1 from passcode where role = $1', [role])).rows[0] ? 'no' : 'yes');
+        else { const typed = require('fs').readFileSync(0, 'utf8').trim(), code = await access.setPasscode(db, role, typed); console.log(typed ? `Saved. The practice copy takes that ${role} passcode.` : `Practice ${role} passcode: ${code}`); }
+      }
       else if (cmd === 'status') {
         const n = async q => Number((await db.query(q)).rows[0].n);
         console.log(`Practice copy made: ${new Date(await state(db, 'copied_at')).toLocaleString('en-US', { timeZone: ZONE })}`);

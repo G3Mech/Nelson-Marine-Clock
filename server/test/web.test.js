@@ -33,6 +33,7 @@ test('signing in, and staying out', async () => {
   const o = phone(); assert.ok((await o.signIn('office')).ok); assert.match(JSON.stringify(await o.office('adminGetAllData')), /555-0100/);
   // Another site can't use a signed-in browser.
   assert.equal((await p.raw('POST', '/api', { action: 'clockIn' }, { Origin: 'https://g3mech.github.io' })).status, 403);
+  await assert.rejects(access.setPasscode(pool, 'office', codes.crew), /different/);
   // A new passcode leaves phones signed in; turning one off signs out only that one.
   const was = codes.crew; codes.crew = await access.setPasscode(pool, 'crew');
   assert.ok((await p.get({ action: 'getAll' })).boats); assert.ok((await phone('10.0.0.5').get({ action: 'checkCrewKey', key: was })).error);

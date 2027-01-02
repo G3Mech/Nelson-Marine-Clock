@@ -3,6 +3,8 @@
 # The live app, the Google Sheet and the Databasin records are not changed. The records are only read, once, to make the copy.
 # Safe to run again: it keeps the practice work, the passcodes and the phones that are signed in.
 set -euo pipefail
+# All of it is read before any of it runs. Piped in from curl, a Docker command would otherwise swallow the rest of this file.
+main() {
 DIR="${PRACTICE_DIR:-$HOME/inlet-practice}"; REAL="${DATABASIN_DIR:-$HOME/databasin}"; CADDY="${CADDY_DIR:-$HOME/caddy}/Caddyfile"
 SOURCE="${DATABASIN_SOURCE:-https://codeload.github.com/G3Mech/nelson-marine-clock/tar.gz/refs/heads/main}"; SITE=inlet.nelsonmarinebasin.com
 fail() { echo; echo "Stopped: $1"; exit 1; }
@@ -38,8 +40,12 @@ if grep -q 'respond "Inlet will live here."' "$CADDY" 2>/dev/null; then
 fi
 WEB="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --resolve "$SITE:443:127.0.0.1" "https://$SITE/healthy" || true)"
 echo; ./practice status; echo
-$DOCKER compose exec -T app node src/web.js passcode crew if-none; $DOCKER compose exec -T app node src/web.js passcode office if-none
+for role in crew office; do
+  if [ "$($DOCKER compose exec -T app node src/web.js passcode $role missing </dev/null)" = yes ]; then ./practice passcode $role; fi
+done
 echo
 if [ "$WEB" = 200 ]; then echo "Done. On the yard Wi-Fi, open https://$SITE and type the crew passcode once. The Office page is https://$SITE/admin.html"
 else echo "The practice copy is running, but https://$SITE answered '$WEB'. Send this whole screen to Claude."; fi
-echo "If you lose a passcode: ~/inlet-practice/practice passcode crew   (or office)"
+echo "To use a different passcode here: ~/inlet-practice/practice passcode crew   (or office)"
+}
+main </dev/null

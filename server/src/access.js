@@ -27,8 +27,10 @@ async function roleFor(db, typed, ip) {
   for (const p of (await db.query('select * from passcode order by role desc')).rows) if (timingSafeEqual(hashOf(code, p.salt), Buffer.from(p.hash, 'hex'))) { fails.delete(ip); return p.role; }
   failed(ip); return null;
 }
-async function setPasscode(db, role) {
-  const words = [0, 1, 2, 3].map(() => WORDS[randomInt(WORDS.length)]), code = words.join('-') + '-' + randomInt(10, 100), salt = randomBytes(16).toString('hex');
+// Keeps the passcode the yard already uses, or makes a new one when none is typed.
+async function setPasscode(db, role, typed) {
+  const words = [0, 1, 2, 3].map(() => WORDS[randomInt(WORDS.length)]), code = tidy(typed) || words.join('-') + '-' + randomInt(10, 100), salt = randomBytes(16).toString('hex');
+  for (const p of (await db.query('select * from passcode where role <> $1', [role])).rows) if (timingSafeEqual(hashOf(code, p.salt), Buffer.from(p.hash, 'hex'))) throw new Error('The crew and office passcodes have to be different.');
   await db.query('insert into passcode (role, salt, hash, made_at) values ($1, $2, $3, now()) on conflict (role) do update set salt = excluded.salt, hash = excluded.hash, made_at = now()', [role, salt, hashOf(code, salt).toString('hex')]);
   return code;
 }
