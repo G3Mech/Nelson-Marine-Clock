@@ -1,0 +1,37 @@
+# The Databasin database and the program that follows the Google Sheet.
+# Nothing here can be reached from the network: no ports are opened.
+name: databasin
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: databasin
+      POSTGRES_DB: databasin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run install.sh first}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U databasin"]
+      interval: 5s
+      retries: 20
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://databasin:${DB_PASSWORD}@db:5432/databasin
+      SHEET_URL: ${SHEET_URL:?run install.sh first}
+      SERVER_KEY: ${SERVER_KEY:?run install.sh first}
+    volumes:
+      - photos:/photos
+    logging:
+      options:
+        max-size: 5m
+        max-file: "3"
+volumes:
+  db:
+  photos:
