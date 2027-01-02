@@ -7,7 +7,7 @@
 //   node src/main.js reload     start again from the Sheet as it is now
 const fs = require('fs'), path = require('path');
 const { Client } = require('pg');
-const { applyLine } = require('./apply'), { load } = require('./load'), { compare } = require('./compare');
+const { applyLine } = require('./apply'), { load, LOADER } = require('./load'), { compare } = require('./compare');
 
 const env = process.env, URL_ = env.SHEET_URL, KEY = env.SERVER_KEY, PHOTOS = env.PHOTO_DIR || '/photos';
 const EVERY = 60000, CHECK_HOUR = Number(env.CHECK_HOUR || 3), ZONE = 'America/New_York';
@@ -43,8 +43,12 @@ async function reload(db, why) {
   say('loading everything from the Sheet:', why);
   const snap = await ask('snapshot', { log: true, clearGap: true });
   for (const p of await load(db, snap)) say('  note:', p.kind, '-', p.detail);
-  await put(db, 'reload_why', why); await put(db, 'reload_at', new Date().toISOString());
+  await put(db, 'loader', LOADER); await put(db, 'reload_why', why); await put(db, 'reload_at', new Date().toISOString());
   say('loaded, up to change', snap.seq);
+}
+async function ready(db) {
+  if (await get(db, 'seq') === null) await reload(db, 'first time');
+  else if (await get(db, 'loader') !== LOADER) await reload(db, 'the server was updated');
 }
 // Makes every change after the last one, up to `until` if given. Returns why to load again, or null.
 async function follow(db, until = Infinity) {
@@ -98,7 +102,7 @@ const local = () => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZo
 async function run() {
   const db = await open();
   await alone(db);
-  if (await get(db, 'seq') === null) await reload(db, 'first time');
+  await ready(db);
   await letGo(db);
   let fails = 0, lastReload = 0;
   for (;;) {
@@ -137,7 +141,7 @@ async function main() {
     await alone(db);
     if (cmd === 'reload') await reload(db, 'asked for');
     else if (cmd === 'check') {
-      if (await get(db, 'seq') === null) await reload(db, 'first time');
+      await ready(db);
       const row = await check(db);
       if (!row) return console.log('Something was missed, so everything was loaded again. Run check once more.');
       await ask('report', { row });

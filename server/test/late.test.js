@@ -68,7 +68,8 @@ test('the oddities the live Sheet has', async () => {
   const h = await setup(), g = await h.fresh(), T = g.clock.t, at = m => iso(T - 5 * 24 * HOUR + m * MIN), tab = n => g.sheets[n].d;
   g.ctx.segSheet_(); const done = tab('Completed Tasks'), head = ['taskId', 'boatId', 'workOrder', 'name', 'status', 'note', 'billMode', 'priority', 'completedAt', '', 'accumulatedMs', 'source', 'employee', 'estimateMin'];
   const row = (id, blank, ms, o = {}) => head.map(k => ({ taskId: id, boatId: 'b1', name: 'Old ' + id, status: 'done', billMode: 'timed', priority: 2, completedAt: new Date(at(60)), accumulatedMs: ms, source: 'mobile', employee: 'Nick', ...o }[k] ?? (k === '' ? blank : '')));
-  done.splice(0, done.length, head, row('t1', 1800000, ''), row('t2', '', 3600000), row('t2', '', 3600000), row('t3', '', 7200000, { boatId: 'gone', employee: '' }));
+  done.splice(0, done.length, head, row('t1', 1800000, ''), row('t2', '', 3600000), row('t2', '', 3600000), row('t3', '', 7200000, { boatId: 'gone', employee: '' }),
+    row('t5', 3600000, 'mobile', { source: 'Nick', employee: '' }), row('t6', 60000, 'mobile', { source: '', employee: '' }), row('t7', 60000, '', { source: '', employee: '' }));
   tab('Recorded Times').push(['t1', 'b1', '', 'Nick', 'Old t1', at(30), at(60), 30, at(60)], ['t2', 'b1', '', 'Nick', 'Old t2', at(0), at(60), 60, at(60)], ['t9', 'b2', '', 'Nick', 'No such job', at(0), at(60), 60, at(60)]);
   tab('Time Segments').push(['seg1', 't2', 'b1', 'Nick', at(0), at(40), 40 * MIN], ['seg2', 't2', 'b1', 'Nick', at(30), at(50), 20 * MIN], ['seg3', 't9', 'b2', 'Nick', at(0), '', '']);
   g.add('Active Tasks', { taskId: 't4', boatId: 'b2', name: 'Running the old way', status: 'active', activeSince: at(100), accumulatedMs: 600000, activeEmployee: 'Cory', order: 1, billMode: 'timed', priority: 2, source: 'admin' });
@@ -76,6 +77,8 @@ test('the oddities the live Sheet has', async () => {
   await h.start(g); const d = await h.check(g);
   const seen = d.differences.map(x => [x.tab, x.id, x.field, x.sheet, x.server].join(' '));
   assert.deepEqual(seen.filter(x => !/^Active Tasks t4 clocks|^Slips slip4 boatId/.test(x)), [], 'differences');
+  const jobs = (await h.db.query("select t.id, source, e.who, ms::int from task t join task_time m on m.task_id = t.id left join lateral (select e.name as who from employee e where e.id = t.completed_by) e on true where t.id in ('t5', 't6', 't7') order by t.id")).rows;
+  assert.deepEqual(jobs.map(j => [j.source, j.who, j.ms]), [['mobile', 'Nick', 3600000], ['mobile', null, 60000], ['', null, 60000]]);
   const m = (id, p, t) => g.post({ action: 'clockOut', taskId: id, employee: p, done: true, at: iso(t), opId: 'odd' + id }, t);
   m('t4', 'Cory', T + HOUR); g.post({ action: 'importFromQuickBooks', qbNum: '5', qbDate: '01/02/2027', lineItems: [], opId: 'odd1' }); const qb = tab('QB Pending Imports'); qb[1][2] = '2027-01-02T05:00:00.000Z';
   await h.follow(g); assert.deepEqual((await h.check(g)).differences.filter(x => x.id !== 'slip4'), []);

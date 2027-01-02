@@ -9,7 +9,12 @@ const { str, ms, date, int, num, price, woKey, partKey, qty, feet } = require('.
 function rows(tabs, name) {
   const [head, ...list] = tabs[name] || [];
   if (!head) return [];
-  return list.filter(r => r.some(v => v !== '' && v !== null)).map(r => Object.fromEntries(head.map((h, i) => [str(h), r[i] === null || r[i] === undefined ? '' : r[i]])));
+  return list.filter(r => r.some(v => v !== '' && v !== null)).map(r => unshift(name, Object.fromEntries(head.map((h, i) => [str(h), r[i] === null || r[i] === undefined ? '' : r[i]]))));
+}
+// The oldest finished jobs were written one column to the left: the time, where it came from, and who did it.
+function unshift(name, r) {
+  if (name !== 'Completed Tasks' || !/^(mobile|admin)$/.test(str(r.accumulatedMs))) return r;
+  return { ...r, '': '', accumulatedMs: r[''], source: r.accumulatedMs, employee: str(r.employee) || r.source };
 }
 const firstOf = (list, id) => { const seen = new Map(); for (const r of list) if (str(r[id]) && !seen.has(str(r[id]))) seen.set(str(r[id]), r); return [...seen.values()]; };
 // Older rows hold their total under the blank column.
@@ -19,6 +24,7 @@ const names = v => str(v).split(',').map(s => s.trim()).filter(Boolean);
 const WIPE = ['customer', 'customer_contact', 'boat', 'boat_owner', 'boat_engine', 'engine_hours', 'pier', 'spot', 'boat_location', 'boat_move', 'work_order', 'work_order_status', 'estimate', 'estimate_line', 'task', 'task_service',
   'task_person', 'tap', 'time_segment', 'time_correction', 'part', 'part_code', 'part_price', 'part_order', 'part_usage', 'stock_move', 'part_merge', 'billed_line', 'invoice_link', 'photo', 'boat_note', 'audit_event', 'sync_problem'];
 
+const LOADER = '2'; // change this when loading changes, and every server loads again by itself
 async function load(client, snap) {
   const at = snap.at, x = new Base(client, { at, seq: snap.seq, ids: [] }), T = name => rows(snap.tabs, name), now = new Date(at);
   await client.query('begin');
@@ -89,7 +95,7 @@ async function load(client, snap) {
       const counted = mine.filter(s => s.to).reduce((n, s) => n + Math.max(0, s.to - s.from), 0), status = str(t.status).trim() || 'pending';
       const wo = await woOf(t.boatId, t.workOrder, c, date(t.createdAt) || date(t.completedAt) || now);
       await x.q(`insert into task (id, boat_id, work_order_id, name, status, base_status, note, sort_order, billing_basis, priority, est_minutes, source, created_by, created_at, earlier_ms) values ($1, $2, $3, $4, $5, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-        [id, str(t.boatId), wo, str(t.name), status === 'active' ? 'paused' : status, str(t.note), num(t.order), str(t.billMode) || 'timed', num(t.priority), num(t.estimateMin), str(t.source) || 'admin', await x.emp(t.createdBy), date(t.createdAt), total(t) - counted]);
+        [id, str(t.boatId), wo, str(t.name), status === 'active' ? 'paused' : status, str(t.note), num(t.order), str(t.billMode) || 'timed', num(t.priority), num(t.estimateMin), str(t.source), await x.emp(t.createdBy), date(t.createdAt), total(t) - counted]);
       const tap = o => addTap(x, { task: id, rec: o.at, ...o, p: { imported: true, ...(o.p || {}) } });
       for (const s of mine) if (s.to) lines.push(() => x.emp(s.emp).then(emp => tap({ kind: 'istart', emp, at: s.from, p: { end: s.to } })));
       if (c) { lines.push(async () => tap({ kind: 'icomplete', at: c, p: { by: await x.emp(t.employee), status, archived: status !== 'done' } })); }
@@ -157,4 +163,4 @@ async function load(client, snap) {
   } catch (err) { await client.query('rollback'); throw err; }
   return x.problems;
 }
-module.exports = { load, rows, firstOf, total, names };
+module.exports = { load, LOADER, rows, firstOf, total, names };
